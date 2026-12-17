@@ -130,7 +130,7 @@ def parse_report(path: Path, known_functions: set[str] | None = None, known_cont
     if known_contracts is not None:
         contracts = [c for c in contracts if c in known_contracts]
     return ParsedReport(
-        report_id=path.stem, pseudonym=pseudonym, claimed_severity=severity, title=title, sections=sections,
+        report_id=str(int(path.stem)) if path.stem.isdigit() else path.stem, pseudonym=pseudonym, claimed_severity=severity, title=title, sections=sections,
         code_blocks=blocks, coded_poc=poc, mentioned_functions=fn_mentions, mentioned_contracts=contracts, raw=raw,
     )
 
