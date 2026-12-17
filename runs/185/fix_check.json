@@ -1,0 +1,26 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    uint256 private idNonce;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -191,5 +193,5 @@\n         // FIXME: typically we shouldn't just use block.timestamp, as this prevents multi-project\n         // creation during a single block - which shouldn't be impossible...\n-        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid));\n+        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid, idNonce++));\n \n         setProjectId(projectId, msg.sender);\n@@ -214,5 +216,5 @@\n \n         // generate unique hash\n-        requestID = keccak256(abi.encodePacked(block.timestamp, userAddress, base64RecParam, block.chainid));\n+        requestID = keccak256(abi.encodePacked(block.timestamp, userAddress, base64RecParam, block.chainid, idNonce++));\n \n         // check request id is created or not\n@@ -295,5 +297,5 @@\n         // generate project used deployment id that linked to many deploymentsID associated with different service id\n         projectDeploymentId =\n-            keccak256(abi.encodePacked(block.timestamp, userAddress, base64Proposal, block.chainid, projectId));\n+            keccak256(abi.encodePacked(block.timestamp, userAddress, base64Proposal, block.chainid, projectId, idNonce++));\n \n         // check projectDeploymentId id is created or not\n@@ -304,5 +306,5 @@\n         // generate unique deployment requestID message hash\n         requestID =\n-            keccak256(abi.encodePacked(block.timestamp, userAddress, base64Proposal, block.chainid, projectId, index));\n+            keccak256(abi.encodePacked(block.timestamp, userAddress, base64Proposal, block.chainid, projectId, index, idNonce++));\n \n         latestDeploymentRequestID[userAddress] = requestID;\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createProjectID",
+  "BlueprintCore:deploymentRequest",
+  "BlueprintCore:proposalRequest"
+ ],
+ "root_cause": "Request and project IDs are derived using block.timestamp as the only per-call salt, so multiple calls in the same block can produce identical IDs and overwrite each other's state.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "expected colliding projectId: 0x10324a72b78c14de8aea0b88dbf46f981afea6948de219376f3a81302e08cf99 != 0x8ac439a3b056ce4be81ff3d37815e3f9d6e4100790865606766cc9476e57c4f8",
+  "impacts": {}
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: expected colliding projectId: 0x10324a72b78c14de8aea0b88dbf46f981afea6948de219376f3a81302e08cf99 != 0x8ac439a3b056ce4be81ff3d37815e3f9d6e4100790865606766cc9476e57c4f8"
+}

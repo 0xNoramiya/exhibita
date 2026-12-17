@@ -86,6 +86,11 @@ def make_fingerprint(rid: str, out: SwarmOutcome, in_scope_vars: set[str]) -> fp
     return fpm.Fingerprint(rid, out.fix.fix_locations, calls, storage)
 
 
+def _median(xs: list[float]) -> float | None:
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else None
+
+
 def llm_summary(calls: list[CallRecord]) -> dict:
     if not calls:
         return {}
@@ -100,7 +105,7 @@ def llm_summary(calls: list[CallRecord]) -> dict:
         "completion_tokens": sum(c.completion_tokens for c in calls),
         "median_tokens_per_s": tps[len(tps) // 2] if tps else None,
         "p90_tokens_per_s": tps[int(len(tps) * 0.9)] if tps else None,
-        "median_ttft_s": sorted(c.ttft_s for c in calls if c.ttft_s is not None)[len(calls) // 2] if any(c.ttft_s for c in calls) else None,
+        "median_ttft_s": _median([c.ttft_s for c in calls if c.ttft_s is not None]),
         "models_served": sorted({c.model_served for c in calls if c.model_served}),
         "llm_wall_s_sum": round(sum(c.wall_s for c in calls), 2),
     }

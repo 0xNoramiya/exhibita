@@ -16,21 +16,21 @@
   "The deployment owner has approved BlueprintCore to spend their ERC-20 tokens via approve on the token contract",
   "The user has signed a valid message containing projectId, updatedBase64Config and the domain 'app.crestal.network' and submitted it to update a deployment config for a requestID whose status is not Init or Issued",
   "paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP] returns a non-zero cost",
-  "The signed digest contains no nonce, timestamp, or chain ID, so the signature stays valid indefinitely",
-  "The ERC-20 token at tokenAddress supports safeTransferFrom and does not prevent replay"
+  "The signed digest includes no nonce, timestamp, or chain ID, so the signature stays valid indefinitely",
+  "The ERC-20 token supports safeTransferFrom and does not prevent replay"
  ],
  "attacker_capabilities": [
-  "any malicious actor able to observe the on-chain signature/transaction data",
-  "ability to submit transactions to the Base blockchain (paying gas)"
+  "any malicious actor able to observe the on-chain signature/transaction parameters",
+  "ability to submit transactions to the Base blockchain (gas costs only)"
  ],
  "attack_steps": [
   "User (deployment owner) signs a message to update a deployment configuration (projectId, requestID, updatedBase64Config) and submits it via updateWorkerDeploymentConfigWithSig, paying tokens to feeCollectionWalletAddress through payWithERC20",
   "The transaction succeeds, updating the configuration and emitting UpdateDeploymentConfig, with the signature recorded on-chain",
-  "A malicious actor captures the signature and replays the transaction by calling updateWorkerDeploymentConfigWithSig with the same parameters (tokenAddress, projectId, requestID, updatedBase64Config, signature)",
+  "A malicious actor captures the signature and replays the transaction by calling updateWorkerDeploymentConfigWithSig with the same tokenAddress, projectId, requestID, updatedBase64Config and signature",
   "Each replay re-executes updateWorkerDeploymentConfigCommon, transferring another payment from the user to feeCollectionWalletAddress (while funds/allowance remain) and resetting status to Pickup if it was GeneratedProof",
   "The attacker repeats the replay until the user's funds are drained or the allowance is revoked"
  ],
- "claimed_impact": "The user loses approximately the operation cost in tokens per replay, potentially draining up to 100% of approved funds if replayed repeatedly, with no protocol mechanism to refund the lost funds. The attacker gains no direct funds; the fee collection wallet receives the payments.",
+ "claimed_impact": "The user loses approximately the operation cost in tokens per replay, potentially draining up to 100% of approved funds if replayed repeatedly, with no protocol mechanism to refund the lost funds.",
  "impact_type": "sig_replay",
  "has_coded_poc": false,
  "coded_poc": null

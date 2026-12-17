@@ -68,6 +68,9 @@ class CallRecord:
     stream_marks: list[tuple[float, int]] = field(default_factory=list)
     ok: bool = True
     error: str | None = None
+    truncated: bool = False
+    reasoning_chars: int = 0
+    content_chars: int = 0
 
 
 def _load_dotenv() -> None:
@@ -138,13 +141,16 @@ class LLM:
     async def _stream(self, body: dict, role: str) -> tuple[str, CallRecord]:
         t0 = time.monotonic()
         started = time.time()
-        ttft = None
+        ttft = None          # first *content* delta (the answer the caller can use)
+        t_first = None       # first delta of any kind (reasoning or content)
         t_last = t0
         text_parts: list[str] = []
-        chars = 0
+        chars = 0            # content chars
+        rchars = 0           # reasoning chars (models such as deepseek-v4p1-flash stream `reasoning_content`)
         marks: list[tuple[float, int]] = []
         usage: dict = {}
         served = None
+        finish = None
         last_emit = t0
         lane, report = current_lane.get(), current_report.get()
         async with self._client.stream("POST", "/chat/completions", json=body) as resp:
@@ -173,28 +179,43 @@ class LLM:
                 if chunk.get("usage"):
                     usage = chunk["usage"]
                 for ch in chunk.get("choices") or []:
-                    delta = (ch.get("delta") or {}).get("content") or ""
-                    if delta:
-                        now = time.monotonic()
-                        if ttft is None:
-                            ttft = now - t0
-                        t_last = now
-                        text_parts.append(delta)
-                        chars += len(delta)
-                        if not marks or now - t0 - marks[-1][0] >= 0.05:
-                            marks.append((round(now - t0, 3), chars))
-                        if now - last_emit >= 0.15:
-                            last_emit = now
-                            bus.emit("llm_progress", role=role, report=report, lane=lane, chars=chars,
-                                     est_tokens=chars // 4, elapsed=round(now - t0, 3), ttft=round(ttft, 3))
+                    if ch.get("finish_reason"):
+                        finish = ch["finish_reason"]
+                    delta = ch.get("delta") or {}
+                    rc = delta.get("reasoning_content") or delta.get("reasoning") or ""
+                    c = delta.get("content") or ""
+                    if not (rc or c):
+                        continue
+                    now = time.monotonic()
+                    if t_first is None:
+                        t_first = now
+                    if c and ttft is None:
+                        ttft = now - t0
+                    t_last = now
+                    rchars += len(rc)
+                    if c:
+                        text_parts.append(c)
+                        chars += len(c)
+                    total_chars = chars + rchars
+                    if not marks or now - t0 - marks[-1][0] >= 0.05:
+                        marks.append((round(now - t0, 3), total_chars, chars))
+                    if now - last_emit >= 0.15:
+                        last_emit = now
+                        bus.emit("llm_progress", role=role, report=report, lane=lane, chars=chars, reasoning_chars=rchars,
+                                 est_tokens=total_chars // 4, elapsed=round(now - t0, 3), ttft=round(ttft, 3) if ttft is not None else None)
         wall = time.monotonic() - t0
         text = "".join(text_parts)
-        completion = int(usage.get("completion_tokens") or max(1, chars // 4))
+        total_chars = chars + rchars
+        reported = bool(usage)
+        completion = int(usage.get("completion_tokens") or max(1, total_chars // 4))
         prompt = int(usage.get("prompt_tokens") or sum(len(m.get("content") or "") for m in body["messages"]) // 4)
-        gen_s = max(t_last - t0 - (ttft or 0), 1e-3)
-        marks.append((round(t_last - t0, 3), chars))
-        rec = CallRecord(role, report, lane, body["model"], served, prompt, completion, bool(usage), ttft, wall, gen_s,
-                         completion / gen_s if completion > 1 else 0.0, started, marks)
+        # decode window: first streamed token (reasoning or content) to last one
+        gen_s = max(t_last - (t_first or t0), 1e-3)
+        marks.append((round(t_last - t0, 3), total_chars, chars))
+        rec = CallRecord(role, report, lane, body["model"], served, prompt, completion, reported,
+                         (ttft if ttft is not None else (t_first - t0 if t_first else None)), wall, gen_s,
+                         completion / gen_s if completion > 1 else 0.0, started, marks,
+                         truncated=(finish == "length"), reasoning_chars=rchars, content_chars=chars)
         self.tokens_used += prompt + completion
         self.calls.append(rec)
         bus.emit("llm_call", **{k: v for k, v in asdict(rec).items() if k != "stream_marks"})

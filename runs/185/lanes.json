@@ -1,1 +1,236 @@
-[]
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Duplicate createProjectID in one block orphans first project",
+   "entry": "createProjectID",
+   "actor": "attacker EOA/user",
+   "plan": "Submit two createProjectID transactions from the same EOA in the same block so both use the same block.timestamp and derive the same projectId. The second call overwrites the latest project/request mapping while the first projectId is never finalized. This tests the base timestamp-salt collision assumption with zero value."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 12024,
+  "llm_s": 6.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.304970492999928
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proposal request collision via omitted serverURL",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "user EOA",
+   "plan": "Submit two createProjectIDAndProposalRequest calls in the same block with identical projectId and base64RecParam but different serverURL values. Because serverURL is omitted from the requestID hash, both calls produce the same requestID and the second overwrites requestDeploymentStatus. The offchain backend can process only one proposal URL, leaving the other request unprocessed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 14926,
+  "llm_s": 5.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L01_r1.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "cond_specific_timing": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.5439820130000044
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment request overwrite with different serverURL",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "user EOA",
+   "plan": "Send two createProjectIDAndDeploymentRequest transactions in the same block using the same projectId and base64Proposal but distinct serverURL values. The timestamp-based requestID collides and the second call overwrites the first request status. This targets the deployment-request path and the omitted serverURL field."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 12125,
+  "llm_s": 7.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L02_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {},
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.354665068000031
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Paid createAgentWithToken requests collide and strand fee",
+   "entry": "createAgentWithToken",
+   "actor": "paying user",
+   "plan": "Call createAgentWithToken twice in the same block with the same projectId, base64Proposal, privateWorkerAddress, serverURL, and tokenAddress, paying the configured token cost each time. Both calls derive the same requestID, so the second overwrites the first request status while both payments are collected. The first paid agent request becomes permanently unfinalizable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 13026,
+  "llm_s": 16.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L03_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "claimed requestID collision did not occur",
+    "impacts": {
+     "cond_specific_timing": 1,
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 2.482548410000163
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer submits two colliding WithSig agent requests",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer/signer",
+   "plan": "Have a signer authorize two createAgentWithTokenWithSig payloads that differ only in serverURL, then submit both from a relayer in the same block. The recovered signer and hashed parameters produce the same timestamp-based requestID, so the second submission overwrites the first. This tests the signature path and relayer ordering with normal token value."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17392,
+  "llm_s": 9.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment acceptance and proof overwrite same requestID",
+   "entry": "submitDeploymentRequest, submitProofOfDeployment",
+   "actor": "worker/relayer",
+   "plan": "After two colliding deployment requests share a requestID, call submitDeploymentRequest for one request and submitProofOfDeployment for the other in the same block or adjacent ordering. The shared requestID causes deployment status and proof storage to overwrite each other. One deployment cannot be finalized even though both were created."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18492,
+  "llm_s": 10.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment collision under forced same-block ordering",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker using private bundle/MEV",
+   "plan": "Use a private bundle to force two createProjectIDAndPrivateDeploymentRequest calls from the same EOA into one block with identical projectId, base64Proposal, and privateWorkerAddress but different serverURL. If the contract lacks a duplicate-requestID guard, the second call overwrites the first private deployment request. This tests the weakest assumption that same-block timestamp equality plus no collision guard is practically achievable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 13499,
+  "llm_s": 20.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L06_r1.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "cond_specific_timing": 1,
+     "funds_at_risk": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4809914590000517
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent request collision loses token-bound request",
+   "entry": "createAgentWithNFT",
+   "actor": "NFT-holding user",
+   "plan": "Submit two createAgentWithNFT calls in the same block with the same projectId, base64Proposal, privateWorkerAddress, serverURL, and tokenId. Both calls derive the same requestID, and the second overwrites the first request status. The first NFT-backed agent request remains unprocessed despite the user holding and using the NFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18491,
+  "llm_s": 10.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

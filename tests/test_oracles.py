@@ -17,11 +17,11 @@ contract RealPoc is ExhibitHarness {
         mockToken.mint(victim, 100e18);
         vm.prank(victim);
         mockToken.approve(address(blueprint), 100e18);   // normal usage before creating an agent
+        _victim(victim);
+        _attacker(attacker);
+        _impact("token_decimals", 18);
         vm.prank(attacker);
         blueprint.payWithERC20(address(mockToken), 100e18, victim, attacker);
-        _impact("victim_loss", 100e18);
-        _impact("attacker_gain", mockToken.balanceOf(attacker));
-        _impact("token_decimals", 18);
         assertEq(mockToken.balanceOf(attacker), 100e18);
     }
 }
@@ -32,9 +32,11 @@ FAKE_POC = HEADER + """
 contract FakePoc is ExhibitHarness {
     function exploit() internal override {
         address attacker = address(0xBAD);
-        mockToken.mint(attacker, 5e18);
+        _attacker(attacker);
+        _measureToken(address(mockToken));
+        mockToken.mint(attacker, 5e18);              // "gain" from minting, nobody loses anything
         blueprint.addPaymentAddress(address(mockToken));
-        _impact("attacker_gain", mockToken.balanceOf(attacker));
+        _impact("victim_loss", 5e18);                // declared, but the harness measures no loss
         assertEq(mockToken.balanceOf(attacker), 5e18);
         assertTrue(true);
     }
@@ -78,7 +80,8 @@ async def test_real_poc_accepted(base, lib, abi, workspace, tmp_path):
     rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "RealPoc", REAL_POC)
     assert res.passed, res
     m = oracles.measure(res)
-    assert m.kind == "fund_loss" and oracles.severity_of(m) == ("High", "R2")
+    assert m.kind == "fund_loss" and m.amounts["victim_loss"] == 100e18 and m.amounts["attacker_gain"] == 100e18, m
+    assert m.unsupported is None and oracles.severity_of(m) == ("High", "R2")
     fc, new = await _fix_check(base, lib, abi, tmp_path, rel, REAL_POC, MINIMAL_FIX, "real")
     assert fc.accepted and fc.verdict == "fix_fail", fc
     assert "Only payer can pay" in (fc.poc_on_fix or {}).get("reason", "")
@@ -89,6 +92,9 @@ async def test_real_poc_accepted(base, lib, abi, workspace, tmp_path):
 async def test_fake_poc_rejected(base, lib, abi, workspace, tmp_path):
     rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "FakePoc", FAKE_POC)
     assert res.passed, "the fake PoC passes on vulnerable code (that is the point)"
+    m = oracles.measure(res)
+    assert m.kind == "none", "no harness-measured impact despite the declared victim_loss"
+    assert m.unsupported and "harness measured" in m.unsupported
     fc, _ = await _fix_check(base, lib, abi, tmp_path, rel, FAKE_POC, MINIMAL_FIX, "fake")
     assert not fc.accepted and fc.verdict == "passes_on_fix", fc
 
@@ -101,13 +107,28 @@ async def test_destructive_fix_flagged(base, lib, abi, workspace, tmp_path):
 
 
 def test_severity_table():
-    mk = lambda **kw: oracles.MeasuredImpact(**({"amounts": {}, "decimals": 18, "conditions": [], "dos_blocked": 0, "broken_invariant": None, "kind": "none"} | kw))
+    def mk(**kw):
+        base = {"amounts": {}, "decimals": 18, "conditions": [], "dos_blocked": 0, "access_violations": 0,
+                "broken_invariant": None, "kind": "none"}
+        return oracles.MeasuredImpact(**(base | kw))
     assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1})) == ("High", "R2")
     assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1}, conditions=["victim_signature"])) == ("Medium", "R3")
     assert oracles.severity_of(mk(kind="fund_loss", conditions=["admin_action"])) == ("Low/Info", "R1")
     assert oracles.severity_of(mk(kind="dos", dos_blocked=1)) == ("Medium", "R5")
     assert oracles.severity_of(mk(kind="fund_lock")) == ("Medium", "R4")
-    assert oracles.severity_of(mk()) == ("Low/Info", "R7")
+    assert oracles.severity_of(mk(kind="access_control", access_violations=1)) == ("Medium", "R5b")
+    assert oracles.severity_of(mk()) == ("Low/Info", "R6")
+
+
+def test_self_declared_impact_is_not_trusted():
+    """A lane can log any number; without a harness-measured balance delta it counts for nothing."""
+    res = runner.ExecResult("L", "pass", impacts={"victim_loss": 1000, "attacker_gain": 1000, "token_decimals": 18,
+                                                  "exhibit_measured:victim_loss": 0, "exhibit_measured:attacker_gain": 0})
+    m = oracles.measure(res)
+    assert m.kind == "none" and m.unsupported
+    # a "DoS" declared without a probe that succeeds before and fails after counts for nothing
+    res = runner.ExecResult("L", "pass", impacts={"dos_blocked": 5, "exhibit_measured:dos_blocked": 0})
+    assert oracles.measure(res).kind == "none"
 
 
 def test_apply_edits_rejects_out_of_scope(base):

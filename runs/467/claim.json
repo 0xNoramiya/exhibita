@@ -17,20 +17,18 @@
   "setWorkerPublicKey remains public and unrestricted in the deployed contract",
   "Users rely on workerAddressesMp list or getWorkerPublicKey to select Workers for private deployments",
   "createAgentWithToken is callable and requires ERC-20 payment via payWithERC20",
-  "No refund mechanism exists for tokens sent to feeCollectionWalletAddress"
+  "No refund functionality exists for tokens sent to feeCollectionWalletAddress"
  ],
  "attacker_capabilities": [
-  "any address / any EOA on Base can call the public function",
-  "attacker can submit arbitrary bytes as a public key",
-  "attacker can ignore or withhold deployment requests after pickup"
+  "any address / any EOA on Base can call the public function"
  ],
  "attack_steps": [
   "Attacker calls setWorkerPublicKey with a fake public key, registering their address in workersPublicKey and appending it to workerAddressesMp[WORKER_ADDRESS_KEY]",
   "User queries getWorkerAddresses or getWorkerPublicKey and selects the attacker's address as privateWorkerAddress",
   "User pays ERC-20 tokens to create an agent, encrypting base64Proposal with the attacker's public key and triggering a deployment request",
-  "Attacker receives the deployment request (status set to Pickup) but does not deploy the agent, keeping the encrypted data or ignoring the request, so the deployment fails"
+  "Attacker receives the deployment request (status Pickup) but never deploys the agent, keeping the encrypted data or ignoring the request, so the deployment fails"
  ],
- "claimed_impact": "Users lose the ERC-20 tokens paid for agent creation because the malicious Worker never deploys the agent, and the tokens go to feeCollectionWalletAddress with no refund functionality; the attacker may also extract value from the encrypted base64Proposal sensitive data.",
+ "claimed_impact": "Users lose the ERC-20 tokens paid for agent creation because the malicious Worker never fulfills the deployment and the protocol has no refund path; the attacker gains no direct funds but may extract value from the encrypted base64Proposal.",
  "impact_type": "fund_loss",
  "has_coded_poc": false,
  "coded_poc": null

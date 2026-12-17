@@ -24,7 +24,6 @@ from .llm import LLM
 # ------------------------------------------------------------------------------------------
 # Impact measurement
 
-AMOUNT_KEYS = ("victim_loss", "attacker_gain", "protocol_loss", "locked_amount", "funds_at_risk")
 CONDITIONS = {
     # condition key -> human meaning. Lanes declare them with _impact("cond_<key>", 1).
     "victim_signature": "needs a signature the victim produced for a legitimate action",
@@ -42,17 +41,20 @@ class MeasuredImpact:
     decimals: int
     conditions: list[str]
     dos_blocked: int
+    access_violations: int
     broken_invariant: str | None
-    kind: str  # fund_loss | fund_lock | dos | invariant | none
+    kind: str  # fund_loss | fund_lock | dos | access_control | none
+    unsupported: str | None = None  # lane declared impact the harness did not measure
+    probes: list[str] = field(default_factory=list)
 
     def human(self) -> str:
         if self.kind in ("fund_loss", "fund_lock"):
             parts = [f"{k}={v / 10 ** self.decimals:,.4g}" for k, v in self.amounts.items() if v]
             s = ", ".join(parts) + f" (decimals={self.decimals})"
         elif self.kind == "dos":
-            s = f"{self.dos_blocked} legitimate operation(s) blocked"
-        elif self.kind == "invariant":
-            s = f"broken invariant: {self.broken_invariant}"
+            s = f"{self.dos_blocked} legitimate operation(s) succeed before the attack and revert after it"
+        elif self.kind == "access_control":
+            s = f"{self.access_violations} forbidden operation(s) succeeded"
         else:
             s = "no impact measured"
         if self.conditions:
@@ -61,24 +63,49 @@ class MeasuredImpact:
 
 
 def measure(res: runner.ExecResult) -> MeasuredImpact:
+    """Impact comes from the harness (exhibit_measured:*), never from the lane's own claims.
+
+    A lane can still call _impact("victim_loss", x); if it claims more than the harness measured,
+    the claim is marked unsupported and the run does not count as impact.
+    """
     im = res.impacts
-    amounts = {k: max(0, im.get(k, 0)) for k in AMOUNT_KEYS if im.get(k)}
+    meas = {k.split(":", 1)[1]: v for k, v in im.items() if k.startswith("exhibit_measured:")}
     decimals = im.get("token_decimals", im.get("decimals", 18))
     conds = sorted(k[5:] for k, v in im.items() if k.startswith("cond_") and v and k[5:] in CONDITIONS)
-    dos = max(0, im.get("dos_blocked", 0))
+    victim_loss = meas.get("victim_loss", 0)
+    attacker_gain = meas.get("attacker_gain", 0)
+    protocol_loss = meas.get("protocol_loss", 0)
+    dos = meas.get("dos_blocked", 0)
+    access = meas.get("access_violations", 0)
     inv = res.strings.get("broken_invariant")
-    loss = any(amounts.get(k) for k in ("victim_loss", "attacker_gain", "protocol_loss"))
+    probes = [l.split(": ", 1)[0] + ": " + l.split(": ", 1)[1] for l in res.logs if l.startswith("exhibit_probe: ")]
+
+    unsupported = None
+    declared_loss = im.get("victim_loss", 0)
+    declared_gain = im.get("attacker_gain", 0)
+    if declared_loss > victim_loss or declared_gain > max(attacker_gain, protocol_loss + attacker_gain):
+        unsupported = (f"lane declared victim_loss={declared_loss}, attacker_gain={declared_gain} but the harness measured "
+                       f"victim_loss={victim_loss}, attacker_gain={attacker_gain}, protocol_loss={protocol_loss}")
+    amounts = {k: v for k, v in {"victim_loss": victim_loss, "attacker_gain": attacker_gain, "protocol_loss": protocol_loss}.items() if v}
+    # locked_amount / funds_at_risk are declared, but only count when backed by a measured loss
+    for k in ("locked_amount", "funds_at_risk"):
+        d = im.get(k, 0)
+        if d > 0:
+            amounts[k] = min(d, max(victim_loss, protocol_loss)) if not unsupported else 0
+    # a gain for the attacker only counts as fund loss when someone else measurably lost it
+    # (minting tokens to yourself raises attacker_gain but harms nobody)
+    loss = bool(victim_loss or protocol_loss)
     if loss:
         kind = "fund_loss"
     elif amounts.get("locked_amount"):
         kind = "fund_lock"
     elif dos:
         kind = "dos"
-    elif inv:
-        kind = "invariant"
+    elif access:
+        kind = "access_control"
     else:
         kind = "none"
-    return MeasuredImpact(amounts, decimals, conds, dos, inv, kind)
+    return MeasuredImpact(amounts, decimals, conds, dos, access, inv, kind, unsupported, probes)
 
 
 # ------------------------------------------------------------------------------------------
@@ -86,19 +113,23 @@ def measure(res: runner.ExecResult) -> MeasuredImpact:
 #
 # Sherlock: High = direct loss of funds without (extensive) limitations of external conditions.
 #           Medium = loss of funds that requires certain external conditions or specific states,
-#                    or a break of core contract functionality.
-#           Otherwise Low/Info. Admin/owner is trusted in this contest, so anything that needs a
-#           trusted admin to misbehave is Low/Info.
+#                    or a break of core contract functionality / of an access restriction.
+#           Otherwise Low/Info. The owner/admin is trusted in this contest, so anything that
+#           needs a trusted admin to act is Low/Info.
+#
+# "Limiting conditions" are things outside the attacker's control that go beyond ordinary,
+# documented use of the protocol. Approving the payment token so the protocol can charge its
+# fee, or holding an NFT/whitelist slot, is ordinary use, not a condition.
 
 SEVERITY_RULES: list[tuple[str, str, str]] = [
     # (rule id, condition in words, severity)  -- evaluated top to bottom, first match wins
     ("R1", "needs a trusted admin action", "Low/Info"),
     ("R2", "direct fund loss, no limiting conditions", "High"),
-    ("R3", "fund loss that needs external conditions (victim signature/approval/front-run/timing)", "Medium"),
+    ("R3", "fund loss that needs a limiting external condition (victim signature, unusual approval, front-run, timing, victim mistake)", "Medium"),
     ("R4", "funds locked", "Medium"),
     ("R5", "core functionality blocked (DoS of legitimate users)", "Medium"),
-    ("R6", "broken invariant without fund impact", "Low/Info"),
-    ("R7", "nothing measured", "Low/Info"),
+    ("R5b", "an access restriction is bypassed (forbidden action succeeds)", "Medium"),
+    ("R6", "no harness-measured impact (an invariant string alone proves nothing)", "Low/Info"),
 ]
 
 
@@ -113,9 +144,9 @@ def severity_of(m: MeasuredImpact) -> tuple[str, str]:
         return "Medium", "R4"
     if m.kind == "dos":
         return "Medium", "R5"
-    if m.kind == "invariant":
-        return "Low/Info", "R6"
-    return "Low/Info", "R7"
+    if m.kind == "access_control":
+        return "Medium", "R5b"
+    return "Low/Info", "R6"
 
 
 def normalize_severity(s: str) -> str:

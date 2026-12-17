@@ -319,13 +319,14 @@ async function prepareSpeed(rid) {
 $("#replayBtn").onclick = () => {
   if (!speedCall) return;
   cancelAnimationFrame(raf);
+  // marks: [seconds since start, total streamed chars (reasoning + content), content chars]
   const marks = speedCall.stream_marks || [];
-  const total = marks.length ? marks[marks.length - 1][1] : speedPoc.length;
-  const scale = speedPoc.length / Math.max(1, total);
+  const contentEnd = marks.length ? marks[marks.length - 1][2] : speedPoc.length;
+  const scale = speedPoc.length / Math.max(1, contentEnd);
   const realEnd = marks.length ? marks[marks.length - 1][0] : speedCall.wall_s;
   const simTtft = speedCall.ttft_s || 0, simDur = speedCall.completion_tokens / 100;
   const t0 = performance.now();
-  const realChars = (t) => { if (!marks.length) return speedPoc.length * Math.min(1, t / realEnd); let c = 0; for (const [mt, mc] of marks) { if (mt <= t) c = mc; else break; } return c * scale; };
+  const realChars = (t) => { if (!marks.length) return speedPoc.length * Math.min(1, t / realEnd); let c = 0; for (const [mt, , cc] of marks) { if (mt <= t) c = cc; else break; } return c * scale; };
   const step = () => {
     const t = (performance.now() - t0) / 1000;
     $("#realCode").textContent = speedPoc.slice(0, Math.floor(realChars(t))); $("#realCode").scrollTop = 1e9;

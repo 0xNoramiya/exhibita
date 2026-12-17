@@ -1,46 +1,80 @@
 {
  "report_id": "185",
- "verdict": "UNCONFIRMED",
+ "verdict": "CONFIRMED",
  "title": "`block.timestamp` is flawed as salt and will lead to request overwrite",
  "claimed_severity": "Medium",
- "measured_severity": null,
- "severity_rule": null,
- "measured_impact": null,
- "impacts": {},
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) blocked",
+ "impacts": {
+  "dos_blocked": 1
+ },
  "conditions": [],
  "duplicate_of": null,
  "duplicate_similarity": null,
  "nearest": null,
- "fix_locations": [],
- "fix_root_cause": null,
- "vuln_pass": null,
- "fix_fail": null,
- "base_tests": null,
- "winning_lane": null,
- "winning_round": null,
- "rounds_run": 0,
- "attempts": 0,
- "lanes": 0,
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createProjectID",
+  "BlueprintCore:deploymentRequest",
+  "BlueprintCore:proposalRequest"
+ ],
+ "fix_root_cause": "Request and project IDs are derived using block.timestamp as the only per-call salt, so multiple calls in the same block can produce identical IDs and overwrite each other's state.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 108039,
+  "impacts": {
+   "dos_blocked": 1
+  },
+  "calls": [
+   "blueprint.createProjectID",
+   "blueprint.createProjectID"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "expected colliding projectId: 0x10324a72b78c14de8aea0b88dbf46f981afea6948de219376f3a81302e08cf99 != 0x8ac439a3b056ce4be81ff3d37815e3f9d6e4100790865606766cc9476e57c4f8",
+  "impacts": {}
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 8,
+ "lanes": 8,
  "closest": null,
  "rejected_candidates": [],
- "stop_reason": "error: ' '",
- "wall_s": 2.22,
- "tokens": 0,
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 90.28,
+ "tokens": 287724,
  "llm": {
-  "calls": 1,
+  "calls": 12,
   "by_role": {
-   "extract": 1
+   "extract": 1,
+   "plan": 1,
+   "lane": 8,
+   "fix": 2
   },
-  "prompt_tokens": 970,
-  "completion_tokens": 303,
-  "median_tokens_per_s": 770.8978578660158,
-  "p90_tokens_per_s": 770.8978578660158,
-  "median_ttft_s": 1.8229887950001284,
+  "prompt_tokens": 119096,
+  "completion_tokens": 32506,
+  "median_tokens_per_s": 3455.7834828599784,
+  "p90_tokens_per_s": 6000000.0,
+  "median_ttft_s": 6.97631275599997,
   "models_served": [
-   "deepseek-v4p1-flash-1214-ultrafast"
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
   ],
-  "llm_wall_s_sum": 2.22
+  "llm_wall_s_sum": 106.25
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797513885.4248533
+ "finished_at": 1797513992.9223778
 }

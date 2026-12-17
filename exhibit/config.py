@@ -33,7 +33,8 @@ class LLMConfig:
     max_concurrency: int = field(default_factory=lambda: _env("EXHIBIT_LLM_CONCURRENCY", 32))
     timeout_s: float = field(default_factory=lambda: _env("EXHIBIT_LLM_TIMEOUT", 180.0))
     temperature: float = field(default_factory=lambda: _env("EXHIBIT_LLM_TEMPERATURE", 0.4))
-    max_tokens: int = field(default_factory=lambda: _env("EXHIBIT_LLM_MAX_TOKENS", 6000))
+    # reasoning models stream their thinking inside the same completion budget
+    max_tokens: int = field(default_factory=lambda: _env("EXHIBIT_LLM_MAX_TOKENS", 12000))
 
     def api_key(self) -> str | None:
         return os.environ.get("EXHIBIT_LLM_API_KEY") or os.environ.get(self.api_key_env)

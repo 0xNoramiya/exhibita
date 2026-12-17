@@ -1,1 +1,261 @@
-[]
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct drain via payWithERC20 with victim as fromAddress",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker EOA",
+   "plan": "Admin enables USDC via addPaymentAddress; victim approves BlueprintV5 proxy for a large USDC allowance. Attacker calls payWithERC20(usdc, victimAllowance, victim, attacker) directly. Verify tokens transfer from victim to attacker with no access control or caller/fromAddress binding check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11919,
+  "llm_s": 4.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "cond_victim_extra_approval": 1,
+     "token_decimals": 18,
+     "victim_loss": 1000000000000000000000,
+     "attacker_gain": 1000000000000000000000
+    },
+    "stalled_at": null,
+    "wall_s": 2.583419853999658
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-amount drain repeated to stay under radar",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls payWithERC20 repeatedly with small dust amounts, each time passing the victim's address as fromAddress and their own as toAddress. Confirms the primitive works for any amount and can be looped to exhaust the full allowance incrementally."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16169,
+  "llm_s": 7.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "cond_victim_extra_approval": 1,
+     "victim_loss": 100000000000000000000,
+     "attacker_gain": 100000000000000000000,
+     "funds_at_risk": 100000000000000000000,
+     "token_decimals": 18
+    },
+    "stalled_at": null,
+    "wall_s": 3.674495155999921
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Drain using a malicious token with transfer hooks (reentrancy angle)",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker (token deployer)",
+   "plan": "Attacker deploys an ERC20 with a callback in transferFrom and gets it added as a payment token (or uses a fee-on-transfer token). During payWithERC20's safeTransferFrom, the callback re-enters payWithERC20 to drain other victims, testing whether any state or reentrancy guard exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18502,
+  "llm_s": 8.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim's own agent-creation call followed by attacker drain of residual allowance",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "victim then attacker",
+   "plan": "Victim calls createAgentWithToken which consumes part of their allowance via payWithERC20. Attacker then calls payWithERC20 to pull the remaining allowance to themselves. Tests the claim's assumption that leftover allowance after legitimate use is the exposed surface."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16698,
+  "llm_s": 7.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "victim_loss": 900000000000000000000,
+     "attacker_gain": 900000000000000000000,
+     "funds_at_risk": 900000000000000000000,
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.5263326720000805
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path: attacker crafts drain around a signed agent-creation request",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker using victim's signature",
+   "plan": "Attacker front-runs or replays a victim's signed createAgentWithTokenWithSig request to consume allowance, then calls payWithERC20 to move the rest to attacker. Checks whether the WithSig path's payWithERC20 call also uses signer-derived fromAddress and whether signature reuse leaves allowance exposed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12382,
+  "llm_s": 7.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
+     "attacker_balance": 990000000000000000000,
+     "victim_balance": 0,
+     "victim_loss": 1000000000000000000000,
+     "attacker_gain": 990000000000000000000
+    },
+    "stalled_at": null,
+    "wall_s": 2.65032642999995
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-victim sweep across all enabled payment tokens",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker EOA",
+   "plan": "Attacker enumerates getPaymentAddresses() and for each enabled token scans approvals (via Permit2-style allowance or on-chain events), calling payWithERC20(token, amount, victim, attacker) per victim/token. Tests breadth of the primitive across all tokens added by addPaymentAddress/setCreateAgentTokenCost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12287,
+  "llm_s": 6.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "cond_victim_extra_approval": 1,
+     "token_decimals": 18,
+     "attacker_gain": 200000000000000000000,
+     "victim_loss": 200000000000000000000
+    },
+    "stalled_at": null,
+    "wall_s": 2.7588275500002055
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Test weakest assumption: is payWithERC20 actually permissionless and unbound from caller?",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls payWithERC20 with fromAddress = victim but toAddress = victim (harmless probe) and fromAddress = attacker (self), observing revert behavior and events. If any modifier, caller==fromAddress check, or only-whitelisted-caller restriction exists, the claim's core assumption fails; verify against actual implementation/proxy delegatecall target."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18510,
+  "llm_s": 8.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker as toAddress vs fee wallet: redirecting legitimate payment flows",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls createAgentWithToken with victim-irrelevant params but relies on any internal path where toAddress is caller-influenced, or directly calls payWithERC20 with toAddress = attacker while amount equals setCreateAgentTokenCost. Tests whether legitimate-looking amounts can be laundered through the same primitive and whether cost accounting (userTopUp balance) is bypassed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13822,
+  "llm_s": 3.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "victim_loss": 100000000000000000000,
+     "attacker_gain": 100000000000000000000,
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.7058493629997429
+   }
+  ]
+ }
+]
