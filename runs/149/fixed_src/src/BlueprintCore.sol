@@ -605,14 +605,12 @@ contract BlueprintCore is EIP712, Payment {
         returns (bool isAccepted)
     {
         require(requestID.length > 0, "requestID is empty");
+        require(workersPublicKey[msg.sender].length > 0, "Worker address is not registered");
         require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
         require(
             requestDeploymentStatus[requestID].status != Status.Pickup,
             "requestID already picked by another worker, try a different requestID"
         );
-
-        // only registered workers (those who set a public key) can pick up deployment requests
-        require(workersPublicKey[msg.sender].length > 0, "Caller is not a registered worker");
 
         require(
             requestDeploymentStatus[requestID].status != Status.GeneratedProof, "requestID has already submitted proof"

@@ -8,7 +8,6 @@
  "measured_impact": "1 forbidden operation(s) succeeded",
  "impacts": {
   "token_decimals": 18,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -22,13 +21,12 @@
  "fix_locations": [
   "BlueprintCore:createAgent"
  ],
- "fix_root_cause": "createAgent does not enforce or update the whitelist status for whitelisted users, so they can bypass the one-agent-per-whitelist-user restriction through non-whitelist entry points such as createAgentWithNFT.",
+ "fix_root_cause": "Whitelisted users can bypass the one-agent-per-user restriction because createAgent does not consume or check whitelist status when invoked through non-whitelist entry points such as createAgentWithNFT.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1339747,
+  "gas": 1510023,
   "impacts": {
    "token_decimals": 18,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -41,17 +39,19 @@
    "blueprint.addWhitelistAddress",
    "MockERC20.mint",
    "MockERC20.mint",
-   "mockToken.balanceOf",
+   "MockERC20.mint",
+   "blueprint.totalDeploymentRequest",
    "blueprint.createAgentWithNFT",
    "blueprint.createAgentWithNFT",
-   "blueprint.getLatestDeploymentRequestID",
+   "blueprint.createAgentWithNFT",
+   "blueprint.totalDeploymentRequest",
    "blueprint.whitelistUsers",
-   "mockToken.balanceOf"
+   "blueprint.getProjectInfo"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "bypass failed",
+  "reason": "User already created agent",
   "impacts": {
    "token_decimals": 18
   }
@@ -74,27 +74,27 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 287.89,
- "tokens": 1081745,
+ "wall_s": 99.75,
+ "tokens": 1253468,
  "llm": {
-  "calls": 21,
+  "calls": 19,
   "by_role": {
    "extract": 1,
-   "plan": 2,
+   "plan": 1,
    "lane": 16,
-   "fix": 2
+   "fix": 1
   },
-  "prompt_tokens": 229640,
-  "completion_tokens": 134947,
-  "median_tokens_per_s": 702.2510342000361,
-  "p90_tokens_per_s": 966.1268104502578,
-  "median_ttft_s": 11.187299040000653,
+  "prompt_tokens": 216193,
+  "completion_tokens": 111069,
+  "median_tokens_per_s": 708.9283874805792,
+  "p90_tokens_per_s": 781.7493518703153,
+  "median_ttft_s": 11.365677826000137,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 350.86
+  "llm_wall_s_sum": 258.69
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797518194.1351275
+ "finished_at": 1797518640.714575
 }

@@ -218,3 +218,21 @@ def test_claim_alignment():
 def verdict_alignment(*a):
     from exhibit.verdict import claim_alignment
     return claim_alignment(*a)
+
+
+def test_error_attribution_is_per_lane():
+    """An error pointing at a shared file (MockERC20.sol) plus a Note pointing at the lane file is
+    charged to that lane only; a bad pragma message naming the lane file too."""
+    from exhibit.runner import attribute_errors
+    out = '''Error: Compiler run failed:
+
+Error (4334): Trying to override non-virtual function.
+  --> test/MockERC20.sol:64:5:
+Note: Overriding function is here:
+  --> test/exhibit/X1_L00_r1.t.sol:12:5:
+Error: Encountered invalid solc version in test/exhibit/X1_L12_r2.t.sol: No solc version installed
+'''
+    files = ["test/exhibit/X1_L00_r1.t.sol", "test/exhibit/X1_L12_r2.t.sol", "test/exhibit/X1_L05_r2.t.sol"]
+    r = attribute_errors(out, files)
+    assert "test/exhibit/X1_L00_r1.t.sol" in r and "test/exhibit/X1_L12_r2.t.sol" in r
+    assert "test/exhibit/X1_L05_r2.t.sol" not in r

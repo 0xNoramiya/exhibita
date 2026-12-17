@@ -10,19 +10,17 @@
   "createAgentWithNFT"
  ],
  "preconditions": [
-  "A user has created an agent/deployment request (e.g. via createAgentWithNFT) with workerAddress set to dummyAddress and paid fees",
-  "No worker whitelisting exists in BlueprintCore around line 602"
+  "A user has created an agent/deployment request with workerAddress set to dummyAddress and paid fees"
  ],
  "attacker_capabilities": [
-  "any EOA / arbitrary attacker able to call submitDeploymentRequest"
+  "any EOA / arbitrary unwhitelisted address able to call submitDeploymentRequest"
  ],
  "attack_steps": [
-  "User calls createAgentWithNFT() or another agent-creating function, paying fees with workerAddress == dummyAddress",
-  "Attacker calls submitDeploymentRequest() and becomes the worker for the request id",
-  "Attacker performs no deployment and does nothing further",
-  "User's paid request is never fulfilled offchain"
+  "User calls createAgentWithNFT() or another agent-creation function, paying fees with workerAddress == dummyAddress, creating a deployment request id.",
+  "Attacker calls submitDeploymentRequest() for that request id and becomes the assigned worker.",
+  "Attacker performs no deployment, leaving the request unfulfilled offchain."
  ],
- "claimed_impact": "Users who paid fees for agent creation never get their deployment request fulfilled because an attacker can claim the worker role via submitDeploymentRequest() and then do nothing, resulting in a denial of service.",
+ "claimed_impact": "Users who paid fees for agent creation never have their deployment request fulfilled because an attacker can claim the worker role and do nothing.",
  "impact_type": "dos",
  "has_coded_poc": false,
  "coded_poc": null,

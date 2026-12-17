@@ -8,6 +8,7 @@
  "measured_impact": "1 forbidden operation(s) succeeded",
  "impacts": {
   "token_decimals": 18,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -19,18 +20,18 @@
  "duplicate_similarity": null,
  "nearest": [
   "96",
-  0.2051
+  0.2143
  ],
  "fix_locations": [
-  "BlueprintCore:createAgentWithNFT",
-  "BlueprintCore:createAgentWithSigWithNFT"
+  "BlueprintCore:createAgentWithNFT"
  ],
- "fix_root_cause": "createAgentWithNFT (and its signature variant) call createAgent directly without verifying the caller is a whitelisted user, allowing non-whitelisted users to create agents and bypass the whitelist restriction.",
+ "fix_root_cause": "createAgentWithNFT creates an agent based solely on NFT ownership without verifying that the caller is a whitelisted user, allowing non-whitelisted users to bypass the whitelist-only agent creation restriction.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 844499,
+  "gas": 908842,
   "impacts": {
    "token_decimals": 18,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -38,15 +39,16 @@
    "exhibit_measured:dos_blocked": 0
   },
   "calls": [
+   "mockToken.balanceOf",
    "CREATE",
    "MockERC20.mint",
    "blueprint.setNFTContractAddress",
    "blueprint.isWhitelistUser",
-   "blueprint.createAgentWithWhitelistUsers",
    "blueprint.createAgentWithNFT",
-   "blueprint.isWhitelistUser",
+   "blueprint.getLatestUserProjectID",
    "blueprint.getLatestDeploymentRequestID",
-   "blueprint.getProjectInfo"
+   "blueprint.getProjectInfo",
+   "mockToken.balanceOf"
   ]
  },
  "fix_fail": {
@@ -74,27 +76,27 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 106.13,
- "tokens": 1262041,
+ "wall_s": 271.46,
+ "tokens": 2464324,
  "llm": {
-  "calls": 20,
+  "calls": 19,
   "by_role": {
    "extract": 1,
-   "plan": 2,
+   "plan": 1,
    "lane": 16,
    "fix": 1
   },
-  "prompt_tokens": 219121,
-  "completion_tokens": 114473,
-  "median_tokens_per_s": 741.3456704070643,
-  "p90_tokens_per_s": 798.286600438008,
-  "median_ttft_s": 7.710754011000063,
+  "prompt_tokens": 215906,
+  "completion_tokens": 99525,
+  "median_tokens_per_s": 712.8975031172068,
+  "p90_tokens_per_s": 853.2842764986127,
+  "median_ttft_s": 9.37317143799919,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 211.76
+  "llm_wall_s_sum": 235.09
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797518485.7272651
+ "finished_at": 1797519078.1750972
 }

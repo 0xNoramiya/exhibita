@@ -78,10 +78,11 @@ class DuplicateIndex:
         return self.oc.add(fp)
 
 
-def make_fingerprint(rid: str, out: SwarmOutcome, in_scope_vars: set[str]) -> fpm.Fingerprint:
+def make_fingerprint(rid: str, out: SwarmOutcome, in_scope_vars: set[str], owner_only: set[str] | frozenset = frozenset()) -> fpm.Fingerprint:
     res = out.confirmed.result
     addrs = {a for n, a in res.addresses.items() if n in in_scope_vars}
-    calls = res.call_path(addrs)
+    # owner-only calls (setNFTContractAddress, addWhitelistAddress, ...) are setup, not attack path
+    calls = [c for c in res.call_path(addrs) if c.split(".")[-1] not in owner_only]
     storage = sorted({f"{c}.{v}" for c, v in res.sstores if c in in_scope_vars})
     return fpm.Fingerprint(rid, out.fix.fix_locations, calls, storage)
 
@@ -112,7 +113,7 @@ def llm_summary(calls: list[CallRecord]) -> dict:
 
 
 def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: set[str], calls: list[CallRecord],
-           contest_commit: str) -> tuple[Verdict, fpm.Fingerprint | None]:
+           contest_commit: str, owner_only: set[str] | frozenset = frozenset()) -> tuple[Verdict, fpm.Fingerprint | None]:
     v = Verdict(claim.report_id, "UNCONFIRMED", claim.title, oracles.normalize_severity(claim.claimed_severity),
                 rounds_run=out.rounds_run, attempts=out.attempts, lanes=len(out.lanes), stop_reason=out.stop_reason,
                 wall_s=round(out.wall_s, 2), tokens=out.tokens, llm=llm_summary(calls), rejected_candidates=out.rejected_candidates,
@@ -143,7 +144,7 @@ def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: 
         v.stop_reason = "exploit found but unrelated to the claim"
         # keep the measured facts on the card, but not as a confirmation of this report
         return v, None
-    fp = make_fingerprint(claim.report_id, out, in_scope_vars)
+    fp = make_fingerprint(claim.report_id, out, in_scope_vars, owner_only)
     a = dup.add(fp)
     v.nearest = a.runner_up if a.canonical == claim.report_id else (a.canonical, a.similarity)
     if a.canonical != claim.report_id:

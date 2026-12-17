@@ -11,20 +11,20 @@
   "setWorkerPublicKey"
  ],
  "preconditions": [
-  "A user has created a valid deployment request via createProjectIDAndDeploymentRequest, leaving the request in Issued status with no assigned worker",
-  "The attacker has not completed worker registration (no public key set via setWorkerPublicKey)",
-  "A legitimate worker has registered their public key via setWorkerPublicKey"
+  "A legitimate worker has registered a public key via setWorkerPublicKey",
+  "The attacker has not completed worker registration",
+  "A user has created a valid deployment request via createProjectIDAndDeploymentRequest, leaving the request in Issued status with no assigned worker"
  ],
  "attacker_capabilities": [
-  "any EOA / unregistered address",
+  "any unregistered address / arbitrary EOA",
   "can call submitDeploymentRequest with a valid projectID and requestID"
  ],
  "attack_steps": [
-  "User calls createProjectIDAndDeploymentRequest to create a deployment request",
+  "User calls createProjectIDAndDeploymentRequest to create a deployment request (status Issued, worker address zero)",
   "Attacker calls submitDeploymentRequest with the valid projectID and requestID",
   "Contract accepts the submission without verifying the caller is a registered worker",
-  "Attacker becomes the assigned worker and request status moves to Pickup",
-  "Legitimate worker's later submitDeploymentRequest for the same request reverts because it was already picked"
+  "Attacker becomes the assigned worker and request status becomes Pickup",
+  "Legitimate worker's later submitDeploymentRequest for the same request reverts with 'requestID already picked by another worker, try a different requestID'"
  ],
  "claimed_impact": "Legitimate workers are denied service because they cannot claim deployment requests already picked up by an unregistered attacker, and users may have their deployments processed by unwanted workers, risking service quality or security issues.",
  "impact_type": "dos",

@@ -379,6 +379,15 @@ def signatures(project: Path, files: list[str]) -> list[str]:
     return out
 
 
+def all_function_names(project: Path, files: list[str]) -> list[str]:
+    """Every function declared in the in-scope sources, internal ones included: reports name
+    internal helpers (e.g. createCommonProjectIDAndDeploymentRequest) as often as public entry points."""
+    names: set[str] = set()
+    for rel in files:
+        names.update(re.findall(r"\bfunction\s+(\w+)\s*\(", (project / rel).read_text()))
+    return sorted(names)
+
+
 @dataclass
 class ContextPack:
     contest: str

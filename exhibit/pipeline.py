@@ -49,9 +49,9 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
     base = await env.prepare_base(c)
     lib = env.lib_dir(c)
     pack = env.context_pack(c, base)
-    abi = runner.AbiIndex.build(base / "out", [Path(p).stem for p in c.in_scope])
+    abi = runner.AbiIndex.build(base / "out", [Path(p).stem for p in c.in_scope], {p: (base / p).read_text() for p in c.in_scope})
     gt = groundtruth.load(c.name)["reports"]
-    known_fns = {s.split(".")[1].split("(")[0] for s in pack.signatures}
+    known_fns = {s.split(".")[1].split("(")[0] for s in pack.signatures} | set(env.all_function_names(base, list(c.in_scope)))
     in_scope_types = {Path(p).stem for p in c.in_scope}
     in_scope_vars = {n for t, n in env.contract_vars(pack.base_test) if t in in_scope_types}
 
@@ -111,7 +111,7 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
             earlier = [decided[x] for x in order[: order.index(rid)]]
             await asyncio.gather(*(e.wait() for e in earlier))
             calls = [cr for cr in llm.calls if cr.report == rid]
-            v, fp = decide(claim, outcome, dup, in_scope_vars, calls, c.code_commit)
+            v, fp = decide(claim, outcome, dup, in_scope_vars, calls, c.code_commit, abi.owner_only)
             v.wall_s = round(t_done - t0, 2)
             write_bundle(out_dir, claim, report_path(c, rid), v, outcome, fp, calls)
             decided[rid].set()

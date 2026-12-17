@@ -1,14 +1,14 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -434,4 +434,6 @@\n         address tokenAddress\n     ) internal returns (bytes32 requestID) {\n+        require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n@@ -475,4 +477,8 @@\n             emit CreateAgent(projectId, requestID, userAddress, tokenId, cost);\n         }\n+\n+        if (whitelistUsers[userAddress] != Status.Init) {\n+            whitelistUsers[userAddress] = Status.Pickup;\n+        }\n     }\n \n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -434,4 +434,9 @@\n         address tokenAddress\n     ) internal returns (bytes32 requestID) {\n+        if (whitelistUsers[userAddress] != Status.Init) {\n+            require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+            whitelistUsers[userAddress] = Status.Pickup;\n+        }\n+\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n",
  "fix_locations": [
   "BlueprintCore:createAgent"
  ],
- "root_cause": "createAgent does not enforce or update the whitelist status for whitelisted users, so they can bypass the one-agent-per-whitelist-user restriction through non-whitelist entry points such as createAgentWithNFT.",
+ "root_cause": "Whitelisted users can bypass the one-agent-per-user restriction because createAgent does not consume or check whitelist status when invoked through non-whitelist entry points such as createAgentWithNFT.",
  "poc_on_fix": {
   "status": "fail",
-  "reason": "bypass failed",
+  "reason": "User already created agent",
   "impacts": {
    "token_decimals": 18
   }
@@ -21,5 +21,5 @@
   10,
   10
  ],
- "detail": "PoC fails on fixed code: bypass failed"
+ "detail": "PoC fails on fixed code: User already created agent"
 }

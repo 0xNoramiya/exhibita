@@ -12,12 +12,82 @@
   "adapt_poc": true,
   "alive": true,
   "best": 95.0,
-  "tokens": 17127,
-  "llm_s": 7.04,
+  "tokens": 16864,
+  "llm_s": 6.91,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X149_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.66556835099982
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unregistered attacker contract claims request",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker contract",
+   "plan": "Deploy a contract that never calls setWorkerPublicKey. After a user creates a deployment request, have the contract call submitDeploymentRequest with the valid projectID and requestID. Check whether the contract address is accepted as worker despite having no registered public key, thereby blocking the legitimate worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16092,
+  "llm_s": 7.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.5441132899995864
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker registers arbitrary public key before claiming",
+   "entry": "setWorkerPublicKey",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls setWorkerPublicKey with an arbitrary key, then calls submitDeploymentRequest on a user-created request before the legitimate worker. This tests the claim's weakest assumption that the attacker is unregistered. If accepted, the DoS depends on open claim ordering rather than on missing registration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14489,
+  "llm_s": 4.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L02_r1.t.sol",
     "status": "pass",
     "score": 95.0,
     "reason": null,
@@ -31,64 +101,123 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.4276361370002633
+    "wall_s": 2.7174137629999677
    }
   ]
  },
  {
-  "id": "L01",
+  "id": "L03",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Self-dealing two-account grief: attacker creates request then claims it with a second unregistered account",
-   "entry": "createProjectIDAndDeploymentRequest",
-   "actor": "attacker controlling two EOAs (creator + claimer)",
-   "plan": "Account A calls createProjectIDAndDeploymentRequest to mint a fresh projectID/requestID. Account B, with no public key registered, calls submitDeploymentRequest in the same block or via a helper contract. This isolates whether the missing check is purely on the claimer, independent of who created the request."
+   "title": "Steal private deployment request intended for legitimate worker",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "User creates a private deployment request with privateWorkerAddress set to the legitimate worker. Attacker calls submitDeploymentRequest with that requestID before the worker. If privateWorkerAddress is not enforced inside submitDeploymentRequest, attacker takes Pickup and blocks the intended worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 19316,
+  "llm_s": 11.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Claim request created through WithSig deployment path",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Victim signs and submits createProjectIDAndDeploymentRequestWithSig, producing an Issued request. Attacker front-runs the legitimate worker's submitDeploymentRequest for the returned requestID. Test whether the signature-based creation path still leaves worker zero and claimable by any caller."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 17544,
-  "llm_s": 8.3,
+  "tokens": 18075,
+  "llm_s": 9.94,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X149_L01_r1.t.sol",
+    "file": "test/exhibit/X149_L04_r1.t.sol",
     "status": "pass",
     "score": 95.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
+     "cond_front_run": 1,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:access_violations": 0,
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.1121395370000755
+    "wall_s": 2.6766515580002306
    }
   ]
  },
  {
-  "id": "L02",
+  "id": "L05",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Zero-value submission probe: confirm no implicit stake or payment gate",
+   "title": "Attacker attempts overwrite after legitimate worker claim",
    "entry": "submitDeploymentRequest",
-   "actor": "attacker EOA with zero balance",
-   "plan": "Attacker submits with no value and no token approval to verify that no staking, deposit, or payment precondition exists on the claim path. If the call succeeds, the DoS is reachable by any dust-free address, strengthening severity. Compare against a normal-value call to rule out value-gated behavior."
+   "actor": "legitimate worker then attacker",
+   "plan": "Legitimate worker calls submitDeploymentRequest first on a valid Issued request. Attacker then calls the same function with the same projectID and requestID. If assignment is sticky, attacker reverts and the claim's ordering assumption holds; if attacker can overwrite, the DoS is worse than claimed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 18342,
+  "llm_s": 10.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker overwrite after legitimate claim failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.6150070730000152
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value claim on unpaid deployment request",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Create a deployment request through a zero-value path and have attacker call submitDeploymentRequest with no value. Test whether any payment, staking, or fee check gates worker assignment. If accepted, attacker blocks the legitimate worker at zero cost."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 15873,
-  "llm_s": 7.43,
+  "tokens": 16473,
+  "llm_s": 7.67,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X149_L02_r1.t.sol",
+    "file": "test/exhibit/X149_L06_r1.t.sol",
     "status": "pass",
     "score": 95.0,
     "reason": null,
@@ -101,87 +230,65 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.1734446350001235
+    "wall_s": 2.666135855999528
    }
   ]
  },
  {
-  "id": "L03",
+  "id": "L07",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Private deployment request hijack (tests claim's weakest assumption about privateWorkerAddress)",
-   "entry": "createProjectIDAndPrivateDeploymentRequest",
-   "actor": "attacker EOA (not the privateWorkerAddress)",
-   "plan": "User creates a request with an explicit privateWorkerAddress via createProjectIDAndPrivateDeploymentRequest. Attacker calls submitDeploymentRequest on that requestID. This directly tests whether the private-worker binding is enforced at claim time or only recorded as metadata, which would break the claim's assumption that private requests are protected."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 45.0,
-  "tokens": 17062,
-  "llm_s": 8.64,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X149_L03_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "private request hijack failed",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
-    "wall_s": 2.1936800149997
-   }
-  ]
- },
- {
-  "id": "L04",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig creation path then direct claim by attacker",
-   "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "relayer submits signature; attacker claims",
-   "plan": "User signs an EIP-712 deployment request; a relayer submits createProjectIDAndDeploymentRequestWithSig. Attacker then calls submitDeploymentRequest directly on the resulting requestID. Tests whether the signature path changes the claim-side access control compared to the plain creation path."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 7.0,
-  "tokens": 13642,
-  "llm_s": 14.42,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X149_L04_r1.t.sol",
-    "status": "compile_error",
-    "score": 7.0,
-    "reason": null,
-    "impacts": {},
-    "stalled_at": null,
-    "wall_s": 0.0
-   }
-  ]
- },
- {
-  "id": "L05",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Relayer-role abuse: relayer claims the request it just relayed",
-   "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "malicious relayer EOA",
-   "plan": "A relayer receives the user's signed payload, submits it, and in the same transaction or next call invokes submitDeploymentRequest for the produced requestID. This tests the relayer role as an attack surface and whether signature-based creation implies any worker binding."
+   "title": "Multi-account watcher claims all new requests",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker-controlled EOA swarm",
+   "plan": "Attacker controls several unregistered EOAs watching createProjectIDAndDeploymentRequest events. Each EOA races to call submitDeploymentRequest for newly issued requestIDs before legitimate workers. This tests whether the DoS scales across many requests without any worker registration."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 17105,
-  "llm_s": 8.97,
+  "tokens": 16805,
+  "llm_s": 8.14,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X149_L05_r1.t.sol",
+    "file": "test/exhibit/X149_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.586830550999366
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer claims after relaying victim-signed creation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer/attacker",
+   "plan": "Attacker relays a victim-signed createProjectIDAndDeploymentRequestWithSig transaction, then immediately calls submitDeploymentRequest for the returned requestID. Test whether relaying the signed creation leaves the request open for the relayer to claim before the legitimate worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18264,
+  "llm_s": 10.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L08_r1.t.sol",
     "status": "pass",
     "score": 95.0,
     "reason": null,
@@ -195,29 +302,29 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.116063874000247
+    "wall_s": 2.6037447300004715
    }
   ]
  },
  {
-  "id": "L06",
+  "id": "L09",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Race between setWorkerPublicKey and submitDeploymentRequest ordering",
-   "entry": "setWorkerPublicKey",
-   "actor": "legitimate worker vs attacker EOA",
-   "plan": "Legitimate worker calls setWorkerPublicKey then intends to call submitDeploymentRequest. Attacker front-runs the submit call (or the registration call) to claim the request first. This tests whether registration timing matters at all and whether the claim check reads worker state before or after registration."
+   "title": "Dust-payment token agent request claimed by attacker",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "User creates an agent request via createAgentWithToken with a dust token payment and privateWorkerAddress set to the legitimate worker. Attacker calls submitDeploymentRequest before the worker. If accepted, dust-level payment does not protect assignment and the legitimate worker is denied."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 7.0,
-  "tokens": 14088,
-  "llm_s": 3.55,
+  "tokens": 24919,
+  "llm_s": 18.18,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X149_L06_r1.t.sol",
+    "file": "",
     "status": "compile_error",
     "score": 7.0,
     "reason": null,
@@ -228,26 +335,26 @@
   ]
  },
  {
-  "id": "L07",
+  "id": "L10",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Claim-then-register: attacker submits unregistered, then sets a public key",
-   "entry": "setWorkerPublicKey",
-   "actor": "attacker EOA",
-   "plan": "Attacker calls submitDeploymentRequest with no public key, then calls setWorkerPublicKey afterward. If the contract allows this, the attacker appears as a registered worker while holding the assignment, and the legitimate worker remains locked out. Tests state consistency between claim and registration."
+   "title": "Max-cost signed token agent request claimed by relayer",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer/signer attacker",
+   "plan": "Victim signs createAgentWithTokenWithSig with a max configured token cost and privateWorkerAddress set to the legitimate worker. Attacker relays the signed creation and immediately calls submitDeploymentRequest before the worker. Test whether max-cost token payment and the signature path still leave the request claimable by an unregistered relayer."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 17706,
-  "llm_s": 9.16,
+  "best": 7.0,
+  "tokens": 24936,
+  "llm_s": 17.41,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X149_L07_r1.t.sol",
+    "file": "",
     "status": "compile_error",
-    "score": 6.0,
+    "score": 7.0,
     "reason": null,
     "impacts": {},
     "stalled_at": null,
@@ -256,145 +363,30 @@
   ]
  },
  {
-  "id": "L08",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Claim-and-abandon: attacker holds Pickup status and never submits proof",
-   "entry": "submitProofOfDeployment",
-   "actor": "attacker EOA",
-   "plan": "Attacker claims the request via submitDeploymentRequest, moving it to Pickup, then never calls submitProofOfDeployment. The legitimate worker cannot claim and the user's deployment stalls indefinitely. This probes whether any timeout, reassignment, or admin escape exists to recover a hijacked request."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 15735,
-  "llm_s": 7.71,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X149_L08_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.0081346810002287
-   }
-  ]
- },
- {
-  "id": "L09",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Mass griefing loop over many requestIDs in one transaction",
-   "entry": "submitDeploymentRequest",
-   "actor": "attacker contract",
-   "plan": "Attacker enumerates requestIDs via getLatestDeploymentRequestID / getLatestUserProjectID for known users and calls submitDeploymentRequest in a loop within one transaction. This tests scalability of the DoS and whether per-call gas or status checks limit batch griefing. If it succeeds, many users' requests are simultaneously hijacked."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 17985,
-  "llm_s": 8.51,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X149_L09_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.0521908950004217
-   }
-  ]
- },
- {
-  "id": "L10",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Registered-but-wrong worker claims a request intended for another worker",
-   "entry": "submitDeploymentRequest",
-   "actor": "registered worker EOA (not the intended one)",
-   "plan": "A worker with a valid public key set calls submitDeploymentRequest on a request intended for a different worker. This tests the weaker assumption that the only problem is 'unregistered' callers, and whether any worker-identity binding exists beyond registration status."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 18582,
-  "llm_s": 10.23,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X149_L10_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 1.9816372280001815
-   }
-  ]
- },
- {
   "id": "L11",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Token-paid agent creation path hijack",
-   "entry": "createAgentWithToken",
+   "title": "Claim whitelist-user agent request",
+   "entry": "createAgentWithWhitelistUsers",
    "actor": "attacker EOA",
-   "plan": "User calls createAgentWithToken with a privateWorkerAddress and pays the token cost. Attacker calls submitDeploymentRequest on the resulting requestID. Tests whether the paid creation path enforces worker authorization at claim time or inherits the same missing check."
+   "plan": "Create a whitelist-user agent request with privateWorkerAddress set to the legitimate worker and a valid tokenId. Attacker submits the requestID before the worker. Test whether whitelist and NFT checks are only enforced at creation and not at submitDeploymentRequest."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 95.0,
-  "tokens": 19500,
-  "llm_s": 11.65,
+  "best": 7.0,
+  "tokens": 24921,
+  "llm_s": 18.12,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X149_L11_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
     "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 1,
-     "exhibit_measured:dos_blocked": 1
-    },
+    "impacts": {},
     "stalled_at": null,
-    "wall_s": 2.093570706000719
+    "wall_s": 0.0
    }
   ]
  },
@@ -403,16 +395,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "NFT-gated agent creation path hijack",
+   "title": "Claim NFT-gated agent request",
    "entry": "createAgentWithNFT",
-   "actor": "attacker EOA holding no NFT",
-   "plan": "User creates an agent via createAgentWithNFT with a privateWorkerAddress. Attacker, with no NFT and no public key, calls submitDeploymentRequest on the produced requestID. Tests whether NFT ownership checks apply to the claimer or only to the creator."
+   "actor": "attacker EOA",
+   "plan": "Create an NFT-gated agent request with tokenId and privateWorkerAddress set to the legitimate worker. Attacker calls submitDeploymentRequest before the worker. If NFT ownership is not rechecked during submission, attacker steals Pickup and blocks the intended worker."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 20860,
-  "llm_s": 12.92,
+  "tokens": 18849,
+  "llm_s": 10.68,
   "attempts": [
    {
     "round": 1,
@@ -430,7 +422,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.110710678999567
+    "wall_s": 2.6071336719996907
    }
   ]
  },
@@ -439,33 +431,29 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Whitelist-user creation path hijack by non-whitelisted attacker",
-   "entry": "createAgentWithWhitelistUsers",
-   "actor": "non-whitelisted attacker EOA",
-   "plan": "A whitelisted user creates a request via createAgentWithWhitelistUsers with a privateWorkerAddress. Attacker, not on the whitelist and unregistered, calls submitDeploymentRequest. Tests whether whitelist status gates claiming or only creation, and whether the private worker is protected."
+   "title": "Assigned attacker corrupts deployment config after claim",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Attacker first claims a user request via submitDeploymentRequest without worker registration. Then attacker calls updateWorkerDeploymentConfig for the claimed request. Test whether the unregistered attacker can alter the deployment configuration, compounding the DoS with corrupted worker state."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 95.0,
-  "tokens": 22937,
-  "llm_s": 15.25,
+  "best": 45.0,
+  "tokens": 22416,
+  "llm_s": 15.21,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X149_L13_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
+    "status": "fail",
+    "score": 45.0,
+    "reason": "unregistered attacker could not update deployment config",
     "impacts": {
      "token_decimals": 18,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 1,
-     "exhibit_measured:dos_blocked": 1
+     "cond_admin_action": 1
     },
-    "stalled_at": null,
-    "wall_s": 2.127858425999875
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.567586479000056
    }
   ]
  },
@@ -474,16 +462,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "upgradeProject then submit ordering probe",
-   "entry": "upgradeProject",
+   "title": "Assigned attacker submits bogus proof after claim",
+   "entry": "submitProofOfDeployment",
    "actor": "attacker EOA",
-   "plan": "Attacker calls upgradeProject on a projectID with an open Issued request, then immediately calls submitDeploymentRequest. Tests whether project upgrade state transitions alter hasProject gating or assignment checks, and whether ordering of upgrade before claim enables or blocks the hijack."
+   "plan": "Attacker claims a request through submitDeploymentRequest and then calls submitProofOfDeployment with a bogus proofBase64. Test whether the unregistered assigned worker can advance or finalize the request, preventing the legitimate worker from ever processing it."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 19357,
-  "llm_s": 11.24,
+  "tokens": 17244,
+  "llm_s": 8.96,
   "attempts": [
    {
     "round": 1,
@@ -494,17 +482,14 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:access_violations": 0,
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.1182768079997913
+    "wall_s": 1.3808714839997265
    }
   ]
  },
@@ -513,26 +498,34 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Callback/reentrancy during claim via ERC777-style token hook",
-   "entry": "submitDeploymentRequest",
-   "actor": "attacker contract with ERC777/ERC1363 hook",
-   "plan": "Attacker uses a token with transfer callbacks in a createAgentWithToken flow, then reenters submitDeploymentRequest from the hook to claim the request mid-execution. Tests whether reentrancy during creation or claim lets the attacker capture assignment before the legitimate worker or before status is finalized. Also compare against the WithSig creation variant."
+   "title": "Worker registers key after request but attacker claims first",
+   "entry": "setWorkerPublicKey",
+   "actor": "legitimate worker then attacker",
+   "plan": "A legitimate worker has not yet called setWorkerPublicKey when a user creates a deployment request. Attacker calls submitDeploymentRequest first; the worker then registers a key and attempts to claim the same request. Test whether late worker registration protects the request or whether the attacker's earlier claim permanently blocks it."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 7.0,
-  "tokens": 24916,
-  "llm_s": 18.4,
+  "best": 95.0,
+  "tokens": 18205,
+  "llm_s": 10.63,
   "attempts": [
    {
     "round": 1,
-    "file": "",
-    "status": "compile_error",
-    "score": 7.0,
+    "file": "test/exhibit/X149_L15_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 1.4555073060000723
    }
   ]
  }

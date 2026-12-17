@@ -580,9 +580,6 @@ contract BlueprintCore is EIP712, Payment {
         // get signer address
         address signerAddr = getSignerAddress(digest, signature);
 
-        // check whitelist user
-        require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");
-
         requestID =
             createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId, address(0));
     }

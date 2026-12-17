@@ -10,20 +10,20 @@
   "createAgentWithWhitelistUsers"
  ],
  "preconditions": [
-  "Attacker address has been promoted by the owner to whitelist user (whitelistUsers[msg.sender] set to a non-Init status)",
-  "Attacker holds the required NFT/tokenId to satisfy createAgentWithNFT's requirements"
+  "Attacker address has been promoted by the owner to whitelist user (whitelistUsers[msg.sender] != Status.Init)",
+  "Whitelist user has not yet created an agent via createAgentWithWhitelistUsers (status not Pickup)"
  ],
  "attacker_capabilities": [
   "whitelisted user",
   "any whitelisted EOA able to call public functions"
  ],
  "attack_steps": [
-  "Owner whitelists the attacker via whitelistUsers",
+  "Owner promotes attacker to whitelist user",
   "Attacker calls createAgentWithNFT with projectId, base64Proposal, privateWorkerAddress, serverURL and tokenId instead of createAgentWithWhitelistUsers",
-  "createAgentWithNFT forwards to createAgent without checking or updating whitelistUsers status",
-  "Attacker repeats the call to create multiple agents, since whitelistUsers[msg.sender] is never set to Status.Pickup"
+  "createAgentWithNFT forwards to createAgent with no whitelist status check or one-agent-per-user restriction",
+  "whitelistUsers[msg.sender] is never set to Status.Pickup, so the attacker can repeat the call and create multiple agents"
  ],
- "claimed_impact": "A whitelisted user can bypass the one-agent-per-whitelist-user restriction by calling createAgentWithNFT instead of createAgentWithWhitelistUsers, making the whitelist design ineffective.",
+ "claimed_impact": "A whitelisted user can bypass the one-agent-per-whitelist-user restriction by calling createAgentWithNFT instead of createAgentWithWhitelistUsers, making the whitelist restriction and protocol design for whitelist users ineffective.",
  "impact_type": "access_control",
  "has_coded_poc": false,
  "coded_poc": null,

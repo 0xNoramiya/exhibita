@@ -10,15 +10,15 @@
   "submitDeploymentRequest"
  ],
  "preconditions": [
-  "User creates two agent requests with the same projectId and base64Proposal but different serverURLs, e.g. within the same block"
+  "User creates two agent requests with the same projectId and base64Proposal but different serverURLs, in the same block"
  ],
  "attacker_capabilities": [
-  "any user able to call createAgent and pay the required fees"
+  "any user/EOA able to call createAgent and pay fees"
  ],
  "attack_steps": [
-  "User calls createAgent for a given projectId, base64Proposal, and serverURL, paying fees.",
-  "User calls createAgent again (in the same block) with the same projectId and base64Proposal but a different serverURL.",
-  "Because the request id index is hardcoded to 0, the second call overwrites the first request's stored data.",
+  "User calls createAgent for a projectId, base64Proposal, and serverURL.",
+  "User calls createAgent again in the same block with the same projectId and base64Proposal but a different serverURL.",
+  "Because the request id index is hardcoded to 0, the second call overwrites the first request id entry.",
   "Only one of the two requests can be finalized via submitProofOfDeployment/submitDeploymentRequest, so the other is lost despite fees being paid."
  ],
  "claimed_impact": "The first deployment request is overwritten by a second request with the same projectId and proposal but a different serverURL, so only one request can be finalized and the user loses the fees paid for the other.",

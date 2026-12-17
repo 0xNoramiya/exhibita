@@ -1,0 +1,763 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct duplicate deployment request overwrites first requestID",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "user",
+   "plan": "User calls createProjectIDAndDeploymentRequest twice in the same block with the same projectId and base64Proposal but different serverURLs. The second call reuses the hardcoded request-id index 0 and overwrites the first request entry. User then calls submitProofOfDeployment for the first returned requestID and observes that the first deployment request can no longer be finalized."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 37496,
+  "llm_s": 18.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second deployment request reverted; overwrite impossible",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9579516499998135
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L00_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "\b\ufffdy\ufffd\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0018projectId already exists\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.6341297730004953
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig relayer submits two signed deployment requests that collide",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer",
+   "plan": "A signer produces two valid EIP-712 deployment signatures for the same projectId and base64Proposal but different serverURLs. The relayer submits both WithSig calls in the same block, causing the second to overwrite the first at hardcoded index 0. The relayer then tries submitProofOfDeployment for the first requestID and confirms the first signed request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 43014,
+  "llm_s": 23.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second signed request blocked; no collision",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.045623859999978
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-paid createAgent duplicate loses second fee",
+   "entry": "createAgentWithToken",
+   "actor": "user",
+   "plan": "User calls createAgentWithToken twice in one block with the same projectId and base64Proposal but different serverURLs, paying the configured ERC20 cost both times. The second call overwrites the first deployment request at index 0. Only one request can pass submitProofOfDeployment/submitDeploymentRequest, so the fee paid for the overwritten request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 36304,
+  "llm_s": 19.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L02_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second createAgentWithToken reverted: duplicate projectId blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 2.1660882009991838
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L02_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "second request was not lost",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.536717797000165
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed token-paid WithSig duplicate overwrites signed request",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer",
+   "plan": "User signs two createAgentWithTokenWithSig authorizations for the same projectId and base64Proposal but different serverURLs. Relayer submits both in the same block and pays/forwards the token fee for each. The hardcoded index 0 overwrite leaves only the second request finalizable, so the first signed fee-bearing request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 42751,
+  "llm_s": 120.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L03_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second signed fee-bearing request reverted/lost",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 2.197747115999846
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-gated duplicate deployment request overwrite",
+   "entry": "createAgentWithNFT",
+   "actor": "NFT holder",
+   "plan": "An NFT holder calls createAgentWithNFT twice in the same block using the same projectId and base64Proposal but different serverURLs and owned NFT tokenIds. Both calls create deployment requests, but the second overwrites the first at index 0. The holder can finalize only one request via submitProofOfDeployment, losing the other request and any associated entitlement."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 38537,
+  "llm_s": 20.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.0380526479993932
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L04_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second call should succeed for vulnerability",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: projectId already exists",
+    "wall_s": 2.579853594999804
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user duplicate overwrites first request",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted user",
+   "plan": "A whitelisted user submits two createAgentWithWhitelistUsers calls in one block with the same projectId and base64Proposal but different serverURLs. The second call overwrites the first request-id entry because index 0 is hardcoded. Calling submitDeploymentRequest for the first requestID fails or finalizes the wrong request, leaving the first whitelist request lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 44896,
+  "llm_s": 28.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second whitelist createAgent should succeed and overwrite first",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User already created agent",
+    "wall_s": 1.7901817249994565
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist WithSig relayer duplicate overwrites signed request",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer",
+   "plan": "A whitelisted signer signs two createAgentWithWhitelistUsersWithSig requests for the same projectId and base64Proposal but different serverURLs. The relayer submits both in the same block, and the second overwrites the first at index 0. The first signed whitelist request cannot be finalized through submitProofOfDeployment/submitDeploymentRequest."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24909,
+  "llm_s": 16.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT WithSig relayer duplicate overwrites signed NFT request",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "relayer",
+   "plan": "An NFT owner signs two createAgentWithSigWithNFT authorizations with the same projectId and base64Proposal but different serverURLs. The relayer submits both in one block, causing the hardcoded index 0 to overwrite the first request. The relayer then attempts submitDeploymentRequest for the first requestID and confirms only the second signed request remains finalizable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 49360,
+  "llm_s": 31.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9156472509994273
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request duplicate loses first private request",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "user",
+   "plan": "User calls createProjectIDAndPrivateDeploymentRequest twice in the same block with the same projectId and base64Proposal but different serverURLs/privateWorker settings. The second call overwrites the first request at index 0. The first private deployment request can no longer be finalized through submitProofOfDeployment, so the private-worker request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 46274,
+  "llm_s": 26.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "duplicate private deployment request reverted; no overwrite/loss",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9311936979993334
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker front-runs victim with same projectId and proposal",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker",
+   "plan": "Attacker observes a victim's pending deployment request for a public projectId and base64Proposal with serverURL A. Attacker submits the same projectId and base64Proposal with serverURL B earlier in the same block, causing the hardcoded index 0 to overwrite or collide with the victim's request entry. Victim's subsequent submitProofOfDeployment/submitDeploymentRequest for their returned requestID fails or finalizes the attacker's serverURL, losing the victim's fee."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 37268,
+  "llm_s": 19.11,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L09_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "victim request blocked by front-run",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 1.891043248000642
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L09_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.6461694460003855
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Different-block duplicate still overwrites first request",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "user",
+   "plan": "User creates a deployment request in block N and a second request in block N+1 with the same projectId and base64Proposal but a different serverURL. If the request-id index is hardcoded to 0, the overwrite does not require same-block execution. User then calls submitProofOfDeployment for the first requestID and confirms the first request is lost across blocks."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 38197,
+  "llm_s": 20.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L10_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9896584660000372
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L10_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5162491669998417
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Identical serverURL duplicate still pays twice for one finalizable request",
+   "entry": "createAgentWithToken",
+   "actor": "user",
+   "plan": "User calls createAgentWithToken twice in the same block with identical projectId, base64Proposal, and serverURL, paying the token fee twice. Even without a serverURL difference, the hardcoded index 0 leaves only one request entry finalizable. This tests whether the claimed loss depends on differing serverURLs or only on duplicate fee-bearing requests."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 44182,
+  "llm_s": 24.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L11_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9066199660001075
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust fee duplicate tests fund-loss severity assumption",
+   "entry": "createAgentWithToken",
+   "actor": "admin",
+   "plan": "Admin configures a payment token cost to zero or dust via the fee configuration path, then a user submits two createAgentWithToken calls with the same projectId and base64Proposal but different serverURLs in one block. The second call still overwrites the first request at index 0, but the monetary loss is zero or dust. This tests whether the claimed fund-loss impact holds under low-value regimes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 32811,
+  "llm_s": 13.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L12_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "duplicate request blocked; no overwrite or fee loss",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.995839672999864
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L12_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "duplicate request blocked; no overwrite or fee loss",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 1.4733508809995328
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-cost duplicate maximizes overwritten fee loss",
+   "entry": "createAgentWithToken",
+   "actor": "user",
+   "plan": "User submits two createAgentWithToken calls in the same block with the same projectId and base64Proposal but different serverURLs using a payment token configured at the maximum create-agent cost. Both fees are transferred, but the second request overwrites the first at index 0. Only one request can be finalized, so the full maximum fee for the overwritten request is lost."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 16228,
+  "llm_s": 6.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L13_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second duplicate request reverted; no overwrite/loss",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 1.7110825650006518
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC20 callback reenters during token payment",
+   "entry": "createAgentWithToken",
+   "actor": "attacker",
+   "plan": "Attacker uses a malicious ERC20 token whose transfer/transferFrom hook reenters createProjectIDAndDeploymentRequest or createAgentWithToken with the same projectId and base64Proposal but a different serverURL during payment. The nested call writes the hardcoded index 0 before or after the outer request write, overwriting one of the two request entries. Attacker then calls submitProofOfDeployment/submitDeploymentRequest and confirms one fee-bearing request is unfinalizable."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22972,
+  "llm_s": 16.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L14_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker finalization race on overwritten requestID",
+   "entry": "submitDeploymentRequest",
+   "actor": "worker",
+   "plan": "After two deployment requests with the same projectId and base64Proposal but different serverURLs are created, the hardcoded index 0 leaves only one request entry active. A worker calls submitDeploymentRequest for the first returned requestID and then for the second. The first call reverts or returns false while the second succeeds, demonstrating that the overwritten request cannot be finalized even by a worker."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 21848,
+  "llm_s": 11.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L15_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second request with same projectId should succeed to trigger overwrite",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 1.7172220600004948
+   }
+  ]
+ },
+ {
+  "id": "L13b1",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Direct duplicate deployment request overwrites first requestID",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "user",
+   "plan": "User calls createProjectIDAndDeploymentRequest twice in the same block with the same projectId and base64Proposal but different serverURLs. The second call reuses the hardcoded request-id index 0 and overwrites the first request entry. User then calls submitProofOfDeployment for the first returned requestID and observes that the first deployment request can no longer be finalized."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 25553,
+  "llm_s": 17.4,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L15b1",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "WithSig relayer submits two signed deployment requests that collide",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer",
+   "plan": "A signer produces two valid EIP-712 deployment signatures for the same projectId and base64Proposal but different serverURLs. The relayer submits both WithSig calls in the same block, causing the second to overwrite the first at hardcoded index 0. The relayer then tries submitProofOfDeployment for the first requestID and confirms the first signed request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 25507,
+  "llm_s": 15.88,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Token-paid createAgent duplicate loses second fee",
+   "entry": "createAgentWithToken",
+   "actor": "user",
+   "plan": "User calls createAgentWithToken twice in one block with the same projectId and base64Proposal but different serverURLs, paying the configured ERC20 cost both times. The second call overwrites the first deployment request at index 0. Only one request can pass submitProofOfDeployment/submitDeploymentRequest, so the fee paid for the overwritten request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 14850,
+  "llm_s": 4.01,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L06b1_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.6192656849998457
+   }
+  ]
+ },
+ {
+  "id": "L14b1",
+  "parent": "L03",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Relayed token-paid WithSig duplicate overwrites signed request",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer",
+   "plan": "User signs two createAgentWithTokenWithSig authorizations for the same projectId and base64Proposal but different serverURLs. Relayer submits both in the same block and pays/forwards the token fee for each. The hardcoded index 0 overwrite leaves only the second request finalizable, so the first signed fee-bearing request is lost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 14837,
+  "llm_s": 3.27,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X205_L14b1_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.5362085269998715
+   }
+  ]
+ }
+]

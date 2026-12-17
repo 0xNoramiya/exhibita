@@ -11,18 +11,18 @@
   "submitProofOfDeployment"
  ],
  "preconditions": [
-  "Attacker/user can submit two or more transactions calling the same function within the same block (same block.timestamp)"
+  "Attacker/user can submit two or more transactions calling the affected functions within the same block (same block.timestamp)"
  ],
  "attacker_capabilities": [
   "any EOA / user able to send multiple transactions in the same block"
  ],
  "attack_steps": [
   "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical",
-  "Observe that the derived requestID/projectId collides because the salt (block.timestamp) is stale and server url/projectId are omitted from the hash",
+  "Because requestID/projectId is keccak256 of block.timestamp, user address, params and chainid (omitting server url and/or projectId), the derived IDs collide",
   "For createAgent, the second call overwrites requestDeploymentStatus[requestID] with a possibly different deploymentStatus",
-  "Backend cannot distinguish the two requests, so one request never goes through and submitDeploymentRequest/submitProofOfDeployment cannot be called for both"
+  "One of the colliding requests can never be finalized since submitDeploymentRequest and submitProofOfDeployment cannot be called for both"
  ],
- "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and overwrite onchain requestDeploymentStatus, so one of the colliding requests is never finalized even though the user already paid fees.",
+ "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and overwrite onchain requestDeploymentStatus, so one of the colliding requests can never be finalized even though the user already paid fees.",
  "impact_type": "accounting",
  "has_coded_poc": false,
  "coded_poc": null,

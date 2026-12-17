@@ -34,10 +34,15 @@ class AbiIndex:
     selectors: dict[str, str] = field(default_factory=dict)  # "ae533087" -> "Payment.payWithERC20"
     slots: dict[str, dict[int, str]] = field(default_factory=dict)  # contract -> slot -> label
     errors: dict[str, str] = field(default_factory=dict)  # custom error selector -> name
+    owner_only: set[str] = field(default_factory=set)  # admin setup functions (onlyOwner)
 
     @classmethod
-    def build(cls, out_dir: Path, prefer: list[str]) -> "AbiIndex":
+    def build(cls, out_dir: Path, prefer: list[str], sources: dict[str, str] | None = None) -> "AbiIndex":
         idx = cls()
+        for src in (sources or {}).values():
+            for m in re.finditer(r"function\s+(\w+)\s*\([^)]*\)([^{;]*)\{", src):
+                if re.search(r"\bonlyOwner\b", m.group(2)):
+                    idx.owner_only.add(m.group(1))
         files = sorted(out_dir.rglob("*.json"), key=lambda p: (p.stem not in prefer, str(p)))
         for f in files:
             if f.parent.name == "build-info":
@@ -232,17 +237,24 @@ def parse_test_json(stdout: str, lane: str, abi: AbiIndex) -> ExecResult:
     return res
 
 
+PATH_RX = re.compile(r"(?:-->\s+|\bin\s+|\bat\s+)([\w./-]+\.sol)")
+
+
 def attribute_errors(output: str, files: list[str]) -> dict[str, str]:
-    """Split a forge/solc error dump into per-file chunks. Returns {file: errors}."""
+    """Split a forge/solc error dump into per-file chunks. Returns {file: errors}.
+
+    A block can mention several paths (e.g. an override error points at MockERC20.sol and a Note
+    points at the lane file). Every path in the block is considered and the lane file wins, so a
+    lane's mistake is charged to that lane only instead of to the whole batch."""
     per: dict[str, list[str]] = {}
     blocks = re.split(r"\n(?=(?:Error|Warning)\s*(?:\(\d+\))?:)", output)
     for b in blocks:
         if not b.lstrip().startswith("Error"):
             continue
-        m = ERR_LOC_RX.search(b)
-        f = m.group(1) if m else None
-        hit = next((x for x in files if f and f.endswith(x)), None)
-        per.setdefault(hit or "__unattributed__", []).append(b.strip()[:1500])
+        mentioned = PATH_RX.findall(b)
+        hits = [x for x in files if any(m.endswith(x) or m.endswith(Path(x).name) for m in mentioned)]
+        for hit in hits or ["__unattributed__"]:
+            per.setdefault(hit, []).append(b.strip()[:1500])
     return {k: "\n\n".join(v) for k, v in per.items()}
 
 

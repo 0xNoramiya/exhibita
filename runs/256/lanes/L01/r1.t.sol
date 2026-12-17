@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.26;
 import "./ExhibitHarness.sol";
-import "../src/BlueprintCore.sol";
 
-contract ShadowChild_256_L01_r1 is BlueprintCore {
-    mapping(string => address[]) public shadowPaymentAddressesMp;
+contract DerivedCore_256_L01_r1 is BlueprintCore {
+    function poke(address token) external {
+        whitelistUsers[msg.sender] = Status.Issued;
+        paymentAddressesMp[PAYMENT_KEY].push(token);
+        paymentAddressEnableMp[token] = true;
+        paymentOpCostMp[token][CREATE_AGENT_OP] = 1234;
+        userTopUpMp[msg.sender][token] = 5678;
+    }
 
-    function attack(address fake) external returns (uint256 beforeLen, uint256 afterLen) {
-        beforeLen = paymentAddressesMp(PAYMENT_KEY).length;
-        shadowPaymentAddressesMp[PAYMENT_KEY].push(fake);
-        afterLen = paymentAddressesMp(PAYMENT_KEY).length;
+    function getWhitelist(address user) external view returns (uint8) {
+        return uint8(whitelistUsers[user]);
+    }
+
+    function getCost(address token) external view returns (uint256) {
+        return paymentOpCostMp[token][CREATE_AGENT_OP];
     }
 }
 
@@ -17,16 +24,21 @@ contract Exploit_256_L01_r1 is ExhibitHarness {
     function exploit() internal override {
         _impact("token_decimals", 18);
 
-        ShadowChild_256_L01_r1 child = new ShadowChild_256_L01_r1();
-        (uint256 beforeLen, uint256 afterLen) = child.attack(address(0xBEEF));
+        address attacker = address(0xBEEF);
+        DerivedCore_256_L01_r1 derived = new DerivedCore_256_L01_r1();
 
-        // The attack claims a child mapping at the same slot overwrites the parent mapping.
-        // If the vulnerability existed, the parent getter would now return length 1.
-        assertEq(beforeLen, 0, "parent mapping unexpectedly non-empty before");
-        assertEq(afterLen, 1, "shadowing did not overwrite parent mapping");
+        vm.prank(attacker);
+        derived.poke(address(mockToken));
 
-        // Also verify the real deployed blueprint is unaffected by the child's write.
-        uint256 realLen = blueprint.paymentAddressesMp(blueprint.PAYMENT_KEY()).length;
-        assertEq(realLen, 1, "real blueprint mapping was not overwritten");
+        // The derived contract's own storage is modified.
+        assertEq(uint256(derived.getWhitelist(attacker)), 1, "derived whitelist not set");
+        assertEq(derived.getCost(address(mockToken)), 1234, "derived cost not set");
+
+        // The already-deployed BlueprintV5 storage is unaffected.
+        assertEq(uint256(uint8(blueprint.whitelistUsers(attacker))), 0, "blueprint whitelist changed");
+        assertFalse(blueprint.paymentAddressEnableMp(address(mockToken)), "blueprint token enabled");
+        assertEq(blueprint.paymentOpCostMp(address(mockToken), blueprint.CREATE_AGENT_OP()), 0, "blueprint cost changed");
+        assertEq(blueprint.userTopUpMp(attacker, address(mockToken)), 0, "blueprint topup changed");
+        assertEq(blueprint.getPaymentAddresses().length, 0, "blueprint payment addresses changed");
     }
 }

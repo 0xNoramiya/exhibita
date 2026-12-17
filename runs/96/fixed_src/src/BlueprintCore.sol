@@ -433,7 +433,10 @@ contract BlueprintCore is EIP712, Payment {
         uint256 tokenId,
         address tokenAddress
     ) internal returns (bytes32 requestID) {
-        require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
+        if (whitelistUsers[userAddress] != Status.Init) {
+            require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
+            whitelistUsers[userAddress] = Status.Pickup;
+        }
 
         if (tokenAddress == address(0)) {
             // create agent with nft
@@ -475,10 +478,6 @@ contract BlueprintCore is EIP712, Payment {
 
             // emit create agent event
             emit CreateAgent(projectId, requestID, userAddress, tokenId, cost);
-        }
-
-        if (whitelistUsers[userAddress] != Status.Init) {
-            whitelistUsers[userAddress] = Status.Pickup;
         }
     }
 

@@ -4,33 +4,80 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Same-EOA double createProjectID via builder bundle",
+   "title": "Same-block duplicate createProjectID collision",
    "entry": "createProjectID",
-   "actor": "attacker EOA (single account, two txs bundled in one block)",
-   "plan": "Submit two createProjectID() transactions from the same EOA with identical priority fee so a builder includes both in the same block, making block.timestamp identical. If the projectId hash is keccak(timestamp, msg.sender) with no nonce, both calls return the same projectId and the second overwrites owner/project metadata. Confirm by comparing returned projectIds and reading getProjectInfo/getLatestUserProjectID after the block."
+   "actor": "attacker EOA",
+   "plan": "Call createProjectID() twice in the same block from the same EOA. If projectId is derived from keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid)) with no nonce, both calls return the identical projectId. Check projectIds mapping and whether the second call reverts or silently re-registers, and whether any fee/state is double-consumed."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 70.0,
-  "tokens": 30421,
-  "llm_s": 9.21,
+  "tokens": 31362,
+  "llm_s": 12.3,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X185_L00_r1.t.sol",
     "status": "fail",
     "score": 45.0,
-    "reason": "second createProjectID in same block reverted; no overwrite",
+    "reason": "second createProjectID reverted: no same-block collision overwrite",
     "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1
+     "token_decimals": 18
     },
     "stalled_at": "blueprint.createProjectID reverted: projectId already exists",
-    "wall_s": 2.164749448999828
+    "wall_s": 2.177800407000177
    },
    {
     "round": 2,
     "file": "test/exhibit/X185_L00_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2039074260001144
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block duplicate createProjectID from two EOAs",
+   "entry": "createProjectID",
+   "actor": "attacker with two EOAs",
+   "plan": "Send createProjectID() from two different addresses in the same block. This tests the claim's weakest assumption: if the hash omits msg.sender, IDs collide across users, letting an attacker front-run a victim's projectId creation and hijack or block their project registration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 29838,
+  "llm_s": 8.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "project IDs did not collide across users: 0xbac364456b93ca159eb7fffc96dc54b021e5de1d5dcb9a5b2cfaf485df18804b != 0x19d55151b15a66575eca6f6fbcf0744406a0ecad4446afcccbf10049c917d412",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.444628040999305
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L01_r2.t.sol",
     "status": "pass",
     "score": 70.0,
     "reason": null,
@@ -44,37 +91,43 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.6538672260003295
+    "wall_s": 2.219197716999588
    }
   ]
  },
  {
-  "id": "L01",
+  "id": "L02",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Single-tx double createProjectID from a helper contract",
-   "entry": "createProjectID",
-   "actor": "attacker contract (flash-loan-style atomic setup, zero value)",
-   "plan": "Deploy a contract that calls createProjectID() twice inside one transaction so both calls share block.timestamp without relying on bundle ordering. Compare the two returned bytes32 values and check whether the second call overwrites the first project's state. This removes the weakest precondition that the attacker needs two separate same-block txs."
+   "title": "Same-block proposal request overwrite via createProjectIDAndProposalRequest",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA",
+   "plan": "Call createProjectIDAndProposalRequest twice in the same block with different base64RecParam/serverURL but the same projectId. If requestID hashing omits serverURL, the second call overwrites requestProposalStatus[requestID] for the first, leaving the first request unfinalizable. Verify which fields enter the digest via getRequestProposalDigest."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 25.0,
-  "tokens": 41997,
-  "llm_s": 21.8,
+  "alive": false,
+  "best": 70.0,
+  "tokens": 41757,
+  "llm_s": 31.72,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X185_L01_r1.t.sol",
-    "status": "fail",
-    "score": 25.0,
-    "reason": "second createProjectID reverted instead of colliding/overwriting",
+    "file": "test/exhibit/X185_L02_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
     "impacts": {
-     "token_decimals": 18
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
     },
-    "stalled_at": "blueprint.createProjectID reverted: projectId already exists",
-    "wall_s": 1.9860474319993955
+    "stalled_at": null,
+    "wall_s": 2.372219808999944
    },
    {
     "round": 2,
@@ -89,70 +142,20 @@
   ]
  },
  {
-  "id": "L02",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Two distinct EOAs collide on createProjectID (tests msg.sender assumption)",
-   "entry": "createProjectID",
-   "actor": "two attacker-controlled EOAs submitting in the same block",
-   "plan": "Have EOA A and EOA B each call createProjectID() in the same block to test whether msg.sender is actually part of the salt. If the derived projectId is identical, the second EOA overwrites the first project's owner/status, proving the salt is weaker than claimed. If IDs differ, record that msg.sender inclusion blocks cross-account collisions and narrow the claim."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 82.0,
-  "tokens": 30348,
-  "llm_s": 16.34,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X185_L02_r1.t.sol",
-    "status": "fail",
-    "score": 35.0,
-    "reason": "project IDs differ: msg.sender is part of the salt: 0xbac364456b93ca159eb7fffc96dc54b021e5de1d5dcb9a5b2cfaf485df18804b != 0x1c544488f148ba4f76a4371dca23b4968e1749706f213454a09d49e6918baac2",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 1.877095687000292
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L02_r2.t.sol",
-    "status": "pass",
-    "score": 82.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
-     "exhibit_measured:victim_loss": 100000000000000000000,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 2.2966678840002714
-   }
-  ]
- },
- {
   "id": "L03",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Duplicate createProjectIDAndProposalRequest overwrites latest proposal",
-   "entry": "createProjectIDAndProposalRequest",
-   "actor": "attacker EOA (normal value, two txs same block)",
-   "plan": "Call createProjectIDAndProposalRequest with identical projectId, base64RecParam, and serverURL twice in the same block. Observe whether both return the same requestID and whether requestProposalStatus/latestProposalRequestID is overwritten by the second call. Then attempt to progress only the surviving requestID to show one paid request is orphaned."
+   "title": "Same-block deployment request overwrite via createProjectIDAndDeploymentRequest",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Submit two deployment requests in one block with identical projectId and base64Proposal but different serverURL values. If serverURL is excluded from the requestID hash, the IDs collide and the second overwrites requestDeploymentStatus[requestID]. Then attempt submitDeploymentRequest/submitProofOfDeployment for the first request and observe failure or state confusion."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 70.0,
-  "tokens": 37154,
-  "llm_s": 18.29,
+  "tokens": 42727,
+  "llm_s": 23.95,
   "attempts": [
    {
     "round": 1,
@@ -170,7 +173,7 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.8458814249997886
+    "wall_s": 2.447145907999584
    },
    {
     "round": 2,
@@ -189,7 +192,7 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.51548088599975
+    "wall_s": 2.288394526999582
    }
   ]
  },
@@ -198,20 +201,136 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Different serverURL, same block: tests serverURL omission from hash",
-   "entry": "createProjectIDAndProposalRequest",
-   "actor": "attacker EOA (two txs same block, different serverURL strings)",
-   "plan": "Call createProjectIDAndProposalRequest twice in one block with identical projectId/base64RecParam but two different serverURL values. If the requestID collides, the hash omits serverURL and the backend cannot distinguish the two proposals, directly validating the claim's weakest assumption. Compare returned requestIDs and inspect which serverURL is retrievable onchain."
+   "title": "WithSig variant same-block collision",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "victim signer + attacker relayer",
+   "plan": "Have a victim sign two deployment requests with different serverURLs; relay both in the same block. If the EIP712 digest (getRequestDeploymentDigest) omits serverURL or projectId, both signatures produce the same requestID and the second call overwrites the first's status. Check whether signature replay protection (usedSig) blocks the second call \u2014 if it does, the overwrite claim fails for WithSig paths."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 70.0,
-  "tokens": 41053,
-  "llm_s": 22.59,
+  "tokens": 34506,
+  "llm_s": 15.26,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X185_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second relay reverted: no overwrite",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.3457681410000077
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L04_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3088017969994326
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithToken same-block overwrite after paying fees",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Approve and call createAgentWithToken twice in the same block with the same projectId/proposal but different serverURL, paying token fees both times. If requestID collides, requestDeploymentStatus[requestID] is overwritten and the first paid request can never be finalized via submitProofOfDeployment, locking the first fee payment. Track exact token debits for both calls."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 39217,
+  "llm_s": 18.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second call should succeed for collision",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 2.046204391000174
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L05_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.119700355000532
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithNFT same-block duplicate using same tokenId",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA holding an NFT",
+   "plan": "Call createAgentWithNFT twice in the same block with the same tokenId and projectId but different serverURL. Verify whether NFT ownership/burn checks prevent the second call or whether the requestID still collides, causing status overwrite while the NFT is consumed once or twice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 34098,
+  "llm_s": 14.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second same-block createAgentWithNFT reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token id already used",
+    "wall_s": 2.100095901999339
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L06_r2.t.sol",
     "status": "pass",
     "score": 70.0,
     "reason": null,
@@ -225,10 +344,129 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.9574507209999865
+    "wall_s": 2.095419862000199
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist path same-block collision",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker EOA",
+   "plan": "As a whitelisted user, call createAgentWithWhitelistUsers twice in the same block with different serverURL strings. Check whether the whitelist token/flag is consumed twice and whether the two requestIDs collide, overwriting requestDeploymentStatus and leaving one request permanently pending."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 34470,
+  "llm_s": 13.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second whitelist create reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User already created agent",
+    "wall_s": 1.9448331870007678
    },
    {
     "round": 2,
+    "file": "test/exhibit/X185_L07_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8616335499991692
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mixed-path collision: direct then WithSig in same block",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker EOA (direct) + victim signer (WithSig)",
+   "plan": "First call createAgentWithToken directly, then relay a victim's createAgentWithTokenWithSig in the same block with matching parameters. If the requestID hash is identical for direct and WithSig paths and omits serverURL, the victim's call overwrites the attacker's (or vice versa) requestDeploymentStatus. This tests whether signature path and direct path share the same ID derivation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 39117,
+  "llm_s": 19.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "WithSig call reverted: no mixed-path collision/overwrite",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 2.286860309000076
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L08_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9572339349997492
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run victim's deployment request in same block",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA front-running a victim",
+   "plan": "Observe a victim's pending createProjectIDAndDeploymentRequest in the mempool and submit a colliding request with identical hash-relevant fields in the same block. Then call submitDeploymentRequest(projectId, requestID) as the attacker to finalize/claim the shared requestID before the victim, testing whether worker finalization has caller restrictions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24905,
+  "llm_s": 18.31,
+  "attempts": [
+   {
+    "round": 1,
     "file": "",
     "status": "compile_error",
     "score": 7.0,
@@ -240,313 +478,30 @@
   ]
  },
  {
-  "id": "L05",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Relayer submits two WithSig proposal requests in one block",
-   "entry": "createProjectIDAndProposalRequestWithSig",
-   "actor": "relayer submitting for a signer (signature path)",
-   "plan": "Have the signer produce two EIP-712 signatures over proposal digests that differ only in serverURL, then have the relayer submit both WithSig calls in the same block. Check whether the derived requestID collides and whether the second submission overwrites the first request's status/digest. This tests signature-based paths against the same timestamp salt."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 70.0,
-  "tokens": 38448,
-  "llm_s": 83.16,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X185_L05_r1.t.sol",
-    "status": "pass",
-    "score": 70.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "cond_specific_timing": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 1.7970393269997658
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L05_r2.t.sol",
-    "status": "pass",
-    "score": 70.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "cond_specific_timing": 1,
-     "broken_invariant": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 1.9400968870004363
-   }
-  ]
- },
- {
-  "id": "L06",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Duplicate createProjectIDAndDeploymentRequest overwrites deployment status",
-   "entry": "createProjectIDAndDeploymentRequest",
-   "actor": "attacker EOA (two txs same block, normal fee)",
-   "plan": "Call createProjectIDAndDeploymentRequest twice in the same block with the same projectId but different base64Proposal payloads. Verify whether the requestID is identical and whether requestDeploymentStatus[requestID] is overwritten by the second call. Then show the backend/worker can only finalize one payload while the user paid fees for both."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 70.0,
-  "tokens": 34606,
-  "llm_s": 16.11,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X185_L06_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "second same-block request reverted",
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1
-    },
-    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
-    "wall_s": 1.9287703560003138
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L06_r2.t.sol",
-    "status": "pass",
-    "score": 70.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 2.5574542060003296
-   }
-  ]
- },
- {
-  "id": "L07",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig deployment request replay across colliding requestID",
-   "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "relayer / attacker replaying a victim signature",
-   "plan": "Capture a victim's signed deployment request and submit it twice in the same block, or submit two signatures that differ only in serverURL, via createProjectIDAndDeploymentRequestWithSig. If requestID collides, the second call overwrites the stored request state and the signature effectively applies to a different serverURL than intended. Check whether the contract binds serverURL into the digest/requestID."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 82.0,
-  "tokens": 43829,
-  "llm_s": 27.16,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X185_L07_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "second WithSig deployment request reverted",
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "cond_specific_timing": 1
-    },
-    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
-    "wall_s": 1.9615423549994375
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L07_r2.t.sol",
-    "status": "pass",
-    "score": 82.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 100000000000000000000,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 2.6700775540002724
-   }
-  ]
- },
- {
-  "id": "L08",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Private worker address omitted from requestID salt",
-   "entry": "createProjectIDAndPrivateDeploymentRequest",
-   "actor": "attacker EOA (two txs same block, different privateWorkerAddress)",
-   "plan": "Call createProjectIDAndPrivateDeploymentRequest twice in one block with the same projectId/base64Proposal/serverURL but two different privateWorkerAddress values. If the requestID collides, the second call overwrites the worker assignment stored for that requestID. This tests whether privateWorkerAddress is part of the hash or only the timestamp is."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 70.0,
-  "tokens": 44157,
-  "llm_s": 28.09,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X185_L08_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "second call reverted: no collision/overwrite",
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1
-    },
-    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
-    "wall_s": 2.018913507000434
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L08_r2.t.sol",
-    "status": "pass",
-    "score": 70.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 2.6832588010001928
-   }
-  ]
- },
- {
-  "id": "L09",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Dust-fee double createAgentWithToken overwrite",
-   "entry": "createAgentWithToken",
-   "actor": "attacker EOA paying dust token cost, two txs same block",
-   "plan": "With createAgentTokenCost set to a dust amount, call createAgentWithToken twice in the same block using the same projectId, tokenAddress, and serverURL. Observe whether the same requestID is returned and whether requestDeploymentStatus is overwritten, leaving one fee payment without a finalizable request. This isolates the value regime to minimal cost to maximize repeatability."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 70.0,
-  "tokens": 40058,
-  "llm_s": 22.37,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X185_L09_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "projectId does not exist",
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1
-    },
-    "stalled_at": "src/BlueprintCore.sol:161: require(projects[projectId].id != 0, \"projectId does not exist\");",
-    "wall_s": 1.89641070900052
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L09_r2.t.sol",
-    "status": "pass",
-    "score": 70.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
-    "stalled_at": null,
-    "wall_s": 2.1070632250002745
-   }
-  ]
- },
- {
   "id": "L10",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Max-cost / tokenAddress variation in createAgentWithToken",
-   "entry": "createAgentWithToken",
-   "actor": "attacker EOA (max cost, two txs same block, different tokenAddress)",
-   "plan": "Call createAgentWithToken twice in one block with identical projectId/base64Proposal but different tokenAddress values at the maximum configured cost. If requestID collides despite different tokenAddress, the payment token is not bound to the request and the second call overwrites status for a request paid in a different token. This tests whether tokenAddress is included in the salt/hash."
+   "title": "submitProofOfDeployment on a colliding requestID",
+   "entry": "submitProofOfDeployment",
+   "actor": "worker/attacker",
+   "plan": "After engineering a requestID collision between two requests with different serverURLs, call submitProofOfDeployment(projectId, requestID, proof) and verify which request's config the proof is attributed to. Check whether deploymentProofs[requestID] overwrites and whether the second request remains stuck in a non-final state with no path to completion."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 70.0,
-  "tokens": 41722,
-  "llm_s": 28.07,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24905,
+  "llm_s": 18.61,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X185_L10_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "second createAgentWithToken reverted; no request collision",
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1
-    },
-    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
-    "wall_s": 1.968491012999948
-   },
-   {
-    "round": 2,
-    "file": "test/exhibit/X185_L10_r2.t.sol",
-    "status": "pass",
-    "score": 70.0,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
     "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_specific_timing": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 0
-    },
+    "impacts": {},
     "stalled_at": null,
-    "wall_s": 1.9690052239993747
+    "wall_s": 0.0
    }
   ]
  },
@@ -555,16 +510,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "WithSig createAgentWithToken replay by relayer",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "relayer submitting two signatures from the same signer in one block",
-   "plan": "Obtain two signatures from a signer over createAgentWithTokenWithSig payloads and submit both in the same block. Check whether both produce the same requestID and whether the second overwrites the first request's deployment status or signature-consumption state. This probes whether the WithSig path has any nonce/requestID uniqueness beyond block.timestamp."
+   "title": "updateWorkerDeploymentConfig on colliding requestID",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "worker",
+   "plan": "Create a requestID collision, then have a worker call updateWorkerDeploymentConfig for that requestID with a new config. If the update rewrites the shared request's parameters, it may silently redirect the deployment for the first requester, amplifying the collision impact beyond a stuck request."
   },
   "adapt_poc": false,
   "alive": false,
   "best": 7.0,
-  "tokens": 24885,
-  "llm_s": 18.48,
+  "tokens": 24887,
+  "llm_s": 18.3,
   "attempts": [
    {
     "round": 1,
@@ -583,40 +538,39 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "NFT tokenId omitted from createAgentWithNFT requestID",
-   "entry": "createAgentWithNFT",
-   "actor": "whitelisted NFT holder (two txs same block, different tokenId)",
-   "plan": "Call createAgentWithNFT twice in one block with the same projectId/base64Proposal/serverURL but two different tokenIds owned by the attacker. If the requestID collides, the second call overwrites requestDeploymentStatus and the tokenId association is lost. This tests whether tokenId is part of the derived requestID or only timestamp-based."
+   "title": "Multi-block boundary edge: two txs at timestamp T and T+1 with identical params",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Submit two deployment requests with identical parameters in consecutive blocks. Confirm IDs differ (timestamp changes), establishing that the collision genuinely depends on same-block inclusion \u2014 the claim's core precondition. Also test whether an attacker can reliably get two txs in one block via a builder or batching contract."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 70.0,
-  "tokens": 32524,
-  "llm_s": 14.97,
+  "best": 75.0,
+  "tokens": 35026,
+  "llm_s": 14.57,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X185_L12_r1.t.sol",
     "status": "fail",
-    "score": 15.0,
-    "reason": "second createAgentWithNFT reverted; no requestID collision/overwrite",
+    "score": 35.0,
+    "reason": "same-block collision did not occur",
     "impacts": {
      "token_decimals": 18,
      "cond_specific_timing": 1
     },
-    "stalled_at": "blueprint.createAgentWithNFT reverted: projectId already exists",
-    "wall_s": 2.0331282200004352
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.129231136999806
    },
    {
     "round": 2,
     "file": "test/exhibit/X185_L12_r2.t.sol",
     "status": "pass",
-    "score": 70.0,
+    "score": 75.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_specific_timing": 1,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -624,7 +578,7 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.9655676490001497
+    "wall_s": 1.8992093269998804
    }
   ]
  },
@@ -633,26 +587,45 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Whitelist-gated createAgentWithWhitelistUsers double-submit",
-   "entry": "createAgentWithWhitelistUsers",
-   "actor": "whitelisted user (normal path, two txs same block)",
-   "plan": "As a whitelisted address, call createAgentWithWhitelistUsers twice in the same block with identical parameters. Verify whether the returned requestID is identical and whether the second call overwrites the first request's deployment status. Repeat with createAgentWithWhitelistUsersWithSig to test the signature variant under the same collision."
+   "title": "Batch contract forcing same-block inclusion",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker deploying a batcher contract",
+   "plan": "Deploy a contract whose fallback/function calls createProjectIDAndDeploymentRequest twice in one transaction. Since both sub-calls share block.timestamp, msg.sender (the batcher), and params, the requestIDs necessarily collide within a single tx. Check whether the second internal call reverts (breaking the batch) or overwrites state, which determines practical exploitability."
   },
   "adapt_poc": false,
-  "alive": false,
-  "best": 7.0,
-  "tokens": 20360,
-  "llm_s": 15.67,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 34091,
+  "llm_s": 14.49,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X185_L13_r1.t.sol",
-    "status": "compile_error",
-    "score": 7.0,
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second createProjectIDAndDeploymentRequest reverted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.4253218519997972
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L13_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 2.0024882520001483
    }
   ]
  },
@@ -661,29 +634,47 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Worker finalizes one of two colliding requests; proof overwrite",
-   "entry": "submitDeploymentRequest / submitProofOfDeployment",
-   "actor": "worker (submitDeploymentRequest) and user (submitProofOfDeployment)",
-   "plan": "After creating two colliding requestIDs in one block, have the worker call submitDeploymentRequest for the shared requestID and then call submitProofOfDeployment twice with different proofBase64 values. Observe whether isAccepted/request status and getDeploymentProof are overwritten so only one proof survives. This demonstrates the downstream accounting impact of the ID collision."
+   "title": "Dust/empty-value regime: empty serverURL and empty proposal",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA",
+   "plan": "Call createProjectIDAndProposalRequest twice in the same block with empty strings for base64RecParam and serverURL. Empty inputs maximize the chance that omitted fields produce identical digests, and also test whether zero-length params bypass validation. Check whether both calls succeed and produce the same requestID."
   },
   "adapt_poc": false,
-  "alive": false,
-  "best": 15.0,
-  "tokens": 20288,
-  "llm_s": 12.05,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 29479,
+  "llm_s": 8.27,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X185_L14_r1.t.sol",
     "status": "fail",
     "score": 15.0,
-    "reason": "second colliding deployment request failed",
+    "reason": "serverURL is empty",
     "impacts": {
      "token_decimals": 18,
      "cond_specific_timing": 1
     },
-    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
-    "wall_s": 1.3412553849993856
+    "stalled_at": "src/BlueprintCore.sol:212: require(bytes(serverURL).length > 0, \"serverURL is empty\");",
+    "wall_s": 1.403233194000677
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L14_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7236926200002927
    }
   ]
  },
@@ -692,20 +683,20 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "updateWorkerDeploymentConfigWithSig cross-request overwrite",
-   "entry": "updateWorkerDeploymentConfigWithSig",
-   "actor": "relayer / worker submitting a signed config update",
-   "plan": "Create two colliding requestIDs in the same block, then submit updateWorkerDeploymentConfigWithSig for the shared requestID with two different updatedBase64Config payloads. Check whether the second config overwrites the first and whether the signature binds the requestID/projectId rather than only the timestamp-derived ID. This tests whether the collision also corrupts post-deployment configuration state."
+   "title": "Admin/owner-assisted stuck request via resetAgentCreationStatus",
+   "entry": "resetAgentCreationStatus",
+   "actor": "admin (owner)",
+   "plan": "After a same-block collision leaves one request stuck in requestDeploymentStatus, test whether the owner's resetAgentCreationStatus(user, tokenId) can unstick it, or whether it only handles NFT-gated creation. This probes the claimed impact's severity: if no recovery path exists for token-paid requests, the medium severity (lost fees) is confirmed; if recoverable, impact is downgraded."
   },
   "adapt_poc": false,
   "alive": false,
   "best": 7.0,
-  "tokens": 24891,
-  "llm_s": 18.56,
+  "tokens": 24913,
+  "llm_s": 17.81,
   "attempts": [
    {
     "round": 1,
-    "file": "",
+    "file": "test/exhibit/X185_L15_r1.t.sol",
     "status": "compile_error",
     "score": 7.0,
     "reason": null,
@@ -716,20 +707,57 @@
   ]
  },
  {
-  "id": "L14b1",
-  "parent": "L03",
+  "id": "L09b1",
+  "parent": "L02",
   "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
   "hypothesis": {
-   "title": "Duplicate createProjectIDAndProposalRequest overwrites latest proposal",
+   "title": "Same-block proposal request overwrite via createProjectIDAndProposalRequest",
    "entry": "createProjectIDAndProposalRequest",
-   "actor": "attacker EOA (normal value, two txs same block)",
-   "plan": "Call createProjectIDAndProposalRequest with identical projectId, base64RecParam, and serverURL twice in the same block. Observe whether both return the same requestID and whether requestProposalStatus/latestProposalRequestID is overwritten by the second call. Then attempt to progress only the surviving requestID to show one paid request is orphaned."
+   "actor": "attacker EOA",
+   "plan": "Call createProjectIDAndProposalRequest twice in the same block with different base64RecParam/serverURL but the same projectId. If requestID hashing omits serverURL, the second call overwrites requestProposalStatus[requestID] for the first, leaving the first request unfinalizable. Verify which fields enter the digest via getRequestProposalDigest."
   },
   "adapt_poc": false,
   "alive": true,
+  "best": 70.0,
+  "tokens": 17049,
+  "llm_s": 44.26,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X185_L09b1_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "broken_invariant": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.777982692000478
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Same-block deployment request overwrite via createProjectIDAndDeploymentRequest",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Submit two deployment requests in one block with identical projectId and base64Proposal but different serverURL values. If serverURL is excluded from the requestID hash, the IDs collide and the second overwrites requestDeploymentStatus[requestID]. Then attempt submitDeploymentRequest/submitProofOfDeployment for the first request and observe failure or state confusion."
+  },
+  "adapt_poc": false,
+  "alive": false,
   "best": 7.0,
-  "tokens": 25480,
-  "llm_s": 15.73,
+  "tokens": 25430,
+  "llm_s": 14.9,
   "attempts": [
    {
     "round": 2,
@@ -745,19 +773,19 @@
  },
  {
   "id": "L11b1",
-  "parent": "L04",
-  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
   "hypothesis": {
-   "title": "Different serverURL, same block: tests serverURL omission from hash",
-   "entry": "createProjectIDAndProposalRequest",
-   "actor": "attacker EOA (two txs same block, different serverURL strings)",
-   "plan": "Call createProjectIDAndProposalRequest twice in one block with identical projectId/base64RecParam but two different serverURL values. If the requestID collides, the hash omits serverURL and the backend cannot distinguish the two proposals, directly validating the claim's weakest assumption. Compare returned requestIDs and inspect which serverURL is retrievable onchain."
+   "title": "Same-block duplicate createProjectID collision",
+   "entry": "createProjectID",
+   "actor": "attacker EOA",
+   "plan": "Call createProjectID() twice in the same block from the same EOA. If projectId is derived from keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid)) with no nonce, both calls return the identical projectId. Check projectIds mapping and whether the second call reverts or silently re-registers, and whether any fee/state is double-consumed."
   },
   "adapt_poc": false,
-  "alive": true,
+  "alive": false,
   "best": 70.0,
-  "tokens": 16598,
-  "llm_s": 6.6,
+  "tokens": 19736,
+  "llm_s": 68.85,
   "attempts": [
    {
     "round": 2,
@@ -768,7 +796,6 @@
     "impacts": {
      "token_decimals": 18,
      "cond_specific_timing": 1,
-     "broken_invariant": 1,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -776,53 +803,25 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.9251491120003266
-   }
-  ]
- },
- {
-  "id": "L13b1",
-  "parent": "L05",
-  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
-  "hypothesis": {
-   "title": "Relayer submits two WithSig proposal requests in one block",
-   "entry": "createProjectIDAndProposalRequestWithSig",
-   "actor": "relayer submitting for a signer (signature path)",
-   "plan": "Have the signer produce two EIP-712 signatures over proposal digests that differ only in serverURL, then have the relayer submit both WithSig calls in the same block. Check whether the derived requestID collides and whether the second submission overwrites the first request's status/digest. This tests signature-based paths against the same timestamp salt."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 7.0,
-  "tokens": 25601,
-  "llm_s": 14.94,
-  "attempts": [
-   {
-    "round": 2,
-    "file": "",
-    "status": "compile_error",
-    "score": 7.0,
-    "reason": null,
-    "impacts": {},
-    "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 1.6764603880001232
    }
   ]
  },
  {
   "id": "L15b1",
-  "parent": "L00",
+  "parent": "L01",
   "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
   "hypothesis": {
-   "title": "Same-EOA double createProjectID via builder bundle",
+   "title": "Same-block duplicate createProjectID from two EOAs",
    "entry": "createProjectID",
-   "actor": "attacker EOA (single account, two txs bundled in one block)",
-   "plan": "Submit two createProjectID() transactions from the same EOA with identical priority fee so a builder includes both in the same block, making block.timestamp identical. If the projectId hash is keccak(timestamp, msg.sender) with no nonce, both calls return the same projectId and the second overwrites owner/project metadata. Confirm by comparing returned projectIds and reading getProjectInfo/getLatestUserProjectID after the block."
+   "actor": "attacker with two EOAs",
+   "plan": "Send createProjectID() from two different addresses in the same block. This tests the claim's weakest assumption: if the hash omits msg.sender, IDs collide across users, letting an attacker front-run a victim's projectId creation and hijack or block their project registration."
   },
   "adapt_poc": false,
-  "alive": true,
+  "alive": false,
   "best": 70.0,
-  "tokens": 15590,
-  "llm_s": 5.98,
+  "tokens": 20870,
+  "llm_s": 10.42,
   "attempts": [
    {
     "round": 2,
@@ -840,8 +839,76 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.9900576729996828
+    "wall_s": 1.7162413550004203
    }
   ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L12",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Multi-block boundary edge: two txs at timestamp T and T+1 with identical params",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Submit two deployment requests with identical parameters in consecutive blocks. Confirm IDs differ (timestamp changes), establishing that the collision genuinely depends on same-block inclusion \u2014 the claim's core precondition. Also test whether an attacker can reliably get two txs in one block via a builder or batching contract."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L15b1b2",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Same-block duplicate createProjectID collision",
+   "entry": "createProjectID",
+   "actor": "attacker EOA",
+   "plan": "Call createProjectID() twice in the same block from the same EOA. If projectId is derived from keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid)) with no nonce, both calls return the identical projectId. Check projectIds mapping and whether the second call reverts or silently re-registers, and whether any fee/state is double-consumed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b2",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Same-block duplicate createProjectID from two EOAs",
+   "entry": "createProjectID",
+   "actor": "attacker with two EOAs",
+   "plan": "Send createProjectID() from two different addresses in the same block. This tests the claim's weakest assumption: if the hash omits msg.sender, IDs collide across users, letting an attacker front-run a victim's projectId creation and hijack or block their project registration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L03",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Same-block deployment request overwrite via createProjectIDAndDeploymentRequest",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Submit two deployment requests in one block with identical projectId and base64Proposal but different serverURL values. If serverURL is excluded from the requestID hash, the IDs collide and the second overwrites requestDeploymentStatus[requestID]. Then attempt submitDeploymentRequest/submitProofOfDeployment for the first request and observe failure or state confusion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
  }
 ]

@@ -1,7 +1,7 @@
 {
  "lane": "L03",
  "status": "fail",
- "reason": "bypass failed",
+ "reason": "userTopUp did not succeed without transfer",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
@@ -28,40 +28,16 @@
   },
   {
    "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "CREATE",
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
    "success": true,
-   "kind": "CREATE",
+   "kind": "STATICCALL",
    "revert": null
   },
   {
    "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.setNFTContractAddress",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "MockERC20.mint",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.addWhitelistAddress",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.whitelistUsers",
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
@@ -69,16 +45,32 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithWhitelistUsers",
+   "fn": "blueprint.addPaymentAddress",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.userTopUp",
    "success": false,
    "kind": "CALL",
-   "revert": "User is not in whitelist"
+   "revert": "ERC20: transfer amount exceeds balance"
+  },
+  {
+   "depth": 2,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.transferFrom",
+   "success": false,
+   "kind": "CALL",
+   "revert": "ERC20: transfer amount exceeds balance"
   }
  ],
- "gas": 366411,
- "wall_s": 2.121208524999929,
+ "gas": 264714,
+ "wall_s": 2.1882955149994814,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/256/lanes/L03/r1/L03.forge.json",
  "score": 35.0,
- "why": "reached target, reverted: bypass failed",
- "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist"
+ "why": "reached target, reverted: userTopUp did not succeed without transfer",
+ "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance"
 }

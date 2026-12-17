@@ -5,14 +5,14 @@
  "claimed_severity": "Medium",
  "measured_severity": "Medium",
  "severity_rule": "R3",
- "measured_impact": "victim_loss=3e-16 (decimals=18); conditions: victim_signature",
+ "measured_impact": "victim_loss=300 (decimals=18); conditions: victim_signature",
  "impacts": {
   "token_decimals": 18,
   "cond_victim_signature": 1,
-  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-  "exhibit_measured:victim_loss": 300,
+  "exhibit_measured:victim_loss": 300000000000000000000,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
   "exhibit_measured:access_violations": 0,
@@ -24,24 +24,24 @@
  "duplicate_of": null,
  "duplicate_similarity": null,
  "nearest": [
-  "96",
-  0.0778
+  "108",
+  0.075
  ],
  "fix_locations": [
   "BlueprintCore:contract-level",
   "BlueprintCore:updateWorkerDeploymentConfigWithSig"
  ],
- "fix_root_cause": "updateWorkerDeploymentConfigWithSig accepts replayed signatures because the EIP-712 digest contains no nonce or used-signature tracking, allowing an old signed config update to be re-applied and reset the deployment status.",
+ "fix_root_cause": "updateWorkerDeploymentConfigWithSig verifies a signature over a digest with no nonce or request binding, so the same signature can be replayed to re-apply an old configuration update and reset the deployment status.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1387170,
+  "gas": 1379941,
   "impacts": {
    "token_decimals": 18,
    "cond_victim_signature": 1,
-   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
    "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
    "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-   "exhibit_measured:victim_loss": 300,
+   "exhibit_measured:victim_loss": 300000000000000000000,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
    "exhibit_measured:access_violations": 0,
@@ -57,17 +57,18 @@
    "mockToken.balanceOf",
    "mockToken.balanceOf",
    "blueprint.createAgentWithToken",
-   "blueprint.submitDeploymentRequest",
    "blueprint.getRequestDeploymentDigest",
    "blueprint.getRequestDeploymentDigest",
    "blueprint.updateWorkerDeploymentConfigWithSig",
    "blueprint.updateWorkerDeploymentConfigWithSig",
    "blueprint.submitProofOfDeployment",
-   "blueprint.getDeploymentProof",
-   "blueprint.updateWorkerDeploymentConfigWithSig",
-   "blueprint.submitProofOfDeployment",
-   "blueprint.getDeploymentProof",
+   "blueprint.requestDeploymentStatus",
    "mockToken.balanceOf",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.getDeploymentProof",
    "mockToken.balanceOf",
    "mockToken.balanceOf",
    "mockToken.balanceOf"
@@ -91,35 +92,34 @@
    10
   ]
  },
- "winning_lane": "L02",
- "winning_round": 1,
- "rounds_run": 1,
- "attempts": 16,
- "lanes": 16,
+ "winning_lane": "L00",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 32,
+ "lanes": 20,
  "closest": null,
  "rejected_candidates": [],
- "stop_reason": "confirmed in round 1",
- "wall_s": 202.71,
- "tokens": 1050863,
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 134.4,
+ "tokens": 1518114,
  "llm": {
-  "calls": 21,
+  "calls": 35,
   "by_role": {
    "extract": 1,
-   "plan": 2,
-   "lane": 16,
-   "fix": 2
+   "plan": 1,
+   "lane": 32,
+   "fix": 1
   },
-  "prompt_tokens": 230797,
-  "completion_tokens": 161027,
-  "median_tokens_per_s": 671.6398268118915,
-  "p90_tokens_per_s": 743.2132698684209,
-  "median_ttft_s": 14.918688995999219,
+  "prompt_tokens": 443089,
+  "completion_tokens": 206185,
+  "median_tokens_per_s": 777.4093106776473,
+  "p90_tokens_per_s": 942.041244259691,
+  "median_ttft_s": 7.4938561709996065,
   "models_served": [
-   "deepseek-v4p1-flash-1214-ultrafast",
-   "glm-5p3"
+   "deepseek-v4p1-flash-1214-ultrafast"
   ],
-  "llm_wall_s_sum": 514.89
+  "llm_wall_s_sum": 355.96
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797518194.4878137
+ "finished_at": 1797518812.8104804
 }

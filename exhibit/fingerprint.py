@@ -20,6 +20,14 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 
 
+_RAW_SLOT = re.compile(r"0x[0-9a-f]{64}")
+
+
+def _subwords(name: str) -> list[str]:
+    parts = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+", name or "")
+    return [p.lower() for p in parts if p]
+
+
 @dataclass
 class Fingerprint:
     report_id: str
@@ -28,9 +36,20 @@ class Fingerprint:
     storage: list[str]
 
     def features(self) -> dict[str, set[str]]:
+        # calls: distinct in-scope functions called, plus ordered transitions between distinct ones
         calls = [c.split(".", 1)[-1] for c in self.calls]  # drop the variable name, keep the function
-        grams = set(calls) | {f"{a}>{b}" for a, b in zip(calls, calls[1:])}
-        return {"fix": set(self.fix_locations), "calls": grams, "storage": set(self.storage)}
+        uniq = [c for i, c in enumerate(calls) if i == 0 or calls[i - 1] != c]
+        grams = set(calls) | {f"{a}>{b}" for a, b in zip(uniq, uniq[1:])}
+        # fix location: tokenized "File:function" so createAgent and createAgentWithNFT share
+        # {file, create, agent} and a fix that guards a sibling function still scores partial credit
+        fix: set[str] = set()
+        for loc in self.fix_locations:
+            file_, _, fn = loc.partition(":")
+            fix.add(file_.lower())
+            fix.update(p for p in _subwords(fn) if p not in {"with", "and", "the"})
+        # storage: root variables; raw 32-byte slots (dynamic-array elements) cannot be named and are dropped
+        storage = {v for v in self.storage if not _RAW_SLOT.fullmatch(v.split(".", 1)[-1])}
+        return {"fix": fix, "calls": grams, "storage": storage}
 
     def to_json(self) -> dict:
         return asdict(self)
