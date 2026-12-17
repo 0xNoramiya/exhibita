@@ -259,6 +259,7 @@ class FixCheck:
     base_tests_before: tuple[int, int] | None = None  # (passed, total) on original code
     base_tests_after: tuple[int, int] | None = None
     detail: str = ""
+    files: dict[str, str] = field(default_factory=dict)  # fixed in-scope sources (for reproduction)
 
     def to_json(self) -> dict:
         return asdict(self)

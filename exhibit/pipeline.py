@@ -1,0 +1,126 @@
+"""Run a set of reports end to end: ingest -> swarm -> oracles -> verdict -> evidence -> eval."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import shutil
+import time
+import traceback
+from dataclasses import asdict
+from pathlib import Path
+
+from . import contests, env, groundtruth, ingest, runner
+from . import eval as evaluation
+from .config import RUNS_DIR, Config
+from .events import bus
+from .llm import LLM, LLMAuthError, current_report
+from .swarm import Swarm, SwarmOutcome
+from .verdict import DuplicateIndex, decide, write_bundle
+
+
+def resolve_ids(contest: str, set_name: str, ids: list[str] | None) -> list[str]:
+    if ids:
+        return [str(int(i)) for i in ids]
+    if set_name == "all":
+        return sorted(groundtruth.load(contest)["reports"], key=int)
+    sets = groundtruth.EVAL_SETS.get(contest, {})
+    if set_name not in sets:
+        raise SystemExit(f"unknown set {set_name!r}; known: {', '.join(sets)} or all")
+    return [str(i) for i in sets[set_name]]
+
+
+def report_path(contest: contests.Contest, rid: str) -> Path:
+    j = env.contest_dir(contest) / "judging"
+    p = j / f"{int(rid):03d}.md"
+    return p if p.exists() else j / "invalid" / f"{int(rid):03d}.md"
+
+
+async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] | None = None,
+                  runs_dir: Path = RUNS_DIR) -> dict:
+    c = contests.get(contest_name)
+    ids = resolve_ids(contest_name, set_name, ids)
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    ev_path = runs_dir / "events.jsonl"
+    if ev_path.exists():
+        ev_path.rename(runs_dir / f"events.{int(time.time())}.jsonl.bak")
+    bus.add_sink(ev_path)
+
+    base = await env.prepare_base(c)
+    lib = env.lib_dir(c)
+    pack = env.context_pack(c, base)
+    abi = runner.AbiIndex.build(base / "out", [Path(p).stem for p in c.in_scope])
+    gt = groundtruth.load(c.name)["reports"]
+    known_fns = {s.split(".")[1].split("(")[0] for s in pack.signatures}
+    in_scope_types = {Path(p).stem for p in c.in_scope}
+    in_scope_vars = {n for t, n in env.contract_vars(pack.base_test) if t in in_scope_types}
+
+    llm = LLM(cfg.llm)
+    meta = {"contest": c.name, "set": set_name, "ids": ids, "lanes": cfg.swarm.lanes, "rounds": cfg.swarm.rounds,
+            "model": cfg.llm.model, "base_url": cfg.llm.base_url, "started_at": time.time(), "commit": c.code_commit}
+    bus.emit("run_start", **meta)
+    for rid in ids:
+        meta_r = gt.get(rid, {})
+        bus.emit("inbox", report=rid, title=meta_r.get("title"), claimed_severity=meta_r.get("claimed_severity"),
+                 pseudonym=meta_r.get("pseudonym"), truth={k: meta_r.get(k) for k in ("status", "family", "final_severity", "tier")})
+
+    dup = DuplicateIndex(cfg)
+    forge_sem = asyncio.Semaphore(cfg.swarm.forge_concurrency)
+    rep_sem = asyncio.Semaphore(cfg.swarm.report_concurrency)
+    decided = {rid: asyncio.Event() for rid in ids}
+    order = sorted(ids, key=int)
+    t_run = time.monotonic()
+
+    async def one(rid: str):
+        async with rep_sem:
+            current_report.set(rid)
+            out_dir = runs_dir / rid
+            if out_dir.exists():
+                shutil.rmtree(out_dir)
+            out_dir.mkdir(parents=True)
+            t0 = time.monotonic()
+            bus.emit("report_start", report=rid)
+            outcome: SwarmOutcome | None = None
+            sw = None
+            claim = None
+            try:
+                rp = report_path(c, rid)
+                parsed = ingest.parse_report(rp, known_fns, in_scope_types)
+                claim = await ingest.extract_claim(llm, parsed, known_fns)
+                (out_dir / "claim.json").write_text(claim.model_dump_json(indent=1))
+                bus.emit("claim", report=rid, claim=json.loads(claim.model_dump_json()))
+                sw = Swarm(llm=llm, cfg=cfg, claim=claim, pack=pack, base=base, lib=lib, abi=abi, out_dir=out_dir, forge_sem=forge_sem)
+                outcome = await sw.run()
+            except LLMAuthError:
+                raise
+            except Exception as e:
+                tb = traceback.format_exc()
+                (out_dir / "error.txt").write_text(tb)
+                bus.emit("report_error", report=rid, error=str(e)[:500])
+                claim = claim or ingest.claim_offline(ingest.parse_report(report_path(c, rid)))
+                outcome = SwarmOutcome(None, None, sw.lanes if sw else [], 0, 0, None, [], f"error: {e}", time.monotonic() - t0,
+                                       sw.tokens_used() if sw else 0)
+            # decide in inbox order so "earlier" is well defined for DUPLICATE_BY_TRACE
+            earlier = [decided[x] for x in order[: order.index(rid)]]
+            await asyncio.gather(*(e.wait() for e in earlier))
+            calls = [cr for cr in llm.calls if cr.report == rid]
+            v, fp = decide(claim, outcome, dup, in_scope_vars, calls, c.code_commit)
+            v.wall_s = round(time.monotonic() - t0, 2)
+            write_bundle(out_dir, claim, report_path(c, rid), v, outcome, fp, calls)
+            decided[rid].set()
+            if sw:
+                sw.cleanup()
+            return v
+
+    try:
+        verdicts = await asyncio.gather(*[one(r) for r in order])
+    finally:
+        await llm.aclose()
+    meta["wall_s"] = round(time.monotonic() - t_run, 1)
+    (runs_dir / "run.json").write_text(json.dumps(meta, indent=1))
+    result = evaluation.evaluate(c.name, ids, cfg, runs_dir, meta)
+    bus.emit("run_done", wall_s=meta["wall_s"], eval={k: result[k] for k in ("verdict_counts", "recall_valid_strict", "recall_valid_exploit_verified",
+                                                                           "false_confirmation", "severity_agreement")},
+             clustering={"trace": result["clustering"]["trace"], "text": result["clustering"]["text_tfidf"]["common_subset"]},
+             speed=result["speed"])
+    return result

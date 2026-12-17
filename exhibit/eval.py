@@ -1,1 +1,252 @@
-"""Metrics vs ground truth."""
+"""Metrics vs ground truth -> runs/eval.json + runs/eval.md."""
+
+from __future__ import annotations
+
+import json
+import statistics
+from collections import Counter
+from itertools import combinations
+from math import comb
+from pathlib import Path
+
+from . import fingerprint as fpm
+from . import groundtruth, oracles
+from .config import RUNS_DIR, Config
+
+VERIFIED_EXPLOIT = {"CONFIRMED", "SEVERITY_MISMATCH", "DUPLICATE_BY_TRACE"}
+
+
+def pairwise(pred: dict[str, str], truth: dict[str, str]) -> dict:
+    """Pairwise precision/recall/F1 of 'same cluster' decisions over the common items."""
+    items = sorted(set(pred) & set(truth))
+    tp = fp = fn = 0
+    for a, b in combinations(items, 2):
+        p, t = pred[a] == pred[b], truth[a] == truth[b]
+        tp += p and t
+        fp += p and not t
+        fn += t and not p
+    prec = tp / (tp + fp) if tp + fp else None
+    rec = tp / (tp + fn) if tp + fn else None
+    f1 = 2 * prec * rec / (prec + rec) if prec and rec else None
+    return {"items": len(items), "tp": tp, "fp": fp, "fn": fn, "precision": prec, "recall": rec, "f1": f1}
+
+
+def adjusted_rand(pred: dict[str, str], truth: dict[str, str]) -> float | None:
+    items = sorted(set(pred) & set(truth))
+    n = len(items)
+    if n < 2:
+        return None
+    cont = Counter((pred[i], truth[i]) for i in items)
+    a = Counter(pred[i] for i in items)
+    b = Counter(truth[i] for i in items)
+    sum_ij = sum(comb(v, 2) for v in cont.values())
+    sum_a = sum(comb(v, 2) for v in a.values())
+    sum_b = sum(comb(v, 2) for v in b.values())
+    expected = sum_a * sum_b / comb(n, 2)
+    max_idx = (sum_a + sum_b) / 2
+    if max_idx == expected:
+        return 1.0 if sum_ij == expected else 0.0
+    return (sum_ij - expected) / (max_idx - expected)
+
+
+def _pct(xs: list[float], q: float):
+    if not xs:
+        return None
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(q * len(xs)))]
+
+
+def load_verdicts(ids: list[str], runs_dir: Path = RUNS_DIR) -> dict[str, dict]:
+    out = {}
+    for rid in ids:
+        p = runs_dir / rid / "verdict.json"
+        if p.exists():
+            out[rid] = json.loads(p.read_text())
+    return out
+
+
+def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DIR, run_meta: dict | None = None) -> dict:
+    gt = groundtruth.load(contest)["reports"]
+    verdicts = load_verdicts(ids, runs_dir)
+    truth = {rid: gt[rid] for rid in ids if rid in gt}
+    valid = [r for r in ids if truth.get(r, {}).get("status") in ("canonical", "duplicate")]
+    invalid = [r for r in ids if truth.get(r, {}).get("status") in ("invalid", "low")]
+    vd = lambda r: verdicts.get(r, {}).get("verdict")
+
+    # --- recall / false confirmation ---------------------------------------------------------
+    rec_strict = [r for r in valid if vd(r) in ("CONFIRMED", "SEVERITY_MISMATCH")]
+    rec_any = [r for r in valid if vd(r) in VERIFIED_EXPLOIT]
+    false_conf = [r for r in invalid if vd(r) in VERIFIED_EXPLOIT]
+    per_family: dict[str, dict] = {}
+    for r in valid:
+        fam = truth[r]["family"]
+        d = per_family.setdefault(fam, {"reports": 0, "verified": 0, "ids": []})
+        d["reports"] += 1
+        d["verified"] += vd(r) in VERIFIED_EXPLOIT
+        d["ids"].append({"id": r, "verdict": vd(r)})
+
+    # --- severity agreement -------------------------------------------------------------------
+    sev_rows = []
+    for r in valid:
+        v = verdicts.get(r)
+        if v and v.get("measured_severity"):
+            sev_rows.append({"id": r, "measured": v["measured_severity"], "final": truth[r]["final_severity"],
+                             "claimed": oracles.normalize_severity(truth[r]["claimed_severity"]), "rule": v.get("severity_rule")})
+    sev_agree = sum(1 for x in sev_rows if x["measured"] == x["final"])
+    claimed_agree = sum(1 for r in valid if oracles.normalize_severity(truth[r]["claimed_severity"]) == truth[r]["final_severity"])
+
+    # --- duplicate clustering -------------------------------------------------------------------
+    fam_of = {r: truth[r]["family"] for r in valid}
+    trace_pred = {}
+    for r in ids:
+        v = verdicts.get(r)
+        if v and v["verdict"] in VERIFIED_EXPLOIT:
+            trace_pred[r] = v.get("duplicate_of") or r
+    common = [r for r in valid if r in trace_pred]
+    trace_scores = {"pairwise": pairwise({r: trace_pred[r] for r in common}, fam_of), "ari": adjusted_rand({r: trace_pred[r] for r in common}, fam_of)}
+
+    judging = Path(groundtruth.CACHE_DIR) / "contests" / contest / "judging"
+    docs = {}
+    for r in ids:
+        p = judging / f"{int(r):03d}.md"
+        if not p.exists():
+            p = judging / "invalid" / f"{int(r):03d}.md"
+        docs[r] = fpm.report_text_for_baseline(p.read_text(errors="replace"))
+    order = sorted(ids, key=int)
+    text_all = fpm.cluster_text(order, docs, cfg.cluster.text_threshold)
+    text_pred_all = {a.item: a.canonical for a in text_all.assignments}
+    text_common = fpm.cluster_text([r for r in order if r in common], docs, cfg.cluster.text_threshold)
+    text_pred_common = {a.item: a.canonical for a in text_common.assignments}
+    # Over all reports (valid + invalid), an invalid report gets its own singleton truth label.
+    fam_all = {r: (truth[r]["family"] or f"solo-{r}") for r in ids if r in truth}
+    text_scores = {
+        "common_subset": {"pairwise": pairwise(text_pred_common, fam_of), "ari": adjusted_rand(text_pred_common, fam_of)},
+        "all_valid": {"pairwise": pairwise({r: text_pred_all[r] for r in valid}, fam_of), "ari": adjusted_rand({r: text_pred_all[r] for r in valid}, fam_of)},
+        "all_reports": {"pairwise": pairwise(text_pred_all, fam_all), "ari": adjusted_rand(text_pred_all, fam_all)},
+    }
+
+    # --- speed --------------------------------------------------------------------------------
+    walls = [v["wall_s"] for v in verdicts.values() if v.get("wall_s")]
+    calls = []
+    for r in ids:
+        p = runs_dir / r / "llm_calls.json"
+        if p.exists():
+            calls += json.loads(p.read_text())
+    tps = [c["tokens_per_s"] for c in calls if c.get("tokens_per_s")]
+    by_role = {}
+    for role in sorted({c["role"] for c in calls}):
+        xs = [c["tokens_per_s"] for c in calls if c["role"] == role and c.get("tokens_per_s")]
+        by_role[role] = {"calls": sum(1 for c in calls if c["role"] == role), "p50_tps": _pct(xs, 0.5), "p90_tps": _pct(xs, 0.9),
+                         "p50_ttft": _pct([c["ttft_s"] for c in calls if c["role"] == role and c.get("ttft_s") is not None], 0.5)}
+    confirmed_walls = [v["wall_s"] for v in verdicts.values() if v["verdict"] in VERIFIED_EXPLOIT]
+    speed = {
+        "reports_with_verdict": len(verdicts),
+        "median_wall_s_per_report": statistics.median(walls) if walls else None,
+        "median_wall_s_to_verified_exploit": statistics.median(confirmed_walls) if confirmed_walls else None,
+        "total_wall_s_sum": round(sum(walls), 1),
+        "llm_calls": len(calls),
+        "prompt_tokens": sum(c["prompt_tokens"] for c in calls),
+        "completion_tokens": sum(c["completion_tokens"] for c in calls),
+        "tokens_per_s": {"p10": _pct(tps, 0.1), "p50": _pct(tps, 0.5), "p90": _pct(tps, 0.9), "max": max(tps) if tps else None},
+        "by_role": by_role,
+        "models_served": dict(Counter(c.get("model_served") for c in calls if c.get("model_served"))),
+        "usage_reported_share": (sum(1 for c in calls if c.get("usage_reported")) / len(calls)) if calls else None,
+        # what the same completion tokens would take at 100 tok/s, sequentially per lane-round
+        "simulated_100tps_llm_s": round(sum(c["completion_tokens"] for c in calls) / 100, 1),
+        "real_llm_s_sum": round(sum(c["wall_s"] for c in calls), 1),
+    }
+
+    rows = []
+    for r in ids:
+        v, t = verdicts.get(r, {}), truth.get(r, {})
+        rows.append({"id": r, "truth": t.get("status"), "family": t.get("family"), "final_severity": t.get("final_severity"),
+                     "claimed": t.get("claimed_severity"), "tier": t.get("tier"), "verdict": v.get("verdict"),
+                     "measured_severity": v.get("measured_severity"), "duplicate_of": v.get("duplicate_of"),
+                     "rounds": v.get("rounds_run"), "attempts": v.get("attempts"), "wall_s": v.get("wall_s"), "tokens": v.get("tokens"),
+                     "stalled_at": ((v.get("closest") or {}).get("stalled_at") if v.get("verdict") == "UNCONFIRMED" else None)})
+
+    result = {
+        "contest": contest,
+        "run": run_meta or {},
+        "n_reports": len(ids), "n_valid": len(valid), "n_invalid": len(invalid), "n_with_verdict": len(verdicts),
+        "verdict_counts": dict(Counter(v["verdict"] for v in verdicts.values())),
+        "recall_valid_strict": {"value": len(rec_strict) / len(valid) if valid else None, "hits": len(rec_strict), "of": len(valid),
+                                "definition": "CONFIRMED or SEVERITY_MISMATCH"},
+        "recall_valid_exploit_verified": {"value": len(rec_any) / len(valid) if valid else None, "hits": len(rec_any), "of": len(valid),
+                                          "definition": "CONFIRMED, SEVERITY_MISMATCH or DUPLICATE_BY_TRACE (all mean a fix-fail-verified exploit)"},
+        "per_family": per_family,
+        "false_confirmation": {"rate": len(false_conf) / len(invalid) if invalid else None, "ids": false_conf, "of": len(invalid),
+                               "note": "every id here needs manual review: an oracle bug or a judging miss"},
+        "severity_agreement": {"value": sev_agree / len(sev_rows) if sev_rows else None, "agree": sev_agree, "of": len(sev_rows), "rows": sev_rows,
+                               "claimed_vs_final_baseline": {"agree": claimed_agree, "of": len(valid)}},
+        "clustering": {"trace": trace_scores, "text_tfidf": text_scores, "threshold_trace": cfg.cluster.threshold, "threshold_text": cfg.cluster.text_threshold,
+                       "trace_clusters": _groups(trace_pred), "text_clusters_all": _groups(text_pred_all)},
+        "speed": speed,
+        "rows": rows,
+    }
+    (runs_dir / "eval.json").write_text(json.dumps(result, indent=1, default=str))
+    (runs_dir / "eval.md").write_text(render_md(result))
+    return result
+
+
+def _groups(pred: dict[str, str]) -> dict[str, list[str]]:
+    g: dict[str, list[str]] = {}
+    for k, c in pred.items():
+        g.setdefault(c, []).append(k)
+    return {k: sorted(v, key=int) for k, v in g.items()}
+
+
+def _f(x, pct=False, nd=2):
+    if x is None:
+        return "n/a"
+    return f"{100 * x:.0f}%" if pct else f"{x:.{nd}f}" if isinstance(x, float) else str(x)
+
+
+def render_md(r: dict) -> str:
+    s = r["speed"]
+    L = [f"# Exhibit A evaluation: {r['contest']}", ""]
+    if r.get("run"):
+        L += [f"Run: `{json.dumps(r['run'])}`", ""]
+    L += [
+        f"{r['n_reports']} reports ({r['n_valid']} valid: canonicals + duplicates, {r['n_invalid']} judged invalid/low). "
+        f"Verdicts: {', '.join(f'{k} {v}' for k, v in sorted(r['verdict_counts'].items()))}.", "",
+        "## Headline", "",
+        "| Metric | Value |", "|---|---|",
+        f"| Recall on valid issues (CONFIRMED or SEVERITY_MISMATCH) | {_f(r['recall_valid_strict']['value'], True)} ({r['recall_valid_strict']['hits']}/{r['recall_valid_strict']['of']}) |",
+        f"| Recall, any fix-fail-verified exploit (incl. DUPLICATE_BY_TRACE) | {_f(r['recall_valid_exploit_verified']['value'], True)} ({r['recall_valid_exploit_verified']['hits']}/{r['recall_valid_exploit_verified']['of']}) |",
+        f"| False confirmation rate on invalid reports | {_f(r['false_confirmation']['rate'], True)} ({len(r['false_confirmation']['ids'])}/{r['false_confirmation']['of']}) {('flagged: ' + ', '.join('#' + i for i in r['false_confirmation']['ids'])) if r['false_confirmation']['ids'] else ''} |",
+        f"| Severity agreement with final judging (verified exploits) | {_f(r['severity_agreement']['value'], True)} ({r['severity_agreement']['agree']}/{r['severity_agreement']['of']}) |",
+        f"| Baseline: submitter-claimed severity vs final judging | {r['severity_agreement']['claimed_vs_final_baseline']['agree']}/{r['severity_agreement']['claimed_vs_final_baseline']['of']} |",
+        f"| Duplicate clustering, trace-based (pairwise P / R, ARI) | {_f(r['clustering']['trace']['pairwise']['precision'])} / {_f(r['clustering']['trace']['pairwise']['recall'])}, ARI {_f(r['clustering']['trace']['ari'])} (n={r['clustering']['trace']['pairwise']['items']}) |",
+        f"| Duplicate clustering, text TF-IDF on the same reports | {_f(r['clustering']['text_tfidf']['common_subset']['pairwise']['precision'])} / {_f(r['clustering']['text_tfidf']['common_subset']['pairwise']['recall'])}, ARI {_f(r['clustering']['text_tfidf']['common_subset']['ari'])} |",
+        f"| Text TF-IDF over all reports (invalid ones as singletons) | {_f(r['clustering']['text_tfidf']['all_reports']['pairwise']['precision'])} / {_f(r['clustering']['text_tfidf']['all_reports']['pairwise']['recall'])}, ARI {_f(r['clustering']['text_tfidf']['all_reports']['ari'])} |",
+        f"| Median wall time to verdict per report | {_f(s['median_wall_s_per_report'], nd=1)} s |",
+        f"| Median wall time to a verified exploit | {_f(s['median_wall_s_to_verified_exploit'], nd=1)} s |",
+        f"| Decode speed tokens/s (p10 / p50 / p90 / max) | {_f(s['tokens_per_s']['p10'], nd=0)} / {_f(s['tokens_per_s']['p50'], nd=0)} / {_f(s['tokens_per_s']['p90'], nd=0)} / {_f(s['tokens_per_s']['max'], nd=0)} |",
+        f"| Total tokens (prompt + completion) | {s['prompt_tokens']:,} + {s['completion_tokens']:,} in {s['llm_calls']} calls |",
+        f"| Models served by Nexus Auto | {', '.join(f'{k} ({v})' for k, v in s['models_served'].items()) or 'n/a'} |",
+        "",
+        "## Per valid issue family", "", "| Family | Reports | Verified exploit | Verdicts |", "|---|---|---|---|",
+    ]
+    for fam, d in sorted(r["per_family"].items()):
+        L.append(f"| {fam} | {d['reports']} | {d['verified']} | {', '.join(f'#{x['id']} {x['verdict']}' for x in d['ids'])} |")
+    L += ["", "## Every report", "", "| # | Truth | Family | Final sev | Claimed | Verdict | Measured sev | Dup of | Rounds | Attempts | Wall s | Tokens | Stalled at (UNCONFIRMED) |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for x in r["rows"]:
+        L.append(f"| {x['id']} | {x['truth']} ({x['tier']}) | {x['family'] or ''} | {x['final_severity']} | {x['claimed']} | {x['verdict'] or 'not run'} | "
+                 f"{x['measured_severity'] or ''} | {x['duplicate_of'] or ''} | {x['rounds'] or ''} | {x['attempts'] or ''} | {x['wall_s'] or ''} | "
+                 f"{x['tokens'] or ''} | {(x['stalled_at'] or '').replace('|', '/')[:90]} |")
+    L += ["", "## Speed by role", "", "| Role | Calls | p50 tok/s | p90 tok/s | p50 TTFT s |", "|---|---|---|---|---|"]
+    for role, d in s["by_role"].items():
+        L.append(f"| {role} | {d['calls']} | {_f(d['p50_tps'], nd=0)} | {_f(d['p90_tps'], nd=0)} | {_f(d['p50_ttft'])} |")
+    L += ["", f"At a simulated 100 tok/s, the completion tokens alone would take {s['simulated_100tps_llm_s']:,} s of generation; "
+          f"the real recorded LLM time (sum over calls, which overlap) was {s['real_llm_s_sum']:,} s.", "",
+          "## Clusters", "", "Trace-based (canonical: members):", ""]
+    for k, v in r["clustering"]["trace_clusters"].items():
+        L.append(f"- {k}: {', '.join(v)}")
+    L += ["", "Text TF-IDF over all reports (clusters with more than one member):", ""]
+    for k, v in r["clustering"]["text_clusters_all"].items():
+        if len(v) > 1:
+            L.append(f"- {k}: {', '.join(v)}")
+    L += ["", "Ground-truth tiers: gold = GitHub/final report; verified = hand-read root cause; silver = signature rules (not used in this set). See NOTES.md."]
+    return "\n".join(L) + "\n"

@@ -1,1 +1,191 @@
 """exhibit command line."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from .config import RUNS_DIR, load
+
+
+def _cfg(args):
+    cfg = load()
+    if getattr(args, "lanes", None):
+        cfg.swarm.lanes = args.lanes
+    if getattr(args, "rounds", None):
+        cfg.swarm.rounds = args.rounds
+    if getattr(args, "report_concurrency", None):
+        cfg.swarm.report_concurrency = args.report_concurrency
+    if getattr(args, "token_budget", None):
+        cfg.swarm.token_budget = args.token_budget
+    if getattr(args, "model", None):
+        cfg.llm.model = args.model
+    if not 1 <= cfg.swarm.lanes <= 64:
+        raise SystemExit("--lanes must be between 1 and 64")
+    return cfg
+
+
+def cmd_prepare(args):
+    from . import contests, env, groundtruth
+    c = contests.get(args.contest)
+    base = asyncio.run(env.prepare_base(c, force=args.force))
+    gt = groundtruth.build(c.name)
+    pack = env.context_pack(c, base)
+    print(f"base build: {base}\nbase test: {pack.base_test.path}::{pack.base_test.contract}")
+    print("found-by cross-check:")
+    for x in gt["found_by_check"]:
+        print(f"  {x['issue']} #{x['source']}: found_by={x['found_by']} derived={x['derived_members']} {x['by_tier']}")
+
+
+def cmd_probe(args):
+    from .llm import LLMAuthError, probe
+    try:
+        print(json.dumps(asyncio.run(probe(_cfg(args).llm)), indent=1))
+    except LLMAuthError as e:
+        print(f"KEY REFUSED: HTTP {e.status}\n{e.body}", file=sys.stderr)
+        sys.exit(2)
+
+
+def cmd_run(args):
+    from .llm import LLMAuthError
+    from .pipeline import run_set
+    cfg = _cfg(args)
+    ids = args.ids.split(",") if args.ids else None
+
+    async def go():
+        if args.serve:
+            from .server import serve_background
+            await serve_background(args.port)
+        return await run_set(args.contest, args.set, cfg, ids)
+
+    try:
+        r = asyncio.run(go())
+    except LLMAuthError as e:
+        print(f"\nSTOPPED: the model endpoint refused the key (HTTP {e.status}). No fallback provider is used.\n{e.body}", file=sys.stderr)
+        sys.exit(2)
+    print((RUNS_DIR / "eval.md").read_text())
+    print(f"verdicts: {r['verdict_counts']}  ->  {RUNS_DIR / 'eval.md'}")
+
+
+def cmd_eval(args):
+    from . import eval as ev
+    from .pipeline import resolve_ids
+    ids = resolve_ids(args.contest, args.set, args.ids.split(",") if args.ids else None)
+    meta = json.loads((RUNS_DIR / "run.json").read_text()) if (RUNS_DIR / "run.json").exists() else {}
+    ev.evaluate(args.contest, ids, load(), RUNS_DIR, meta)
+    print((RUNS_DIR / "eval.md").read_text())
+
+
+def cmd_serve(args):
+    from .server import serve
+    serve(args.port, replay_path=args.replay, speed=args.speed)
+
+
+def cmd_reproduce(args):
+    """Re-run vuln-pass and fix-fail from an evidence bundle alone (no model calls)."""
+    from . import contests, env, oracles, runner, sandbox
+    d = Path(args.bundle)
+    v = json.loads((d / "verdict.json").read_text())
+    if not (d / "poc.t.sol").exists():
+        print(f"{v['report_id']}: {v['verdict']}; no PoC to reproduce (closest attempt: {json.dumps(v.get('closest'), default=str)[:400]})")
+        return
+    c = contests.get(args.contest)
+    if c.code_commit != v["contest_commit"]:
+        raise SystemExit(f"bundle was produced at {v['contest_commit']}, registry pins {c.code_commit}")
+
+    async def go():
+        base = await env.prepare_base(c)
+        lib = env.lib_dir(c)
+        abi = runner.AbiIndex.build(base / "out", [Path(p).stem for p in c.in_scope])
+        rel = (d / "poc_path.txt").read_text().strip()
+        src = (d / "poc.t.sol").read_text()
+        tmp = d / "work-reproduce"
+        ws = sandbox.clone_workspace(base, tmp / "ws")
+        comp = await runner.compile_batch(ws, lib, {rel: src}, timeout_s=300, mem_mb=8192)
+        if comp.errors:
+            raise SystemExit(f"PoC does not compile: {comp.errors}")
+        vuln = await runner.run_lane(ws, lib, rel, "reproduce", abi, tmp, timeout_s=60, mem_mb=4096)
+        fixed = {str(p.relative_to(d / "fixed_src")): p.read_text() for p in (d / "fixed_src").rglob("*") if p.is_file()}
+        pack = env.context_pack(c, base)
+        baseline = await oracles.base_suite(base, lib, pack.base_test.path, tmp, 60, 4096)
+        fc = await oracles.check_fix(base, lib, tmp / "fix", rel, src, fixed, abi, base_test_path=pack.base_test.path,
+                                     baseline=baseline, timeout_s=300, test_timeout_s=60, mem_mb=8192)
+        shutil.rmtree(tmp, ignore_errors=True)
+        print(f"report {v['report_id']} recorded verdict: {v['verdict']}")
+        print(f"vuln-pass: {vuln.status} impacts={vuln.impacts}")
+        print(f"fix-fail : {fc.verdict} ({fc.detail[:200]})")
+        ok = vuln.passed and fc.accepted
+        print("REPRODUCED" if ok else "NOT REPRODUCED")
+        if not ok:
+            sys.exit(1)
+
+    asyncio.run(go())
+
+
+def cmd_groundtruth(args):
+    from . import groundtruth
+    r = groundtruth.build(args.contest, refresh=args.refresh)
+    print(json.dumps(r["found_by_check"], indent=1))
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="exhibit", description="Exhibit A: executed-evidence triage for vulnerability reports")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def common(sp):
+        sp.add_argument("--contest", default="crestal")
+
+    sp = sub.add_parser("prepare", help="checkout, hardened base build, ground truth")
+    common(sp)
+    sp.add_argument("--force", action="store_true")
+    sp.set_defaults(fn=cmd_prepare)
+
+    sp = sub.add_parser("probe", help="check the model key and show which model Nexus Auto serves")
+    sp.add_argument("--model")
+    sp.set_defaults(fn=cmd_probe)
+
+    sp = sub.add_parser("run", help="triage a set of reports")
+    common(sp)
+    sp.add_argument("--set", default="default", help="default | smoke | canonical | all")
+    sp.add_argument("--ids", help="comma-separated report ids (overrides --set)")
+    sp.add_argument("--lanes", type=int)
+    sp.add_argument("--rounds", type=int)
+    sp.add_argument("--report-concurrency", type=int)
+    sp.add_argument("--token-budget", type=int)
+    sp.add_argument("--model")
+    sp.add_argument("--serve", action="store_true", help="also serve the live board")
+    sp.add_argument("--port", type=int, default=8000)
+    sp.set_defaults(fn=cmd_run)
+
+    sp = sub.add_parser("eval", help="recompute runs/eval.{json,md} from runs/")
+    common(sp)
+    sp.add_argument("--set", default="default")
+    sp.add_argument("--ids")
+    sp.set_defaults(fn=cmd_eval)
+
+    sp = sub.add_parser("serve", help="live board (or replay a recorded run)")
+    sp.add_argument("--port", type=int, default=8000)
+    sp.add_argument("--replay", help="events.jsonl to replay")
+    sp.add_argument("--speed", type=float, default=1.0, help="replay speed multiplier")
+    sp.set_defaults(fn=cmd_serve)
+
+    sp = sub.add_parser("reproduce", help="re-check a verdict from runs/<id>/ without model calls")
+    common(sp)
+    sp.add_argument("bundle")
+    sp.set_defaults(fn=cmd_reproduce)
+
+    sp = sub.add_parser("groundtruth", help="rebuild ground truth from GitHub")
+    common(sp)
+    sp.add_argument("--refresh", action="store_true")
+    sp.set_defaults(fn=cmd_groundtruth)
+
+    args = p.parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

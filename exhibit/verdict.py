@@ -1,1 +1,185 @@
-"""Final verdict + evidence bundle."""
+"""Final verdict + evidence bundle.
+
+Exactly one verdict per report:
+  CONFIRMED            PoC passes on vulnerable code, fails at runtime after a minimal fix, measured
+                       impact supports the claimed severity
+  SEVERITY_MISMATCH    the exploit works but measured impact maps to a different severity
+  DUPLICATE_BY_TRACE   the working exploit's fingerprint matches an earlier verified report's
+  UNCONFIRMED          no accepted exploit within the budget; closest attempt and where it stalled
+There is no "invalid": a human decides.
+
+runs/<report_id>/ holds everything needed to re-check the verdict without any model call:
+claim.json, report.md, verdict.json, poc.t.sol, fix.diff + fixed sources, raw forge outputs
+(vuln-pass and fix-fail), every lane attempt, llm_calls.json with timings, fingerprint.json and
+reproduce.sh.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from . import fingerprint as fpm
+from . import oracles
+from .config import Config
+from .events import bus
+from .ingest import Claim
+from .llm import CallRecord
+from .swarm import SwarmOutcome
+
+
+@dataclass
+class Verdict:
+    report_id: str
+    verdict: str
+    title: str
+    claimed_severity: str
+    measured_severity: str | None = None
+    severity_rule: str | None = None
+    measured_impact: str | None = None
+    impacts: dict = field(default_factory=dict)
+    conditions: list[str] = field(default_factory=list)
+    duplicate_of: str | None = None
+    duplicate_similarity: float | None = None
+    nearest: tuple | None = None
+    fix_locations: list[str] = field(default_factory=list)
+    fix_root_cause: str | None = None
+    vuln_pass: dict | None = None
+    fix_fail: dict | None = None
+    base_tests: dict | None = None
+    winning_lane: str | None = None
+    winning_round: int | None = None
+    rounds_run: int = 0
+    attempts: int = 0
+    lanes: int = 0
+    closest: dict | None = None
+    rejected_candidates: list = field(default_factory=list)
+    stop_reason: str = ""
+    wall_s: float = 0.0
+    tokens: int = 0
+    llm: dict = field(default_factory=dict)
+    contest_commit: str = ""
+    finished_at: float = 0.0
+
+
+class DuplicateIndex:
+    """Fingerprints of verified exploits in inbox order; earlier verified reports are canonicals."""
+
+    def __init__(self, cfg: Config):
+        c = cfg.cluster
+        self.oc = fpm.OnlineClusterer(c.threshold, lambda a, b: fpm.similarity(a, b, c.w_fix, c.w_calls, c.w_storage))
+        self.fps: dict[str, fpm.Fingerprint] = {}
+
+    def add(self, fp: fpm.Fingerprint) -> fpm.Assignment:
+        self.fps[fp.report_id] = fp
+        return self.oc.add(fp)
+
+
+def make_fingerprint(rid: str, out: SwarmOutcome, in_scope_vars: set[str]) -> fpm.Fingerprint:
+    res = out.confirmed.result
+    addrs = {a for n, a in res.addresses.items() if n in in_scope_vars}
+    calls = res.call_path(addrs)
+    storage = sorted({f"{c}.{v}" for c, v in res.sstores if c in in_scope_vars})
+    return fpm.Fingerprint(rid, out.fix.fix_locations, calls, storage)
+
+
+def llm_summary(calls: list[CallRecord]) -> dict:
+    if not calls:
+        return {}
+    tps = sorted(c.tokens_per_s for c in calls if c.tokens_per_s > 0)
+    by_role: dict[str, int] = {}
+    for c in calls:
+        by_role[c.role] = by_role.get(c.role, 0) + 1
+    return {
+        "calls": len(calls),
+        "by_role": by_role,
+        "prompt_tokens": sum(c.prompt_tokens for c in calls),
+        "completion_tokens": sum(c.completion_tokens for c in calls),
+        "median_tokens_per_s": tps[len(tps) // 2] if tps else None,
+        "p90_tokens_per_s": tps[int(len(tps) * 0.9)] if tps else None,
+        "median_ttft_s": sorted(c.ttft_s for c in calls if c.ttft_s is not None)[len(calls) // 2] if any(c.ttft_s for c in calls) else None,
+        "models_served": sorted({c.model_served for c in calls if c.model_served}),
+        "llm_wall_s_sum": round(sum(c.wall_s for c in calls), 2),
+    }
+
+
+def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: set[str], calls: list[CallRecord],
+           contest_commit: str) -> tuple[Verdict, fpm.Fingerprint | None]:
+    v = Verdict(claim.report_id, "UNCONFIRMED", claim.title, oracles.normalize_severity(claim.claimed_severity),
+                rounds_run=out.rounds_run, attempts=out.attempts, lanes=len(out.lanes), stop_reason=out.stop_reason,
+                wall_s=round(out.wall_s, 2), tokens=out.tokens, llm=llm_summary(calls), rejected_candidates=out.rejected_candidates,
+                contest_commit=contest_commit, finished_at=time.time())
+    if not out.confirmed:
+        v.closest = out.closest
+        return v, None
+    res, fix = out.confirmed.result, out.fix
+    m = oracles.measure(res)
+    sev, rule = oracles.severity_of(m)
+    v.measured_severity, v.severity_rule = sev, rule
+    v.measured_impact, v.impacts, v.conditions = m.human(), res.impacts, m.conditions
+    v.fix_locations, v.fix_root_cause = fix.fix_locations, fix.root_cause
+    v.vuln_pass = {"status": res.status, "gas": res.gas, "impacts": res.impacts, "calls": [c.fn for c in res.calls if c.depth == 1]}
+    v.fix_fail = fix.poc_on_fix
+    v.base_tests = {"before": fix.base_tests_before, "after_fix": fix.base_tests_after}
+    v.winning_lane, v.winning_round = out.confirmed.lane, out.confirmed.round
+    fp = make_fingerprint(claim.report_id, out, in_scope_vars)
+    a = dup.add(fp)
+    v.nearest = a.runner_up if a.canonical == claim.report_id else (a.canonical, a.similarity)
+    if a.canonical != claim.report_id:
+        v.verdict, v.duplicate_of, v.duplicate_similarity = "DUPLICATE_BY_TRACE", a.canonical, a.similarity
+    elif sev == v.claimed_severity:
+        v.verdict = "CONFIRMED"
+    else:
+        v.verdict = "SEVERITY_MISMATCH"
+    return v, fp
+
+
+REPRODUCE = """#!/usr/bin/env bash
+# Re-check this verdict without any model call: vuln-pass on the pinned code, fix-fail on the fixed copy.
+# Needs the pinned contest checkout (commit in verdict.json); `exhibit prepare` creates it.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/../.." && pwd)"
+exec "$root/.venv/bin/python" -m exhibit.cli reproduce "$here"
+"""
+
+
+def write_bundle(out_dir: Path, claim: Claim, report_path: Path, v: Verdict, out: SwarmOutcome,
+                 fp: fpm.Fingerprint | None, calls: list[CallRecord]) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "claim.json").write_text(claim.model_dump_json(indent=1))
+    shutil.copy2(report_path, out_dir / "report.md")
+    (out_dir / "verdict.json").write_text(json.dumps(asdict(v), indent=1, default=str))
+    (out_dir / "llm_calls.json").write_text(json.dumps([asdict(c) for c in calls], indent=1))
+    (out_dir / "lanes.json").write_text(json.dumps([
+        {"id": l.id, "parent": l.parent, "mutation": l.mutation, "hypothesis": l.hypothesis.model_dump(), "adapt_poc": l.adapt_poc,
+         "alive": l.alive, "best": l.best, "tokens": l.tokens, "llm_s": round(l.llm_s, 2), "attempts": [asdict(a) for a in l.attempts]}
+        for l in out.lanes], indent=1, default=str))
+    if out.confirmed:
+        c, fix = out.confirmed, out.fix
+        (out_dir / "poc.t.sol").write_text(c.src)
+        (out_dir / "poc_path.txt").write_text(c.rel + "\n")
+        (out_dir / "fix.diff").write_text(fix.diff)
+        fixed = out_dir / "fixed_src"
+        for rel, text in fix.files.items():
+            (fixed / rel).parent.mkdir(parents=True, exist_ok=True)
+            (fixed / rel).write_text(text)
+        (out_dir / "fix_check.json").write_text(json.dumps({k: v for k, v in fix.to_json().items() if k != "files"}, indent=1, default=str))
+        ev = out_dir / "evidence"
+        ev.mkdir(exist_ok=True)
+        if c.result.raw_path and Path(c.result.raw_path).exists():
+            shutil.copy2(c.result.raw_path, ev / "vuln_pass.forge.json")
+        fix_raws = sorted((out_dir / "fix").rglob("*_onfix.forge.json"), key=lambda p: p.stat().st_mtime)
+        if fix_raws:
+            shutil.copy2(fix_raws[-1], ev / "fix_fail.forge.json")
+        if fp:
+            (out_dir / "fingerprint.json").write_text(json.dumps(fp.to_json(), indent=1))
+    rs = out_dir / "reproduce.sh"
+    rs.write_text(REPRODUCE)
+    rs.chmod(0o755)
+    bus.emit("verdict", report=claim.report_id, **{k: val for k, val in asdict(v).items() if k not in ("rejected_candidates",)},
+             poc=(out.confirmed.src if out.confirmed else None), fix_diff=(out.fix.diff if out.fix and out.confirmed else None),
+             fingerprint=(fp.to_json() if fp else None))

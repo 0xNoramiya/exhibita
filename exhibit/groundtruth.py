@@ -192,8 +192,38 @@ LOW_RULES: dict[str, list[tuple[str, str, str]]] = {
     "crestal": [("upgradeProject", "title", r"upgradeproject|upgrade (function|project)|reset (any|the|arbitrary|other)|project (state )?reset")],
 }
 
-# Hand-verified family membership (read in full; see NOTES.md "Eval set verification").
-VERIFIED: dict[str, dict[int, str]] = {"crestal": {}}
+# Hand-verified family membership (summary + root cause read; see NOTES.md "Eval set verification").
+# Values are a valid family label, or "not-valid: <why>" for reports checked to be outside every
+# valid family (including two the silver rules had misfiled).
+VERIFIED: dict[str, dict[int, str]] = {
+    "crestal": {
+        277: "H-1", 406: "H-1", 442: "H-1", 526: "H-1",
+        112: "M-3", 268: "M-3", 420: "M-3", 456: "M-3",
+        108: "M-5", 149: "M-5", 213: "M-5", 446: "M-5",
+        96: "M-6", 201: "M-6", 278: "M-6", 485: "M-6",
+        64: "not-valid: getWorkerAddresses array growth via setWorkerPublicKey (silver rule misfiled it as M-5)",
+        569: "not-valid: admin-only resetAgentCreationStatus (silver rule misfiled it as M-6)",
+        185: "not-valid: block.timestamp salt for request ids",
+        230: "not-valid: upgradeability safety / storage gaps",
+        293: "not-valid: deploymentOwners unset for createProjectIDAndDeploymentRequest",
+        434: "not-valid: NFT token id stays used after transfer",
+        538: "not-valid: upgradeProject access control (judge Low/Info #620)",
+        579: "not-valid: upgradeProject access control (judge Low/Info #620)",
+    }
+}
+
+# Default eval set: 7 canonicals, 4 verified duplicates each of H-1, M-3, M-5, M-6, and 8 invalid
+# reports (seeded sample from the non-valid pool, ambiguous ones replaced; 256 and 580 are gold
+# invalid, and 580 describes the H-1 root cause, which makes it a deliberate false-confirmation probe).
+EVAL_SETS: dict[str, dict[str, list[int]]] = {
+    "crestal": {
+        "default": sorted([260, 205, 225, 391, 467, 509, 576,
+                           277, 406, 442, 526, 112, 268, 420, 456, 108, 149, 213, 446, 96, 201, 278, 485,
+                           185, 230, 256, 293, 434, 538, 579, 580]),
+        "smoke": [260, 391, 467, 576, 185],
+        "canonical": [205, 225, 260, 391, 467, 509, 576],
+    }
+}
 
 
 def _core_text(text: str) -> str:
