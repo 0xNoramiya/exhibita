@@ -82,3 +82,20 @@ Other facts:
 Total valid finders: 89+1+1+17+2+32+10 = **152** (the spec estimated about 154).
 Silver labels are only used for the optional full-588 run; the default eval set uses gold and
 hand-verified labels only.
+
+## Sandbox isolation test results (`tests/test_sandbox.py`)
+
+Each malicious lane passes only if its escape works. Observed failure reasons:
+
+| Escape | Result inside the sandbox |
+|---|---|
+| `vm.ffi` | `FFI is disabled` |
+| `vm.envString("EXHIBIT_CANARY_SECRET")` (set in the parent) | `environment variable … not found` (env -i) |
+| `vm.envOr("FIREWORKS_API_KEY")` | empty, so the assertion fails |
+| `vm.readFile("/etc/passwd")`, `vm.readFile("foundry.toml")` | `not allowed to be accessed for read operations` (fs_permissions = []) |
+| `vm.writeFile("src/Pwned.sol")` | `not allowed … for write operations`; the project is also mounted read-only |
+| `vm.createSelectFork(https://…)`, `vm.rpc(…)` | fail before any socket opens (no CA store is mounted); the OS-level test also shows raw TCP fails (`--unshare-all`, no network namespace) |
+
+The OS-level test runs a shell inside the same bwrap argv and checks the following: only PATH/HOME
+(plus shell-set variables) exist, `/home` is not visible, `/dev/tcp/1.1.1.1/443` fails, and the
+project is read-only. A 30 s `sleep` is killed at the 1.5 s timeout.
