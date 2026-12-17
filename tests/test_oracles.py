@@ -1,0 +1,115 @@
+"""Vuln-pass / fix-fail oracle. No model involved: the fix is hand-written here."""
+
+from pathlib import Path
+
+import pytest
+
+from exhibit import oracles, runner
+
+HEADER = 'pragma solidity ^0.8.26;\nimport "./ExhibitHarness.sol";\n'
+
+REAL_POC = HEADER + """
+contract RealPoc is ExhibitHarness {
+    function exploit() internal override {
+        address victim = address(0xBEEF);
+        address attacker = address(0xBAD);
+        blueprint.addPaymentAddress(address(mockToken));
+        mockToken.mint(victim, 100e18);
+        vm.prank(victim);
+        mockToken.approve(address(blueprint), 100e18);   // normal usage before creating an agent
+        vm.prank(attacker);
+        blueprint.payWithERC20(address(mockToken), 100e18, victim, attacker);
+        _impact("victim_loss", 100e18);
+        _impact("attacker_gain", mockToken.balanceOf(attacker));
+        _impact("token_decimals", 18);
+        assertEq(mockToken.balanceOf(attacker), 100e18);
+    }
+}
+"""
+
+# Asserts on attacker-controlled setup only: passes whether or not the bug exists.
+FAKE_POC = HEADER + """
+contract FakePoc is ExhibitHarness {
+    function exploit() internal override {
+        address attacker = address(0xBAD);
+        mockToken.mint(attacker, 5e18);
+        blueprint.addPaymentAddress(address(mockToken));
+        _impact("attacker_gain", mockToken.balanceOf(attacker));
+        assertEq(mockToken.balanceOf(attacker), 5e18);
+        assertTrue(true);
+    }
+}
+"""
+
+MINIMAL_FIX = [oracles.Edit(
+    file="src/Payment.sol",
+    search='require(fromAddress != toAddress, "Cannot transfer to self address");',
+    replace='require(fromAddress == msg.sender, "Only payer can pay");\n        require(fromAddress != toAddress, "Cannot transfer to self address");',
+)]
+
+# "Fixes" the bug by breaking the protocol (all payments revert): must be flagged as a regression.
+DESTRUCTIVE_FIX = [oracles.Edit(
+    file="src/Payment.sol",
+    search='require(fromAddress != toAddress, "Cannot transfer to self address");',
+    replace='revert("disabled");',
+)]
+
+IN_SCOPE = {"src/Blueprint.sol", "src/BlueprintCore.sol", "src/BlueprintV5.sol", "src/EIP712.sol", "src/Payment.sol"}
+
+
+async def _vuln_pass(workspace, lib, abi, tmp_path, name, src):
+    rel = f"test/exhibit/{name}.t.sol"
+    comp = await runner.compile_batch(workspace, lib, {rel: src}, timeout_s=300, mem_mb=8192)
+    assert not comp.errors, comp.errors
+    return rel, await runner.run_lane(workspace, lib, rel, name, abi, tmp_path, timeout_s=60, mem_mb=4096)
+
+
+async def _fix_check(base, lib, abi, tmp_path, rel, src, edits, tag):
+    new, err = oracles.apply_edits(base, edits, IN_SCOPE)
+    assert err is None, err
+    baseline = await oracles.base_suite(base, lib, "test/BlueprintV5.t.sol", tmp_path, 60, 4096)
+    return await oracles.check_fix(base, lib, tmp_path / f"fix-{tag}", rel, src, new, abi,
+                                   base_test_path="test/BlueprintV5.t.sol", baseline=baseline,
+                                   timeout_s=300, test_timeout_s=60, mem_mb=8192), new
+
+
+@pytest.mark.asyncio
+async def test_real_poc_accepted(base, lib, abi, workspace, tmp_path):
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "RealPoc", REAL_POC)
+    assert res.passed, res
+    m = oracles.measure(res)
+    assert m.kind == "fund_loss" and oracles.severity_of(m) == ("High", "R2")
+    fc, new = await _fix_check(base, lib, abi, tmp_path, rel, REAL_POC, MINIMAL_FIX, "real")
+    assert fc.accepted and fc.verdict == "fix_fail", fc
+    assert "Only payer can pay" in (fc.poc_on_fix or {}).get("reason", "")
+    assert oracles.changed_functions(base, new) == ["Payment:payWithERC20"]
+
+
+@pytest.mark.asyncio
+async def test_fake_poc_rejected(base, lib, abi, workspace, tmp_path):
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "FakePoc", FAKE_POC)
+    assert res.passed, "the fake PoC passes on vulnerable code (that is the point)"
+    fc, _ = await _fix_check(base, lib, abi, tmp_path, rel, FAKE_POC, MINIMAL_FIX, "fake")
+    assert not fc.accepted and fc.verdict == "passes_on_fix", fc
+
+
+@pytest.mark.asyncio
+async def test_destructive_fix_flagged(base, lib, abi, workspace, tmp_path):
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "RealPoc", REAL_POC)
+    fc, _ = await _fix_check(base, lib, abi, tmp_path, rel, REAL_POC, DESTRUCTIVE_FIX, "destructive")
+    assert not fc.accepted and fc.verdict == "regression", fc
+
+
+def test_severity_table():
+    mk = lambda **kw: oracles.MeasuredImpact(**({"amounts": {}, "decimals": 18, "conditions": [], "dos_blocked": 0, "broken_invariant": None, "kind": "none"} | kw))
+    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1})) == ("High", "R2")
+    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1}, conditions=["victim_signature"])) == ("Medium", "R3")
+    assert oracles.severity_of(mk(kind="fund_loss", conditions=["admin_action"])) == ("Low/Info", "R1")
+    assert oracles.severity_of(mk(kind="dos", dos_blocked=1)) == ("Medium", "R5")
+    assert oracles.severity_of(mk(kind="fund_lock")) == ("Medium", "R4")
+    assert oracles.severity_of(mk()) == ("Low/Info", "R7")
+
+
+def test_apply_edits_rejects_out_of_scope(base):
+    _, err = oracles.apply_edits(base, [oracles.Edit(file="test/BlueprintV5.t.sol", search="a", replace="b")], IN_SCOPE)
+    assert err and "non-in-scope" in err
