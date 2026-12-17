@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhibit A: live triage board</title>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark">A</span>
+    <div>
+      <h1>Exhibit A</h1>
+      <p>Every report is cross-examined by exploit-writing agents before a human reads it.</p>
+    </div>
+  </div>
+  <div class="hstats">
+    <div class="speedo">
+      <div class="speedo-num"><span id="tps">0</span><small>tok/s</small></div>
+      <div class="speedo-label">swarm throughput (all lanes, live)</div>
+      <canvas id="spark" width="220" height="34"></canvas>
+    </div>
+    <div class="stat"><b id="callTps">–</b><span>median decode tok/s per call</span></div>
+    <div class="stat"><b id="totTok">0</b><span>tokens</span></div>
+    <div class="stat"><b id="forgeRuns">0</b><span>forge runs (sandboxed)</span></div>
+    <div class="stat"><b id="model">–</b><span>Nexus Auto served</span></div>
+    <div class="stat"><b id="runState">idle</b><span id="runClock">–</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="inbox" class="col">
+    <h2>Inbox <small id="inboxCount"></small></h2>
+    <ul id="inboxList"></ul>
+  </section>
+
+  <section id="swarm" class="col">
+    <div class="swarm-head">
+      <div>
+        <h2 id="activeTitle">Waiting for a report…</h2>
+        <div id="activeMeta" class="muted"></div>
+      </div>
+      <div class="round-pill" id="roundPill">round –</div>
+    </div>
+    <div id="claimBox" class="claim muted"></div>
+    <div id="legend" class="legend"></div>
+    <div id="lanes" class="lanes"></div>
+    <div id="swarmLog" class="log"></div>
+  </section>
+
+  <section id="verdicts" class="col">
+    <h2>Verdicts</h2>
+    <div id="verdictList"></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="score" class="on">Scoreboard vs Sherlock judging</button>
+  <button data-tab="clusters">Duplicate clusters: trace vs text</button>
+  <button data-tab="speed">Speed: recorded vs 100 tok/s</button>
+  <button data-tab="eval">Eval</button>
+</nav>
+<section id="panels">
+  <div class="panel on" id="panel-score"><table id="scoreTable"><thead><tr>
+    <th>#</th><th>Title</th><th>Claimed</th><th>Exhibit A verdict</th><th>Measured</th><th>Sherlock judging</th><th>Final sev</th><th>Agrees</th><th>Time</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="panel" id="panel-clusters">
+    <div class="cluster-cols">
+      <div><h3>Trace fingerprints <small>(fix location + attacker path + storage)</small></h3><div id="traceClusters" class="clusters"></div></div>
+      <div><h3>Text TF-IDF baseline <small>(title + summary + root cause)</small></h3><div id="textClusters" class="clusters"></div></div>
+    </div>
+    <div id="clusterLegend" class="legend"></div>
+  </div>
+  <div class="panel" id="panel-speed">
+    <div class="speed-head">
+      <div>
+        <h3 id="speedTitle">Pick a verdict card, then press ▶ to replay its winning PoC generation.</h3>
+        <div id="speedNumbers" class="muted"></div>
+      </div>
+      <button id="replayBtn" disabled>▶ Replay</button>
+    </div>
+    <div class="race">
+      <div class="lane-race"><div class="race-label">Recorded on Fireworks (real timing)<span id="realClock">0.0 s</span></div><pre id="realCode"></pre></div>
+      <div class="lane-race sim"><div class="race-label">Simulated replay at 100 tok/s<span id="simClock">0.0 s</span></div><pre id="simCode"></pre></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-eval"><div id="evalBox" class="muted">Eval appears when the run finishes (runs/eval.md).</div></div>
+</section>
+
+<div id="modal" class="modal hidden"><div class="modal-box"><button class="close" id="modalClose">×</button><div id="modalBody"></div></div></div>
+<script src="/ui/app.js"></script>
+</body>
+</html>
