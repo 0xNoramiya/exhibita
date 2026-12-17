@@ -45,6 +45,10 @@ class LLMQuotaError(LLMAuthError):
     """The plan's usage cap was reached (HTTP 429 usage_limit_reached). Fatal like a refused key:
     continuing would only produce empty lanes and fake UNCONFIRMED verdicts."""
 
+    def __init__(self, status: int, body: str, base_url: str, model: str):
+        RuntimeError.__init__(self, f"model plan usage cap reached: HTTP {status} from {base_url} (model={model})\n{body}")
+        self.status, self.body = status, body
+
 
 class LLMError(RuntimeError):
     pass

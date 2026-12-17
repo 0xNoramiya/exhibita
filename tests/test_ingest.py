@@ -85,7 +85,11 @@ def test_llm_extraction_on_real_reports(known_fns, tmp_path):
         finally:
             await llm.aclose()
 
-    claims = asyncio.run(go())
+    from exhibit.llm import LLMQuotaError
+    try:
+        claims = asyncio.run(go())
+    except LLMQuotaError as e:
+        pytest.skip(f"model plan usage cap reached: {e.body[:120]}")
     for rid, (_, sev, title, fn, _) in CASES.items():
         c = claims[rid]
         assert c.claimed_severity == sev and c.title.startswith(title)
