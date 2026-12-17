@@ -35,7 +35,10 @@ function report(rid) {
 // Event handling
 
 const handlers = {
-  run_start(e) { S.runStart = e.ts; S.runDone = false; $("#runState").textContent = "running"; },
+  run_start(e) {
+    S.resultsMode = e.mode === "results";
+    S.runStart = e.ts; S.runDone = false; $("#runState").textContent = S.resultsMode ? "results" : "running";
+  },
   inbox(e) {
     const r = report(e.report);
     Object.assign(r, { title: e.title || "", claimed: e.claimed_severity || "", truth: e.truth || {}, pseudonym: e.pseudonym });
@@ -83,7 +86,7 @@ const handlers = {
     const key = `${e.report}|${e.lane}|${e.role}`;
     const last = S.lastProg.get(key);
     const delta = e.completion_tokens - (last ? last.tokens : 0);
-    if (delta > 0) pushTokens(e.ts, delta);
+    if (delta > 0 && !S.resultsMode) pushTokens(e.ts, delta);
     S.lastProg.delete(key);
     S.totalTokens += e.prompt_tokens + e.completion_tokens;
     if (e.tokens_per_s > 0) S.callTps.push(e.tokens_per_s);
@@ -97,7 +100,9 @@ const handlers = {
   verdict(e) {
     const r = report(e.report); r.status = "done"; r.verdict = e;
     if (e.winning_lane) laneUpdate(e.report, e.winning_lane, { state: "confirmed" });
+    if (S.resultsMode) { S.forgeRuns += e.attempts || 0; $("#forgeRuns").textContent = fmt(S.forgeRuns); }
     addVerdictCard(e); renderInbox(); renderScore(); renderClusters();
+    if (S.resultsMode && !S.active) setActive(e.report);
   },
   run_done(e) {
     S.runDone = true; $("#runState").textContent = "done";
@@ -136,7 +141,30 @@ function logLine(rid, text) {
 // ---------------------------------------------------------------------------------------------
 // Rendering
 
-function setActive(rid) { S.active = rid; renderActive(); renderInbox(); }
+function setActive(rid) {
+  S.active = rid; renderActive(); renderInbox();
+  const r = S.reports.get(rid);
+  if (S.resultsMode && r && !r.lanesLoaded) { r.lanesLoaded = true; loadRecordedLanes(r); }
+}
+
+// Results mode: show the recorded swarm (last attempt of every lane) from runs/<id>/lanes.json.
+async function loadRecordedLanes(r) {
+  const res = await fetch(`/runs/${r.rid}/lanes.json`);
+  if (!res.ok) return;
+  const lanes = await res.json();
+  const stateOf = (a) => ({ compile_error: "compile_error", rejected: "rejected", timeout: "timeout", infra_error: "error",
+    pass: Object.keys(a.impacts || {}).some((k) => k.startsWith("exhibit_measured:") && a.impacts[k] > 0) ? "impact_measured" : "passing" }[a.status]
+    || ((a.reason || "").toLowerCase().startsWith("assert") ? "assert_failed" : "reverted"));
+  for (const l of lanes) {
+    const a = l.attempts[l.attempts.length - 1];
+    if (!a) continue;
+    r.lanes.set(l.id, { id: l.id, state: stateOf(a), round: a.round, score: a.score, why: `${l.hypothesis.title}${a.stalled_at ? " · " + a.stalled_at : ""}`,
+      tps: null, dead: !l.alive, adapt: l.adapt_poc });
+  }
+  if (r.verdict && r.verdict.winning_lane && r.lanes.has(r.verdict.winning_lane) && r.verdict.verdict !== "UNCONFIRMED") r.lanes.get(r.verdict.winning_lane).state = "confirmed";
+  r.round = r.verdict ? r.verdict.rounds_run : r.round;
+  if (S.active === r.rid) renderActive();
+}
 
 function renderActive() {
   const r = S.reports.get(S.active); if (!r) return;
@@ -234,7 +262,7 @@ function renderScore() {
     if (v && verified && valid && v.measured_severity) agree += v.measured_severity === t.final_severity ? ` <span class="ok">sev ✓</span>` : ` <span class="warn">sev ≠</span>`;
     return `<tr><td class="num">${rid}</td><td class="t" title="${esc(r.title)}">${esc(r.title)}</td><td><span class="sev ${esc(r.claimed)}">${esc(r.claimed)}</span></td>
       <td>${v ? `<span class="chip ${v.verdict}">${v.verdict}</span>${v.duplicate_of ? " → #" + v.duplicate_of : ""}` : `<span class="chip ${r.status}">${r.status}</span>`}</td>
-      <td>${v && v.measured_severity ? `<span class="sev ${v.measured_severity}">${v.measured_severity}</span>` : ""}</td>
+      <td>${v && verified && v.measured_severity ? `<span class="sev ${v.measured_severity}">${v.measured_severity}</span>` : ""}</td>
       <td>${esc(t.status || "")}${t.family ? ` <span class="dot" style="background:${famColor(t.family)}">${t.family}</span>` : ""}</td>
       <td>${t.final_severity ? `<span class="sev ${t.final_severity}">${t.final_severity}</span>` : ""}</td><td>${agree}</td>
       <td class="num">${v ? fmt(v.wall_s, 0) + " s" : ""}</td></tr>`;
@@ -302,9 +330,17 @@ async function prepareSpeed(rid) {
   const laneCalls = calls.filter((c) => c.role === "lane" && c.lane === v.winning_lane).sort((a, b) => a.started_at - b.started_at);
   speedCall = laneCalls[laneCalls.length - 1] || null;
   speedPoc = v.poc;
-  // per-round critical path: the slowest lane of each round bounds that round's generation time
+  // per-round critical path: the slowest lane of each round bounds that round's generation time.
+  // Without live lane_gen events (results/replay mode), rebuild rounds from the call log: lane calls
+  // of one round start within seconds of each other.
+  let gens = r.gens;
+  if (!gens.length) {
+    const lc = calls.filter((c) => c.role === "lane").sort((a, b) => a.started_at - b.started_at);
+    let round = 0, prev = null;
+    gens = lc.map((c) => { if (prev === null || c.started_at - prev > 5) round++; prev = c.started_at; return { round, wall: c.wall_s, tokens: c.completion_tokens, ttft: c.ttft_s }; });
+  }
   const byRound = {};
-  for (const g of r.gens) { const x = (byRound[g.round] ??= { real: 0, sim: 0 }); x.real = Math.max(x.real, g.wall); x.sim = Math.max(x.sim, (g.ttft || 0) + g.tokens / 100); }
+  for (const g of gens) { const x = (byRound[g.round] ??= { real: 0, sim: 0 }); x.real = Math.max(x.real, g.wall); x.sim = Math.max(x.sim, (g.ttft || 0) + g.tokens / 100); }
   const realGen = Object.values(byRound).reduce((a, x) => a + x.real, 0), simGen = Object.values(byRound).reduce((a, x) => a + x.sim, 0);
   const simTotal = v.wall_s - realGen + simGen;
   $("#speedTitle").textContent = `#${rid} · winning lane ${v.winning_lane}, round ${v.winning_round}`;

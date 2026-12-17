@@ -1,0 +1,27 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,7 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    // used signature digests to prevent replay of updateWorkerDeploymentConfigWithSig\n+    mapping(bytes32 => bool) private usedUpdateConfigSig;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -683,4 +686,8 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        // prevent signature replay: each signature can only be used once\n+        require(!usedUpdateConfigSig[digest], \"Signature already used\");\n+        usedUpdateConfigSig[digest] = true;\n+\n         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);\n     }\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "root_cause": "updateWorkerDeploymentConfigWithSig accepts an EIP-712 signature whose digest contains no nonce or requestID binding, so the same signature can be replayed indefinitely, each time transferring the update fee from the signer via payWithERC20.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Signature already used"
+}

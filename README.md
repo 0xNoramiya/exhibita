@@ -15,6 +15,7 @@ exhibit run --contest crestal --set default      # 31 reports -> runs/<id>/ + ru
 exhibit run --contest crestal --set default --serve   # same, with the live board on :8000
 exhibit serve --replay runs/events.jsonl          # replay a recorded run
 exhibit reproduce runs/260                        # re-check a verdict from its bundle, no model calls
+exhibit rescore --reexecute                       # re-run every recorded PoC + fix-fail under the current oracle
 ```
 
 ## The problem
@@ -70,14 +71,24 @@ report.md ──▶ ingest ──▶ Claim ──▶ swarm of lanes (N x R round
   - *vuln-pass / fix-fail*: a separate LLM call proposes the smallest ABI-preserving fix; it is
     applied in a fresh copy; the same PoC must **fail at runtime** there and the project's own tests
     must still pass. PoCs that pass on both are rejected as proving nothing.
-  - *measured impact*: the harness snapshots ERC20 balances of registered victim/attacker/protocol
-    addresses and emits the measured deltas; a lane's own `_impact()` numbers are only a claim and
-    are rejected when they exceed the measurement. DoS counts only when `_probe` shows a *fresh*
-    legitimate operation succeeding before the attack and failing after it (a repeat of the same
-    call by the same sender is self-inflicted and not counted). Access-control harm counts when a
-    `_bypass` call that should revert succeeds.
-  - *severity*: an explicit rule table (R1..R6) encodes Sherlock's High/Medium criteria. Measured
-    severity is compared with the claimed one → `SEVERITY_MISMATCH`.
+  - *measured impact, by counterfactual*: impact is measured by the harness, never taken from the
+    lane. The harness snapshots state when the first party is registered. After the exploit it
+    replays every top-level call **except the registered attacker's** and compares ERC20 balances:
+    only the difference between the real run and the attacker-free run counts. A victim's ordinary
+    fee therefore cancels out, a replayed signature counts once per extra charge, and a drain counts
+    in full. DoS uses the same idea: `_probe` records a legitimate operation before the attack and a
+    fresh one after it. The block counts only if the after-operation succeeds when the attacker's
+    calls are removed from a replay that starts at the first probe. A repeat of the same call by the
+    same sender never counts. Access-control harm counts when a `_bypass` call that should revert
+    succeeds. Senders come from the state diff, because forge traces report the test contract as
+    caller even under `vm.prank`.
+  - *severity*: an explicit rule table encodes Sherlock's criteria. R2 High: the attacker profits,
+    with no limiting condition. R3 Medium: profit that needs a victim signature, unusual approval,
+    front-running or timing; signatures are inferred whenever the exploit goes through a `*WithSig`
+    function. R3g Medium: someone loses but the attacker does not profit (griefing, overcharge).
+    R4 Medium: locked funds. R5 Medium: DoS. R5b Medium: access bypass. R1 Low/Info: needs a trusted
+    admin. R6 Low/Info: nothing measured. PoCs that need the trusted owner to misbehave are rejected
+    as candidates. Measured severity is compared with the claimed one → `SEVERITY_MISMATCH`.
   - *claim alignment*: the verified exploit must touch a function the report names; otherwise a lane
     that wandered off and found some other real bug cannot "confirm" the report.
 - **Fingerprints** (`fingerprint.py`): fix location (the in-scope functions the minimal fix changed)

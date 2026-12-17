@@ -95,6 +95,36 @@ async def replay(path: Path, speed: float = 1.0) -> None:
     bus.emit("replay_done")
 
 
+def load_results(contest: str = "crestal", ids: list[str] | None = None) -> None:
+    """Populate the event history from finished evidence bundles (no model calls): inbox, claims,
+    verdict cards with PoC / fix diff / fingerprint, and the eval. Used by `exhibit serve --results`."""
+    from . import groundtruth
+    gt = groundtruth.load(contest)["reports"]
+    if ids is None:
+        ids = sorted((p.parent.name for p in RUNS_DIR.glob("*/verdict.json")), key=int)
+    bus.emit("run_start", contest=contest, ids=ids, mode="results")
+    for rid in ids:
+        t = gt.get(rid, {})
+        bus.emit("inbox", report=rid, title=t.get("title"), claimed_severity=t.get("claimed_severity"), pseudonym=t.get("pseudonym"),
+                 truth={k: t.get(k) for k in ("status", "family", "final_severity", "tier")})
+    for rid in ids:
+        d = RUNS_DIR / rid
+        v = json.loads((d / "verdict.json").read_text())
+        if (d / "claim.json").exists():
+            bus.emit("claim", report=rid, claim=json.loads((d / "claim.json").read_text()))
+        for c in json.loads((d / "llm_calls.json").read_text()) if (d / "llm_calls.json").exists() else []:
+            bus.emit("llm_call", **{k: val for k, val in c.items() if k != "stream_marks"}, replayed=True)
+        poc = (d / "poc.t.sol").read_text() if (d / "poc.t.sol").exists() and v["verdict"] != "UNCONFIRMED" else None
+        diff = (d / "fix.diff").read_text() if (d / "fix.diff").exists() and v["verdict"] != "UNCONFIRMED" else None
+        fp = json.loads((d / "fingerprint.json").read_text()) if (d / "fingerprint.json").exists() else None
+        bus.emit("verdict", **{k: val for k, val in v.items() if k != "rejected_candidates"}, report=rid, poc=poc, fix_diff=diff, fingerprint=fp)
+    ev = RUNS_DIR / "eval.json"
+    if ev.exists():
+        e = json.loads(ev.read_text())
+        bus.emit("run_done", wall_s=e.get("run", {}).get("wall_s"), eval={k: e[k] for k in ("verdict_counts", "recall_valid_strict",
+                 "recall_valid_exploit_verified", "false_confirmation", "severity_agreement")}, speed=e["speed"])
+
+
 async def serve_background(port: int) -> asyncio.Task:
     server = uvicorn.Server(uvicorn.Config(make_app(), host="127.0.0.1", port=port, log_level="warning"))
     task = asyncio.create_task(server.serve())
@@ -102,7 +132,10 @@ async def serve_background(port: int) -> asyncio.Task:
     return task
 
 
-def serve(port: int = 8000, replay_path: str | None = None, speed: float = 1.0) -> None:
+def serve(port: int = 8000, replay_path: str | None = None, speed: float = 1.0, results: bool = False) -> None:
+    if results:
+        load_results()
+
     async def main():
         server = uvicorn.Server(uvicorn.Config(make_app(), host="127.0.0.1", port=port, log_level="warning"))
         print(f"live board: http://127.0.0.1:{port}/")

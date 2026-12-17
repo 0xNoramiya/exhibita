@@ -1,0 +1,25 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -378,4 +378,6 @@\n         deploymentIdList[projectDeploymentId].push(requestID);\n \n+        deploymentOwners[requestID] = userAddress;\n+\n         if (workerAddress == dummyAddress) {\n             emit RequestDeployment(projectId, userAddress, dummyAddress, requestID, base64Proposal, serverURL);\n",
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "root_cause": "The shared createCommonProjectIDAndDeploymentRequest path never records deploymentOwners[requestID], so requests created directly via createProjectIDAndDeploymentRequest cannot pass the owner check in updateWorkerDeploymentConfigCommon.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "after probe should fail (ownership unset)",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: after probe should fail (ownership unset)"
+}

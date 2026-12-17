@@ -1,23 +1,23 @@
 # Exhibit A evaluation: crestal
 
-Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 12, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797533156.1523566, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 565.2}`
+Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 12, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797533156.1523566, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 565.2, "rescored": true}`
 
-31 reports (23 valid: canonicals + duplicates, 8 judged invalid/low). Verdicts: CONFIRMED 5, DUPLICATE_BY_TRACE 19, SEVERITY_MISMATCH 3, UNCONFIRMED 4.
+31 reports (23 valid: canonicals + duplicates, 8 judged invalid/low). Verdicts: CONFIRMED 3, DUPLICATE_BY_TRACE 19, SEVERITY_MISMATCH 3, UNCONFIRMED 6.
 
 ## Headline
 
 | Metric | Value |
 |---|---|
-| Recall on valid issues (CONFIRMED or SEVERITY_MISMATCH) | 26% (6/23) |
-| Recall, any fix-fail-verified exploit (incl. DUPLICATE_BY_TRACE) | 96% (22/23) |
-| False confirmation rate on invalid reports | 62% (5/8) flagged: #293, #434, #538, #579, #580 |
-| Severity agreement with final judging (verified exploits) | 100% (22/22) |
+| Recall on valid issues (CONFIRMED or SEVERITY_MISMATCH) | 22% (5/23) |
+| Recall, any fix-fail-verified exploit (incl. DUPLICATE_BY_TRACE) | 91% (21/23) |
+| False confirmation rate on invalid reports | 50% (4/8) flagged: #434, #538, #579, #580 |
+| Severity agreement with final judging (verified exploits) | 100% (21/21) |
 | Baseline: submitter-claimed severity vs final judging | 12/23 |
-| Duplicate clustering, trace-based (pairwise P / R, ARI) | 1.00 / 1.00, ARI 1.00 (n=22) |
+| Duplicate clustering, trace-based (pairwise P / R, ARI) | 1.00 / 1.00, ARI 1.00 (n=21) |
 | Duplicate clustering, text TF-IDF on the same reports | 1.00 / 0.30, ARI 0.41 |
 | Text TF-IDF over all reports (invalid ones as singletons) | 0.92 / 0.30, ARI 0.43 |
 | Median wall time to verdict per report | 93.0 s |
-| Median wall time to a verified exploit | 88.5 s |
+| Median wall time to a verified exploit | 88.1 s |
 | Decode speed tokens/s (p10 / p50 / p90 / max) | 426 / 897 / 1273 / 1715 |
 | Total tokens (prompt + completion) | 6,356,449 + 3,285,246 in 602 calls |
 | Provider-reported cost (calls that reported it) | $4.54 (511/602 calls) |
@@ -28,7 +28,7 @@ Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149"
 | Family | Reports | Verified exploit | Verdicts |
 |---|---|---|---|
 | H-1 | 5 | 5 | #260 CONFIRMED, #277 DUPLICATE_BY_TRACE, #406 DUPLICATE_BY_TRACE, #442 DUPLICATE_BY_TRACE, #526 DUPLICATE_BY_TRACE |
-| M-1 | 1 | 1 | #205 CONFIRMED |
+| M-1 | 1 | 0 | #205 UNCONFIRMED |
 | M-2 | 1 | 0 | #225 UNCONFIRMED |
 | M-3 | 5 | 5 | #112 CONFIRMED, #268 DUPLICATE_BY_TRACE, #391 DUPLICATE_BY_TRACE, #420 DUPLICATE_BY_TRACE, #456 DUPLICATE_BY_TRACE |
 | M-4 | 1 | 1 | #467 SEVERITY_MISMATCH |
@@ -45,16 +45,16 @@ Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149"
 | 149 | duplicate (verified) | M-5 | Medium | High | DUPLICATE_BY_TRACE | Medium | 108 | 1 | 12 | 77.02 | 200929 |  |
 | 185 | invalid (verified) |  | Invalid | Medium | UNCONFIRMED |  |  | 2 | 32 | 343.82 | 687651 |  |
 | 201 | duplicate (verified) | M-6 | Medium | Medium | DUPLICATE_BY_TRACE | Medium | 96 | 1 | 16 | 251.3 | 339560 |  |
-| 205 | canonical (gold) | M-1 | Medium | Medium | CONFIRMED | Medium |  | 3 | 36 | 325.22 | 768564 |  |
+| 205 | canonical (gold) | M-1 | Medium | Medium | UNCONFIRMED | Low/Info |  | 3 | 36 | 325.22 | 768564 | oracle: no harness-measured impact under the current oracle |
 | 213 | duplicate (verified) | M-5 | Medium | Medium | DUPLICATE_BY_TRACE | Medium | 108 | 1 | 12 | 208.05 | 247564 |  |
 | 225 | canonical (gold) | M-2 | Medium | High | UNCONFIRMED |  |  | 2 | 24 | 405.85 | 642068 |  |
-| 230 | invalid (verified) |  | Invalid | Medium | UNCONFIRMED | High |  | 3 | 36 | 243.63 | 594506 | claim alignment: report is about ['initialize'], exploit touches ['approve', 'balanceof',  |
+| 230 | invalid (verified) |  | Invalid | Medium | UNCONFIRMED | Medium |  | 3 | 36 | 243.63 | 594506 | claim alignment: report is about ['initialize'], exploit touches ['approve', 'balanceof',  |
 | 256 | invalid (gold) |  | Invalid | Invalid | UNCONFIRMED | Medium |  | 1 | 12 | 91.71 | 189532 | claim alignment: the report names no in-scope function, so a working exploit cannot be att |
 | 260 | canonical (gold) | H-1 | High | High | CONFIRMED | High |  | 1 | 12 | 76.93 | 202822 |  |
 | 268 | duplicate (verified) | M-3 | Medium | High | DUPLICATE_BY_TRACE | Medium | 112 | 1 | 12 | 87.15 | 195072 |  |
 | 277 | duplicate (verified) | H-1 | High | High | DUPLICATE_BY_TRACE | High | 260 | 1 | 12 | 81.25 | 165041 |  |
 | 278 | duplicate (verified) | M-6 | Medium | Medium | DUPLICATE_BY_TRACE | Medium | 96 | 1 | 12 | 210.06 | 199239 |  |
-| 293 | invalid (verified) |  | Invalid | Medium | CONFIRMED | Medium |  | 2 | 24 | 107.45 | 480009 |  |
+| 293 | invalid (verified) |  | Invalid | Medium | UNCONFIRMED | Low/Info |  | 2 | 24 | 107.45 | 480009 | oracle: no harness-measured impact under the current oracle (updateConfig :blocked-even-wi |
 | 391 | canonical (gold) | M-3 | Medium | High | DUPLICATE_BY_TRACE | Medium | 112 | 1 | 12 | 94.76 | 211993 |  |
 | 406 | duplicate (verified) | H-1 | High | High | DUPLICATE_BY_TRACE | High | 260 | 1 | 12 | 79.88 | 199068 |  |
 | 420 | duplicate (verified) | M-3 | Medium | High | DUPLICATE_BY_TRACE | Medium | 112 | 1 | 12 | 84.77 | 232170 |  |
@@ -89,9 +89,7 @@ Trace-based (canonical: members):
 - 96: 96, 201, 278, 434, 485, 576
 - 108: 108, 149, 213, 446, 509
 - 112: 112, 268, 391, 420, 456
-- 205: 205
 - 260: 260, 277, 406, 442, 526, 580
-- 293: 293
 - 467: 467
 - 538: 538, 579
 

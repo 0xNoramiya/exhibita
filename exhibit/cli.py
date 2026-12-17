@@ -84,7 +84,7 @@ def cmd_eval(args):
 
 def cmd_serve(args):
     from .server import serve
-    serve(args.port, replay_path=args.replay, speed=args.speed)
+    serve(args.port, replay_path=args.replay, speed=args.speed, results=args.results)
 
 
 def cmd_reproduce(args):
@@ -207,6 +207,7 @@ def main(argv=None):
     sp.add_argument("--port", type=int, default=8000)
     sp.add_argument("--replay", help="events.jsonl to replay")
     sp.add_argument("--speed", type=float, default=1.0, help="replay speed multiplier")
+    sp.add_argument("--results", action="store_true", help="show finished verdicts from runs/ (no model calls)")
     sp.set_defaults(fn=cmd_serve)
 
     sp = sub.add_parser("reproduce", help="re-check a verdict from runs/<id>/ without model calls")

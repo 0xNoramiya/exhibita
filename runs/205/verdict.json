@@ -1,29 +1,29 @@
 {
  "report_id": "205",
- "verdict": "CONFIRMED",
+ "verdict": "UNCONFIRMED",
  "title": "`createCommonProjectIDAndDeploymentRequest()` hardcodes request id index to 0, leading to lost requests for users",
  "claimed_severity": "Medium",
- "measured_severity": "Medium",
- "severity_rule": "R3g",
- "measured_impact": "victim_loss=200 (decimals=18)",
+ "measured_severity": "Low/Info",
+ "severity_rule": "R6",
+ "measured_impact": "no impact measured",
  "impacts": {
   "token_decimals": 18,
   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x12C2e0AE414896CCA77C9D9fb8f0394ecfa7F7FC": 0,
   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-  "exhibit_measured:victim_loss": 200000000000000000000,
+  "exhibit_raw:victim_loss": 200000000000000000000,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
-  "exhibit_measured:access_violations": 0,
   "exhibit_measured:dos_blocked": 0
  },
  "conditions": [],
  "duplicate_of": null,
  "duplicate_similarity": null,
- "nearest": [
-  "112",
-  0.47
- ],
+ "nearest": null,
  "fix_locations": [
   "BlueprintCore:contract-level",
   "BlueprintCore:createAgent"
@@ -31,16 +31,19 @@
  "fix_root_cause": "createAgent allows the same user to create multiple deployment requests with identical base64Proposal, so a second request can be created and paid for even though only one can be finalized, causing fee loss.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1591573,
+  "gas": 2030871,
   "impacts": {
    "token_decimals": 18,
    "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
    "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x12C2e0AE414896CCA77C9D9fb8f0394ecfa7F7FC": 0,
    "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-   "exhibit_measured:victim_loss": 200000000000000000000,
+   "exhibit_raw:victim_loss": 200000000000000000000,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
-   "exhibit_measured:access_violations": 0,
    "exhibit_measured:dos_blocked": 0
   },
   "calls": [
@@ -48,6 +51,7 @@
    "blueprint.setCreateAgentTokenCost",
    "mockToken.mint",
    "mockToken.approve",
+   "ExhibitHarness.exhibitMark",
    "mockToken.balanceOf",
    "mockToken.balanceOf",
    "mockToken.balanceOf",
@@ -59,6 +63,15 @@
    "blueprint.submitDeploymentRequest",
    "blueprint.submitProofOfDeployment",
    "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
+   "blueprint.createAgentWithToken",
+   "blueprint.createAgentWithToken",
    "mockToken.balanceOf",
    "mockToken.balanceOf",
    "mockToken.balanceOf"
@@ -86,9 +99,17 @@
  "rounds_run": 3,
  "attempts": 36,
  "lanes": 18,
- "closest": null,
+ "closest": {
+  "lane": "L08",
+  "round": 3,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "test passes and fix-fail holds, but no harness-measured impact under the current oracle",
+  "stalled_at": "oracle: no harness-measured impact under the current oracle",
+  "code_path": "test/exhibit/X205_L08_r3.t.sol"
+ },
  "rejected_candidates": [],
- "stop_reason": "confirmed in round 3",
+ "stop_reason": "rejected by oracle: no harness-measured impact under the current oracle",
  "wall_s": 325.22,
  "tokens": 768564,
  "llm": {
@@ -111,5 +132,6 @@
   "llm_wall_s_sum": 353.0
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
  "finished_at": 1797532003.8313127
 }

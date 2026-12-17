@@ -1,0 +1,26 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -607,4 +607,5 @@\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker public key is not set\");\n         require(\n             requestDeploymentStatus[requestID].status != Status.Pickup,\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest allows any arbitrary caller to claim the worker role for an open deployment request, letting an attacker lock a paid request without ever deploying it.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "baseline worker pickup failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: baseline worker pickup failed"
+}
