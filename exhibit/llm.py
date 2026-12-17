@@ -80,6 +80,10 @@ class CallRecord:
     truncated: bool = False
     reasoning_chars: int = 0
     content_chars: int = 0
+    reasoning_tokens: int = 0
+    cached_prompt_tokens: int = 0
+    cost_usd: float = 0.0  # as reported by the provider in the usage block
+    reasoning_effort: str | None = None
 
 
 def _load_dotenv() -> None:
@@ -119,7 +123,8 @@ class LLM:
     # ---------------------------------------------------------------------------------------
 
     async def chat(self, messages: list[dict], *, role: str, max_tokens: int | None = None,
-                   temperature: float | None = None, json_mode: bool = False) -> tuple[str, CallRecord]:
+                   temperature: float | None = None, json_mode: bool = False,
+                   reasoning_effort: str | None = None) -> tuple[str, CallRecord]:
         if self.token_budget is not None and self.tokens_used >= self.token_budget:
             raise BudgetExceeded(f"token budget {self.token_budget} exhausted")
         body: dict[str, Any] = {
@@ -132,6 +137,8 @@ class LLM:
         }
         if json_mode and self._json_mode_ok:
             body["response_format"] = {"type": "json_object"}
+        if reasoning_effort:
+            body["reasoning_effort"] = reasoning_effort
         async with self._sem:
             for attempt in range(4):
                 try:
@@ -227,7 +234,10 @@ class LLM:
         rec = CallRecord(role, report, lane, body["model"], served, prompt, completion, reported,
                          (ttft if ttft is not None else (t_first - t0 if t_first else None)), wall, gen_s,
                          completion / gen_s if completion > 1 else 0.0, started, marks,
-                         truncated=(finish == "length"), reasoning_chars=rchars, content_chars=chars)
+                         truncated=(finish == "length"), reasoning_chars=rchars, content_chars=chars,
+                         reasoning_tokens=int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0),
+                         cached_prompt_tokens=int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0),
+                         cost_usd=float(usage.get("cost") or 0.0), reasoning_effort=body.get("reasoning_effort"))
         self.tokens_used += prompt + completion
         self.calls.append(rec)
         bus.emit("llm_call", **{k: v for k, v in asdict(rec).items() if k != "stream_marks"})

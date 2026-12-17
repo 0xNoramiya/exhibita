@@ -35,6 +35,9 @@ class LLMConfig:
     temperature: float = field(default_factory=lambda: _env("EXHIBIT_LLM_TEMPERATURE", 0.4))
     # reasoning models stream their thinking inside the same completion budget
     max_tokens: int = field(default_factory=lambda: _env("EXHIBIT_LLM_MAX_TOKENS", 12000))
+    # reasoning effort for lane calls ("" = provider default). "low" cuts output ~40% on
+    # deepseek-v4p1-flash; "none" makes Nexus Auto route to a different (non-reasoning) model.
+    lane_reasoning_effort: str = field(default_factory=lambda: _env("EXHIBIT_LANE_REASONING_EFFORT", "low"))
 
     def api_key(self) -> str | None:
         return os.environ.get("EXHIBIT_LLM_API_KEY") or os.environ.get(self.api_key_env)

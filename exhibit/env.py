@@ -388,6 +388,16 @@ def all_function_names(project: Path, files: list[str]) -> list[str]:
     return sorted(names)
 
 
+def strip_comments(src: str) -> str:
+    """Drop comments and blank lines from Solidity (prompt size). String literals are left alone."""
+    parts = re.split(r'("(?:\\.|[^"\\])*")', src)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"/\*.*?\*/", "", parts[i], flags=re.S)
+        parts[i] = re.sub(r"//[^\n]*", "", parts[i])
+    out = "".join(parts)
+    return "\n".join(l.rstrip() for l in out.splitlines() if l.strip())
+
+
 @dataclass
 class ContextPack:
     contest: str
@@ -401,6 +411,7 @@ class ContextPack:
         parts = [f"### In-scope source ({self.contest})"]
         budget = max_source_chars
         for path, src in self.in_scope_source.items():
+            src = strip_comments(src)
             chunk = src if len(src) <= budget else src[:budget] + "\n// ... truncated ..."
             budget -= len(chunk)
             parts.append(f"// ===== {path} =====\n{chunk}")

@@ -150,6 +150,10 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
         "tokens_per_s": {"p10": _pct(tps, 0.1), "p50": _pct(tps, 0.5), "p90": _pct(tps, 0.9), "max": max(tps) if tps else None},
         "by_role": by_role,
         "models_served": dict(Counter(c.get("model_served") for c in calls if c.get("model_served"))),
+        "cost_usd_reported": round(sum(c.get("cost_usd") or 0.0 for c in calls), 4),
+        "calls_with_cost": sum(1 for c in calls if c.get("cost_usd")),
+        "reasoning_tokens": sum(c.get("reasoning_tokens") or 0 for c in calls),
+        "cached_prompt_tokens": sum(c.get("cached_prompt_tokens") or 0 for c in calls),
         "usage_reported_share": (sum(1 for c in calls if c.get("usage_reported")) / len(calls)) if calls else None,
         # what the same completion tokens would take at 100 tok/s, sequentially per lane-round
         "simulated_100tps_llm_s": round(sum(c["completion_tokens"] for c in calls) / 100, 1),
@@ -224,6 +228,7 @@ def render_md(r: dict) -> str:
         f"| Median wall time to a verified exploit | {_f(s['median_wall_s_to_verified_exploit'], nd=1)} s |",
         f"| Decode speed tokens/s (p10 / p50 / p90 / max) | {_f(s['tokens_per_s']['p10'], nd=0)} / {_f(s['tokens_per_s']['p50'], nd=0)} / {_f(s['tokens_per_s']['p90'], nd=0)} / {_f(s['tokens_per_s']['max'], nd=0)} |",
         f"| Total tokens (prompt + completion) | {s['prompt_tokens']:,} + {s['completion_tokens']:,} in {s['llm_calls']} calls |",
+        f"| Provider-reported cost (calls that reported it) | ${s['cost_usd_reported']:.2f} ({s['calls_with_cost']}/{s['llm_calls']} calls) |",
         f"| Models served by Nexus Auto | {', '.join(f'{k} ({v})' for k, v in s['models_served'].items()) or 'n/a'} |",
         "",
         "## Per valid issue family", "", "| Family | Reports | Verified exploit | Verdicts |", "|---|---|---|---|",

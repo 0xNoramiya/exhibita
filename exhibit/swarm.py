@@ -398,7 +398,8 @@ class Swarm:
         token = current_lane.set(lane.id)
         try:
             self.emit("lane_state", lane=lane.id, round=rnd, state="generating")
-            text, rec = await self.llm.chat(self.lane_messages(lane), role="lane", temperature=0.5 if rnd == 1 else 0.3)
+            text, rec = await self.llm.chat(self.lane_messages(lane), role="lane", temperature=0.5 if rnd == 1 else 0.3,
+                                            reasoning_effort=self.cfg.llm.lane_reasoning_effort or None)
             lane.tokens += rec.prompt_tokens + rec.completion_tokens
             lane.llm_s += rec.wall_s
             self.emit("lane_gen", lane=lane.id, round=rnd, tokens=rec.completion_tokens, tps=round(rec.tokens_per_s, 1),
