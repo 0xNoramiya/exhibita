@@ -67,12 +67,12 @@ MEASURING IMPACT (the harness measures it; your own _impact numbers are only a c
     (mockToken is already registered). The harness snapshots ERC20 balances at registration and emits the
     measured victim_loss / attacker_gain / protocol_loss after exploit(). Then assert the balance change.
   A run counts as fund loss only if the harness measures a real balance delta.
-- DoS: call the SAME legitimate operation twice with the same label, once before the attack and once after:
-    `bool okBefore = _probe("createAgent", address(blueprint), abi.encodeCall(BlueprintCore.createAgentWithToken, (...)));`
-    assertTrue(okBefore);  ...attack...  `bool okAfter = _probe("createAgent", address(blueprint), data);`
-    assertFalse(okAfter, "operation still works");
-  Use the same msg.sender for both probes (prank the legitimate user around each call). It counts only if
-  the operation succeeded before the attack and reverts after it.
+- DoS: use `_probe(label, target, data)` twice under the same label: once before the attack (a legitimate
+  operation that must succeed) and once after it (a FRESH legitimate operation of the same kind that must
+  now revert), e.g. a second user's request, a second projectId, a second requestID. assertTrue(okBefore)
+  and assertFalse(okAfter). Prank the legitimate user around each call. A probe that simply repeats the
+  identical call (same sender, same calldata) is self-inflicted and is NOT counted; it counts only when
+  the attack blocks a fresh operation that would otherwise succeed.
 - Access-control bypass (an action that should be forbidden succeeds): perform it through
     `bool ok = _bypass("nonWhitelistedCreatesAgent", address(blueprint), data); assertTrue(ok, "bypass failed");`
   and assert the forbidden effect. It counts when the call succeeds on the vulnerable code and reverts

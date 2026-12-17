@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import re
 import subprocess
@@ -53,8 +54,14 @@ async def prepare_base(c: contests.Contest, force: bool = False) -> Path:
     src = ensure_checkout(c)
     base = base_dir(c)
     stamp = base / ".exhibit-built"
+    src_project = ensure_checkout(c)
+    harness_hash = hashlib.sha256(harness_source(detect_base_test(c, src_project)).encode()).hexdigest()[:16]
     if stamp.exists() and not force:
-        return base
+        try:
+            if json.loads(stamp.read_text()).get("harness") == harness_hash:
+                return base
+        except (ValueError, OSError):
+            pass
     if base.exists():
         subprocess.run(["rm", "-rf", str(base)], check=True)
     base.mkdir(parents=True)
@@ -73,7 +80,7 @@ async def prepare_base(c: contests.Contest, force: bool = False) -> Path:
     res = await sandbox.forge(base, lib_dir(c), ["build", "--offline"], writable_project=True, timeout_s=900, mem_mb=8192)
     if not res.ok:
         raise RuntimeError(f"base build failed:\n{res.stdout[-3000:]}\n{res.stderr[-3000:]}")
-    stamp.write_text(json.dumps({"built_at": time.time(), "build_s": time.monotonic() - t0, "commit": c.code_commit}))
+    stamp.write_text(json.dumps({"built_at": time.time(), "build_s": time.monotonic() - t0, "commit": c.code_commit, "harness": harness_hash}))
     bus.emit("env", contest=c.name, stage="build", status="done", seconds=round(time.monotonic() - t0, 1))
     return base
 
@@ -181,8 +188,10 @@ def harness_source(bt: BaseTest) -> str:
 //   _measureToken / _victim / _attacker / _protocol  register what to watch; balances are
 //       snapshotted at registration time and compared after exploit(). Deltas are emitted as
 //       exhibit_measured:victim_loss / attacker_gain / protocol_loss.
-//   _probe(label, target, data)  call the same legitimate operation before the attack (must
-//       succeed) and after it (must fail) under the same label. Counted only if firstOk && !lastOk.
+//   _probe(label, target, data)  call a legitimate operation before the attack (must succeed) and
+//       a FRESH legitimate operation after it (must fail) under the same label (different request,
+//       different user or different args). Counted only if the after-call is not just a repeat of
+//       the before-call by the same sender.
 //   _bypass(label, target, data)  perform an action that should be forbidden; if the call
 //       succeeds it is counted as an access-control violation.
 pragma solidity ^0.8.20;
@@ -230,16 +239,26 @@ abstract contract ExhibitHarness is {bt.contract} {{
     }}
 
     // ---- probes ------------------------------------------------------------------------------
-    struct Probe {{ bool called; bool firstOk; bool lastOk; }}
+    struct Probe {{
+        address target; bytes firstData; address firstSender; bool firstOk;
+        bytes lastData; address lastSender; bool lastOk; bool called;
+    }}
     mapping(bytes32 => Probe) private _probes;
     string[] private _probeLabels;
 
-    /// Call the same legitimate operation once before the attack and once after it.
+    /// Call the same legitimate operation before the attack (expect true) and after it (expect
+    /// false) under the same label. The harness later checks the counterfactual: with the attack
+    /// rolled back, do the same calls still work? Only then is the failure caused by the attack.
     function _probe(string memory label, address target, bytes memory data) internal returns (bool ok) {{
         (ok,) = target.call(data);
         bytes32 k = keccak256(bytes(label));
         Probe storage p = _probes[k];
-        if (!p.called) {{ p.called = true; p.firstOk = ok; _probeLabels.push(label); }} else {{ p.lastOk = ok; }}
+        if (!p.called) {{
+            p.called = true; p.target = target; p.firstData = data; p.firstSender = msg.sender; p.firstOk = ok;
+            _probeLabels.push(label);
+        }} else {{
+            p.lastData = data; p.lastSender = msg.sender; p.lastOk = ok;
+        }}
     }}
 
     string[] private _violations;
@@ -260,6 +279,29 @@ abstract contract ExhibitHarness is {bt.contract} {{
         Vm.AccountAccess[] memory acc = vm.stopAndReturnStateDiff();
         _exhibitWrites(acc);
         _exhibitReport();
+        _exhibitDosControl();
+    }}
+
+    /// Decide which blocked probes count as DoS. A probe counts when the legitimate operation
+    /// succeeded before the attack and fails after it, AND the after-call is a fresh operation:
+    /// if it is literally the same sender + target + calldata as the before-call, then the first
+    /// call itself is what blocks the second one (a user colliding with themselves, e.g. calling
+    /// createProjectID() twice in one block). That is self-inflicted, not an attack, and is not
+    /// counted. A real DoS blocks a new operation (another request, another user, other args).
+    function _exhibitDosControl() private {{
+        uint256 n = _probeLabels.length;
+        uint256 dos;
+        for (uint256 i; i < n; i++) {{
+            Probe storage p = _probes[keccak256(bytes(_probeLabels[i]))];
+            string memory verdict_;
+            if (!p.firstOk) verdict_ = " :was-already-failing";
+            else if (p.lastOk) verdict_ = " :still-ok";
+            else if (p.target == p.target && p.firstSender == p.lastSender && keccak256(p.firstData) == keccak256(p.lastData))
+                verdict_ = " :blocked-only-for-repeat-of-own-call";
+            else {{ verdict_ = " :blocked-by-attack"; dos++; }}
+            emit log_named_string("exhibit_probe", string.concat(_probeLabels[i], verdict_));
+        }}
+        emit log_named_uint("exhibit_measured:dos_blocked", dos);
     }}
 
     function _exhibitReport() private {{
@@ -281,16 +323,9 @@ abstract contract ExhibitHarness is {bt.contract} {{
                 if (b > a && b - a > pLoss) pLoss = b - a;
             }}
         }}
-        uint256 dos;
-        for (uint256 i; i < _probeLabels.length; i++) {{
-            Probe storage p = _probes[keccak256(bytes(_probeLabels[i]))];
-            emit log_named_string("exhibit_probe", string.concat(_probeLabels[i], p.firstOk && !p.lastOk ? " :blocked" : (p.firstOk ? " :still-ok" : " :was-already-failing")));
-            if (p.firstOk && !p.lastOk) dos++;
-        }}
         emit log_named_uint("exhibit_measured:victim_loss", vLoss);
         emit log_named_uint("exhibit_measured:attacker_gain", aGain);
         emit log_named_uint("exhibit_measured:protocol_loss", pLoss);
-        emit log_named_uint("exhibit_measured:dos_blocked", dos);
         emit log_named_uint("exhibit_measured:access_violations", _violations.length);
         for (uint256 i; i < _violations.length; i++) emit log_named_string("exhibit_violation", _violations[i]);
     }}

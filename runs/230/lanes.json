@@ -1,0 +1,1081 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run first-time initialize on freshly deployed proxy",
+   "entry": "initialize",
+   "actor": "attacker/MEV bot",
+   "plan": "Monitor mempool for proxy deployment and the legitimate initialize transaction. Submit a higher-gas initialize() call to the proxy before the deployer's call lands. If initialization is not atomic with deployment, attacker becomes owner and can invoke onlyOwner setters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 43918,
+  "llm_s": 13.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "owner was not taken by attacker",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7123243070000171
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L00_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0952681079998
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize the implementation contract directly",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call BlueprintV5.initialize() directly on the implementation address rather than through the proxy. This tests whether _disableInitializers() or a constructor guard exists. If it succeeds, attacker owns the implementation and may affect clones or future upgrades that read implementation state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 41395,
+  "llm_s": 9.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "implementation initialize bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.006877261000227
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L01_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L01_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.860704362999968
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reinitialize after upgrade to V5 when storage version is below 5",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Wait for or trigger an upgrade to BlueprintV5 where storage _initialized is still 0 or below 5. Call initialize() to execute reinitializer(5) and reset ownership/state. Verify whether the upgrade path leaves a window before the admin's own initialize call."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 26379,
+  "llm_s": 13.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L02_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated initialize to test reinitializer(5) idempotency",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call initialize() once, then call it again in a second transaction to test whether reinitializer(5) correctly prevents re-entry after the version is set. Also test calling it after a downgrade/upgrade cycle that might reset the version counter. A successful second call would confirm the claim's re-initialization path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 52422,
+  "llm_s": 19.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization blocked by reinitializer guard",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.106343236999237
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L03_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "blueprint is not a proxy",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: blueprint is not a proxy",
+    "wall_s": 1.7567248579998704
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L03_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.9625328239999362
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Delegatecall wrapper to spoof msg.sender during initialize",
+   "entry": "initialize",
+   "actor": "attacker contract",
+   "plan": "Deploy a helper contract that delegatecalls into the proxy's initialize() or calls through a minimal proxy wrapper. Test whether initialization guards depend on msg.sender or tx.origin in a way that a contract caller can bypass. If the guard is absent or misapplied, the helper can initialize on behalf of an arbitrary address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 25.0,
+  "tokens": 42265,
+  "llm_s": 18.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L04_r1.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "reinitialize via helper failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.0755667860003086
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L04_r3.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "direct reinitialize blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.0892006129997753
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy callback during initialize",
+   "entry": "initialize",
+   "actor": "attacker contract",
+   "plan": "If initialize() performs any external call (e.g., to an NFT or payment contract), deploy a malicious target that re-enters initialize() from the callback. Test whether the initializer guard is set before the external call. A successful re-entry could reset ownership mid-initialization."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 13658,
+  "llm_s": 3.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize then seize fee-collection and NFT setters",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "After gaining ownership via initialize(), immediately call setFeeCollectionWalletAddress and setNFTContractAddress to attacker-controlled addresses. This tests the concrete impact of ownership takeover on payment routing. Observe whether any timelock or two-step ownership transfer blocks the change."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 44071,
+  "llm_s": 11.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.0322135209999033
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L06_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not gain ownership: 0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 != 0x00000000000000000000000000000000000A11cE",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.799314009000227
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize then overwrite whitelist and payment configuration",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "After initialize(), call setWhitelistAddresses, addWhitelistAddress, addPaymentAddress, and setCreateAgentTokenCost to configure attacker-controlled addresses and costs. Then invoke createAgentWithWhitelistUsers or createAgentWithToken to test whether the attacker can mint agents or redirect payments. This validates the functional impact claimed for state reset."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 32945,
+  "llm_s": 10.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not re-initialize",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.4957355030001054
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L07_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize then hijack worker registry via setWorkerPublicKey",
+   "entry": "setWorkerPublicKey",
+   "actor": "attacker",
+   "plan": "After initialize(), call setWorkerPublicKey with an attacker key and query getWorkerAddresses/getWorkerPublicKey. Test whether worker registration is gated only by ownership or by an uninitialized worker list. If attacker becomes a recognized worker, deployment requests can be hijacked."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 28492,
+  "llm_s": 7.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.8789474739996876
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L08_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account clone deployment to test shared implementation state",
+   "entry": "initialize",
+   "actor": "attacker with two accounts",
+   "plan": "Deploy a minimal proxy/clone pointing to the Blueprint implementation from account A and call initialize() from account B. Test whether implementation-level initialization or storage is shared across clones. This probes the weakest assumption that proxy isolation prevents cross-instance takeover."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 16927,
+  "llm_s": 9.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay after re-initialization resets EIP712 state",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker/relayer",
+   "plan": "After re-initializing or resetting state, capture a legitimate WithSig request and replay it against the proxy. Test whether EIP712 domain separator, nonces, or signer state changed in a way that makes old signatures valid again. This connects initialization failure to signature-based entry points."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 12802,
+  "llm_s": 10.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run admin's post-upgrade initialize call",
+   "entry": "initialize",
+   "actor": "attacker/MEV bot",
+   "plan": "When the admin upgrades the proxy to BlueprintV5 and submits initialize() in a follow-up transaction, front-run that initialize call with the same calldata. Test whether the upgrade and initialization are atomic. If not, attacker can claim ownership before the admin does."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 50729,
+  "llm_s": 21.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.7703905859998486
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L11_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L11_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8949142610008494
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value initialize call to test gas griefing and DoS",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call initialize() with zero value and minimal gas from multiple accounts to test whether initialization can be griefed or blocked. Observe whether a failed or partial initialization leaves the proxy in a state where legitimate initialization reverts. This tests the claim's weakest assumption that any caller can initialize without cost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 47019,
+  "llm_s": 15.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L12_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize reverted; reinitialization blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.862800827000683
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L12_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L12_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0081783480000013
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize from attacker contract constructor",
+   "entry": "initialize",
+   "actor": "attacker contract",
+   "plan": "Deploy a contract whose constructor calls the proxy's initialize(). Test whether the initializer guard or ownership logic behaves differently when msg.sender has no runtime code yet. This probes whether tx.origin or code-size checks are used in the initialization path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 43295,
+  "llm_s": 11.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L13_r1.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "InvalidInitialization()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.8799059380007748
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L13_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L13_r3.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.951292124000247
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct BlueprintCore calls before any initialization",
+   "entry": "createProjectID",
+   "actor": "attacker",
+   "plan": "Call BlueprintCore functions such as createProjectID() or setWorkerPublicKey() directly on the proxy before any initialize() transaction. Test whether uninitialized owner/state defaults (e.g., owner == address(0)) allow unauthorized state writes. This tests the claim that BlueprintCore inherits without an initializer."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 19784,
+  "llm_s": 12.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L14_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize after ownership renounce or transfer to zero",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "If the proxy owner is renounced or transferred to address(0), call initialize() to test whether ownership can be reclaimed. Also test whether reinitializer(5) can be invoked after a V4-to-V5 upgrade where ownership was previously set. A successful call would confirm the claim's state-reset impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 44554,
+  "llm_s": 14.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L15_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize did not succeed after renounce",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.8753990810000687
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L15_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L15_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0437372890000916
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Initialize the implementation contract directly",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call BlueprintV5.initialize() directly on the implementation address rather than through the proxy. This tests whether _disableInitializers() or a constructor guard exists. If it succeeds, attacker owns the implementation and may affect clones or future upgrades that read implementation state."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 20534,
+  "llm_s": 12.54,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L05b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L14b1",
+  "parent": "L03",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Repeated initialize to test reinitializer(5) idempotency",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call initialize() once, then call it again in a second transaction to test whether reinitializer(5) correctly prevents re-entry after the version is set. Also test calling it after a downgrade/upgrade cycle that might reset the version counter. A successful second call would confirm the claim's re-initialization path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 38370,
+  "llm_s": 19.2,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L14b1_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization blocked by reinitializer guard",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.8707941359998586
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L06",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Initialize then seize fee-collection and NFT setters",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "After gaining ownership via initialize(), immediately call setFeeCollectionWalletAddress and setNFTContractAddress to attacker-controlled addresses. This tests the concrete impact of ownership takeover on payment routing. Observe whether any timelock or two-step ownership transfer blocks the change."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 28656,
+  "llm_s": 7.01,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L09b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L09b1_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Initialize then overwrite whitelist and payment configuration",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "After initialize(), call setWhitelistAddresses, addWhitelistAddress, addPaymentAddress, and setCreateAgentTokenCost to configure attacker-controlled addresses and costs. Then invoke createAgentWithWhitelistUsers or createAgentWithToken to test whether the attacker can mint agents or redirect payments. This validates the functional impact claimed for state reset."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 29783,
+  "llm_s": 8.49,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L10b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not re-initialize",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.7318451420005658
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L10b1_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b2",
+  "parent": "L10b1",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Initialize then overwrite whitelist and payment configuration",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "After initialize(), call setWhitelistAddresses, addWhitelistAddress, addPaymentAddress, and setCreateAgentTokenCost to configure attacker-controlled addresses and costs. Then invoke createAgentWithWhitelistUsers or createAgentWithToken to test whether the attacker can mint agents or redirect payments. This validates the functional impact claimed for state reset."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25126,
+  "llm_s": 14.06,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L02b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Front-run first-time initialize on freshly deployed proxy",
+   "entry": "initialize",
+   "actor": "attacker/MEV bot",
+   "plan": "Monitor mempool for proxy deployment and the legitimate initialize transaction. Submit a higher-gas initialize() call to the proxy before the deployer's call lands. If initialization is not atomic with deployment, attacker becomes owner and can invoke onlyOwner setters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13864,
+  "llm_s": 2.73,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L07b2_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8621661580000364
+   }
+  ]
+ },
+ {
+  "id": "L08b2",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Repeated initialize to test reinitializer(5) idempotency",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call initialize() once, then call it again in a second transaction to test whether reinitializer(5) correctly prevents re-entry after the version is set. Also test calling it after a downgrade/upgrade cycle that might reset the version counter. A successful second call would confirm the claim's re-initialization path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 18245,
+  "llm_s": 6.62,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L08b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2",
+  "parent": "L04",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Delegatecall wrapper to spoof msg.sender during initialize",
+   "entry": "initialize",
+   "actor": "attacker contract",
+   "plan": "Deploy a helper contract that delegatecalls into the proxy's initialize() or calls through a minimal proxy wrapper. Test whether initialization guards depend on msg.sender or tx.origin in a way that a contract caller can bypass. If the guard is absent or misapplied, the helper can initialize on behalf of an arbitrary address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 25.0,
+  "tokens": 14107,
+  "llm_s": 2.92,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L05b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "direct reinitialize blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.9507079310005793
+   }
+  ]
+ },
+ {
+  "id": "L10b1b3",
+  "parent": "L00",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Front-run first-time initialize on freshly deployed proxy",
+   "entry": "initialize",
+   "actor": "attacker/MEV bot",
+   "plan": "Monitor mempool for proxy deployment and the legitimate initialize transaction. Submit a higher-gas initialize() call to the proxy before the deployer's call lands. If initialization is not atomic with deployment, attacker becomes owner and can invoke onlyOwner setters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b2b3",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Initialize the implementation contract directly",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call BlueprintV5.initialize() directly on the implementation address rather than through the proxy. This tests whether _disableInitializers() or a constructor guard exists. If it succeeds, attacker owns the implementation and may affect clones or future upgrades that read implementation state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L08b2b3",
+  "parent": "L11",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Front-run admin's post-upgrade initialize call",
+   "entry": "initialize",
+   "actor": "attacker/MEV bot",
+   "plan": "When the admin upgrades the proxy to BlueprintV5 and submits initialize() in a follow-up transaction, front-run that initialize call with the same calldata. Test whether the upgrade and initialization are atomic. If not, attacker can claim ownership before the admin does."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L09b1b3",
+  "parent": "L12",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Zero-value initialize call to test gas griefing and DoS",
+   "entry": "initialize",
+   "actor": "attacker",
+   "plan": "Call initialize() with zero value and minimal gas from multiple accounts to test whether initialization can be griefed or blocked. Observe whether a failed or partial initialization leaves the proxy in a state where legitimate initialization reverts. This tests the claim's weakest assumption that any caller can initialize without cost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

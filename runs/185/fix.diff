@@ -1,0 +1,30 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -30,4 +30,5 @@
+     uint256 public totalProposalRequest;
+     uint256 public totalDeploymentRequest;
++    uint256 public totalProjectId;
+ 
+     mapping(address => bytes32) public latestProposalRequestID;
+@@ -191,5 +192,6 @@
+         // FIXME: typically we shouldn't just use block.timestamp, as this prevents multi-project
+         // creation during a single block - which shouldn't be impossible...
+-        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid));
++        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid, totalProjectId));
++        totalProjectId++;
+ 
+         setProjectId(projectId, msg.sender);
+@@ -214,5 +216,5 @@
+ 
+         // generate unique hash
+-        requestID = keccak256(abi.encodePacked(block.timestamp, userAddress, base64RecParam, block.chainid));
++        requestID = keccak256(abi.encodePacked(block.timestamp, userAddress, base64RecParam, block.chainid, totalProposalRequest));
+ 
+         // check request id is created or not
+@@ -304,5 +306,5 @@
+         // generate unique deployment requestID message hash
+         requestID =
+-            keccak256(abi.encodePacked(block.timestamp, userAddress, base64Proposal, block.chainid, projectId, index));
++            keccak256(abi.encodePacked(block.timestamp, userAddress, base64Proposal, block.chainid, projectId, index, totalDeploymentRequest));
+ 
+         latestDeploymentRequestID[userAddress] = requestID;

@@ -1,0 +1,26 @@
+{
+ "accepted": false,
+ "verdict": "infra_error",
+ "diff": "--- a/src/BlueprintV5.sol\n+++ b/src/BlueprintV5.sol\n@@ -13,4 +13,8 @@\n     address public constant NFT_CONTRACT_ADDRESS = address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578);\n \n+    constructor() {\n+        _disableInitializers();\n+    }\n+\n     function initialize() public reinitializer(5) {\n         __Ownable_init(msg.sender);\n",
+ "fix_locations": [
+  "BlueprintV5:initialize"
+ ],
+ "root_cause": "BlueprintV5's implementation contract does not disable initializers in its constructor, so an attacker can initialize a freshly deployed instance and become owner before legitimate initialization.",
+ "poc_on_fix": {
+  "status": "infra_error",
+  "reason": "test_exhibit not found in output",
+  "impacts": {}
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  0,
+  1
+ ],
+ "detail": "PoC on fixed code: infra_error test_exhibit not found in output",
+ "files": {
+  "src/BlueprintV5.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport \"@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/utils/cryptography/EIP712Upgradeable.sol\";\nimport \"./Blueprint.sol\";\n\ncontract BlueprintV5 is Initializable, UUPSUpgradeable, OwnableUpgradeable, Blueprint {\n    string public constant SIGNING_DOMAIN = \"app.crestal.network\";\n    // no hand nation pass NFT contract address\n    address public constant NFT_CONTRACT_ADDRESS = address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578);\n\n    constructor() {\n        _disableInitializers();\n    }\n\n    function initialize() public reinitializer(5) {\n        __Ownable_init(msg.sender);\n        VERSION = \"5.0.0\";\n        __EIP712_init(SIGNING_DOMAIN, VERSION);\n        __UUPSUpgradeable_init();\n    }\n\n    // The _authorizeUpgrade function is required by the UUPSUpgradeable contract\n\n    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}\n}\n"
+ }
+}

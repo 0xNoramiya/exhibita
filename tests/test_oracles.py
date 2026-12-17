@@ -134,3 +134,86 @@ def test_self_declared_impact_is_not_trusted():
 def test_apply_edits_rejects_out_of_scope(base):
     _, err = oracles.apply_edits(base, [oracles.Edit(file="test/BlueprintV5.t.sol", search="a", replace="b")], IN_SCOPE)
     assert err and "non-in-scope" in err
+
+
+# --- counterfactual DoS control -------------------------------------------------------------
+
+SELF_DOS = HEADER + """
+contract SelfDos is ExhibitHarness {
+    // Same shape as the false confirmation on report #185: a user calling createProjectID twice in
+    // one block collides with themselves. No attacker is involved.
+    function exploit() internal override {
+        address user = address(0xCAFE);
+        vm.prank(user);
+        bool okBefore = _probe("createProjectID", address(blueprint), abi.encodeWithSignature("createProjectID()"));
+        assertTrue(okBefore);
+        vm.prank(user);
+        bool okAfter = _probe("createProjectID", address(blueprint), abi.encodeWithSignature("createProjectID()"));
+        assertFalse(okAfter, "second createProjectID in the same block succeeded");
+        _impact("dos_blocked", 1);   // declared by the lane; the harness decides
+    }
+}
+"""
+
+REAL_DOS = HEADER + """
+contract RealDos is ExhibitHarness {
+    address constant USER = address(0x1234);
+    address constant WORKER = address(0x5678);
+    address constant ATTACKER = address(0xBAD);
+    function _req(bytes32 pid, string memory p) private returns (bytes32) {
+        vm.prank(USER);
+        return blueprint.createProjectIDAndDeploymentRequest(pid, p, "https://server.example");
+    }
+    function exploit() internal override {
+        bytes32 req1 = _req(bytes32(uint256(1)), "proposal-one");
+        vm.prank(WORKER);
+        bool okBefore = _probe("claim", address(blueprint), abi.encodeWithSignature("submitDeploymentRequest(bytes32,bytes32)", bytes32(uint256(1)), req1));
+        assertTrue(okBefore, "honest worker could not claim before the attack");
+        bytes32 req2 = _req(bytes32(uint256(2)), "proposal-two");
+        vm.prank(ATTACKER);
+        blueprint.submitDeploymentRequest(bytes32(uint256(2)), req2);          // attacker grabs it and never deploys
+        vm.prank(WORKER);
+        bool okAfter = _probe("claim", address(blueprint), abi.encodeWithSignature("submitDeploymentRequest(bytes32,bytes32)", bytes32(uint256(2)), req2));
+        assertFalse(okAfter, "honest worker could still claim the hijacked request");
+    }
+}
+"""
+
+
+@pytest.mark.asyncio
+async def test_self_dos_is_not_counted(base, lib, abi, workspace, tmp_path):
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "SelfDos", SELF_DOS)
+    assert res.passed, res
+    m = oracles.measure(res)
+    assert m.dos_blocked == 0 and m.kind == "none", m
+    assert any("blocked-only-for-repeat-of-own-call" in p for p in m.probes), m.probes
+
+
+@pytest.mark.asyncio
+async def test_real_dos_is_counted(base, lib, abi, workspace, tmp_path):
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "RealDos", REAL_DOS)
+    assert res.passed, res
+    m = oracles.measure(res)
+    assert m.dos_blocked == 1 and m.kind == "dos" and oracles.severity_of(m) == ("Medium", "R5"), m
+    assert any("blocked-by-attack" in p for p in m.probes), m.probes
+
+
+def test_claim_alignment():
+    from exhibit.ingest import Claim
+    from exhibit.runner import CallNode, ExecResult
+    c = Claim(report_id="1", claimed_severity="High", title="x", target_functions=["payWithERC20"], report_functions=["payWithERC20"])
+    calls = [CallNode(1, "0xb", "blueprint.payWithERC20", True, "CALL")]
+    ok, _ = verdict_alignment(c, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))
+    assert ok
+    # report about mapping visibility (no functions named): anything goes
+    c2 = Claim(report_id="2", claimed_severity="High", title="y")
+    assert verdict_alignment(c2, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))[0]
+    # report about upgradeProject, exploit drains via payWithERC20: misaligned
+    c3 = Claim(report_id="3", claimed_severity="Medium", title="z", target_functions=["upgradeProject"], report_functions=["upgradeProject"])
+    ok, why = verdict_alignment(c3, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))
+    assert not ok and "upgradeproject" in why
+
+
+def verdict_alignment(*a):
+    from exhibit.verdict import claim_alignment
+    return claim_alignment(*a)

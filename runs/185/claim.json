@@ -11,18 +11,19 @@
   "submitProofOfDeployment"
  ],
  "preconditions": [
-  "Attacker/user can submit two or more transactions calling the same function within the same block (same block.timestamp)"
+  "Attacker/user can submit two or more transactions calling the affected functions within the same block (same block.timestamp)"
  ],
  "attacker_capabilities": [
-  "any EOA / user able to send multiple transactions in the same block"
+  "any user/EOA able to call the public request-creation functions",
+  "ability to submit multiple transactions in the same block"
  ],
  "attack_steps": [
-  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical",
-  "Because the request/project ID hash omits server URL and/or projectId and relies on block.timestamp, both calls derive the same ID",
-  "The second call overwrites requestDeploymentStatus[requestID] onchain and the backend cannot distinguish the two requests",
-  "One of the requests is never finalized since submitDeploymentRequest and submitProofOfDeployment cannot be called for both"
+  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical.",
+  "Because the request/project ID hash omits server URL and/or projectId and relies on block.timestamp, the second call produces a colliding ID.",
+  "For createAgent, the second call overwrites requestDeploymentStatus[requestID] with a possibly different deploymentStatus while fees were already paid.",
+  "Backend cannot distinguish the two requests, and submitDeploymentRequest/submitProofOfDeployment cannot be called for both, so one request is never finalized."
  ],
- "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and onchain overwriting of requestDeploymentStatus, so one of the requests can never be finalized even though the user already paid fees (e.g. via createAgent).",
+ "claimed_impact": "Non-unique request/project IDs from using block.timestamp as a salt cause offchain backend conflicts, overwritten onchain deployment status, wasted fees, and one of the colliding requests can never be finalized.",
  "impact_type": "accounting",
  "has_coded_poc": false,
  "coded_poc": null

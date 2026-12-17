@@ -1,0 +1,818 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct inheritance write attempt on public mapping getter",
+   "entry": "whitelistUsers (public getter)",
+   "actor": "attacker contract inheriting BlueprintCore",
+   "plan": "Deploy a child contract that inherits BlueprintCore and attempt to assign whitelistUsers[attacker]=true, then read it back through the generated getter. This directly tests the claim's weakest assumption that a public mapping declaration yields a writable accessor. Expect a compile-time error or no setter, confirming public only creates a read-only getter on the deployed instance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 31095,
+  "llm_s": 11.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "public mapping getter is read-only; deployed instance unaffected: 0 != 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1216895830002613
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Storage-layout shadowing to overwrite parent mapping slots",
+   "entry": "paymentAddressesMp (public getter)",
+   "actor": "attacker contract inheriting BlueprintCore",
+   "plan": "Declare a child state variable or mapping at the same slot index as paymentAddressesMp in the inherited layout and write to it, then query the parent getter on the child instance. This checks whether inheritance lets a child relocate or clobber the parent's mapping slot. Because Solidity forbids state-variable shadowing and each deployment has isolated storage, the write should only affect the child's own storage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 28378,
+  "llm_s": 5.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L01_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Delegatecall into BlueprintCore code to mutate attacker storage",
+   "entry": "userTopUp",
+   "actor": "attacker contract using delegatecall",
+   "plan": "Have an attacker contract delegatecall BlueprintCore's userTopUp or an onlyOwner setter so the code executes against the attacker's storage layout. This tests whether public visibility plus code reuse can be turned into a write primitive against the real protocol instance. Delegatecall only touches the caller's storage, so the live BlueprintCore mappings remain untouched."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 14459,
+  "llm_s": 4.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Enumerate whitelisted users via getter then mint agent as non-whitelisted account",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker (non-whitelisted)",
+   "plan": "Read whitelistUsers for candidate addresses through the public getter, then call createAgentWithWhitelistUsers with a tokenId belonging to an enumerated whitelisted user and zero value. This tests whether read exposure alone enables privilege escalation into the whitelist-gated creation path. The whitelist check should still bind msg.sender/tokenId ownership, so the call should revert unless the attacker controls the whitelisted identity."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 34663,
+  "llm_s": 14.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 2.121208524999929
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L03_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "signer mismatch",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: signer mismatch",
+    "wall_s": 2.1634686700008388
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Enumerate payment tokens and target a disabled token",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with dust balance",
+   "plan": "Read paymentAddressesMp and paymentAddressEnableMp to find tokens that exist but are disabled, then call createAgentWithToken with that token and a dust amount. This probes whether the public enablement mapping leaks a bypassable state or whether the enablement check is enforced on-chain. Expect the call to revert on the enablement check regardless of the attacker knowing the mapping contents."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 31373,
+  "llm_s": 11.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1414209429995026
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L04_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "enablement check enforced - no bypass",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: Token address is invalid",
+    "wall_s": 2.173381349999545
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Read operation cost mapping then underpay versus exact-pay",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with normal ERC20 balance",
+   "plan": "Read paymentOpCostMp for a token, then submit createAgentWithToken twice: once with cost-1 (underpayment) and once with the exact cost. This tests whether knowing the cost mapping enables cost manipulation or whether the contract enforces the stored value at execution time. Underpayment should revert and exact payment should succeed without altering paymentOpCostMp."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 28709,
+  "llm_s": 8.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.160025015999963
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L05_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1084929050002756
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust top-up to observe userTopUpMp accounting",
+   "entry": "userTopUp",
+   "actor": "attacker with dust ERC20 balance",
+   "plan": "Call userTopUp with a minimal amount (1 wei) for an enabled token and observe userTopUpMp and paymentAddressesMp state changes. This checks whether the public top-up mapping can be driven into an inconsistent state by tiny inputs. The mapping should only be incremented by the transferred amount, with no path for the caller to set arbitrary values."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 31777,
+  "llm_s": 11.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "top-up accounting matched transferred dust amount: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.267694234999908
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L06_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -1000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 1000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000,
+     "exhibit_measured:attacker_gain": 1000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.161673008999969
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value top-up overflow probe",
+   "entry": "userTopUp",
+   "actor": "attacker with flash-loaned max balance",
+   "plan": "Approve and call userTopUp with type(uint256).max or a near-max amount using flash-loaned tokens to probe for overflow in userTopUpMp accumulation. This tests whether the public mapping's arithmetic can be corrupted to alter recorded balances. Solidity 0.8 checked arithmetic should revert on overflow, leaving the mapping unchanged."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 31621,
+  "llm_s": 11.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "overflow did not corrupt userTopUpMp: 115792089237316195423570985008687907853269984665640564039457584007913129639935 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.180492628999673
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L07_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0679083869999886
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run initialize() reinitializer(5) to seize ownership",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker/relayer front-running deployment",
+   "plan": "If the proxy is deployed uninitialized or at an earlier version, call initialize() with reinitializer(5) before the legitimate owner, then use onlyOwner setters to rewrite whitelistUsers, paymentAddressesMp, and paymentOpCostMp. This tests an alternate route to mapping mutation that does not rely on the false inheritance premise. Success depends entirely on initialization state, which the claim does not establish."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 34009,
+  "llm_s": 13.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "initialize reinitializer(5) did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.3866324119999263
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L08_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9220888210002158
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner addWhitelistAddress attempt",
+   "entry": "addWhitelistAddress",
+   "actor": "attacker EOA",
+   "plan": "Call addWhitelistAddress(attacker) directly from a non-owner account to test whether the onlyOwner guard on the actual mutator can be bypassed. This is the legitimate write path the claim implies exists via public visibility. Expect a revert with an ownership error, confirming the mapping is not writable by arbitrary callers."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 13517,
+  "llm_s": 3.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner bulk removal of whitelist entries",
+   "entry": "removeWhitelistAddresses",
+   "actor": "attacker EOA with array payload",
+   "plan": "Call removeWhitelistAddresses with an array of known whitelisted addresses (enumerated via the public getter) and also try deleteWhitelistAddress on a single entry. This tests whether array-based mutators have weaker guards than single-entry ones. Both should revert on onlyOwner, leaving whitelistUsers intact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 13781,
+  "llm_s": 3.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner addPaymentAddress attempt",
+   "entry": "addPaymentAddress",
+   "actor": "attacker EOA",
+   "plan": "Call addPaymentAddress with a malicious ERC20 to try to inject an accepted payment token into paymentAddressesMp and paymentAddressEnableMp. This tests whether the public mapping exposure corresponds to any unguarded write path. Expect onlyOwner to revert and no array or mapping entry to be added."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 29855,
+  "llm_s": 10.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.addPaymentAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 1.4247817479999867
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L11_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 100,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1031612209999366
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner removePaymentAddress attempt",
+   "entry": "removePaymentAddress",
+   "actor": "attacker EOA",
+   "plan": "Call removePaymentAddress on a legitimate accepted token to attempt denial of service by stripping it from paymentAddressesMp. This tests whether the removal mutator is properly access-controlled. Expect onlyOwner to revert, preserving the token list."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 26816,
+  "llm_s": 5.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L12_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L12_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.removePaymentAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 1.9614373189997423
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner cost mutation on paymentOpCostMp",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker EOA",
+   "plan": "Call setCreateAgentTokenCost and setUpdateCreateAgentTokenCost with zero or max cost for an accepted token to try to zero out or inflate agent creation fees. This tests whether the cost mapping can be altered without ownership. Expect both calls to revert on onlyOwner."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 37243,
+  "llm_s": 17.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L13_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "non-owner could set create agent cost",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setCreateAgentTokenCost reverted: OwnableUnauthorizedAccount",
+    "wall_s": 1.4501472530000683
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L13_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000baDC0DE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.007943673000227
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner fee wallet and NFT contract address mutation",
+   "entry": "setFeeCollectionWalletAddress",
+   "actor": "attacker EOA",
+   "plan": "Call setFeeCollectionWalletAddress(attacker) and setNFTContractAddress(attacker) from a non-owner account to redirect protocol fees and NFT checks. This tests whether any owner-only setter lacks the modifier. Expect both to revert, leaving the configured addresses unchanged."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 13398,
+  "llm_s": 2.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L14_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path whitelist bypass via WithSig variant",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker with replayed/forged signature",
+   "plan": "Read the EIP712 digests and isWhitelistUser via public views, then submit createAgentWithWhitelistUsersWithSig with a signature copied from a whitelisted user's prior transaction or a malleable variant. This tests whether the signature path skips the whitelist mapping check that the direct path enforces. Expect signature recovery to bind to the signer and the whitelist check to still apply, so the call should revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 36173,
+  "llm_s": 17.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L15_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: User is not in whitelist",
+    "wall_s": 1.4589395399998466
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L15_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": -100,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.132274010999936
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L04",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Enumerate payment tokens and target a disabled token",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with dust balance",
+   "plan": "Read paymentAddressesMp and paymentAddressEnableMp to find tokens that exist but are disabled, then call createAgentWithToken with that token and a dust amount. This probes whether the public enablement mapping leaks a bypassable state or whether the enablement check is enforced on-chain. Expect the call to revert on the enablement check regardless of the attacker knowing the mapping contents."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14439,
+  "llm_s": 3.01,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L02b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "disabled token rejected: enablement check enforced, no bypass",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: Token address is invalid",
+    "wall_s": 1.9131170350001412
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L05",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Read operation cost mapping then underpay versus exact-pay",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with normal ERC20 balance",
+   "plan": "Read paymentOpCostMp for a token, then submit createAgentWithToken twice: once with cost-1 (underpayment) and once with the exact cost. This tests whether knowing the cost mapping enables cost manipulation or whether the contract enforces the stored value at execution time. Underpayment should revert and exact payment should succeed without altering paymentOpCostMp."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 15375,
+  "llm_s": 3.99,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L09b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds allowance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds allowance",
+    "wall_s": 1.9751747269992848
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Enumerate whitelisted users via getter then mint agent as non-whitelisted account",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker (non-whitelisted)",
+   "plan": "Read whitelistUsers for candidate addresses through the public getter, then call createAgentWithWhitelistUsers with a tokenId belonging to an enumerated whitelisted user and zero value. This tests whether read exposure alone enables privilege escalation into the whitelist-gated creation path. The whitelist check should still bind msg.sender/tokenId ownership, so the call should revert unless the attacker controls the whitelisted identity."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20385,
+  "llm_s": 8.14,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L10b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9321334530004606
+   }
+  ]
+ },
+ {
+  "id": "L14b1",
+  "parent": "L06",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Dust top-up to observe userTopUpMp accounting",
+   "entry": "userTopUp",
+   "actor": "attacker with dust ERC20 balance",
+   "plan": "Call userTopUp with a minimal amount (1 wei) for an enabled token and observe userTopUpMp and paymentAddressesMp state changes. This checks whether the public top-up mapping can be driven into an inconsistent state by tiny inputs. The mapping should only be incremented by the transferred amount, with no path for the caller to set arbitrary values."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17389,
+  "llm_s": 5.92,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L14b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -1000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 1000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000,
+     "exhibit_measured:attacker_gain": 1000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.981880889000422
+   }
+  ]
+ }
+]

@@ -1,0 +1,503 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline replay after GeneratedProof resets status to Pickup",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (unprivileged third party)",
+   "plan": "Alice signs update #1 (configA, serverURL), later signs update #2 (configB), and the worker submits a proof so requestID is in Status.GeneratedProof. Bob re-submits updateWorkerDeploymentConfigWithSig(tokenAddress, projectId, requestID, configA, sig1) verbatim. Observe whether the status regresses to Status.Pickup and whether configA is written back as the active config."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14648,
+  "llm_s": 26.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-request replay within the same project (digest lacks requestID)",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party)",
+   "plan": "Alice creates two deployment requests for the same projectId (requestID_A and requestID_B) whose updatedBase64Config/serverURL strings are identical, so the digest is identical if requestID is not bound. Bob takes sig from request A and submits it against requestID_B, testing whether requestID is in the digest. If accepted, requestID_B's status is reset and its proof can be overwritten with A's older proof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24111,
+  "llm_s": 106.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function digest collision with deployment-request signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party)",
+   "plan": "Alice previously signed createProjectIDAndDeploymentRequestWithSig(projectId, base64Proposal, serverURL). Bob feeds that same signature and string into updateWorkerDeploymentConfigWithSig, testing whether getRequestDeploymentDigest and the update-config digest share a typehash/domain separator. This tests the weakest assumption that the two signature schemes are domain-separated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18243,
+  "llm_s": 10.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-address substitution in replay (tokenAddress not in digest)",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party)",
+   "plan": "Bob replays Alice's old signature but swaps tokenAddress to a zero-cost or different payment token, testing whether tokenAddress is covered by the digest. If the digest omits tokenAddress, Bob can re-apply the old config while paying nothing or charging a different token, and still trigger the status reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 24155,
+  "llm_s": 18.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.6732659059998696
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Allowance-drain double charge on replay while status is still Pickup",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party) with Alice as victim",
+   "plan": "Alice approves exactly 2x the update cost. Immediately after update #1 (status still Pickup) Bob replays sig1 to test whether payWithERC20 is invoked again on replay. Success means Alice is charged twice for one logical update and the status write is re-executed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14306,
+  "llm_s": 23.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker re-submits older proof after Bob's replay",
+   "entry": "submitProofOfDeployment",
+   "actor": "Worker (compromised or confused honest worker)",
+   "plan": "After Bob resets status to Pickup with a replayed signature, the worker calls submitProofOfDeployment(projectId, requestID, oldProofBase64) for the earlier deployment. Check whether deploymentProof[requestID] is overwritten with the stale proof and the status advances back to GeneratedProof with the wrong artifact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24999,
+  "llm_s": 22.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker directly calls submitProofOfDeployment after reset",
+   "entry": "submitProofOfDeployment",
+   "actor": "Bob (third party, non-worker)",
+   "plan": "This tests the weakest assumption that submitProofOfDeployment is worker-gated. After resetting status via replay, Bob himself calls submitProofOfDeployment with a forged or old proofBase64 and checks whether the only guard is hasProject(projectId) rather than msg.sender == worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17688,
+  "llm_s": 10.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after status reaches Completed/Accepted to test regression guard",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party)",
+   "plan": "Let the full lifecycle finish (proof submitted, submitDeploymentRequest accepted). Then Bob replays sig1 and checks whether the function reverts on a terminal status or silently regresses it to Pickup. This probes whether the status check is an equality check on GeneratedProof or a monotonic guard."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24991,
+  "llm_s": 21.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run ordering: replay before worker's proof submission",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob as front-runner/relayer",
+   "plan": "Bob watches the mempool for the worker's submitProofOfDeployment for update #2 and front-runs it with the replayed update #1 signature. The proof is then submitted against a requestID whose status has just been reset to Pickup, testing ordering-dependent state corruption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24989,
+  "llm_s": 21.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-replay by Alice or a malicious relayer to roll back config",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Alice (self) or her relayer",
+   "plan": "Alice (or a relayer holding her old signature) replays update #1's signature to silently roll the deployment back to an older, possibly cheaper or vulnerable config without producing a fresh signature. This tests whether the protocol treats a replayed signature as a legitimate config change."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 20658,
+  "llm_s": 14.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct non-sig path followed by WithSig replay",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "Bob (third party)",
+   "plan": "Alice performs update #1 via the direct updateWorkerDeploymentConfig path (no signature), then update #2 via WithSig, and the worker submits a proof. Bob replays the WithSig signature from #2 against the current state to test whether the direct path and the sig path share the same missing nonce and status guard."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20523,
+  "llm_s": 13.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5209724710002774
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature malleability producing a second valid replay signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party)",
+   "plan": "Bob takes Alice's signature and produces an alternate encoding (flipped s value / alternate v) that still recovers Alice via getSignerAddress. He submits the malleated signature after GeneratedProof, testing whether the contract rejects non-canonical signatures or whether a second distinct replay payload exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 22598,
+  "llm_s": 16.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ECDSAInvalidSignatureS(0xb977f75c36a78f988429012541d0f58017c2b5187e5aa41b969b4ccdceb4a9bc)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfigWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.476695827000185
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay across worker key rotation",
+   "entry": "setWorkerPublicKey",
+   "actor": "Bob (third party) vs worker/admin",
+   "plan": "Alice or the admin rotates the worker key via setWorkerPublicKey. Bob then replays a signature collected before the rotation to test whether the update-config signature is bound to the worker identity or only to projectId/config/serverURL. If unbound, the stale signature still resets status under the new worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 23212,
+  "llm_s": 17.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L12_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.624851710999792
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after admin changes update cost or payment address",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party) with admin as config changer",
+   "plan": "Owner calls setUpdateCreateAgentTokenCost or setPaymentAddress to change pricing between Alice's two updates. Bob replays the old signature to test whether payment is re-evaluated at current prices/token or replayed at the old terms, and whether the status reset still fires."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21474,
+  "llm_s": 14.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L13_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -110,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 110,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7059193599998252
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust/zero-balance replay to probe payment-vs-status write ordering",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party), value regime dust/zero",
+   "plan": "Bob replays with Alice's allowance reduced to dust or zero so payWithERC20 reverts. This tests whether the status write to Pickup happens before or after the payment transfer, and whether a partial state change persists on revert or via a low-level call that swallows failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 16615,
+  "llm_s": 44.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L14_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay with requestID belonging to a different project",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (third party)",
+   "plan": "Bob submits Alice's signature (projectId P1, configA, serverURL) but passes a requestID that was created under a different project P2. This tests whether the contract verifies requestID's owning projectId against the signed projectId, and whether a mismatched requestID can be forced back to Pickup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 19351,
+  "llm_s": 12.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L15_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5348875520003276
+   }
+  ]
+ }
+]

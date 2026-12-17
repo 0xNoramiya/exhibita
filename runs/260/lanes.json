@@ -4,16 +4,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Direct drain via public payWithERC20",
+   "title": "Direct single-call full-allowance drain from an approved victim",
    "entry": "Payment.payWithERC20",
-   "actor": "attacker EOA",
-   "plan": "Victim approves the BlueprintV5 proxy for USDC; admin has enabled USDC via addPaymentAddress. Attacker calls payWithERC20(USDC, victimAllowance, victim, attacker) directly. Verify no access control or caller-identity check exists and tokens transfer to the attacker."
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker reads a victim's allowance to the BlueprintV5 proxy for an enabled payment token (e.g., USDC) and calls payWithERC20(token, allowance, victim, attacker) in one transaction. Value regime is max: amount equals the full remaining allowance. Success confirms the missing fromAddress==msg.sender / access-control check."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 15814,
-  "llm_s": 6.06,
+  "tokens": 15260,
+  "llm_s": 4.66,
   "attempts": [
    {
     "round": 1,
@@ -24,7 +24,7 @@
     "impacts": {
      "token_decimals": 18,
      "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 1000000000000000000000,
      "exhibit_measured:attacker_gain": 1000000000000000000000,
@@ -33,7 +33,7 @@
      "exhibit_measured:access_violations": 0
     },
     "stalled_at": null,
-    "wall_s": 2.78765582799997
+    "wall_s": 1.9917665320008382
    }
   ]
  },
@@ -42,16 +42,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Dust drain to bypass victim attention",
+   "title": "Dust probe followed by max drain",
    "entry": "Payment.payWithERC20",
-   "actor": "attacker EOA",
-   "plan": "Attacker repeatedly calls payWithERC20 with small dust amounts (e.g. 1 wei of USDC) from many victims who hold residual allowances. Confirms the issue works in any value regime and can be repeated until allowances are exhausted."
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker first calls payWithERC20 with amount=1 wei of the payment token from a suspected victim to themselves to cheaply confirm the function is externally callable and does not restrict fromAddress. If the dust transfer succeeds, attacker immediately submits a second transaction draining the full remaining allowance. This isolates the root cause from gas-wasting full-size attempts."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 13798,
-  "llm_s": 2.68,
+  "tokens": 16504,
+  "llm_s": 6.08,
   "attempts": [
    {
     "round": 1,
@@ -61,17 +61,17 @@
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -10,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 10,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 10,
-     "exhibit_measured:attacker_gain": 10,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:dos_blocked": 0,
      "exhibit_measured:access_violations": 0
     },
     "stalled_at": null,
-    "wall_s": 3.0072790439999153
+    "wall_s": 2.14116015899981
    }
   ]
  },
@@ -80,16 +80,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Full-allowance max-value drain",
+   "title": "Infinite-approval victim balance sweep",
    "entry": "Payment.payWithERC20",
-   "actor": "attacker EOA",
-   "plan": "Attacker calls payWithERC20 with type(uint256).max or the victim's exact remaining allowance. Checks whether safeTransferFrom reverts on insufficient balance and whether attacker can iterate to sweep the victim's entire balance."
+   "actor": "unprivileged attacker EOA",
+   "plan": "Target victims who granted type(uint256).max approval to BlueprintV5. Attacker queries the victim's token balance and calls payWithERC20 with amount = full balance and toAddress = attacker, since allowance is unbounded. Tests the worst-case impact of the claim under the max-approval regime."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 17800,
-  "llm_s": 7.12,
+  "tokens": 19493,
+  "llm_s": 9.81,
   "attempts": [
    {
     "round": 1,
@@ -102,16 +102,16 @@
      "cond_admin_action": 1,
      "cond_victim_extra_approval": 1,
      "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 1000000000000000000000,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 1000000000000000000000,
      "exhibit_measured:attacker_gain": 1000000000000000000000,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:dos_blocked": 0,
-     "exhibit_measured:access_violations": 0
+     "exhibit_measured:access_violations": 1
     },
     "stalled_at": null,
-    "wall_s": 2.9131124840000666
+    "wall_s": 2.025332681000691
    }
   ]
  },
@@ -120,29 +120,37 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Drain routed through createAgentWithToken flow",
-   "entry": "BlueprintCore.createAgentWithToken",
-   "actor": "attacker EOA (paying with victim's allowance)",
-   "plan": "Attacker calls createAgentWithToken specifying victim as the payer via the internal payWithERC20 path (if fromAddress is taken from msg.sender this tests the claim's assumption that fromAddress is attacker-controlled). If the internal call uses msg.sender, this lane falsifies the claim; if it forwards a fromAddress parameter, the drain reproduces inside a legitimate entry point."
+   "title": "Mempool front-run of the victim's approve transaction",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker / searcher",
+   "plan": "Attacker monitors the mempool for a victim's ERC20.approve(BlueprintV5, X) transaction and bundles or back-runs payWithERC20(token, X, victim, attacker) in the same block, before the victim's own createAgentWithToken consumes any allowance. Tests the claim's timing assumption that the allowance is exploitable even before the victim uses the product."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 35.0,
-  "tokens": 18750,
-  "llm_s": 8.31,
+  "best": 95.0,
+  "tokens": 15784,
+  "llm_s": 5.23,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X260_L03_r1.t.sol",
-    "status": "fail",
-    "score": 35.0,
-    "reason": "victim was not drained via createAgentWithToken: 1000000000000000000000 != 900000000000000000000",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "cond_admin_action": 1
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
     },
-    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 2.8227046719998725
+    "stalled_at": null,
+    "wall_s": 1.9073251110003184
    }
   ]
  },
@@ -151,38 +159,26 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Signature-based path with victim as signer",
-   "entry": "BlueprintCore.createAgentWithTokenWithSig",
-   "actor": "attacker as relayer, victim as signer",
-   "plan": "Victim signs an agent-creation request; attacker relays createAgentWithTokenWithSig. Test whether the WithSig path lets the relayer control the tokenAddress/amount or fromAddress such that more than the agent cost is pulled from the victim's allowance, or whether a stale signature can be replayed for repeated payments."
+   "title": "Residual allowance drain after legitimate createAgentWithToken",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim approves a large amount and calls createAgentWithToken, which spends only the configured token cost. Attacker then calls payWithERC20 for the leftover allowance (approval minus cost) with toAddress = attacker. Tests the claim's precondition that allowance exceeds the needed cost and that residual allowance remains exploitable."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 95.0,
-  "tokens": 21797,
-  "llm_s": 11.69,
+  "best": 7.0,
+  "tokens": 12490,
+  "llm_s": 5.95,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X260_L04_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
+    "status": "compile_error",
+    "score": 7.0,
     "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "cond_admin_action": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 100000000000000000000,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:dos_blocked": 0,
-     "exhibit_measured:access_violations": 0
-    },
+    "impacts": {},
     "stalled_at": null,
-    "wall_s": 2.8800322729998697
+    "wall_s": 0.0
    }
   ]
  },
@@ -191,28 +187,38 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "userTopUp as alternate drain sink",
-   "entry": "BlueprintCore.userTopUp",
-   "actor": "attacker EOA",
-   "plan": "Attacker calls userTopUp(tokenAddress, amount) to see whether it invokes payWithERC20 with a fromAddress/allowance mechanism that can be redirected. If userTopUp credits the caller using another user's approval, it is a second drain vector consistent with the same root cause."
+   "title": "Multi-victim sweep via a looping attacker contract",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker-deployed contract",
+   "plan": "Attacker deploys a contract that iterates over a list of addresses that approved BlueprintV5 and calls payWithERC20(token, allowance_i, victim_i, attacker) for each, forwarding proceeds to the attacker EOA. Tests whether payWithERC20 can be composed/batched and whether any per-call guard (e.g., tx.origin or single-use) exists."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 35.0,
-  "tokens": 15456,
-  "llm_s": 4.96,
+  "best": 95.0,
+  "tokens": 17653,
+  "llm_s": 6.86,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X260_L05_r1.t.sol",
-    "status": "fail",
-    "score": 35.0,
-    "reason": "victim was not drained via userTopUp: 1000 >= 1000",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
     "impacts": {
-     "token_decimals": 18
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001001": -1000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001002": -1000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 2000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000,
+     "exhibit_measured:attacker_gain": 2000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
     },
-    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 2.9406483389998357
+    "stalled_at": null,
+    "wall_s": 1.7792148050002652
    }
   ]
  },
@@ -221,16 +227,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Malicious token callback reentrancy during drain",
+   "title": "Drain to a fresh second account or forwarder to avoid attribution",
    "entry": "Payment.payWithERC20",
-   "actor": "attacker deploying malicious ERC20 (also admin-enabled scenario)",
-   "plan": "Assume admin enables an attacker-influenced ERC20 (or attacker is a small token admin). The token's transferFrom reentrantly calls payWithERC20 again or calls createAgentWithToken, testing whether reentrancy in safeTransferFrom amplifies the drain or corrupts accounting."
+   "actor": "unprivileged attacker EOA with a second receiving account",
+   "plan": "Attacker calls payWithERC20(token, amount, victim, freshAddress) where toAddress is a newly created EOA or a minimal forwarder contract, not the calling address. Tests whether payWithERC20 enforces any relationship between msg.sender and toAddress, and confirms the claim's 'arbitrary toAddress' assumption."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 20073,
-  "llm_s": 9.32,
+  "tokens": 18694,
+  "llm_s": 8.51,
   "attempts": [
    {
     "round": 1,
@@ -240,21 +246,17 @@
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "cond_admin_action": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": -2000,
-     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000cafE": 2000,
-     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 2000,
-     "exhibit_measured:attacker_gain": 2000,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:dos_blocked": 0,
      "exhibit_measured:access_violations": 0
     },
     "stalled_at": null,
-    "wall_s": 1.4743900770004075
+    "wall_s": 2.1356156350002493
    }
   ]
  },
@@ -263,16 +265,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Test the claim's weakest assumption: is payWithERC20 actually unrestricted?",
+   "title": "Call from an attacker contract constructor before code exists",
    "entry": "Payment.payWithERC20",
-   "actor": "attacker EOA",
-   "plan": "Attempt the call with fromAddress = victim and toAddress = attacker on the actual deployed proxy. Check for any modifier, onlyOwner, whitelist, or caller==fromAddress check that the claim may have overlooked, including whether the proxy delegates to an implementation where payWithERC20 is internal-only. This lane exists to falsify or confirm the claim's core premise."
+   "actor": "attacker contract (in constructor)",
+   "plan": "Attacker deploys a contract whose constructor immediately calls payWithERC20(token, amount, victim, attackerEOA), so the calling address has no deployed code at call time. Tests whether any isContract/tx.origin guard exists that would block contract-based callers, and whether the drain works from a non-EOA actor."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 14606,
-  "llm_s": 3.89,
+  "tokens": 17729,
+  "llm_s": 7.25,
   "attempts": [
    {
     "round": 1,
@@ -282,9 +284,50 @@
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 1000000000000000000000,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9338727619997371
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via ERC777/ERC1363 callback hook during payment",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker contract registered as recipient",
+   "plan": "If an enabled payment token supports transfer hooks (ERC777 tokensToSend/tokensReceived or ERC1363 onTransferReceived), attacker sets toAddress to a contract that reenters payWithERC20 during the hook. The reentrant call pulls additional allowance from the same or another victim before the outer call's accounting completes. Tests whether payWithERC20 is reentrancy-safe and whether hooks amplify the drain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21990,
+  "llm_s": 11.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": -1000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9": 1000,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 1000,
      "exhibit_measured:attacker_gain": 1000,
      "exhibit_measured:protocol_loss": 0,
@@ -292,7 +335,249 @@
      "exhibit_measured:access_violations": 0
     },
     "stalled_at": null,
-    "wall_s": 1.427378817999852
+    "wall_s": 1.9739450480001324
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-enabled token test to check whether the payment-address whitelist is enforced",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls payWithERC20 with an ERC20 token that was NOT added via Blueprint.addPaymentAddress, using a victim who approved BlueprintV5 for that token, and toAddress = attacker. This tests the claim's implicit assumption that payWithERC20 checks the enabled-payment-token list; if no check exists, the attack surface expands beyond enabled tokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14414,
+  "llm_s": 3.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.786154460999569
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-test with fromAddress == msg.sender then victim to detect any caller-binding check",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker first calls payWithERC20(token, smallAmount, attacker, attacker) to observe normal behavior and any emitted events/reverts, then calls with fromAddress = victim. Comparing the two calls reveals whether any require(fromAddress == msg.sender) or role check exists, directly validating the claim's core assumption that fromAddress is fully attacker-controlled."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16518,
+  "llm_s": 5.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8565916369998376
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path replay: createAgentWithTokenWithSig using a victim's harvested signature",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "unprivileged attacker relayer",
+   "plan": "Attacker takes a victim's EIP-712 signature (from a prior legitimate transaction or a signature the victim intended for a different purpose) and submits createAgentWithTokenWithSig with tokenAddress set to the enabled payment token. Tests whether the signature binds all parameters (projectId, base64Proposal, serverURL, tokenAddress) or can be replayed/repurposed to trigger payWithERC20 debits from the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20400,
+  "llm_s": 9.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.891241035999883
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path replay: updateWorkerDeploymentConfigWithSig to force a victim-funded payment",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "unprivileged attacker relayer",
+   "plan": "Attacker replays a victim's signature for updateWorkerDeploymentConfigWithSig with tokenAddress set to the enabled payment token and a crafted requestID, attempting to make the contract pull payment from the victim via payWithERC20. Tests whether this WithSig path validates signer == payer and whether the digest covers tokenAddress/amount, exposing a second entry into the same missing-fromAddress-check root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24923,
+  "llm_s": 15.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp entry as an alternate path into payWithERC20",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls userTopUp(tokenAddress, amount) with the enabled payment token and observes which address is passed as fromAddress to payWithERC20. If the implementation uses a caller-supplied or loosely derived fromAddress (e.g., from calldata or a stale storage slot), attacker substitutes the victim. Tests whether the root cause is reachable through this public entry as well as directly."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 17030,
+  "llm_s": 6.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L13_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim not drained via userTopUp: 1000 >= 1000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8044704679996357
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Access-control probe on addPaymentAddress (weakest assumption: onlyOwner)",
+   "entry": "Blueprint.addPaymentAddress",
+   "actor": "unprivileged attacker EOA (non-owner)",
+   "plan": "Attacker calls addPaymentAddress with an attacker-controlled malicious ERC20 to test whether the onlyOwner modifier is actually enforced on the deployed proxy/implementation. If it succeeds, attacker enables their token and combines it with payWithERC20 to drain victims who approved that token. This probes the claim's weakest assumption that the payment-token list is admin-controlled."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 15874,
+  "llm_s": 4.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L14_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Implementation-contract / cross-proxy allowance test (weakest assumption: allowance is bound to the proxy)",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA calling the implementation directly",
+   "plan": "Attacker calls payWithERC20 directly on the BlueprintV5 implementation contract (or on a sibling proxy sharing the implementation) using a victim who approved the proxy address, to test whether the allowance is actually to the proxy or whether any address holding the implementation code can pull. This validates the claim's assumption that victim approvals target the exact contract where payWithERC20 executes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21868,
+  "llm_s": 12.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L15_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4380559519995586
    }
   ]
  }

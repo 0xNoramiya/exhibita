@@ -1,0 +1,18 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -82,4 +82,7 @@
+     // deployment owner
+     mapping(bytes32 => address) private deploymentOwners;
++
++    // consumed EIP712 digests for deployment config updates
++    mapping(bytes32 => bool) private usedDeploymentConfigDigests;
+ 
+     // payment related variables
+@@ -683,4 +686,7 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        require(!usedDeploymentConfigDigests[digest], "Signature already used");
++        usedDeploymentConfigDigests[digest] = true;
++
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
+     }

@@ -1,0 +1,33 @@
+{
+ "report_id": "112",
+ "claimed_severity": "Medium",
+ "title": "updateWorkerDeploymentConfigWithSig allows for signature replay so that older versions of updates might be set",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "Alice has updated her agent at least twice, producing at least one earlier signed update",
+  "Alice has approved the Blueprint contract for enough ERC20 tokens to cover the update cost (at least 2x cost if a cost exists)",
+  "The signature digest covers only projectId, updatedBase64Config and serverURL, with no nonce",
+  "The deployment request status is Status.GeneratedProof after the worker submitted a proof"
+ ],
+ "attacker_capabilities": [
+  "any third party (e.g. Bob) able to submit a transaction with the previously used signature and arguments",
+  "no special role required; the signature and arguments of the earlier update are reusable"
+ ],
+ "attack_steps": [
+  "Alice performs a first update via updateWorkerDeploymentConfigWithSig, producing a signature over projectId, updatedBase64Config and serverURL",
+  "Alice later performs a second update, and the worker submits proof of deployment, setting status to Status.GeneratedProof",
+  "Bob replays updateWorkerDeploymentConfigWithSig with the arguments and signature from the first update",
+  "The function resets requestDeploymentStatus[requestID].status from Status.GeneratedProof back to Status.Pickup",
+  "The worker may then call submitProofOfDeployment again, overwriting deploymentProof[requestID] with the older proof"
+ ],
+ "claimed_impact": "Because the signed digest lacks a nonce, the same signature can be replayed to re-apply an older configuration update, resetting the deployment status from GeneratedProof to Pickup and allowing an old deployment proof to be resubmitted, which could disrupt the system.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null
+}

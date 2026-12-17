@@ -1,0 +1,523 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist user repeats agent creation via createAgentWithNFT",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Owner adds attacker to whitelist. Attacker calls createAgentWithNFT with a valid tokenId they own, then calls it again with the same or different tokenId. Verify whitelistUsers status is never set to Pickup, so no one-agent limit is enforced and each call succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17171,
+  "llm_s": 9.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1614975219999906
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist user alternates NFT and whitelist entry points",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Attacker first calls createAgentWithWhitelistUsers (status becomes Pickup), then calls createAgentWithNFT. Check whether the NFT path reverts due to Pickup status or proceeds, enabling a second agent per whitelisted address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13237,
+  "llm_s": 15.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist user mints/transfers fresh NFT tokenIds to repeat",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker EOA holding multiple NFTs",
+   "plan": "Attacker acquires several tokenIds (mint or buy) and calls createAgentWithNFT once per tokenId. If the only dedup key is tokenId ownership rather than whitelist status, attacker creates many agents, defeating the whitelist quota."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13570,
+  "llm_s": 17.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-whitelisted user uses createAgentWithNFT directly",
+   "entry": "createAgentWithNFT",
+   "actor": "ordinary EOA with NFT",
+   "plan": "Test the claim's weakest assumption: an address never whitelisted calls createAgentWithNFT with an owned tokenId. If it succeeds, the bypass is broader than claimed (whitelist entirely bypassable), not just the per-user limit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18273,
+  "llm_s": 9.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.424585081999794
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted user with zero-balance/zero-cost payment path",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Call createAgentWithNFT with a tokenId and a payment token whose createAgentTokenCost is zero (or unset). Confirm repeated calls succeed with no payment, amplifying the quota bypass into free unlimited agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 23161,
+  "llm_s": 16.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature path bypass: createAgentWithSigWithNFT",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "whitelisted attacker (signer) + relayer",
+   "plan": "Attacker signs a deployment digest and has a relayer (or themselves) call createAgentWithSigWithNFT. Check whether the WithSig path updates whitelistUsers status; if not, repeat with fresh nonces/signatures for unlimited agents."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 19870,
+  "llm_s": 12.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L05_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.445005475000471
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature path bypass: createAgentWithWhitelistUsersWithSig",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted attacker (signer) + relayer",
+   "plan": "Test whether the WithSig whitelist variant actually enforces the Pickup status update or skips it (e.g., uses recovered signer inconsistently). Mix with createAgentWithNFT calls to see if the two paths' status tracking diverges."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22591,
+  "llm_s": 18.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.3204628490002506
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted user switches projects to dodge per-project status",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Attacker creates agents via createAgentWithNFT across multiple projectIds (self-created via createProjectID). If status/dedup is keyed per project rather than per user, each project yields another agent."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22948,
+  "llm_s": 18.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.3404878370001825
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist user uses createAgentWithToken instead",
+   "entry": "createAgentWithToken",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Call createAgentWithToken with an approved payment token to test whether any ERC20-payment path also skips whitelistUsers status checks, providing an alternative bypass lane to the NFT path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 24569,
+  "llm_s": 24.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L08_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 900,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0447170120005467
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-running victim's whitelist slot",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA (not whitelisted), victim whitelisted user",
+   "plan": "Weakest-assumption test: if createAgentWithNFT works for any NFT holder, attacker front-runs a whitelisted victim's createAgentWithWhitelistUsers tx. Compare outcomes when whitelist status is Init vs whitelisted to isolate which check matters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24891,
+  "llm_s": 19.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-value payment regime on repeated NFT creations",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Set up a payment token with a dust-level createAgentTokenCost and call createAgentWithNFT repeatedly with dust approvals. Confirms repeated creation is economically viable and that cost accounting doesn't incidentally block the loop."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 24149,
+  "llm_s": 19.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 10,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 10,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 2
+    },
+    "stalled_at": null,
+    "wall_s": 1.8873490570003923
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker calls createAgentWithNFT with another user's tokenId",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Pass a tokenId owned by a victim (no ownership check scenario) or a nonexistent tokenId (e.g., type edge / unowned id). If ownership via checkNFTOwnership is skipped or misapplied, attacker creates agents without holding any NFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16181,
+  "llm_s": 8.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: ownership check enforced",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.0213929219999045
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner reset loop: resetAgentCreationStatus then re-create",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker + owner (complicit/misconfigured)",
+   "plan": "After using createAgentWithWhitelistUsers once, get owner to call resetAgentCreationStatus, then use createAgentWithNFT repeatedly. Tests whether reset interacts with NFT-path state and whether the NFT path's status is resettable at all."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24888,
+  "llm_s": 25.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted user mixes deployment-request entry points",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "whitelisted attacker EOA",
+   "plan": "Use createProjectIDAndDeploymentRequest / WithPrivateDeploymentRequest variants to create deployment requests without any whitelist or NFT gate. If these succeed, the whitelist restriction is bypassable via a third path, weakening the claim's framing that NFT path is the only hole."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24891,
+  "llm_s": 21.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via ERC721/ERC20 callbacks during NFT path",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker with malicious ERC721/ERC20 receiver hooks",
+   "plan": "Attacker uses a contract wallet so token transfer or NFT checks invoke receiver hooks mid-createAgentWithNFT. Reenter createAgentWithNFT/createAgent before status is written (if written after external calls) to double-create within one tx."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 20968,
+  "llm_s": 14.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L14_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "EvmError: Revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "IERC721.ownerOf reverted: None",
+    "wall_s": 1.9645952730006684
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account whitelist farm with shared NFT",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker controlling many EOAs, one whitelisted",
+   "plan": "One whitelisted EOA calls createAgentWithNFT repeatedly; sibling EOAs (unwhitelisted) also try NFT path with transferred tokenIds. Measures blast radius: per-user limit bypass plus possibly whitelist-free access across accounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21828,
+  "llm_s": 17.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L15_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce0": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9050410039999406
+   }
+  ]
+ }
+]

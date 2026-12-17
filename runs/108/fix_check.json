@@ -1,0 +1,26 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -616,4 +616,6 @@\n         );\n \n+        require(workersPublicKey[msg.sender].length > 0, \"Worker public key is not set\");\n+\n         // currently, do first come, first server, will do a better way in the future\n         requestDeploymentStatus[requestID].status = Status.Pickup;\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest allows any address to claim an unassigned deployment request without verifying that the caller is a registered worker, so an unregistered attacker can lock requests by setting status to Pickup and never submitting proof.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "honest worker could not claim before attack",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: honest worker could not claim before attack"
+}

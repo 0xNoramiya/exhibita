@@ -130,6 +130,19 @@ def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: 
     v.fix_fail = fix.poc_on_fix
     v.base_tests = {"before": fix.base_tests_before, "after_fix": fix.base_tests_after}
     v.winning_lane, v.winning_round = out.confirmed.lane, out.confirmed.round
+    # Claim alignment: the exploit must be about the bug the report claims. Otherwise a lane that
+    # wandered off and found some other real bug would "confirm" an unrelated (even invalid) report.
+    aligned, why = claim_alignment(claim, fix.fix_locations, res)
+    if not aligned:
+        v.verdict = "UNCONFIRMED"
+        v.closest = {"lane": out.confirmed.lane, "round": out.confirmed.round, "status": "pass", "score": out.confirmed.score,
+                     "reason": f"exploit works and is fix-fail verified, but it is not the claimed bug: {why}",
+                     "stalled_at": f"claim alignment: {why}", "code_path": str(out.confirmed.rel)}
+        v.rejected_candidates = out.rejected_candidates + [{"lane": out.confirmed.lane, "round": out.confirmed.round, "verdict": "misaligned",
+                                                             "detail": why, "fix_locations": fix.fix_locations}]
+        v.stop_reason = "exploit found but unrelated to the claim"
+        # keep the measured facts on the card, but not as a confirmation of this report
+        return v, None
     fp = make_fingerprint(claim.report_id, out, in_scope_vars)
     a = dup.add(fp)
     v.nearest = a.runner_up if a.canonical == claim.report_id else (a.canonical, a.similarity)
@@ -140,6 +153,24 @@ def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: 
     else:
         v.verdict = "SEVERITY_MISMATCH"
     return v, fp
+
+
+def claim_alignment(claim: Claim, fix_locations: list[str], res) -> tuple[bool, str]:
+    """Does the verified exploit touch what the report talks about?
+
+    claimed  = functions the extractor assigned to the claim + in-scope functions named in the text
+    exploited = functions the fix changed + state-changing calls the test makes into in-scope code
+    If the report names no in-scope function at all, there is nothing to align against and the
+    exploit is accepted (the oracle still requires measured harm and fix-fail)."""
+    claimed = {f.lower() for f in list(claim.target_functions) + list(claim.report_functions) if f}
+    if not claimed:
+        return True, "report names no in-scope function"
+    exploited = {loc.split(":")[-1].lower() for loc in fix_locations}
+    exploited |= {c.fn.split(".")[-1].lower() for c in res.calls if c.depth == 1}
+    exploited.discard("contract-level")
+    if claimed & exploited:
+        return True, "overlap: " + ", ".join(sorted(claimed & exploited))
+    return False, f"report is about {sorted(claimed)[:6]}, exploit touches {sorted(exploited)[:6]}"
 
 
 REPRODUCE = """#!/usr/bin/env bash

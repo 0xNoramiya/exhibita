@@ -23,7 +23,7 @@ contract Payment {
     // This is to support gasless flow: normally, the caller must always be the msg.sender
     // slither-disable-next-line arbitrary-send-erc20
     function payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) public {
-        require(msg.sender == fromAddress, "Only token owner can transfer");
+        require(msg.sender == address(this), "Only internal");
         _payWithERC20(erc20TokenAddress, amount, fromAddress, toAddress);
     }
 

@@ -1,70 +1,108 @@
 {
  "report_id": "185",
- "verdict": "UNCONFIRMED",
+ "verdict": "CONFIRMED",
  "title": "`block.timestamp` is flawed as salt and will lead to request overwrite",
  "claimed_severity": "Medium",
- "measured_severity": null,
- "severity_rule": null,
- "measured_impact": null,
- "impacts": {},
- "conditions": [],
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "broken_invariant": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1,
+  "exhibit_measured:access_violations": 0
+ },
+ "conditions": [
+  "victim_signature"
+ ],
  "duplicate_of": null,
  "duplicate_similarity": null,
- "nearest": null,
- "fix_locations": [],
- "fix_root_cause": null,
- "vuln_pass": null,
- "fix_fail": null,
- "base_tests": null,
- "winning_lane": null,
- "winning_round": null,
- "rounds_run": 4,
- "attempts": 32,
- "lanes": 14,
- "closest": {
-  "lane": "L00",
-  "hypothesis": "Same-EOA proposal request collision with differing serverURL",
-  "round": 1,
-  "file": "test/exhibit/X185_L00_r1.t.sol",
+ "nearest": [
+  "112",
+  0.1267
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createProjectID",
+  "BlueprintCore:deploymentRequest",
+  "BlueprintCore:proposalRequest"
+ ],
+ "fix_root_cause": "Request and project IDs are derived only from block.timestamp, user, params and chainid, so two calls in the same block (with identical or omitted distinguishing fields) collide and overwrite each other.",
+ "vuln_pass": {
   "status": "pass",
-  "score": 70.0,
-  "reason": null,
+  "gas": 622932,
   "impacts": {
    "token_decimals": 18,
-   "request_id_collision": 1,
-   "same_block_duplicate_ids": 1,
+   "cond_victim_signature": 1,
+   "broken_invariant": 1,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
-   "exhibit_measured:dos_blocked": 0,
+   "exhibit_measured:dos_blocked": 1,
    "exhibit_measured:access_violations": 0
   },
-  "stalled_at": null,
-  "wall_s": 2.915649251999639,
-  "code_path": "/home/kuda/hackathon/exhibita/runs/185/lanes/L00/r1.t.sol"
+  "calls": [
+   "blueprint.getRequestProposalDigest",
+   "blueprint.getRequestProposalDigest",
+   "blueprint.createProjectIDAndProposalRequestWithSig",
+   "blueprint.createProjectIDAndProposalRequestWithSig",
+   "blueprint.getProjectInfo",
+   "blueprint.getProjectInfo",
+   "blueprint.createProjectID",
+   "blueprint.createProjectID"
+  ]
  },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "distinct signed proposal requests did not collide: 0x22719b9d8c6d8daf3aca654705fedea32e330ebcfe12b903a48c1833de7d57bc != 0xde57ab6245fc84aa6aef3c146d5c5f372c7adbed10f030bc54e11f18c2a28748",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L03",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 32,
+ "lanes": 20,
+ "closest": null,
  "rejected_candidates": [],
- "stop_reason": "all 4 rounds used",
- "wall_s": 717.14,
- "tokens": 844862,
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 221.71,
+ "tokens": 1926079,
  "llm": {
-  "calls": 34,
+  "calls": 35,
   "by_role": {
    "extract": 1,
    "plan": 1,
-   "lane": 32
+   "lane": 32,
+   "fix": 1
   },
-  "prompt_tokens": 420569,
-  "completion_tokens": 245629,
-  "median_tokens_per_s": 936.2189735533003,
-  "p90_tokens_per_s": 1189.5721819872786,
-  "median_ttft_s": 7.387222072999975,
+  "prompt_tokens": 430709,
+  "completion_tokens": 206820,
+  "median_tokens_per_s": 690.7599435894409,
+  "p90_tokens_per_s": 987.4073032401582,
+  "median_ttft_s": 7.642378828999426,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 1195.31
+  "llm_wall_s_sum": 533.43
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797516388.5254676
+ "finished_at": 1797516837.0316873
 }

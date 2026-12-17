@@ -1,0 +1,523 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "submitDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 5.0,
+  "tokens": 13850,
+  "llm_s": 14.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 5.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block multi-account ordering attack",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered attacker with multiple EOAs",
+   "plan": "Attacker controls two unregistered EOAs and watches for a victim deployment request creation. One EOA submits submitDeploymentRequest immediately after creation while the second EOA is ready to submit if the first fails. This tests ordering and whether the first unregistered caller permanently claims the request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20361,
+  "llm_s": 15.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.276775813000313
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker reads latest IDs and claims victim request",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered EOA attacker",
+   "plan": "Attacker queries getLatestUserProjectID and getLatestDeploymentRequestID for the victim address to recover projectID and requestID. Attacker then calls submitDeploymentRequest with those values. This tests whether public getters plus missing access control make victim requests trivially claimable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17282,
+  "llm_s": 9.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3586950810004055
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Legitimate worker claim after attacker submission",
+   "entry": "submitDeploymentRequest",
+   "actor": "registered legitimate worker",
+   "plan": "Attacker first calls submitDeploymentRequest on a valid victim request using an unregistered address. The legitimate worker then calls submitDeploymentRequest for the same projectID and requestID. This tests whether the worker is blocked, reverts, or receives a false isAccepted result after the attacker has claimed the request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16064,
+  "llm_s": 8.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2851843150001514
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request ignores privateWorkerAddress",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "unregistered EOA attacker",
+   "plan": "Victim creates a private deployment request specifying privateWorkerAddress for the legitimate worker. Attacker observes the resulting projectID and requestID and calls submitDeploymentRequest. This tests the weakest assumption that privateWorkerAddress is enforced during submission rather than only recorded at creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16149,
+  "llm_s": 7.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not claim private deployment request",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.430796069999815
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-created deployment request then attacker submission",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "unregistered EOA attacker",
+   "plan": "Victim creates a deployment request through createProjectIDAndDeploymentRequestWithSig, producing a valid requestID. Attacker observes the request and calls submitDeploymentRequest directly. This tests whether the signature path changes the access-control requirements for later submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 19594,
+  "llm_s": 11.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2837110909995317
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker uses setWorkerPublicKey before claiming",
+   "entry": "setWorkerPublicKey",
+   "actor": "unregistered attacker",
+   "plan": "Attacker calls setWorkerPublicKey with an arbitrary public key and then calls submitDeploymentRequest on a victim request. This tests whether setWorkerPublicKey alone is treated as sufficient worker registration and whether submitDeploymentRequest still lacks a proper worker-registration check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12877,
+  "llm_s": 12.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker claims multiple pending requests with fresh accounts",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered attacker controlling several EOAs",
+   "plan": "Victim creates several deployment requests through createProjectIDAndDeploymentRequest. Attacker uses distinct unregistered EOAs to call submitDeploymentRequest for each observed requestID. This tests whether the missing access control scales into broad denial of service for legitimate workers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16785,
+  "llm_s": 7.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3995334580004055
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "High-gas mempool front-run of worker submission",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered EOA attacker",
+   "plan": "Legitimate worker prepares to call submitDeploymentRequest for a valid request. Attacker observes the pending worker transaction and submits the same projectID and requestID with higher gas. This tests whether transaction ordering lets an unregistered attacker win the assignment race."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14342,
+  "llm_s": 5.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-first ordering does not prevent later takeover",
+   "entry": "submitDeploymentRequest",
+   "actor": "registered worker then unregistered attacker",
+   "plan": "Legitimate worker calls submitDeploymentRequest first for a valid deployment request. Attacker then calls submitDeploymentRequest for the same projectID and requestID from an unregistered address. This tests whether the contract incorrectly allows reassignment or whether the first accepted caller is permanently assigned."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14984,
+  "llm_s": 12.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker submits with mismatched project and request IDs",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered EOA attacker",
+   "plan": "Attacker observes a valid requestID and a separate valid projectID and calls submitDeploymentRequest with the mismatched pair. This tests whether submitDeploymentRequest verifies that requestID belongs to projectID before assigning the caller as worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20647,
+  "llm_s": 14.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.6323479709999447
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value direct submission from unregistered caller",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered EOA attacker",
+   "plan": "Attacker calls submitDeploymentRequest with no value on a valid victim deployment request. This tests the zero-value regime and whether the function requires any payment, bond, or worker registration before accepting the caller."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13009,
+  "llm_s": 11.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L12",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker submits after request creation in same transaction sequence",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "unregistered attacker and victim",
+   "plan": "Victim creates a deployment request, and attacker immediately submits in the next transaction using the returned projectID and requestID. This tests the simplest sequential exploit without relying on mempool front-running or signature paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17633,
+  "llm_s": 10.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L12_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.653345210000225
+   }
+  ]
+ },
+ {
+  "id": "L13",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker uses createAgentWithToken request as target",
+   "entry": "createAgentWithToken",
+   "actor": "unregistered EOA attacker",
+   "plan": "Victim creates a request through createAgentWithToken, producing a valid projectID and requestID. Attacker observes the IDs and calls submitDeploymentRequest before the intended worker. This tests whether requests created through token-based agent creation share the same missing submission access control."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17376,
+  "llm_s": 16.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L13_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5954780339998251
+   }
+  ]
+ },
+ {
+  "id": "L14",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker uses NFT or whitelist request as target",
+   "entry": "createAgentWithNFT",
+   "actor": "unregistered EOA attacker",
+   "plan": "Victim creates a deployment request through createAgentWithNFT or a whitelist-user creation path. Attacker observes the resulting projectID and requestID and calls submitDeploymentRequest. This tests whether whitelist or NFT gating at creation is incorrectly assumed to protect later worker submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18633,
+  "llm_s": 17.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L14_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.6506225269995412
+   }
+  ]
+ },
+ {
+  "id": "L15",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay submission across projects to block workers",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered EOA attacker",
+   "plan": "Attacker collects valid projectID and requestID pairs from multiple victim deployment requests and calls submitDeploymentRequest for each. This tests whether the contract tracks assignment globally enough to prevent an unregistered attacker from consuming many legitimate requests."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 18341,
+  "llm_s": 11.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X149_L15_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

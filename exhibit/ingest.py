@@ -46,6 +46,8 @@ class Claim(BaseModel):
     impact_type: ImpactType = ImpactType.other
     has_coded_poc: bool = False
     coded_poc: str | None = None
+    # deterministic: in-scope function names that literally appear in the report text
+    report_functions: list[str] = Field(default_factory=list)
 
     def brief(self) -> str:
         """Compact rendering for lane prompts (still untrusted text, used as data)."""
@@ -201,6 +203,7 @@ async def extract_claim(llm: LLM, p: ParsedReport, known_functions: set[str] | N
         impact_type=ext.impact_type,
         has_coded_poc=p.coded_poc is not None,
         coded_poc=p.coded_poc,
+        report_functions=p.mentioned_functions,
     )
 
 
@@ -227,5 +230,5 @@ def claim_offline(p: ParsedReport) -> Claim:
         target_contracts=p.mentioned_contracts, target_functions=p.mentioned_functions[:8],
         preconditions=[x for x in pre if x.lower() not in {"none", "n/a"}][:10], attacker_capabilities=[],
         attack_steps=steps[:12], claimed_impact=impact, impact_type=itype,
-        has_coded_poc=p.coded_poc is not None, coded_poc=p.coded_poc,
+        has_coded_poc=p.coded_poc is not None, coded_poc=p.coded_poc, report_functions=p.mentioned_functions,
     )

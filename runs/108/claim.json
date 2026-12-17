@@ -1,0 +1,31 @@
+{
+ "report_id": "108",
+ "claimed_severity": "High",
+ "title": "Unlimited request assignment and lack of the mechanism to revoke worker permissions enables protocol-wide DoS attack via malicious worker",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "Deployment requests exist that are unassigned (status not Pickup)",
+  "Users have paid for agent creation via paymentOpCostMp[tokenAddress][CREATE_AGENT_OP]",
+  "No reassignment, timeout, or per-worker request limit exists in the contract"
+ ],
+ "attacker_capabilities": [
+  "any address can call submitDeploymentRequest",
+  "attacker can operate a worker node that monitors the blockchain and front-runs/claims new requests"
+ ],
+ "attack_steps": [
+  "Attacker deploys a worker node that watches for new deployment requests",
+  "Attacker calls submitDeploymentRequest for each new requestID, setting status to Status.Pickup and deployWorkerAddr to the attacker's address",
+  "Attacker never calls submitProofOfDeployment, leaving requests permanently bound to the malicious worker",
+  "Legitimate workers cannot claim the requests because status is already Pickup and deployWorkerAddr cannot be changed"
+ ],
+ "claimed_impact": "A single malicious worker can claim all deployment requests and never fulfill them, causing protocol-wide denial of service where legitimate workers cannot obtain tasks and users who already paid for agent creation receive no service and no refund.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null
+}
