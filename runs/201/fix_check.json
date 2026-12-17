@@ -1,11 +1,11 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -515,4 +515,7 @@\n         uint256 tokenId\n     ) public returns (bytes32 requestID) {\n+        // check whitelist user\n+        require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");\n+\n         requestID =\n             createAgent(msg.sender, projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId, address(0));\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,8 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            // check whitelist user\n+            require(whitelistUsers[userAddress] != Status.Init, \"User is not in whitelist\");\n+            require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n@@ -448,4 +452,7 @@\n             // update NFT token id status\n             nftTokenIdMap[tokenId] = Status.Pickup;\n+\n+            // mark whitelist user as used\n+            whitelistUsers[userAddress] = Status.Pickup;\n \n             // set deployment owner\n",
  "fix_locations": [
-  "BlueprintCore:createAgentWithNFT"
+  "BlueprintCore:createAgent"
  ],
- "root_cause": "createAgentWithNFT creates an agent based solely on NFT ownership without verifying that the caller is a whitelisted user, allowing non-whitelisted users to bypass the whitelist-only agent creation restriction.",
+ "root_cause": "The NFT-based agent creation path in createAgent did not enforce the whitelist or mark the user as used, allowing non-whitelisted users to bypass createAgentWithWhitelistUsers via createAgentWithNFT/createAgentWithSigWithNFT.",
  "poc_on_fix": {
   "status": "fail",
   "reason": "bypass failed",

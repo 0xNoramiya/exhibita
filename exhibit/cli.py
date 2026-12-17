@@ -60,12 +60,14 @@ def cmd_run(args):
         if args.serve:
             from .server import serve_background
             await serve_background(args.port)
-        return await run_set(args.contest, args.set, cfg, ids)
+        return await run_set(args.contest, args.set, cfg, ids, resume=args.resume)
 
     try:
         r = asyncio.run(go())
     except LLMAuthError as e:
-        print(f"\nSTOPPED: the model endpoint refused the key (HTTP {e.status}). No fallback provider is used.\n{e.body}", file=sys.stderr)
+        what = "usage cap reached" if e.status == 429 else "the model endpoint refused the key"
+        print(f"\nSTOPPED: {what} (HTTP {e.status}). No fallback provider is used. Finished reports are kept;"
+              f" rerun with --resume to continue.\n{e.body}", file=sys.stderr)
         sys.exit(2)
     print((RUNS_DIR / "eval.md").read_text())
     print(f"verdicts: {r['verdict_counts']}  ->  {RUNS_DIR / 'eval.md'}")
@@ -158,6 +160,7 @@ def main(argv=None):
     sp.add_argument("--token-budget", type=int)
     sp.add_argument("--model")
     sp.add_argument("--serve", action="store_true", help="also serve the live board")
+    sp.add_argument("--resume", action="store_true", help="keep finished verdicts, run only the rest")
     sp.add_argument("--port", type=int, default=8000)
     sp.set_defaults(fn=cmd_run)
 

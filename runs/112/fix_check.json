@@ -1,12 +1,12 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,7 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    // track used update signatures to prevent replay\n+    mapping(bytes32 => bool) private usedUpdateDigests;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -683,4 +686,8 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        // prevent replay of the same signature\n+        require(!usedUpdateDigests[digest], \"Signature already used\");\n+        usedUpdateDigests[digest] = true;\n+\n         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);\n     }\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(address => mapping(bytes32 => bool)) private usedUpdateConfigDigests;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -683,4 +685,7 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(!usedUpdateConfigDigests[signerAddr][digest], \"Signature already used\");\n+        usedUpdateConfigDigests[signerAddr][digest] = true;\n+\n         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);\n     }\n",
  "fix_locations": [
   "BlueprintCore:contract-level",
   "BlueprintCore:updateWorkerDeploymentConfigWithSig"
  ],
- "root_cause": "updateWorkerDeploymentConfigWithSig verifies a signature over a digest with no nonce or request binding, so the same signature can be replayed to re-apply an old configuration update and reset the deployment status.",
+ "root_cause": "The signature digest for updateWorkerDeploymentConfigWithSig lacks a nonce or replay protection, allowing the same signature to be reused to reapply an older configuration and reset deployment status.",
  "poc_on_fix": {
   "status": "fail",
   "reason": "Signature already used",

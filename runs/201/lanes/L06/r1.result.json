@@ -1,15 +1,17 @@
 {
  "lane": "L06",
  "status": "fail",
- "reason": "bypass failed",
+ "reason": "createAgentWithNFT with unminted tokenId should not succeed",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
-  "token_decimals: 18"
+  "token_decimals: 18",
+  "cond_admin_action: 1"
  ],
  "impacts": {
-  "token_decimals": 18
+  "token_decimals": 18,
+  "cond_admin_action": 1
  },
  "strings": {},
  "addresses": {
@@ -36,14 +38,6 @@
   },
   {
    "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "MockERC20.mint",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
    "fn": "blueprint.setNFTContractAddress",
    "success": true,
@@ -52,11 +46,19 @@
   },
   {
    "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
    "fn": "blueprint.createAgentWithNFT",
    "success": false,
    "kind": "CALL",
-   "revert": "serverURL is empty"
+   "revert": "NFT token not owned by user"
   },
   {
    "depth": 2,
@@ -67,10 +69,10 @@
    "revert": null
   }
  ],
- "gas": 386752,
- "wall_s": 2.1320871319994694,
+ "gas": 390730,
+ "wall_s": 2.5267695729999105,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/201/lanes/L06/r1/L06.forge.json",
  "score": 45.0,
- "why": "reached target, blocked inside target: serverURL is empty",
- "stalled_at": "blueprint.createAgentWithNFT reverted: serverURL is empty"
+ "why": "reached target, blocked inside target: NFT token not owned by user",
+ "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user"
 }

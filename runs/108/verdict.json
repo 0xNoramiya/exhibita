@@ -22,15 +22,17 @@
  "duplicate_similarity": null,
  "nearest": [
   "96",
-  0.075
+  0.1825
  ],
  "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:deploymentRequest",
   "BlueprintCore:submitDeploymentRequest"
  ],
- "fix_root_cause": "submitDeploymentRequest permanently binds a deployment request to the first worker that claims it with no takeover/reassignment path, so a malicious worker can claim every request and hold it forever (DoS).",
+ "fix_root_cause": "Public deployment requests are permanently locked to the first worker that calls submitDeploymentRequest, with no reassignment path, allowing a malicious worker to claim requests and never submit proof.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1165245,
+  "gas": 919752,
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1,
@@ -42,19 +44,15 @@
   },
   "calls": [
    "blueprint.createProjectIDAndDeploymentRequest",
-   "blueprint.submitDeploymentRequest",
    "blueprint.createProjectIDAndDeploymentRequest",
    "blueprint.submitDeploymentRequest",
-   "blueprint.requestDeploymentStatus",
-   "blueprint.createProjectIDAndDeploymentRequest",
    "blueprint.submitDeploymentRequest",
-   "blueprint.requestDeploymentStatus",
    "blueprint.submitDeploymentRequest"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "legitimate worker still able to claim attacked request",
+  "reason": "legitimate claim after attack unexpectedly succeeded",
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1
@@ -70,7 +68,7 @@
    10
   ]
  },
- "winning_lane": "L00",
+ "winning_lane": "L01",
  "winning_round": 1,
  "rounds_run": 1,
  "attempts": 16,
@@ -78,27 +76,27 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 275.02,
- "tokens": 1621204,
+ "wall_s": 214.6,
+ "tokens": 334861,
  "llm": {
-  "calls": 19,
+  "calls": 20,
   "by_role": {
    "extract": 1,
    "plan": 1,
    "lane": 16,
-   "fix": 1
+   "fix": 2
   },
-  "prompt_tokens": 218124,
-  "completion_tokens": 94913,
-  "median_tokens_per_s": 716.750951276429,
-  "p90_tokens_per_s": 793.9375205271288,
-  "median_ttft_s": 9.877932153000074,
+  "prompt_tokens": 226812,
+  "completion_tokens": 108049,
+  "median_tokens_per_s": 550.8299096391079,
+  "p90_tokens_per_s": 750.3755616663527,
+  "median_ttft_s": 10.924233015000937,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 254.2
+  "llm_wall_s_sum": 360.98
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797518812.5868
+ "finished_at": 1797519801.6457672
 }

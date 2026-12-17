@@ -1,12 +1,13 @@
 --- a/src/BlueprintCore.sol
 +++ b/src/BlueprintCore.sol
-@@ -434,4 +434,9 @@
-         address tokenAddress
-     ) internal returns (bytes32 requestID) {
-+        if (whitelistUsers[userAddress] != Status.Init) {
-+            require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
-+            whitelistUsers[userAddress] = Status.Pickup;
-+        }
+@@ -442,4 +442,10 @@
+             require(checkNFTOwnership(nftContractAddress, tokenId, userAddress), "NFT token not owned by user");
+ 
++            // enforce one agent per whitelist user across all NFT-based creation paths
++            if (whitelistUsers[userAddress] != Status.Init) {
++                require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
++                whitelistUsers[userAddress] = Status.Pickup;
++            }
 +
-         if (tokenAddress == address(0)) {
-             // create agent with nft
+             requestID = createCommonProjectIDAndDeploymentRequest(
+                 userAddress, projectId, base64Proposal, privateWorkerAddress, serverURL

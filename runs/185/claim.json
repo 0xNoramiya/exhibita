@@ -6,28 +6,35 @@
   "BlueprintCore"
  ],
  "target_functions": [
+  "proposalRequest",
+  "deploymentRequest",
   "createProjectID",
+  "createAgent",
   "submitDeploymentRequest",
   "submitProofOfDeployment"
  ],
  "preconditions": [
-  "Attacker/user can submit two or more transactions calling the affected functions within the same block (same block.timestamp)"
+  "Attacker/user can submit two or more transactions within the same block (same block.timestamp)"
  ],
  "attacker_capabilities": [
-  "any EOA / user able to send multiple transactions in the same block"
+  "any user/EOA able to call the public request-creation functions",
+  "ability to submit multiple transactions in the same block"
  ],
  "attack_steps": [
-  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical",
-  "Because requestID/projectId is keccak256 of block.timestamp, user address, params and chainid (omitting server url and/or projectId), the derived IDs collide",
-  "For createAgent, the second call overwrites requestDeploymentStatus[requestID] with a possibly different deploymentStatus",
-  "One of the colliding requests can never be finalized since submitDeploymentRequest and submitProofOfDeployment cannot be called for both"
+  "Call proposalRequest() twice in the same block with the same userAddress, base64RecParam and chainid so the keccak256(block.timestamp, userAddress, base64RecParam, chainid) requestID collides.",
+  "Call deploymentRequest() twice in the same block with the same userAddress, base64Proposal, chainid and projectId so the requestID collides (server url is not included).",
+  "Call createProjectID() twice in the same block from the same msg.sender so keccak256(block.timestamp, msg.sender, chainid) yields the same projectId, allowing only one projectId per block.",
+  "Observe that requestDeploymentStatus[requestID] is overwritten by the second createAgent() call, so one of the two real requests can never be finalized via submitDeploymentRequest()/submitProofOfDeployment()."
  ],
- "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and overwrite onchain requestDeploymentStatus, so one of the colliding requests can never be finalized even though the user already paid fees.",
+ "claimed_impact": "Non-unique request/project IDs caused by using block.timestamp as a salt lead to overwritten deployment status entries and offchain backend conflicts, so one of two same-block requests can never be finalized even though the user already paid fees.",
  "impact_type": "accounting",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": [
+  "createAgent",
   "createProjectID",
+  "deploymentRequest",
+  "proposalRequest",
   "submitDeploymentRequest",
   "submitProofOfDeployment"
  ]

@@ -7,27 +7,28 @@
  ],
  "target_functions": [
   "createAgentWithNFT",
-  "createAgentWithWhitelistUsers"
+  "createAgentWithWhitelistUsers",
+  "createAgent"
  ],
  "preconditions": [
   "Attacker address has been promoted by the owner to whitelist user (whitelistUsers[msg.sender] != Status.Init)",
-  "Whitelist user has not yet created an agent via createAgentWithWhitelistUsers (status not Pickup)"
+  "Whitelist user has already created one agent via createAgentWithWhitelistUsers (status set to Status.Pickup)"
  ],
  "attacker_capabilities": [
   "whitelisted user",
-  "any whitelisted EOA able to call public functions"
+  "any whitelisted EOA"
  ],
  "attack_steps": [
-  "Owner promotes attacker to whitelist user",
-  "Attacker calls createAgentWithNFT with projectId, base64Proposal, privateWorkerAddress, serverURL and tokenId instead of createAgentWithWhitelistUsers",
-  "createAgentWithNFT forwards to createAgent with no whitelist status check or one-agent-per-user restriction",
-  "whitelistUsers[msg.sender] is never set to Status.Pickup, so the attacker can repeat the call and create multiple agents"
+  "Whitelist user calls createAgentWithWhitelistUsers once, which sets whitelistUsers[msg.sender] = Status.Pickup",
+  "Instead of calling createAgentWithWhitelistUsers again, the whitelist user calls createAgentWithNFT with the same parameters",
+  "createAgentWithNFT performs no whitelist status check and forwards to createAgent, so the one-agent-per-whitelist-user limit is bypassed"
  ],
- "claimed_impact": "A whitelisted user can bypass the one-agent-per-whitelist-user restriction by calling createAgentWithNFT instead of createAgentWithWhitelistUsers, making the whitelist restriction and protocol design for whitelist users ineffective.",
+ "claimed_impact": "A whitelisted user can bypass the one-agent-per-whitelist-user restriction by creating agents through createAgentWithNFT instead of createAgentWithWhitelistUsers, rendering the whitelist design ineffective.",
  "impact_type": "access_control",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": [
+  "createAgent",
   "createAgentWithNFT",
   "createAgentWithWhitelistUsers"
  ]

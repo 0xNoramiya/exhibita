@@ -1,6 +1,6 @@
 {
  "report_id": "201",
- "verdict": "CONFIRMED",
+ "verdict": "DUPLICATE_BY_TRACE",
  "title": "createAgentWithWhitelistUsers can bypass using createAgentWithNFT",
  "claimed_severity": "Medium",
  "measured_severity": "Medium",
@@ -8,7 +8,6 @@
  "measured_impact": "1 forbidden operation(s) succeeded",
  "impacts": {
   "token_decimals": 18,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -16,22 +15,21 @@
   "exhibit_measured:dos_blocked": 0
  },
  "conditions": [],
- "duplicate_of": null,
- "duplicate_similarity": null,
+ "duplicate_of": "96",
+ "duplicate_similarity": 0.78,
  "nearest": [
   "96",
-  0.2143
+  0.78
  ],
  "fix_locations": [
-  "BlueprintCore:createAgentWithNFT"
+  "BlueprintCore:createAgent"
  ],
- "fix_root_cause": "createAgentWithNFT creates an agent based solely on NFT ownership without verifying that the caller is a whitelisted user, allowing non-whitelisted users to bypass the whitelist-only agent creation restriction.",
+ "fix_root_cause": "The NFT-based agent creation path in createAgent did not enforce the whitelist or mark the user as used, allowing non-whitelisted users to bypass createAgentWithWhitelistUsers via createAgentWithNFT/createAgentWithSigWithNFT.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 908842,
+  "gas": 857990,
   "impacts": {
    "token_decimals": 18,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -39,16 +37,13 @@
    "exhibit_measured:dos_blocked": 0
   },
   "calls": [
-   "mockToken.balanceOf",
    "CREATE",
-   "MockERC20.mint",
    "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
    "blueprint.isWhitelistUser",
    "blueprint.createAgentWithNFT",
-   "blueprint.getLatestUserProjectID",
    "blueprint.getLatestDeploymentRequestID",
-   "blueprint.getProjectInfo",
-   "mockToken.balanceOf"
+   "blueprint.nftTokenIdMap"
   ]
  },
  "fix_fail": {
@@ -68,7 +63,7 @@
    10
   ]
  },
- "winning_lane": "L00",
+ "winning_lane": "L05",
  "winning_round": 1,
  "rounds_run": 1,
  "attempts": 16,
@@ -76,8 +71,8 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 271.46,
- "tokens": 2464324,
+ "wall_s": 251.3,
+ "tokens": 339560,
  "llm": {
   "calls": 19,
   "by_role": {
@@ -86,17 +81,16 @@
    "lane": 16,
    "fix": 1
   },
-  "prompt_tokens": 215906,
-  "completion_tokens": 99525,
-  "median_tokens_per_s": 712.8975031172068,
-  "p90_tokens_per_s": 853.2842764986127,
-  "median_ttft_s": 9.37317143799919,
+  "prompt_tokens": 218627,
+  "completion_tokens": 120933,
+  "median_tokens_per_s": 522.4750969800205,
+  "p90_tokens_per_s": 791.1735139467844,
+  "median_ttft_s": 9.077268499000638,
   "models_served": [
-   "deepseek-v4p1-flash-1214-ultrafast",
-   "glm-5p3"
+   "deepseek-v4p1-flash-1214-ultrafast"
   ],
-  "llm_wall_s_sum": 235.09
+  "llm_wall_s_sum": 253.78
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797519078.1750972
+ "finished_at": 1797520137.5564647
 }

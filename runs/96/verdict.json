@@ -21,10 +21,10 @@
  "fix_locations": [
   "BlueprintCore:createAgent"
  ],
- "fix_root_cause": "Whitelisted users can bypass the one-agent-per-user restriction because createAgent does not consume or check whitelist status when invoked through non-whitelist entry points such as createAgentWithNFT.",
+ "fix_root_cause": "The whitelist one-agent limit is only enforced in createAgentWithWhitelistUsers, while createAgentWithNFT (and other NFT-based paths) bypasses the whitelist status check, allowing a whitelisted user to create additional agents.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1510023,
+  "gas": 1267176,
   "impacts": {
    "token_decimals": 18,
    "exhibit_measured:victim_loss": 0,
@@ -39,19 +39,18 @@
    "blueprint.addWhitelistAddress",
    "MockERC20.mint",
    "MockERC20.mint",
-   "MockERC20.mint",
-   "blueprint.totalDeploymentRequest",
-   "blueprint.createAgentWithNFT",
-   "blueprint.createAgentWithNFT",
-   "blueprint.createAgentWithNFT",
-   "blueprint.totalDeploymentRequest",
+   "blueprint.createAgentWithWhitelistUsers",
    "blueprint.whitelistUsers",
+   "blueprint.createAgentWithNFT",
+   "blueprint.whitelistUsers",
+   "blueprint.nftTokenIdMap",
+   "blueprint.getLatestDeploymentRequestID",
    "blueprint.getProjectInfo"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "User already created agent",
+  "reason": "bypass failed",
   "impacts": {
    "token_decimals": 18
   }
@@ -74,8 +73,8 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 99.75,
- "tokens": 1253468,
+ "wall_s": 223.69,
+ "tokens": 346361,
  "llm": {
   "calls": 19,
   "by_role": {
@@ -84,17 +83,17 @@
    "lane": 16,
    "fix": 1
   },
-  "prompt_tokens": 216193,
-  "completion_tokens": 111069,
-  "median_tokens_per_s": 708.9283874805792,
-  "p90_tokens_per_s": 781.7493518703153,
-  "median_ttft_s": 11.365677826000137,
+  "prompt_tokens": 218472,
+  "completion_tokens": 127889,
+  "median_tokens_per_s": 486.25144798852097,
+  "p90_tokens_per_s": 734.2382853322449,
+  "median_ttft_s": 12.993040484998346,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 258.69
+  "llm_wall_s_sum": 286.95
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797518640.714575
+ "finished_at": 1797519801.3581426
 }

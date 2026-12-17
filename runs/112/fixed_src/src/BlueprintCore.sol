@@ -98,8 +98,7 @@ contract BlueprintCore is EIP712, Payment {
 
     mapping(address => mapping(address => uint256)) public userTopUpMp;
 
-    // track used update signatures to prevent replay
-    mapping(bytes32 => bool) private usedUpdateDigests;
+    mapping(address => mapping(bytes32 => bool)) private usedUpdateConfigDigests;
 
     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
     event RequestProposal(
@@ -685,9 +684,8 @@ contract BlueprintCore is EIP712, Payment {
         // get signer address
         address signerAddr = getSignerAddress(digest, signature);
 
-        // prevent replay of the same signature
-        require(!usedUpdateDigests[digest], "Signature already used");
-        usedUpdateDigests[digest] = true;
+        require(!usedUpdateConfigDigests[signerAddr][digest], "Signature already used");
+        usedUpdateConfigDigests[signerAddr][digest] = true;
 
         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
     }

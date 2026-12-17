@@ -41,6 +41,11 @@ class LLMAuthError(RuntimeError):
         self.status, self.body = status, body
 
 
+class LLMQuotaError(LLMAuthError):
+    """The plan's usage cap was reached (HTTP 429 usage_limit_reached). Fatal like a refused key:
+    continuing would only produce empty lanes and fake UNCONFIRMED verdicts."""
+
+
 class LLMError(RuntimeError):
     pass
 
@@ -162,7 +167,10 @@ class LLM:
                     raise _JsonModeUnsupported(err)
                 raise LLMError(f"HTTP 400: {err[:1500]}")
             if resp.status_code == 429 or resp.status_code >= 500:
-                raise _Retryable(f"HTTP {resp.status_code}: {(await resp.aread()).decode(errors='replace')[:500]}")
+                body_txt = (await resp.aread()).decode(errors="replace")
+                if resp.status_code == 429 and ("usage_limit" in body_txt or "usage cap" in body_txt):
+                    raise LLMQuotaError(429, body_txt[:2000], self.cfg.base_url, self.cfg.model)
+                raise _Retryable(f"HTTP {resp.status_code}: {body_txt[:500]}")
             if resp.status_code != 200:
                 raise LLMError(f"HTTP {resp.status_code}: {(await resp.aread()).decode(errors='replace')[:1500]}")
             async for line in resp.aiter_lines():

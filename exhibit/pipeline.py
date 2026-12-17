@@ -36,14 +36,28 @@ def report_path(contest: contests.Contest, rid: str) -> Path:
     return p if p.exists() else j / "invalid" / f"{int(rid):03d}.md"
 
 
+def finished(runs_dir: Path, rid: str) -> bool:
+    """A report is finished when it has a verdict that was not cut short by an infrastructure stop."""
+    p = runs_dir / rid / "verdict.json"
+    if not p.exists():
+        return False
+    v = json.loads(p.read_text())
+    return not str(v.get("stop_reason", "")).startswith(("error:", "stopped:"))
+
+
 async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] | None = None,
-                  runs_dir: Path = RUNS_DIR) -> dict:
+                  runs_dir: Path = RUNS_DIR, resume: bool = False) -> dict:
     c = contests.get(contest_name)
     ids = resolve_ids(contest_name, set_name, ids)
     runs_dir.mkdir(parents=True, exist_ok=True)
     ev_path = runs_dir / "events.jsonl"
-    if ev_path.exists():
+    if ev_path.exists() and not resume:
         ev_path.rename(runs_dir / f"events.{int(time.time())}.jsonl.bak")
+    if resume and ev_path.exists():
+        # replay the earlier part of the run into the in-memory history so the board shows it
+        for line in ev_path.read_text().splitlines():
+            if line.strip():
+                bus.history.append(json.loads(line))
     bus.add_sink(ev_path)
 
     base = await env.prepare_base(c)
@@ -70,8 +84,21 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
     decided = {rid: asyncio.Event() for rid in ids}
     order = sorted(ids, key=int)
     t_run = time.monotonic()
+    done_already: set[str] = set()
+    if resume:
+        from . import fingerprint as fpm
+        for rid in order:
+            if finished(runs_dir, rid):
+                done_already.add(rid)
+                fpp = runs_dir / rid / "fingerprint.json"
+                if fpp.exists():
+                    dup.add(fpm.Fingerprint(**json.loads(fpp.read_text())))
+                decided[rid].set()
+        bus.emit("resume", skipped=sorted(done_already, key=int))
 
     async def one(rid: str):
+        if rid in done_already:
+            return None
         async with rep_sem:
             current_report.set(rid)
             out_dir = runs_dir / rid

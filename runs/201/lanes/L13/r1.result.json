@@ -7,7 +7,6 @@
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
   "token_decimals: 18",
-  "cond_admin_action: 1",
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x0000000000000000000000000000000000000000000000000000000000000014",
   "exhibit_sstore:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a: 0x0000000000000000000000000000000000000000000000000000000000000000",
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x000000000000000000000000000000000000000000000000000000000000000e",
@@ -17,19 +16,18 @@
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x0000000000000000000000000000000000000000000000000000000000000003",
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x000000000000000000000000000000000000000000000000000000000000000e",
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x000000000000000000000000000000000000000000000000000000000000000f",
-  "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0xe420e44d1b26ce745b453ab060415448070a04bced26d83a409b1abfdc46acdc",
+  "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0xa52b987652d1274ef3095b9b48c5a4a1a1adc916a91b678aac4015642d32d62e",
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x0000000000000000000000000000000000000000000000000000000000000013",
   "exhibit_sstore:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f: 0x0000000000000000000000000000000000000000000000000000000000000016",
   "exhibit_measured:victim_loss: 0",
   "exhibit_measured:attacker_gain: 0",
   "exhibit_measured:protocol_loss: 0",
   "exhibit_measured:access_violations: 1",
-  "exhibit_violation: nonWhitelistedCreatesAgent",
+  "exhibit_violation: nonWhitelistedCreatesAgentViaSigNFT",
   "exhibit_measured:dos_blocked: 0"
  ],
  "impacts": {
   "token_decimals": 18,
-  "cond_admin_action": 1,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -37,7 +35,7 @@
   "exhibit_measured:dos_blocked": 0
  },
  "strings": {
-  "exhibit_violation": "nonWhitelistedCreatesAgent"
+  "exhibit_violation": "nonWhitelistedCreatesAgentViaSigNFT"
  },
  "addresses": {
   "blueprint": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
@@ -50,7 +48,7 @@
   ],
   [
    "blueprint",
-   "0xe420e44d1b26ce745b453ab060415448070a04bced26d83a409b1abfdc46acdc"
+   "0xa52b987652d1274ef3095b9b48c5a4a1a1adc916a91b678aac4015642d32d62e"
   ],
   [
    "blueprint",
@@ -100,6 +98,14 @@
   },
   {
    "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.isWhitelistUser",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
    "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
    "fn": "CREATE",
    "success": true,
@@ -125,7 +131,7 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.isWhitelistUser",
+   "fn": "blueprint.getRequestDeploymentDigest",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
@@ -133,9 +139,17 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithNFT",
+   "fn": "blueprint.createAgentWithSigWithNFT",
    "success": true,
    "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 2,
+   "target": "0x0000000000000000000000000000000000000001",
+   "fn": "0x98f5f160",
+   "success": true,
+   "kind": "STATICCALL",
    "revert": null
   },
   {
@@ -149,7 +163,7 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.getLatestUserProjectID",
+   "fn": "blueprint.isWhitelistUser",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
@@ -157,16 +171,24 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.isWhitelistUser",
+   "fn": "blueprint.getLatestDeploymentRequestID",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.getLatestUserProjectID",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
   }
  ],
- "gas": 841154,
- "wall_s": 1.9487289640001109,
+ "gas": 897328,
+ "wall_s": 1.9258951889987657,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/201/lanes/L13/r1/L13.forge.json",
- "score": 95.0,
+ "score": 90.0,
  "why": "PASS, impact access_control (matches claim)",
  "stalled_at": null
 }

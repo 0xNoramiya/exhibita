@@ -98,6 +98,8 @@ contract BlueprintCore is EIP712, Payment {
 
     mapping(address => mapping(address => uint256)) public userTopUpMp;
 
+    mapping(bytes32 => bool) private privateDeploymentRequests;
+
     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
     event RequestProposal(
         bytes32 indexed projectID,
@@ -318,6 +320,10 @@ contract BlueprintCore is EIP712, Payment {
         });
 
         requestDeploymentStatus[requestID] = deploymentStatus;
+
+        if (workerAddress != dummyAddress) {
+            privateDeploymentRequests[requestID] = true;
+        }
 
         // update project solver info
         projects[projectId].proposedSolverAddr = solverAddress;
@@ -606,14 +612,10 @@ contract BlueprintCore is EIP712, Payment {
     {
         require(requestID.length > 0, "requestID is empty");
         require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
-        // allow a different worker to take over a request that was picked up but
-        // has not yet submitted a proof, so a worker cannot hold a request forever
-        if (requestDeploymentStatus[requestID].status == Status.Pickup) {
-            require(
-                requestDeploymentStatus[requestID].deployWorkerAddr != msg.sender,
-                "requestID already picked by another worker, try a different requestID"
-            );
-        }
+        require(
+            requestDeploymentStatus[requestID].status != Status.Pickup || !privateDeploymentRequests[requestID],
+            "requestID already picked by another worker, try a different requestID"
+        );
 
         require(
             requestDeploymentStatus[requestID].status != Status.GeneratedProof, "requestID has already submitted proof"

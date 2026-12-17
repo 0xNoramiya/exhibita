@@ -6,27 +6,27 @@
   "BlueprintCore"
  ],
  "target_functions": [
-  "updateWorkerDeploymentConfigWithSig",
   "getRequestDeploymentDigest",
-  "getSignerAddress"
+  "getSignerAddress",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
  ],
- "preconditions": [
-  "A user (Alice) has signed an EIP712 digest authorizing a deployment config update for her project",
-  "The signature is not bound to a nonce and is not marked as used after execution",
-  "A fee is transferred from the signer's address to the fee collection wallet on each call"
- ],
- "attacker_capabilities": [
-  "Any attacker (Bob) who can obtain the victim's signature, e.g. from a public transaction or other means",
-  "Ability to submit repeated transactions calling the function"
- ],
+ "preconditions": [],
+ "attacker_capabilities": [],
  "attack_steps": [
-  "Alice signs a message to update the deployment configuration for her project",
-  "Bob obtains Alice's signature (e.g. from a public transaction or other means)",
-  "Bob calls updateWorkerDeploymentConfigWithSig() multiple times reusing Alice's signature",
-  "Each call transfers a fee from Alice's address to the fee collection wallet, depleting her balance"
+  "Alice signs a message to update the deployment configuration for her project.",
+  "Bob (a bad actor) obtains Alice's signature (e.g., through a public transaction or other means).",
+  "Bob calls `updateWorkerDeploymentConfigWithSig()` multiple times using Alice's signature.",
+  "Each call transfers a fee from Alice's address to the fee collection wallet, depleting her balance."
  ],
- "claimed_impact": "A malicious actor can repeatedly replay the same signature to call updateWorkerDeploymentConfigWithSig(), causing a fee to be charged to the victim on each call and draining the victim's funds.",
+ "claimed_impact": "- A malicious actor can call `updateWorkerDeploymentConfigWithSig()` repeatedly with the same signature. - Each call triggers a fee transfer from the user's address to the fee collection wallet, draining the user's funds.",
  "impact_type": "sig_replay",
  "has_coded_poc": false,
- "coded_poc": null
+ "coded_poc": null,
+ "report_functions": [
+  "getRequestDeploymentDigest",
+  "getSignerAddress",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
 }

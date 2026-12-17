@@ -6,26 +6,28 @@
   "BlueprintCore"
  ],
  "target_functions": [
+  "createAgentWithWhitelistUsers",
   "createAgentWithNFT",
-  "createAgentWithWhitelistUsers"
+  "createAgent"
  ],
  "preconditions": [
-  "Protocol intends that only whitelisted users may create an agent",
+  "Protocol intends agent creation to be restricted to whitelisted users",
   "whitelistUsers mapping tracks Status.Init / Status.Pickup per address"
  ],
  "attacker_capabilities": [
-  "any non-whitelisted user / any EOA"
+  "any non-whitelisted EOA or address able to call public functions"
  ],
  "attack_steps": [
-  "Call createAgentWithNFT directly instead of createAgentWithWhitelistUsers",
-  "createAgentWithNFT forwards to createAgent with msg.sender and performs no whitelist check",
-  "Agent is created for a non-whitelisted caller, bypassing the one-agent-per-whitelisted-user restriction"
+  "Call createAgentWithNFT with projectId, base64Proposal, privateWorkerAddress, serverURL, and tokenId",
+  "createAgentWithNFT forwards directly to createAgent without any whitelist check",
+  "Agent is created for msg.sender despite not being in the whitelist"
  ],
- "claimed_impact": "A user who is not on the whitelist can create an agent by calling createAgentWithNFT, bypassing the whitelist-only restriction and the one-agent-per-whitelisted-user limit, causing unintended protocol behavior.",
+ "claimed_impact": "A user who is not on the whitelist can create an agent by calling createAgentWithNFT, bypassing the whitelist restriction enforced in createAgentWithWhitelistUsers and causing unintended protocol behavior.",
  "impact_type": "access_control",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": [
+  "createAgent",
   "createAgentWithNFT",
   "createAgentWithWhitelistUsers"
  ]

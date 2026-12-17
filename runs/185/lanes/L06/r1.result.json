@@ -1,17 +1,17 @@
 {
  "lane": "L06",
  "status": "fail",
- "reason": "second same-block createAgentWithNFT reverted",
+ "reason": "second signed deployment request should succeed",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
   "token_decimals: 18",
-  "cond_specific_timing: 1"
+  "cond_victim_signature: 1"
  ],
  "impacts": {
   "token_decimals": 18,
-  "cond_specific_timing": 1
+  "cond_victim_signature": 1
  },
  "strings": {},
  "addresses": {
@@ -30,40 +30,24 @@
   },
   {
    "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "CREATE",
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
    "success": true,
-   "kind": "CREATE",
+   "kind": "STATICCALL",
    "revert": null
   },
   {
    "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.setNFTContractAddress",
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
    "success": true,
-   "kind": "CALL",
+   "kind": "STATICCALL",
    "revert": null
   },
   {
    "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "MockERC20.mint",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithNFT",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 2,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "IERC721.ownerOf",
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
@@ -71,16 +55,56 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithNFT",
+   "fn": "blueprint.getRequestDeploymentDigest",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.getRequestDeploymentDigest",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.createProjectIDAndDeploymentRequestWithSig",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 2,
+   "target": "0x0000000000000000000000000000000000000001",
+   "fn": "0x5e233473",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.createProjectIDAndDeploymentRequestWithSig",
    "success": false,
    "kind": "CALL",
-   "revert": "NFT token id already used"
+   "revert": "projectId already exists"
+  },
+  {
+   "depth": 2,
+   "target": "0x0000000000000000000000000000000000000001",
+   "fn": "0xe20bf289",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
   }
  ],
- "gas": 561632,
- "wall_s": 2.100095901999339,
+ "gas": 467362,
+ "wall_s": 2.663854819000335,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/185/lanes/L06/r1/L06.forge.json",
  "score": 15.0,
- "why": "runs, reverted: second same-block createAgentWithNFT reverted",
- "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token id already used"
+ "why": "runs, reverted: second signed deployment request should succeed",
+ "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists"
 }

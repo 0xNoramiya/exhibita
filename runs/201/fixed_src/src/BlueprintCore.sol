@@ -435,6 +435,10 @@ contract BlueprintCore is EIP712, Payment {
     ) internal returns (bytes32 requestID) {
         if (tokenAddress == address(0)) {
             // create agent with nft
+            // check whitelist user
+            require(whitelistUsers[userAddress] != Status.Init, "User is not in whitelist");
+            require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
+
             // check NFT token id is already used or not
             require(nftTokenIdMap[tokenId] != Status.Pickup, "NFT token id already used");
 
@@ -447,6 +451,9 @@ contract BlueprintCore is EIP712, Payment {
 
             // update NFT token id status
             nftTokenIdMap[tokenId] = Status.Pickup;
+
+            // mark whitelist user as used
+            whitelistUsers[userAddress] = Status.Pickup;
 
             // set deployment owner
             deploymentOwners[requestID] = userAddress;
@@ -514,9 +521,6 @@ contract BlueprintCore is EIP712, Payment {
         string memory serverURL,
         uint256 tokenId
     ) public returns (bytes32 requestID) {
-        // check whitelist user
-        require(whitelistUsers[msg.sender] != Status.Init, "User is not in whitelist");
-
         requestID =
             createAgent(msg.sender, projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId, address(0));
     }

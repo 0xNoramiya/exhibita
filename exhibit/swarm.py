@@ -340,7 +340,8 @@ class Swarm:
 
     # -- token accounting --------------------------------------------------------------------
     def tokens_used(self) -> int:
-        return self.llm.tokens_used - self.tokens_start
+        # only this report's calls: reports run concurrently and share one client
+        return sum(c.prompt_tokens + c.completion_tokens for c in self.llm.calls if c.report == self.rid)
 
     def over_budget(self) -> bool:
         return self.tokens_used() >= self.cfg.swarm.token_budget
