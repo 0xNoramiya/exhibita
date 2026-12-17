@@ -14,17 +14,20 @@
   "Signature does not cover tokenAddress, tokenId, or privateWorkerAddress"
  ],
  "attacker_capabilities": [
-  "Can observe the ERC-4337/Biconomy bundler mempool (e.g. act as a bundler)",
-  "Can submit the observed signature onchain with substituted parameters",
-  "Can be a worker with an incentive to censor other workers"
+  "Can read the ERC-4337/Biconomy bundler mempool to obtain the user's signature",
+  "Can submit the signed user operation onchain with substituted parameters (e.g. as a bundler or any observer)"
  ],
  "attack_steps": [
-  "User sends signature for createAgentWithSigWithNFT or createAgentWithTokenWithSig to the offchain protocol, which forwards it to Biconomy and adds the user operation to the mempool",
+  "User sends a signature for createAgentWithSigWithNFT or createAgentWithTokenWithSig to the offchain protocol, which forwards it to Biconomy and adds the user operation to the bundler mempool",
   "Attacker picks up the signature from the ERC-4337 mempool",
   "Attacker submits the onchain transaction with different malicious inputs such as another tokenId, privateWorkerAddress, or tokenAddress"
  ],
- "claimed_impact": "Attackers can replay a user's signature with substituted unsigned parameters, forcing users to create agents with unintended token IDs or invalid worker addresses (DoS/censorship of other workers) or to pay with a more expensive token address, thereby extracting illegitimate fees or tokens.",
+ "claimed_impact": "Attackers can force users to create agents with unintended token IDs or invalid worker addresses, DoSing users and letting a worker censor other workers to capture deployment fees; alternatively an attacker can specify a different, more expensive token address so users pay more or steal tokens, or use another token ID's ownership.",
  "impact_type": "fund_loss",
  "has_coded_poc": false,
- "coded_poc": null
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithSigWithNFT",
+  "createAgentWithTokenWithSig"
+ ]
 }

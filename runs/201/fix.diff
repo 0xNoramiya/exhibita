@@ -1,8 +1,18 @@
 --- a/src/BlueprintCore.sol
 +++ b/src/BlueprintCore.sol
-@@ -436,4 +436,5 @@
-         if (tokenAddress == address(0)) {
-             // create agent with nft
-+            require(whitelistUsers[userAddress] != Status.Init, "User is not in whitelist");
-             // check NFT token id is already used or not
-             require(nftTokenIdMap[tokenId] != Status.Pickup, "NFT token id already used");
+@@ -515,4 +515,7 @@
+         uint256 tokenId
+     ) public returns (bytes32 requestID) {
++        // check whitelist user
++        require(whitelistUsers[msg.sender] != Status.Init, "User is not in whitelist");
++
+         requestID =
+             createAgent(msg.sender, projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId, address(0));
+@@ -577,4 +580,7 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        // check whitelist user
++        require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");
+ 
+         requestID =

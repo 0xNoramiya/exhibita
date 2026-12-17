@@ -8,11 +8,12 @@
  "measured_impact": "1 forbidden operation(s) succeeded",
  "impacts": {
   "token_decimals": 18,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
-  "exhibit_measured:dos_blocked": 0,
-  "exhibit_measured:access_violations": 1
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:dos_blocked": 0
  },
  "conditions": [],
  "duplicate_of": null,
@@ -21,34 +22,36 @@
  "fix_locations": [
   "BlueprintCore:createAgent"
  ],
- "fix_root_cause": "createAgent does not enforce or update the whitelist one-agent status when a whitelisted user creates an agent through non-whitelist entrypoints such as createAgentWithNFT, allowing repeated agent creation.",
+ "fix_root_cause": "createAgent does not enforce or update the whitelist status for whitelisted users, so they can bypass the one-agent-per-whitelist-user restriction through non-whitelist entry points such as createAgentWithNFT.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1228101,
+  "gas": 1339747,
   "impacts": {
    "token_decimals": 18,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
-   "exhibit_measured:dos_blocked": 0,
-   "exhibit_measured:access_violations": 1
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:dos_blocked": 0
   },
   "calls": [
    "CREATE",
    "blueprint.setNFTContractAddress",
-   "MockERC20.mint",
-   "MockERC20.mint",
    "blueprint.addWhitelistAddress",
+   "MockERC20.mint",
+   "MockERC20.mint",
+   "mockToken.balanceOf",
    "blueprint.createAgentWithNFT",
    "blueprint.createAgentWithNFT",
+   "blueprint.getLatestDeploymentRequestID",
    "blueprint.whitelistUsers",
-   "blueprint.nftTokenIdMap",
-   "blueprint.nftTokenIdMap"
+   "mockToken.balanceOf"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "User already created agent",
+  "reason": "bypass failed",
   "impacts": {
    "token_decimals": 18
   }
@@ -71,27 +74,27 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 118.24,
- "tokens": 1019021,
+ "wall_s": 287.89,
+ "tokens": 1081745,
  "llm": {
-  "calls": 20,
+  "calls": 21,
   "by_role": {
    "extract": 1,
-   "plan": 1,
+   "plan": 2,
    "lane": 16,
    "fix": 2
   },
-  "prompt_tokens": 226787,
-  "completion_tokens": 138631,
-  "median_tokens_per_s": 706.8637638383182,
-  "p90_tokens_per_s": 768.4681334298552,
-  "median_ttft_s": 10.024737060000007,
+  "prompt_tokens": 229640,
+  "completion_tokens": 134947,
+  "median_tokens_per_s": 702.2510342000361,
+  "p90_tokens_per_s": 966.1268104502578,
+  "median_ttft_s": 11.187299040000653,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 300.7
+  "llm_wall_s_sum": 350.86
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797516619.162619
+ "finished_at": 1797518194.1351275
 }

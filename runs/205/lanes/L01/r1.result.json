@@ -1,17 +1,17 @@
 {
  "lane": "L01",
  "status": "fail",
- "reason": "cross-block second request reverted",
+ "reason": "projectId already exists",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
   "token_decimals: 18",
-  "cond_specific_timing: 1"
+  "cond_victim_signature: 1"
  ],
  "impacts": {
   "token_decimals": 18,
-  "cond_specific_timing": 1
+  "cond_victim_signature": 1
  },
  "strings": {},
  "addresses": {
@@ -26,7 +26,7 @@
    "fn": "ExhibitHarness.test_exhibit",
    "success": false,
    "kind": "CALL",
-   "revert": "0xeeaa9e6f"
+   "revert": "projectId already exists"
   },
   {
    "depth": 1,
@@ -55,24 +55,56 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createProjectIDAndDeploymentRequest",
+   "fn": "blueprint.getRequestDeploymentDigest",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.getRequestDeploymentDigest",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.createProjectIDAndDeploymentRequestWithSig",
    "success": true,
    "kind": "CALL",
    "revert": null
   },
   {
+   "depth": 2,
+   "target": "0x0000000000000000000000000000000000000001",
+   "fn": "0xede7de70",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createProjectIDAndDeploymentRequest",
+   "fn": "blueprint.createProjectIDAndDeploymentRequestWithSig",
    "success": false,
    "kind": "CALL",
    "revert": "projectId already exists"
+  },
+  {
+   "depth": 2,
+   "target": "0x0000000000000000000000000000000000000001",
+   "fn": "0x6aa51523",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
   }
  ],
- "gas": 441773,
- "wall_s": 2.38154131400006,
+ "gas": 489176,
+ "wall_s": 2.270752956999786,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/205/lanes/L01/r1/L01.forge.json",
  "score": 15.0,
- "why": "runs, reverted: cross-block second request reverted",
- "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists"
+ "why": "runs, reverted: projectId already exists",
+ "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");"
 }

@@ -1,11 +1,12 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,5 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            require(whitelistUsers[userAddress] != Status.Init, \"User is not in whitelist\");\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -515,4 +515,7 @@\n         uint256 tokenId\n     ) public returns (bytes32 requestID) {\n+        // check whitelist user\n+        require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");\n+\n         requestID =\n             createAgent(msg.sender, projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId, address(0));\n@@ -577,4 +580,7 @@\n         // get signer address\n         address signerAddr = getSignerAddress(digest, signature);\n+\n+        // check whitelist user\n+        require(whitelistUsers[signerAddr] != Status.Init, \"User is not in whitelist\");\n \n         requestID =\n",
  "fix_locations": [
-  "BlueprintCore:createAgent"
+  "BlueprintCore:createAgentWithNFT",
+  "BlueprintCore:createAgentWithSigWithNFT"
  ],
- "root_cause": "createAgent's NFT-based path does not enforce the whitelist, so non-whitelisted users can create agents through createAgentWithNFT (and the signature variant) instead of the whitelist-gated entry points.",
+ "root_cause": "createAgentWithNFT (and its signature variant) call createAgent directly without verifying the caller is a whitelisted user, allowing non-whitelisted users to create agents and bypass the whitelist restriction.",
  "poc_on_fix": {
   "status": "fail",
   "reason": "bypass failed",

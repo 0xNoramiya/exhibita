@@ -29,7 +29,7 @@ from .config import Config
 from .env import LANE_TEST_DIR, ContextPack, contract_vars
 from .events import bus
 from .ingest import Claim
-from .llm import LLM, BudgetExceeded, LLMAuthError, current_lane, strip_reasoning
+from .llm import LLM, BudgetExceeded, LLMAuthError, LLMError, current_lane, strip_reasoning
 
 # ------------------------------------------------------------------------------------------
 # Prompts
@@ -77,7 +77,8 @@ MEASURING IMPACT (the harness measures it; your own _impact numbers are only a c
     `bool ok = _bypass("nonWhitelistedCreatesAgent", address(blueprint), data); assertTrue(ok, "bypass failed");`
   and assert the forbidden effect. It counts when the call succeeds on the vulnerable code and reverts
   once the root cause is fixed.
-- Also call `_impact("token_decimals", 18)` once.
+- Also call `_impact("token_decimals", 18)` once. Use realistic amounts (e.g. costs of 100e18 with the
+  18-decimal mockToken), not dust.
 - Declare every LIMITING condition your exploit relies on with `_impact("cond_<key>", 1)`:
     victim_signature       needs a signature the victim produced (e.g. replaying it)
     victim_extra_approval  needs an approval beyond what normal use of the protocol requires
@@ -355,7 +356,7 @@ class Swarm:
             user = (f"<claim>\n{self.claim.brief()}\n</claim>\n\nIn-scope public functions:\n" + "\n".join(self.pack.signatures)
                     + f"\n\nReturn exactly {n} hypotheses.")
             plan, _ = await self.llm.structured([{"role": "system", "content": PLAN_SYSTEM}, {"role": "user", "content": user}],
-                                                _Plan, role="plan", max_tokens=4000, temperature=0.7)
+                                                _Plan, role="plan", max_tokens=8000, temperature=0.7)
             hyps = plan.hypotheses[:n]
         except (LLMAuthError, BudgetExceeded):
             raise
@@ -409,7 +410,15 @@ class Swarm:
     async def run_round(self, rnd: int) -> list[Candidate]:
         live = [l for l in self.lanes if l.alive]
         self.emit("round_start", round=rnd, lanes=[l.id for l in live])
-        gens = await asyncio.gather(*[self.generate(l, rnd) for l in live], return_exceptions=True)
+        async def safe_gen(l: Lane):
+            try:
+                return await self.generate(l, rnd)
+            except (LLMAuthError, BudgetExceeded):
+                raise
+            except Exception as e:  # one failed call must not abort the report
+                return e
+
+        gens = await asyncio.gather(*[safe_gen(l) for l in live], return_exceptions=True)
         files: dict[str, tuple[Lane, str]] = {}
         results: dict[str, runner.ExecResult] = {}
         rdir = self.out / "lanes"
@@ -522,6 +531,11 @@ class Swarm:
             token = current_lane.set(cand.lane)
             try:
                 prop = await oracles.propose_fix(self.llm, self.claim, self.pack.in_scope_source, cand.src, summary, previous)
+            except LLMAuthError:
+                raise
+            except Exception as e:  # fix generation failed (e.g. no valid JSON): not a verdict, try the next candidate
+                self.emit("fix_check", lane=cand.lane, verdict="fix_generation_failed", detail=str(e)[:300])
+                return oracles.FixCheck(False, "fix_generation_failed", detail=str(e)[:500])
             finally:
                 current_lane.reset(token)
             new, err = oracles.apply_edits(self.base, prop.edits, allowed)
@@ -597,6 +611,8 @@ class Swarm:
                         confirmed, fix = cand, fc
                         break
                     self.rejected.append({"lane": cand.lane, "round": cand.round, "verdict": fc.verdict, "detail": fc.detail[:500]})
+                    if fc.verdict == "fix_generation_failed":
+                        continue
                     lane = next(l for l in self.lanes if l.id == cand.lane)
                     if fc.verdict == "passes_on_fix":
                         lane.last_feedback = ("Your test PASSES, but it also passes after the claimed root cause is fixed:\n"

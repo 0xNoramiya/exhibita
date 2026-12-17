@@ -11,20 +11,24 @@
   "submitProofOfDeployment"
  ],
  "preconditions": [
-  "Attacker/user can submit two or more transactions calling the affected functions within the same block (same block.timestamp)"
+  "Attacker/user can submit two or more transactions calling the same function within the same block (same block.timestamp)"
  ],
  "attacker_capabilities": [
-  "any user/EOA able to call the public request-creation functions",
-  "ability to submit multiple transactions in the same block"
+  "any EOA / user able to send multiple transactions in the same block"
  ],
  "attack_steps": [
-  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical.",
-  "Because the request/project ID hash omits server URL and/or projectId and relies on block.timestamp, the second call produces a colliding ID.",
-  "For createAgent, the second call overwrites requestDeploymentStatus[requestID] with a possibly different deploymentStatus while fees were already paid.",
-  "Backend cannot distinguish the two requests, and submitDeploymentRequest/submitProofOfDeployment cannot be called for both, so one request is never finalized."
+  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical",
+  "Observe that the derived requestID/projectId collides because the salt (block.timestamp) is stale and server url/projectId are omitted from the hash",
+  "For createAgent, the second call overwrites requestDeploymentStatus[requestID] with a possibly different deploymentStatus",
+  "Backend cannot distinguish the two requests, so one request never goes through and submitDeploymentRequest/submitProofOfDeployment cannot be called for both"
  ],
- "claimed_impact": "Non-unique request/project IDs from using block.timestamp as a salt cause offchain backend conflicts, overwritten onchain deployment status, wasted fees, and one of the colliding requests can never be finalized.",
+ "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and overwrite onchain requestDeploymentStatus, so one of the colliding requests is never finalized even though the user already paid fees.",
  "impact_type": "accounting",
  "has_coded_poc": false,
- "coded_poc": null
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectID",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
 }

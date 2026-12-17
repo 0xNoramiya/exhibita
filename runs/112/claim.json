@@ -10,24 +10,29 @@
   "submitProofOfDeployment"
  ],
  "preconditions": [
-  "Alice has updated her agent at least twice, producing at least one earlier signed update",
-  "Alice has approved the Blueprint contract for enough ERC20 tokens to cover the update cost (at least 2x cost if a cost exists)",
-  "The signature digest covers only projectId, updatedBase64Config and serverURL, with no nonce",
+  "Alice has updated her agent at least twice (two prior signed config updates exist)",
+  "Alice has approved ERC20 tokens to the Blueprint contract for at least 2x the update cost (if any cost applies)",
+  "A prior valid signature over projectId, updatedBase64Config and serverURL exists and is reusable because the digest contains no nonce",
   "The deployment request status is Status.GeneratedProof after the worker submitted a proof"
  ],
  "attacker_capabilities": [
-  "any third party (e.g. Bob) able to submit a transaction with the previously used signature and arguments",
-  "no special role required; the signature and arguments of the earlier update are reusable"
+  "any EOA / arbitrary third party (Bob) can call the function",
+  "no special role required; only needs the parameters and signature of an earlier update"
  ],
  "attack_steps": [
-  "Alice performs a first update via updateWorkerDeploymentConfigWithSig, producing a signature over projectId, updatedBase64Config and serverURL",
-  "Alice later performs a second update, and the worker submits proof of deployment, setting status to Status.GeneratedProof",
+  "Alice performs a first config update via updateWorkerDeploymentConfigWithSig, producing a signature over projectId, updatedBase64Config and serverURL",
+  "Alice performs a second config update, and the worker submits proof of deployment, setting requestDeploymentStatus[requestID].status to Status.GeneratedProof",
   "Bob replays updateWorkerDeploymentConfigWithSig with the arguments and signature from the first update",
-  "The function resets requestDeploymentStatus[requestID].status from Status.GeneratedProof back to Status.Pickup",
+  "The function resets status from Status.GeneratedProof back to Status.Pickup and emits UpdateDeploymentConfig with the old config",
   "The worker may then call submitProofOfDeployment again, overwriting deploymentProof[requestID] with the older proof"
  ],
- "claimed_impact": "Because the signed digest lacks a nonce, the same signature can be replayed to re-apply an older configuration update, resetting the deployment status from GeneratedProof to Pickup and allowing an old deployment proof to be resubmitted, which could disrupt the system.",
+ "claimed_impact": "Because the signed digest lacks a nonce, the same signature can be replayed to re-apply an older deployment config, resetting the deployment status from GeneratedProof to Pickup and allowing an old proof of deployment to be resubmitted, disrupting the system.",
  "impact_type": "sig_replay",
  "has_coded_poc": false,
- "coded_poc": null
+ "coded_poc": null,
+ "report_functions": [
+  "payWithERC20",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
 }

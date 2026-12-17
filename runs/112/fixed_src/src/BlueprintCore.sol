@@ -98,7 +98,8 @@ contract BlueprintCore is EIP712, Payment {
 
     mapping(address => mapping(address => uint256)) public userTopUpMp;
 
-    mapping(bytes32 => bool) private usedUpdateDigests;
+    // prevent signature replay for updateWorkerDeploymentConfigWithSig
+    mapping(bytes32 => bool) private usedConfigUpdateDigest;
 
     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
     event RequestProposal(
@@ -681,11 +682,12 @@ contract BlueprintCore is EIP712, Payment {
         // get EIP712 hash digest
         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, "app.crestal.network");
 
+        // prevent replay of a previously used config update signature
+        require(!usedConfigUpdateDigest[digest], "Signature already used");
+        usedConfigUpdateDigest[digest] = true;
+
         // get signer address
         address signerAddr = getSignerAddress(digest, signature);
-
-        require(!usedUpdateDigests[digest], "Signature already used");
-        usedUpdateDigests[digest] = true;
 
         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
     }

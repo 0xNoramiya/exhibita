@@ -99,3 +99,73 @@ Each malicious lane passes only if its escape works. Observed failure reasons:
 The OS-level test runs a shell inside the same bwrap argv and checks the following: only PATH/HOME
 (plus shell-set variables) exist, `/home` is not visible, `/dev/tcp/1.1.1.1/443` fails, and the
 project is read-only. A 30 s `sleep` is killed at the 1.5 s timeout.
+
+## The model behind Nexus Auto (observed on 2026-12-17)
+
+- `model: "auto"` on `https://api.fireworks.ai/inference/v1` routed to
+  `deepseek-v4p1-flash-1214-ultrafast` (105 calls) and occasionally `glm-5p3` (16 calls). The routed
+  model name is recorded on every call (`llm_calls.json`).
+- It is a **reasoning model**: deltas arrive as `reasoning_content` first, then `content`. Reasoning
+  tokens count against `max_tokens`. With a 6,000-token budget most lane calls spent everything on
+  reasoning and returned no code ("no solidity block in model output"). The client now tracks both
+  streams, raises the budget to 12,000, and measures decode speed over first-to-last streamed token
+  (reasoning + content). The prompt also asks for short reasoning.
+- Measured decode speed on real lane calls: p50 ~850 tok/s, p90 ~1,200+ tok/s (see eval.md for the
+  run's numbers). One-liner probes read 10,000 tok/s because of the 1 ms clamp; not quoted.
+- Structured extraction with `response_format: json_object` works; when the retry still fails the
+  pipeline falls back to the deterministic claim parser and says so.
+
+## Solidity / forge findings from real lane output
+
+- `Stack too deep` hit 24 of 28 lane failures on report #391. `via_ir = true` makes a full build
+  ~117 s (vs ~20 s) and an incremental 2-file build ~42 s (vs ~9 s), and switching it on in the same
+  workspace invalidates forge's whole cache (mixed builds recompile legacy files under IR and fail
+  again). Lanes that fail only with stack-too-deep are therefore compiled in a separate persistent
+  workspace whose `foundry.toml` has `via_ir = true`, built lazily on first need.
+- forge 1.7.1 `forge test` has no `--no-compile`. If a multi-pass batch build leaves the cache
+  inconsistent, `forge test` tries to recompile into the read-only `out/` and fails with
+  `Read-only file system`. The batch compiler now loops until no file is pending (the earlier cap of
+  4 passes returned never-compiled files as "compiled"), and every round deletes the previous
+  round's lane files first.
+- `after` and `before` are reserved words in Solidity; lanes use them as variable names occasionally.
+- Renaming lane contracts for the shared solc job must ignore comments and strings: a lane that
+  wrote "contract address" in a comment had `address` renamed.
+
+## Oracle hardening after the first real runs
+
+The first smoke runs exposed three ways a lane can look successful without proving the claim.
+
+1. **Self-declared impact.** A lane could `_impact("victim_loss", 1000e18)` or `_impact("dos_blocked", 1)`
+   with nothing behind it. Impact is now measured by the harness: ERC20 balances of registered
+   `_victim/_attacker/_protocol` addresses are snapshotted at registration and compared after
+   `exploit()`; a lane's declared numbers that exceed the measurement are marked unsupported. A gain
+   for the attacker that nobody lost (minting to yourself) is not fund loss. `broken_invariant`
+   strings count for nothing on their own.
+2. **Self-DoS.** Report #185 (invalid: `block.timestamp` salt) was confirmed by a PoC where a user
+   calls `createProjectID()` twice in one block: the first call succeeds, the second reverts
+   "projectId already exists". The probe helper `_probe(label, target, data)` now counts only when
+   the after-call is a fresh legitimate operation (different sender, calldata or target). A repeat of
+   the identical call by the same sender is labelled `blocked-only-for-repeat-of-own-call` and not
+   counted. (A rollback-based counterfactual was tried and dropped: reverting to the snapshot also
+   removes the setup between the two probes, e.g. the second request in #108.)
+3. **Wandering lanes.** Report #256 (gold invalid: public mapping visibility) has no real bug, but a
+   lane found the genuine H-1 drain (`payWithERC20`) and the oracle accepted it — and since #256 is
+   earlier than #260 in inbox order it even became the canonical of the duplicate cluster. There is
+   now a claim-alignment gate: the verified exploit must touch (call or be fixed in) a function the
+   report names, or the report ends UNCONFIRMED with the verified exploit listed for manual review.
+   Reports that name no in-scope function at all are treated the same way.
+
+## Severity mapping decisions
+
+- `R2 High`: fund loss with no limiting condition. `R3 Medium`: fund loss that needs a limiting
+  condition (victim signature, unusual approval, front-run, timing, victim mistake). `R4 Medium`:
+  funds locked. `R5 Medium`: DoS (core functionality blocked). `R5b Medium`: an access restriction is
+  bypassed. `R1 Low/Info`: anything needing a trusted admin. `R6 Low/Info`: no measured impact.
+- Ordinary use is not a condition: a victim approving the payment token so the protocol can charge
+  its fee, being a worker/whitelisted user/NFT owner/project creator. The first smoke run had a lane
+  call H-1 "Medium" because the victim had approved the token; Sherlock judged H-1 High. The prompt
+  now says this explicitly.
+- Consequences seen: M-3 (signature replay on `updateWorkerDeploymentConfigWithSig`, judged Medium,
+  claimed High) -> SEVERITY_MISMATCH; M-4 (`setWorkerPublicKey`, judged Medium, claimed High) ->
+  SEVERITY_MISMATCH (access-control bypass, R5b); M-6 (whitelist bypass, judged Medium, claimed
+  High) -> SEVERITY_MISMATCH (R5b).

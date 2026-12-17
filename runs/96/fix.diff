@@ -1,11 +1,17 @@
 --- a/src/BlueprintCore.sol
 +++ b/src/BlueprintCore.sol
-@@ -475,4 +475,9 @@
+@@ -434,4 +434,6 @@
+         address tokenAddress
+     ) internal returns (bytes32 requestID) {
++        require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
++
+         if (tokenAddress == address(0)) {
+             // create agent with nft
+@@ -475,4 +477,8 @@
              emit CreateAgent(projectId, requestID, userAddress, tokenId, cost);
          }
 +
 +        if (whitelistUsers[userAddress] != Status.Init) {
-+            require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
 +            whitelistUsers[userAddress] = Status.Pickup;
 +        }
      }

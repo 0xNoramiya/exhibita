@@ -271,7 +271,7 @@ async def propose_fix(llm: LLM, claim: Claim, in_scope_src: dict[str, str], poc_
     if previous_failure:
         user += f"\nYour previous fix was rejected: {previous_failure}\nPropose a different minimal fix."
     fix, _ = await llm.structured([{"role": "system", "content": FIX_SYSTEM}, {"role": "user", "content": user}],
-                                  FixProposal, role="fix", max_tokens=5000, temperature=0.1)
+                                  FixProposal, role="fix", max_tokens=12000, temperature=0.1)
     return fix
 
 
