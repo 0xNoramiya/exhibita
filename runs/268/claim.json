@@ -6,20 +6,26 @@
   "BlueprintCore"
  ],
  "target_functions": [
-  "getRequestDeploymentDigest",
-  "getSignerAddress",
+  "updateWorkerDeploymentConfigWithSig",
   "updateWorkerDeploymentConfigCommon",
-  "updateWorkerDeploymentConfigWithSig"
+  "getRequestDeploymentDigest",
+  "getSignerAddress"
  ],
- "preconditions": [],
- "attacker_capabilities": [],
+ "preconditions": [
+  "A user has signed an EIP-712 digest authorizing a deployment config update for a project",
+  "The signature is not bound to a nonce and is not marked as used after execution",
+  "A fee is transferred from the signer's address to the fee collection wallet on each call"
+ ],
+ "attacker_capabilities": [
+  "Any EOA (malicious actor) who can obtain the victim's signature, e.g. from a public transaction or mempool"
+ ],
  "attack_steps": [
-  "Alice signs a message to update the deployment configuration for her project.",
-  "Bob (a bad actor) obtains Alice's signature (e.g., through a public transaction or other means).",
-  "Bob calls `updateWorkerDeploymentConfigWithSig()` multiple times using Alice's signature.",
-  "Each call transfers a fee from Alice's address to the fee collection wallet, depleting her balance."
+  "Alice signs a message to update the deployment configuration for her project",
+  "Bob obtains Alice's signature (e.g. from a public transaction or other means)",
+  "Bob calls updateWorkerDeploymentConfigWithSig() repeatedly with the same signature",
+  "Each call re-validates the signature and transfers a fee from Alice's address to the fee collection wallet, depleting her balance"
  ],
- "claimed_impact": "- A malicious actor can call `updateWorkerDeploymentConfigWithSig()` repeatedly with the same signature. - Each call triggers a fee transfer from the user's address to the fee collection wallet, draining the user's funds.",
+ "claimed_impact": "A malicious actor can replay the same signature to call updateWorkerDeploymentConfigWithSig() repeatedly, with each call charging a fee from the victim's address to the fee collection wallet and draining the victim's funds.",
  "impact_type": "sig_replay",
  "has_coded_poc": false,
  "coded_poc": null,

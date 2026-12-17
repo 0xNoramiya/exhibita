@@ -3,21 +3,30 @@
  "claimed_severity": "High",
  "title": "Anyone who is approving `BlueprintV5` contract to spend ERC20 can get drained because `Payment::payWithERC20`",
  "target_contracts": [
-  "Blueprint",
-  "Payment"
+  "Payment",
+  "BlueprintV5"
  ],
  "target_functions": [
-  "addPaymentAddress",
-  "payWithERC20"
+  "payWithERC20",
+  "addPaymentAddress"
  ],
  "preconditions": [
-  "admin enable usdc or any erc20 token as payment by calling `Blueprint::addPaymentAddress`"
+  "An ERC20 token (e.g. USDC) has been enabled as a payment token via Blueprint::addPaymentAddress",
+  "The victim has approved the BlueprintV5 contract (proxy) to spend that ERC20 token",
+  "The approved allowance exceeds the amount needed to create an agent",
+  "The victim may have called the agent-creation function (optional)"
  ],
- "attacker_capabilities": [],
+ "attacker_capabilities": [
+  "any EOA / arbitrary unprivileged caller"
+ ],
  "attack_steps": [
-  "attacker call `payWithERC20` supplying the parameter with usdc address, victim address and sufficient amount to be sent into attacker address"
+  "Attacker calls the public Payment::payWithERC20 function",
+  "Attacker supplies the enabled ERC20 token address as erc20TokenAddress",
+  "Attacker supplies the victim's address as fromAddress",
+  "Attacker supplies an amount within the victim's remaining allowance",
+  "Attacker supplies their own address as toAddress, causing safeTransferFrom to move the victim's tokens to the attacker"
  ],
- "claimed_impact": "user/victim who interacted would lose their funds drained by attacker",
+ "claimed_impact": "Any user who approved the BlueprintV5 contract to spend an enabled ERC20 payment token can have those funds drained to an arbitrary attacker address, because payWithERC20 is publicly callable with an attacker-chosen fromAddress.",
  "impact_type": "fund_loss",
  "has_coded_poc": false,
  "coded_poc": null,

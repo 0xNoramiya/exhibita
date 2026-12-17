@@ -89,7 +89,7 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
     sev_rows = []
     for r in valid:
         v = verdicts.get(r)
-        if v and v.get("measured_severity"):
+        if v and v.get("measured_severity") and v.get("verdict") in VERIFIED_EXPLOIT:
             sev_rows.append({"id": r, "measured": v["measured_severity"], "final": truth[r]["final_severity"],
                              "claimed": oracles.normalize_severity(truth[r]["claimed_severity"]), "rule": v.get("severity_rule")})
     sev_agree = sum(1 for x in sev_rows if x["measured"] == x["final"])

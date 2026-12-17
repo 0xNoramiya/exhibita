@@ -1,0 +1,37 @@
+{
+ "report_id": "205",
+ "claimed_severity": "Medium",
+ "title": "`createCommonProjectIDAndDeploymentRequest()` hardcodes request id index to 0, leading to lost requests for users",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createAgent",
+  "submitProofOfDeployment",
+  "submitDeploymentRequest"
+ ],
+ "preconditions": [
+  "User creates two agent requests with the same projectId and base64Proposal but different serverURLs, in the same block"
+ ],
+ "attacker_capabilities": [
+  "any user/EOA able to call createAgent and pay fees",
+  "ability to submit two transactions in the same block"
+ ],
+ "attack_steps": [
+  "User calls createAgent for a projectId, base64Proposal, and serverURL, paying fees.",
+  "User calls createAgent again in the same block with the same projectId and base64Proposal but a different serverURL.",
+  "Because the request id index is hardcoded to 0, the second call overwrites the first requestId entry.",
+  "Only one of the two requests can be finalized via submitProofOfDeployment/submitDeploymentRequest, so the other is lost despite fees being paid."
+ ],
+ "claimed_impact": "The first deployment request is overwritten by the second, so only one of the two paid requests can be finalized and the other user payment is wasted.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createCommonProjectIDAndDeploymentRequest",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

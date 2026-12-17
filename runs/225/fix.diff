@@ -1,0 +1,38 @@
+--- a/src/Payment.sol
++++ b/src/Payment.sol
+@@ -21,7 +21,5 @@
+     }
+ 
+-    // This is to support gasless flow: normally, the caller must always be the msg.sender
+-    // slither-disable-next-line arbitrary-send-erc20
+-    function payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) public {
++    function _payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) internal {
+         // check from and to address
+         require(fromAddress != toAddress, "Cannot transfer to self address");
+@@ -31,3 +29,10 @@
+         token.safeTransferFrom(fromAddress, toAddress, amount);
+     }
++
++    // This is to support gasless flow: normally, the caller must always be the msg.sender
++    // slither-disable-next-line arbitrary-send-erc20
++    function payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) public {
++        require(msg.sender == fromAddress, "Only sender can pay from own address");
++        _payWithERC20(erc20TokenAddress, amount, fromAddress, toAddress);
++    }
+ }
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -462,5 +462,5 @@
+             if (cost > 0) {
+                 // payment to crestal wallet address with token
+-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++                _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
+             }
+ 
+@@ -648,5 +648,5 @@
+         if (cost > 0) {
+             // transfer token to crestal wallet
+-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++            _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
+         }
+ 

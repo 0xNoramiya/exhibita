@@ -6,11 +6,19 @@
   "BlueprintCore"
  ],
  "target_functions": [],
- "preconditions": [],
- "attacker_capabilities": [],
- "attack_steps": [],
- "claimed_impact": "1. in `whitelistUsers` mapping attacker can set the status of whitelist address or delete the address from `whitelistUsers` 2. in `paymentAddressesMp` mapping attacker can add and remove the ERC20 token address which is being used for paying the fees 3. in `paymentAddressEnableMp` mapping attacker can change the status of ERC20 token can lead to causing the require statement to revert or allowing payment on the ERC20 token that they added 4. in mappings `paymentOpCostMp` and `userTopUpMp` they can change the created agent operation cost and the user top-up amount.",
- "impact_type": "other",
+ "preconditions": [
+  "The mappings whitelistUsers, paymentAddressesMp, paymentAddressEnableMp, paymentOpCostMp, and userTopUpMp are declared public in BlueprintCore.sol"
+ ],
+ "attacker_capabilities": [
+  "any attacker able to inherit the BlueprintCore contract and call the public mappings"
+ ],
+ "attack_steps": [
+  "Inherit the BlueprintCore.sol contract",
+  "Call the public mappings whitelistUsers, paymentAddressesMp, paymentAddressEnableMp, paymentOpCostMp, and userTopUpMp",
+  "Modify the values stored in those mappings"
+ ],
+ "claimed_impact": "The report claims an attacker can alter whitelist status, add or remove accepted ERC20 payment tokens, toggle token enablement, and change agent operation costs and user top-up amounts, severely affecting protocol operation.",
+ "impact_type": "access_control",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": []

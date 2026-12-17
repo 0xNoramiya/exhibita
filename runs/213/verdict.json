@@ -1,0 +1,100 @@
+{
+ "report_id": "213",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Attacker can call `submitDeploymentRequest()` and never deploy anything, DoSing users who have paid fees",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": "108",
+ "duplicate_similarity": 0.5333,
+ "nearest": [
+  "108",
+  0.5333
+ ],
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "fix_root_cause": "submitDeploymentRequest allows any unregistered address to claim a deployment request as worker, enabling a malicious actor to lock the request without deploying.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1343737,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.requestDeploymentStatus",
+   "blueprint.submitDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "before probe failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 87.18,
+ "tokens": 212685,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 2
+  },
+  "prompt_tokens": 156013,
+  "completion_tokens": 56672,
+  "median_tokens_per_s": 750.181320278487,
+  "p90_tokens_per_s": 964.6694201178218,
+  "median_ttft_s": 6.843282989000727,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 125.31
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797530042.6889887
+}

@@ -1,0 +1,18 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(bytes32 => bool) private usedSignatures;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -683,4 +685,8 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        bytes32 sigKey = keccak256(abi.encode(digest, requestID));
++        require(!usedSignatures[sigKey], "Signature already used");
++        usedSignatures[sigKey] = true;
++
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
+     }

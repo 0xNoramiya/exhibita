@@ -6,16 +6,25 @@
   "BlueprintCore"
  ],
  "target_functions": [
-  "createAgentWithNFT",
-  "createAgentWithSigWithNFT",
   "createAgentWithWhitelistUsers",
-  "createAgentWithWhitelistUsersWithSig"
+  "createAgentWithWhitelistUsersWithSig",
+  "createAgentWithNFT",
+  "createAgentWithSigWithNFT"
  ],
- "preconditions": [],
- "attacker_capabilities": [],
- "attack_steps": [],
- "claimed_impact": "There is no attack path. Whitelist will no have any effect as it can be bypassed by calling the mentioned functions, which do exactly the same but without checking the whitelist. This breaks the intended behaviour of the protocol as only whitelisted addresses should be able to create an agent, but instead any address can create multiple agents.",
- "impact_type": "other",
+ "preconditions": [
+  "A whitelist mapping whitelistUsers exists restricting agent creation to whitelisted addresses",
+  "The functions createAgentWithNFT and createAgentWithSigWithNFT are callable and perform the same agent creation without whitelist checks"
+ ],
+ "attacker_capabilities": [
+  "any address / any EOA, not necessarily whitelisted"
+ ],
+ "attack_steps": [
+  "Call createAgentWithNFT (or createAgentWithSigWithNFT) instead of the whitelist-gated functions",
+  "Agent creation succeeds without any whitelist check or whitelist status update",
+  "Repeat to create multiple agents from any address"
+ ],
+ "claimed_impact": "The whitelist intended to restrict agent creation to whitelisted users is completely bypassed, so any address can create multiple agents, breaking the protocol's intended behavior.",
+ "impact_type": "access_control",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": [

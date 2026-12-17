@@ -519,6 +519,17 @@ class Swarm:
         m = oracles.measure(cand.result)
         if m.kind == "none":
             return None  # passing but no measured impact: keep searching, feedback asks for measurement
+        if "admin_action" in m.conditions:
+            # the owner/admin is trusted in this contest: an exploit that needs the admin to misbehave
+            # (e.g. whitelist a malicious payment token) is not a valid attack. Keep searching.
+            lane = next(l for l in self.lanes if l.id == cand.lane)
+            lane.last_feedback = ("Your test passes, but it declares cond_admin_action: it relies on the trusted owner doing something "
+                                  "a trusted owner would not do. The owner is trusted. Find a path where only the attacker and ordinary "
+                                  "users act (normal owner configuration such as adding the standard payment token is fine).")
+            self.rejected.append({"lane": cand.lane, "round": cand.round, "verdict": "needs_trusted_admin",
+                                  "detail": "exploit depends on a trusted admin action"})
+            self.emit("fix_check", lane=cand.lane, verdict="needs_trusted_admin", detail="exploit depends on a trusted admin action")
+            return None
         if self.baseline_suite is None:
             async with self.forge_sem:
                 self.baseline_suite = await oracles.base_suite(self.base, self.lib, self.pack.base_test.path, self.work,

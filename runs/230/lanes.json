@@ -1,0 +1,746 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-run BlueprintV5.initialize as any caller to re-initialize implementation/proxy state",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker (random EOA)",
+   "plan": "Check whether initialize() with reinitializer(5) has already been consumed on the proxy. If the proxy was initialized to a lower version (or never), call initialize() directly to set owner/constructor-equivalent state to the attacker. Verify ownership transfer via onlyOwner functions like setFeeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 47262,
+  "llm_s": 17.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialize did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.464580168998509
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialize did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.4932291110017104
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run deployment initialization in the same block",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker monitoring mempool",
+   "plan": "Watch for the deployer's initialize() tx on the proxy and front-run it with a higher gas price to claim initialization (and thus owner) first. If reinitializer(5) allows only one call, whoever lands first wins; confirm whether the deployer can recover."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 15473,
+  "llm_s": 12.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Initialize the logic contract directly, then deploy a proxy pointing to it",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker deploying own proxy",
+   "plan": "Call initialize() on the implementation contract address directly to become its owner. Then deploy a minimal proxy pointing at the now-attacker-owned implementation, or exploit any delegatecall-style state assumptions. Also test whether implementation-level initialization affects other proxies sharing that logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 2.0,
+  "tokens": 11235,
+  "llm_s": 9.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L02_r1.t.sol",
+    "status": "timeout",
+    "score": 2.0,
+    "reason": "killed after 60.0s",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 60.28405130899773
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Version-skip reinitialization via multiple reinitializer calls",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker",
+   "plan": "Test whether prior versions (initialize with reinitializer(1..4)) are still callable on the proxy, letting the attacker initialize a lower version after v5 was set, resetting state variables set in earlier initializers. Check _getInitializedVersion logic and storage collisions between versions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 29663,
+  "llm_s": 15.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.4642029179995006
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exploit unprotected BlueprintCore state via initialize storage layout mismatch",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker",
+   "plan": "Compare storage slots written by initialize() against BlueprintCore's expected layout. If initialize writes owner or critical config into slots that BlueprintCore reads as projectId maps or payment addresses, call initialize to corrupt BlueprintCore state (e.g., fake payment addresses, break userTopUp accounting)."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24671,
+  "llm_s": 8.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker re-initializes then hijacks fee/payment configuration",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "attacker as new owner after re-init",
+   "plan": "Assume re-initialization succeeds and ownership is captured; then call addPaymentAddress with attacker-controlled token, setCreateAgentTokenCost to max, and setFeeCollectionWalletAddress to attacker wallet so victims calling createAgentWithToken pay the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 46067,
+  "llm_s": 23.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidInitialization()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.513311769998836
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L05_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2377952829992864
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L05_r3.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "stolen_amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6028905139974086
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim path: user pays into re-initialized contract with reset balances",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "victim (normal user) + attacker (state resetter)",
+   "plan": "After attacker re-initializes and resets userTopUp balance mappings, have a victim call userTopUp(paymentToken, amount) and createAgentWithToken. Check whether reset state lets the contract re-charge the victim or lose their credit, breaking fee accounting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 47685,
+  "llm_s": 30.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L06_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "victim credit not reset by re-initialization",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.2986539500016079
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path against re-initialized EIP712 domain",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker signer + victim signer",
+   "plan": "If re-initialization changes the EIP712 domain/contract address state, replay or fabricate signatures for createAgentWithTokenWithSig and updateWorkerDeploymentConfigWithSig. Test whether a signature valid pre-reset still verifies post-reset, enabling unauthorized agent creation or worker config updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 47964,
+  "llm_s": 29.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialization failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 0
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.487218860998837
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L07_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialization failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.5581369179999456
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust/max value regime on re-initialization and payment flows",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker",
+   "plan": "After triggering re-initialization, call userTopUp with amount 0 and type(uint256).max to probe for overflow/underflow on reset balance mappings. Also test createAgentWithToken with zero cost (after attacker sets cost=0 via setCreateAgentTokenCost) to drain services for free."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 57290,
+  "llm_s": 39.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialization should succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.3715084239993303
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L08_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialization should succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.6094159149979532
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Test the claim's weakest assumption: is Blueprint actually behind a proxy?",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker (verification)",
+   "plan": "Probe the contract for proxy patterns (ERC1967 slots, implementation() accessor, EIP-1967 storage slot reads). If Blueprint is deployed non-upgradeable, reinitializer(5) still runs once \u2014 verify who can call it and whether it grants anything. This lane determines whether the claim's precondition holds at all."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 48309,
+  "llm_s": 25.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not re-initialize",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.3125818259977677
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L09_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Test weakest assumption: does initialize grant ownership or only benign state?",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker",
+   "plan": "Call initialize() (on a fresh fork or fresh implementation) and inspect exactly which state it sets. If it only sets non-security-critical fields (version, URLs) and ownership is set in constructor, re-initialization is harmless \u2014 document what an attacker actually gains."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 48258,
+  "llm_s": 19.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed (no vulnerability)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.3475850530012394
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L10_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed (no vulnerability)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.5864300610010105
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin/worker lane: re-initialize to reset worker public keys and project registries",
+   "entry": "BlueprintCore.setWorkerPublicKey",
+   "actor": "attacker posing as worker after reset",
+   "plan": "After re-initialization resets worker/publicKey mappings and projectId registries, call setWorkerPublicKey with attacker keys, then submitProofOfDeployment / submitDeploymentRequest for hijacked requestIDs. Check whether hasProject modifiers pass on reset (empty) project state, breaking deployment integrity."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 11137,
+  "llm_s": 8.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Re-run BlueprintV5.initialize as any caller to re-initialize implementation/proxy state",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker (random EOA)",
+   "plan": "Check whether initialize() with reinitializer(5) has already been consumed on the proxy. If the proxy was initialized to a lower version (or never), call initialize() directly to set owner/constructor-equivalent state to the attacker. Verify ownership transfer via onlyOwner functions like setFeeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 11384,
+  "llm_s": 9.89,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X230_L11b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1",
+  "parent": "L03",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Version-skip reinitialization via multiple reinitializer calls",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker",
+   "plan": "Test whether prior versions (initialize with reinitializer(1..4)) are still callable on the proxy, letting the attacker initialize a lower version after v5 was set, resetting state variables set in earlier initializers. Check _getInitializedVersion logic and storage collisions between versions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 47211,
+  "llm_s": 34.5,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L05",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Attacker re-initializes then hijacks fee/payment configuration",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "attacker as new owner after re-init",
+   "plan": "Assume re-initialization succeeds and ownership is captured; then call addPaymentAddress with attacker-controlled token, setCreateAgentTokenCost to max, and setFeeCollectionWalletAddress to attacker wallet so victims calling createAgentWithToken pay the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 36360,
+  "llm_s": 21.12,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L02b1_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.639218226999219
+   }
+  ]
+ },
+ {
+  "id": "L03b2",
+  "parent": "L05",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Attacker re-initializes then hijacks fee/payment configuration",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "attacker as new owner after re-init",
+   "plan": "Assume re-initialization succeeds and ownership is captured; then call addPaymentAddress with attacker-controlled token, setCreateAgentTokenCost to max, and setFeeCollectionWalletAddress to attacker wallet so victims calling createAgentWithToken pay the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 13422,
+  "llm_s": 4.45,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L03b2_r3.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5122347450014786
+   }
+  ]
+ },
+ {
+  "id": "L04b2",
+  "parent": "L06",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Victim path: user pays into re-initialized contract with reset balances",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "victim (normal user) + attacker (state resetter)",
+   "plan": "After attacker re-initializes and resets userTopUp balance mappings, have a victim call userTopUp(paymentToken, amount) and createAgentWithToken. Check whether reset state lets the contract re-charge the victim or lose their credit, breaking fee accounting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24084,
+  "llm_s": 18.94,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Re-run BlueprintV5.initialize as any caller to re-initialize implementation/proxy state",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker (random EOA)",
+   "plan": "Check whether initialize() with reinitializer(5) has already been consumed on the proxy. If the proxy was initialized to a lower version (or never), call initialize() directly to set owner/constructor-equivalent state to the attacker. Verify ownership transfer via onlyOwner functions like setFeeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 11975,
+  "llm_s": 2.75,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L11b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialize did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.493700577000709
+   }
+  ]
+ }
+]

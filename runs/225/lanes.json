@@ -1,0 +1,408 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run NFT signature with attacker-owned tokenId",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker/bundler with second account",
+   "plan": "Observe the victim's signature in the ERC-4337/Biconomy mempool and submit the same signature before the victim with tokenId set to an NFT owned by the attacker's second account. Check whether Payment.checkNFTOwnership validates the recovered signer or msg.sender; if it validates the caller, the substituted tokenId passes. This tests the multi-account ownership-binding assumption and can force the victim's agent to be created with an unintended NFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11760,
+  "llm_s": 12.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run NFT signature with unowned tokenId to force revert/DoS",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "griefing attacker",
+   "plan": "Submit the observed signature with a tokenId that neither the victim nor attacker owns, using a normal or dust tokenId value. Observe whether ownership validation reverts after request state or nonce is consumed, and whether the victim's original userOp then fails. This tests call ordering and whether failed substituted calls can permanently consume the victim's signature/request slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 18380,
+  "llm_s": 10.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "DoS: victim call should revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithSigWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.409468765003112
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Substitute privateWorkerAddress to attacker worker for censorship",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious worker",
+   "plan": "Replace privateWorkerAddress in the observed signed call with an attacker-controlled worker address and submit before the victim. If the request is accepted, the attacker worker owns the deployment request and can withhold submitProofOfDeployment or refuse to cooperate. This tests whether worker assignment is immutable and whether a malicious worker can censor honest workers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 18925,
+  "llm_s": 10.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Substitute privateWorkerAddress to zero/invalid worker causing request DoS",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Front-run the victim's signature with privateWorkerAddress set to address(0) or a reverting contract address. Observe whether createAgentWithSigWithNFT still records the request or consumes the signature before any worker validation. If so, the victim is DoSed because the intended request cannot be recreated with the same signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20533,
+  "llm_s": 15.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.4353258820010524
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "TokenAddress substitution to maximum-cost payment token",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker relayer",
+   "plan": "Observe the victim's signature and replace tokenAddress with a payment token whose createAgentTokenCost is set to a maximum or much higher value. Submit the transaction and check whether the fee is pulled from the signer/victim despite tokenAddress being unsigned. This tests the claim's fee-impact path under a max-value regime."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14109,
+  "llm_s": 7.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 10000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 9000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2815755240008
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "TokenAddress substitution to malicious ERC20 with callback reentrancy",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker token contract",
+   "plan": "Deploy an attacker-controlled ERC20 whose transfer/transferFrom calls back into BlueprintCore, then submit the victim's signature with tokenAddress set to that token. Observe whether Payment.payWithERC20 makes the external token call before request state is finalized. This tests a callback/reentrancy hook enabled by the unsigned tokenAddress parameter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20103,
+  "llm_s": 13.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4239968189976935
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay same NFT signature with a second tokenId after first execution",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Allow the victim's original signed transaction to execute with tokenId A, then resubmit the identical signature with tokenId B. Check whether the signature nonce/requestID is bound to tokenId or remains reusable after the first request. This tests the replay assumption and whether one signature can create multiple agents with different tokenIds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12962,
+  "llm_s": 3.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.319002003998321
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay same token signature with a different tokenAddress after first execution",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "After the victim creates an agent using tokenAddress USDC, resubmit the same signature with tokenAddress set to a malicious or high-cost token. Observe whether the signature is single-use and whether its nonce covers tokenAddress. This tests whether unsigned tokenAddress can be varied across replays to create duplicate requests or charge unintended fees."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 20077,
+  "llm_s": 10.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.8634257420017093
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Submit from a different EOA to test msg.sender binding",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker EOA",
+   "plan": "Use the victim's signature but call createAgentWithTokenWithSig from an attacker-controlled EOA, varying tokenAddress and privateWorkerAddress. This directly tests the weakest assumption that the signature is not bound to msg.sender or caller context. If the function requires msg.sender == signer or includes caller in the EIP-712 digest, the attack fails; otherwise the substitution succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11500,
+  "llm_s": 8.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct-path requestID collision front-run",
+   "entry": "createAgentWithToken",
+   "actor": "attacker direct-path caller",
+   "plan": "Observe the victim's signed projectId, base64Proposal, and serverURL in the mempool, then call the direct createAgentWithToken path with those same signed fields but attacker-chosen privateWorkerAddress and tokenAddress before the victim's WithSig transaction. If requestID is derived only from the signed fields, the attacker's direct call may occupy the same requestID and make the victim's WithSig call fail or inherit attacker-controlled parameters. This tests whether omitted parameters are included in requestID derivation and compares direct versus signature paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 19082,
+  "llm_s": 11.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L09_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8140840400010347
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust or max tokenId substitution to bypass NFT ownership edge cases",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Front-run the victim's signature with tokenId set to 0 or type(uint256).max, covering dust and max-value regimes. Observe Payment.checkNFTOwnership and any requestID arithmetic for special-case handling or overflow. If zero/max tokenIds bypass ownership checks or corrupt request state, the attacker can create an unintended agent or DoS the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 11414,
+  "llm_s": 8.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero tokenAddress substitution to skip payment or consume nonce",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Submit the victim's signature with tokenAddress set to address(0) under a zero-value regime. Observe whether payWithERC20 reverts, treats zero as no payment, or consumes signature/request state before reverting. This tests whether an unsigned zero tokenAddress can create a free agent or permanently DoS the victim's signed request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 21471,
+  "llm_s": 14.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8652553369975067
+   }
+  ]
+ }
+]

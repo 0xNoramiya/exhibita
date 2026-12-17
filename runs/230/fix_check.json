@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Payment.sol\n+++ b/src/Payment.sol\n@@ -21,7 +21,18 @@\n     }\n \n+    bool private _internalPaymentCall;\n+\n+    function _payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress)\n+        internal\n+    {\n+        _internalPaymentCall = true;\n+        payWithERC20(erc20TokenAddress, amount, fromAddress, toAddress);\n+        _internalPaymentCall = false;\n+    }\n+\n     // This is to support gasless flow: normally, the caller must always be the msg.sender\n     // slither-disable-next-line arbitrary-send-erc20\n     function payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) public {\n+        require(_internalPaymentCall, \"Only internal calls allowed\");\n         // check from and to address\n         require(fromAddress != toAddress, \"Cannot transfer to self address\");\n--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -462,5 +462,5 @@\n             if (cost > 0) {\n                 // payment to crestal wallet address with token\n-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n+                _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n             }\n \n@@ -648,5 +648,5 @@\n         if (cost > 0) {\n             // transfer token to crestal wallet\n-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n+            _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n         }\n \n@@ -754,5 +754,5 @@\n         require(paymentAddressEnableMp[tokenAddress], \"Payment address is not valid\");\n \n-        payWithERC20(tokenAddress, amount, msg.sender, feeCollectionWalletAddress);\n+        _payWithERC20(tokenAddress, amount, msg.sender, feeCollectionWalletAddress);\n \n         // update user top up\n",
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:contract-level",
+  "Payment:payWithERC20"
+ ],
+ "root_cause": "payWithERC20 is a public, unauthenticated function that lets any caller pull funds from any user who has approved the contract, redirecting them to an arbitrary recipient.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "stolen_amount": 100000000000000000000
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed"
+}
