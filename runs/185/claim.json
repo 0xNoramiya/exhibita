@@ -1,0 +1,30 @@
+{
+ "report_id": "185",
+ "claimed_severity": "Medium",
+ "title": "`block.timestamp` is flawed as salt and will lead to request overwrite",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectID",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "Attacker/user can submit two or more transactions calling the same function within the same block (same block.timestamp)"
+ ],
+ "attacker_capabilities": [
+  "any user/EOA able to call the public request-creation functions",
+  "ability to submit multiple transactions in the same block"
+ ],
+ "attack_steps": [
+  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical.",
+  "Because the request/project ID is keccak256 of block.timestamp, user address, encoded params, and chainid (and omits server URL and/or projectId), the second call produces the same ID as the first.",
+  "The second call overwrites requestDeploymentStatus[requestID] onchain and/or collides in the offchain backend, so one request is never processed.",
+  "For createAgent, the user has already paid fees for the colliding request, and submitDeploymentRequest/submitProofOfDeployment cannot be called for both requests."
+ ],
+ "claimed_impact": "Non-unique request/project IDs caused by using block.timestamp as a salt lead to overwritten deployment status, backend conflicts, wasted fees, and requests that can never be finalized.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null
+}
