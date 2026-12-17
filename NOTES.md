@@ -169,3 +169,20 @@ The first smoke runs exposed three ways a lane can look successful without provi
   claimed High) -> SEVERITY_MISMATCH; M-4 (`setWorkerPublicKey`, judged Medium, claimed High) ->
   SEVERITY_MISMATCH (access-control bypass, R5b); M-6 (whitelist bypass, judged Medium, claimed
   High) -> SEVERITY_MISMATCH (R5b).
+
+## Nexus plan usage cap (2026-12-17)
+
+- At 15:1x UTC the default run hit `HTTP 429 usage_limit_reached` ("rolling 5-hour usage cap",
+  `resets_at` 17:44 UTC). The first version of the client treated 429 as retryable per lane, so
+  every lane of every later report "failed to compile" and those reports got fake UNCONFIRMED
+  verdicts in ~150 s each. Fixed: a 429 whose body says `usage_limit` raises `LLMQuotaError`, which
+  stops the run like a refused key (no fallback provider). `exhibit run --resume` keeps finished
+  verdicts, reloads their fingerprints into the duplicate index in inbox order and runs the rest.
+  The poisoned verdicts (#205, #213, #225, #230, #256, #260, #268, #277, #278, #293) were deleted;
+  they were identified by `usage_limit_reached` in their lane results.
+- Token accounting bug found at the same time: the per-report budget counted the shared client's
+  total, i.e. all concurrently running reports. #185 was stopped at "1.5M" after 688k tokens of its
+  own. Budgets now count only calls tagged with the report id.
+- Measured cost on the clean reports of that run: valid reports ~300–400k tokens each (16 lanes,
+  usually confirmed in round 1), the invalid #185 ~690k in 2 rounds. The resumed run uses an 800k
+  per-report budget so invalid reports, which never stop early, fit the plan cap.
