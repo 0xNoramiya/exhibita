@@ -71,6 +71,7 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
     from . import oracles
     oracles.PROTOCOL_VARS = in_scope_vars
 
+    harness_hash = json.loads((base / ".exhibit-built").read_text()).get("harness", "")
     llm = LLM(cfg.llm)
     meta = {"contest": c.name, "set": set_name, "ids": ids, "lanes": cfg.swarm.lanes, "rounds": cfg.swarm.rounds,
             "model": cfg.llm.model, "base_url": cfg.llm.base_url, "started_at": time.time(), "commit": c.code_commit}
@@ -142,6 +143,7 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
             calls = [cr for cr in llm.calls if cr.report == rid]
             v, fp = decide(claim, outcome, dup, in_scope_vars, calls, c.code_commit, abi.owner_only)
             v.wall_s = round(t_done - t0, 2)
+            v.harness = harness_hash
             write_bundle(out_dir, claim, report_path(c, rid), v, outcome, fp, calls)
             decided[rid].set()
             if sw:

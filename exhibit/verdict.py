@@ -62,6 +62,7 @@ class Verdict:
     tokens: int = 0
     llm: dict = field(default_factory=dict)
     contest_commit: str = ""
+    harness: str = ""  # hash of the generated ExhibitHarness the evidence was produced with
     finished_at: float = 0.0
 
 
