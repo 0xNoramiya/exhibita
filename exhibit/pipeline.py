@@ -86,7 +86,13 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
             try:
                 rp = report_path(c, rid)
                 parsed = ingest.parse_report(rp, known_fns, in_scope_types)
-                claim = await ingest.extract_claim(llm, parsed, known_fns)
+                try:
+                    claim = await ingest.extract_claim(llm, parsed, known_fns)
+                except LLMAuthError:
+                    raise
+                except Exception as e:  # extraction is an enhancement; the deterministic claim still works
+                    bus.emit("swarm_note", report=rid, note=f"LLM extraction failed ({str(e)[:200]}); using deterministic claim")
+                    claim = ingest.claim_offline(parsed)
                 (out_dir / "claim.json").write_text(claim.model_dump_json(indent=1))
                 bus.emit("claim", report=rid, claim=json.loads(claim.model_dump_json()))
                 sw = Swarm(llm=llm, cfg=cfg, claim=claim, pack=pack, base=base, lib=lib, abi=abi, out_dir=out_dir, forge_sem=forge_sem)
@@ -100,12 +106,13 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
                 claim = claim or ingest.claim_offline(ingest.parse_report(report_path(c, rid)))
                 outcome = SwarmOutcome(None, None, sw.lanes if sw else [], 0, 0, None, [], f"error: {e}", time.monotonic() - t0,
                                        sw.tokens_used() if sw else 0)
+            t_done = time.monotonic()  # this report's own work ends here; the wait below is only ordering
             # decide in inbox order so "earlier" is well defined for DUPLICATE_BY_TRACE
             earlier = [decided[x] for x in order[: order.index(rid)]]
             await asyncio.gather(*(e.wait() for e in earlier))
             calls = [cr for cr in llm.calls if cr.report == rid]
             v, fp = decide(claim, outcome, dup, in_scope_vars, calls, c.code_commit)
-            v.wall_s = round(time.monotonic() - t0, 2)
+            v.wall_s = round(t_done - t0, 2)
             write_bundle(out_dir, claim, report_path(c, rid), v, outcome, fp, calls)
             decided[rid].set()
             if sw:

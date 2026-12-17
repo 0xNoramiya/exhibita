@@ -183,7 +183,7 @@ async def extract_claim(llm: LLM, p: ParsedReport, known_functions: set[str] | N
     )
     ext, _ = await llm.structured(
         [{"role": "system", "content": EXTRACT_SYSTEM}, {"role": "user", "content": user}],
-        _Extracted, role="extract", max_tokens=3000, temperature=0.0,
+        _Extracted, role="extract", max_tokens=10000, temperature=0.0,
     )
     fns = [f.split("(")[0].split(".")[-1].split("::")[-1].strip("` ") for f in ext.target_functions]
     if known_functions is not None:

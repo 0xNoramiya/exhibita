@@ -1,0 +1,375 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct non-whitelisted EOA bypass via createAgentWithNFT with owned NFT",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA attacker",
+   "plan": "Attacker creates or uses an existing projectId, owns a valid NFT tokenId, and calls createAgentWithNFT directly with normal parameters. Verify isWhitelistUser(attacker) is false but the deployment request is still created. This tests the core claim that createAgentWithNFT lacks the whitelist gate present in createAgentWithWhitelistUsers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 32893,
+  "llm_s": 13.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce0": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 3.0240764139998646
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-whitelisted caller with no NFT ownership uses createAgentWithNFT",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA attacker",
+   "plan": "Attacker calls createAgentWithNFT with tokenId 0 or a tokenId owned by another account, without owning any NFT. This tests the weakest assumption that createAgentWithNFT enforces NFT ownership through Payment.checkNFTOwnership before creating the agent. If ownership validation is missing or permissive for boundary tokenIds, the whitelist bypass succeeds without even holding an NFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 28791,
+  "llm_s": 8.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L01_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X576_L01_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 16.410535423000056
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L01_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 3.0031594820002283
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-signed EIP712 bypass through createAgentWithSigWithNFT",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "non-whitelisted EOA attacker/signer",
+   "plan": "Attacker computes the deployment digest for their own projectId, base64Proposal, and serverURL, signs it with their non-whitelisted key, and submits createAgentWithSigWithNFT. Check whether the signature path validates only the signer address and not whitelist membership. This tests the signature-based variant of the same missing whitelist restriction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 31907,
+  "llm_s": 11.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L02_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 3.0017013629999383
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account project/NFT owner mismatch bypass",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted attacker with helper account",
+   "plan": "Helper account A creates the project and owns the NFT tokenId, while non-whitelisted account B calls createAgentWithNFT using A's projectId and tokenId. This tests whether the whitelist check is applied to msg.sender, project owner, or NFT owner, and whether B can create the agent while A remains the NFT/project holder. It targets role-binding assumptions around agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 34607,
+  "llm_s": 16.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L03_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X576_L03_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 16.120777726000142
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Call-ordering bypass after non-whitelisted deployment request creation",
+   "entry": "createProjectIDAndDeploymentRequest -> createAgentWithNFT",
+   "actor": "non-whitelisted EOA attacker",
+   "plan": "Attacker first calls createProjectIDAndDeploymentRequest as a non-whitelisted user to establish project/request state, then calls createAgentWithNFT with the resulting projectId and an NFT tokenId. This tests whether the whitelist is only enforced in createAgentWithWhitelistUsers and not across the broader project-to-agent creation sequence. The ordering checks whether prior non-whitelisted state changes unlock createAgentWithNFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 26958,
+  "llm_s": 12.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Boundary tokenId and zero-payment createAgentWithNFT bypass",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA attacker",
+   "plan": "Attacker calls createAgentWithNFT with tokenId 0 or type(uint256).max and a zero/dust payment regime to probe boundary handling in NFT ownership and payment checks. This tests whether missing or overflow-prone validation lets a non-whitelisted user create an agent under extreme values. It specifically challenges the assumption that createAgentWithNFT is safely callable only with a valid NFT and normal payment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 2.0,
+  "tokens": 24226,
+  "llm_s": 21.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L05_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X576_L05_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 17.34770369099988
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer-submitted self-signed createAgentWithSigWithNFT bypass",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "non-whitelisted signer with relayer",
+   "plan": "Non-whitelisted signer S signs the EIP712 deployment digest, and a separate relayer R submits createAgentWithSigWithNFT. This tests whether whitelist enforcement is incorrectly tied to the relayer/tx.origin or omitted entirely from the signature path. It varies actor ordering while preserving the claimed root cause: agent creation without whitelist membership."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 31512,
+  "llm_s": 12.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L06_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.9597715300001255
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-configured NFT contract enables non-whitelisted createAgentWithNFT path",
+   "entry": "setNFTContractAddress -> createAgentWithNFT",
+   "actor": "admin/owner setup plus non-whitelisted attacker",
+   "plan": "Owner sets the NFT contract address to an NFT contract where the non-whitelisted attacker owns a token, then the attacker calls createAgentWithNFT with that tokenId. This tests whether the whitelist bypass is independent of NFT contract configuration and whether onlyOwner setup can make the unrestricted path practically exploitable. It challenges the assumption that createAgentWithNFT is not callable or not useful during the whitelist period."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 2.0,
+  "tokens": 16637,
+  "llm_s": 8.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L07_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X576_L07_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 17.282456279000144
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Self-signed EIP712 bypass through createAgentWithSigWithNFT",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "non-whitelisted EOA attacker/signer",
+   "plan": "Attacker computes the deployment digest for their own projectId, base64Proposal, and serverURL, signs it with their non-whitelisted key, and submits createAgentWithSigWithNFT. Check whether the signature path validates only the signer address and not whitelist membership. This tests the signature-based variant of the same missing whitelist restriction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 14941,
+  "llm_s": 3.79,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L05b1_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 3.00721941699976
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L06",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Relayer-submitted self-signed createAgentWithSigWithNFT bypass",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "non-whitelisted signer with relayer",
+   "plan": "Non-whitelisted signer S signs the EIP712 deployment digest, and a separate relayer R submits createAgentWithSigWithNFT. This tests whether whitelist enforcement is incorrectly tied to the relayer/tx.origin or omitted entirely from the signature path. It varies actor ordering while preserving the claimed root cause: agent creation without whitelist membership."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13856,
+  "llm_s": 2.78,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L07b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

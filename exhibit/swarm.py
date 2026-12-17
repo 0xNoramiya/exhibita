@@ -54,6 +54,8 @@ FILE RULES
 - Inside exploit(): (1) put the protocol into a realistic state through real calls, as normal users and the
   admin would; (2) perform the attack from a distinct attacker address (vm.prank / vm.startPrank);
   (3) ASSERT the harmful outcome so that the test FAILS if the vulnerability does not exist.
+- Keep exploit() short: many locals in one function cause solc 'Stack too deep'. Put setup steps in small
+  private helper functions of the Exploit contract.
 - FORBIDDEN (the run is rejected): vm.store / vm.etch / vm.mockCall / vm.mockCallRevert on any contract,
   vm.ffi, env or file cheatcodes, forks/RPC. Reach state through real calls only.
 - Signatures: create keys with `uint256 pk = 0xA11CE; address signer = vm.addr(pk);` and sign with
@@ -198,17 +200,39 @@ def extract_solidity(text: str) -> str | None:
     return None
 
 
+SOL_KEYWORDS = {"address", "bool", "string", "bytes", "uint", "int", "contract", "interface", "library", "abstract",
+                "struct", "enum", "mapping", "function", "event", "error", "modifier", "using", "import", "pragma"}
+
+
+def _strip_comments_and_strings(src: str) -> str:
+    """Blank out comments and string literals so identifiers inside them are never renamed."""
+    out = re.sub(r"/\*.*?\*/", " ", src, flags=re.S)
+    out = re.sub(r"//[^\n]*", " ", out)
+    out = re.sub(r'"(?:\\.|[^"\\])*"', '""', out)
+    out = re.sub(r"'(?:\\.|[^'\\])*'", "''", out)
+    return out
+
+
 def normalize_file(src: str, suffix: str) -> str:
-    """Rename every contract/interface/library declared in the file with a lane suffix so that one
-    solc job can compile all lanes; force the harness import."""
+    """Rename every top-level contract/interface/library declared in the file with a lane suffix so
+    that one solc job can compile all lanes; force the harness import."""
     if "ExhibitHarness.sol" not in src:
         src = re.sub(r"(pragma solidity[^;]*;)", r'\1\nimport "./ExhibitHarness.sol";', src, count=1)
     if "SPDX-License-Identifier" not in src:
         src = "// SPDX-License-Identifier: UNLICENSED\n" + src
-    declared = re.findall(r"\b(?:abstract\s+)?(?:contract|interface|library)\s+(\w+)", src)
-    reserved = {"ExhibitHarness", "BlueprintTest", "Test", "MockERC20", "MockERC721"}
-    for name in set(declared) - reserved:
-        src = re.sub(rf"\b{name}\b", f"{name}_{suffix}", src)
+    # only declarations at the start of a line, outside comments and strings
+    decl_rx = re.compile(r"^[ \t]*(?:abstract[ \t]+)?(?:contract|interface|library)[ \t]+(\w+)", re.M)
+    reserved = {"ExhibitHarness", "BlueprintTest", "Test", "MockERC20", "MockERC721"} | SOL_KEYWORDS
+    # find declared names on a comment-free copy that keeps offsets, then rename in the original
+    clean = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), src, flags=re.S)
+    clean = re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), clean)
+    names = {m.group(1) for m in decl_rx.finditer(clean)} - reserved
+    for name in names:
+        # word-boundary rename in code only: split the source into code/comment/string segments
+        parts = re.split(r'(/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')', src, flags=re.S)
+        for i in range(0, len(parts), 2):
+            parts[i] = re.sub(rf"\b{name}\b", f"{name}_{suffix}", parts[i])
+        src = "".join(parts)
     return src
 
 
@@ -301,6 +325,7 @@ class Swarm:
         self.rid = claim.report_id
         self.work = out_dir / "work"
         self.ws: Path | None = None
+        self.ws_viair: Path | None = None
         self.rng = random.Random(f"{cfg.seed}:{claim.report_id}")
         self.targets = set(claim.target_functions)
         self.lanes: list[Lane] = []
@@ -410,11 +435,28 @@ class Swarm:
             if lane.id not in results:
                 self.emit("lane_state", lane=lane.id, round=rnd, state="compiling")
         comp = None
+        ws_of: dict[str, Path] = {}
         if files:
             async with self.forge_sem:
                 comp = await runner.compile_batch(self.ws, self.lib, {k: v[1] for k, v in files.items()},
                                                   timeout_s=self.cfg.swarm.forge_timeout_s * 2, mem_mb=8192)
-            self.emit("compile", round=rnd, files=len(files), compiled=len(comp.compiled), wall=round(comp.wall_s, 2), passes=comp.passes)
+            via_ir_errs: dict[str, str] = {}
+            if comp.via_ir:
+                # stack-too-deep files: separate persistent workspace whose profile sets via_ir = true
+                if self.ws_viair is None:
+                    self.ws_viair = sandbox.clone_workspace(self.base, self.work / "ws-viair")
+                    with (self.ws_viair / "foundry.toml").open("a") as f:
+                        f.write("\nvia_ir = true\n")
+                async with self.forge_sem:
+                    ok, via_ir_errs, vwall = await runner.compile_via_ir(
+                        self.ws_viair, self.lib, {rel: files[rel][1] for rel in comp.via_ir}, timeout_s=900, mem_mb=8192)
+                comp.wall_s += vwall
+                comp.compiled += ok
+                comp.errors.update(via_ir_errs)
+                for rel in ok:
+                    ws_of[rel] = self.ws_viair
+            self.emit("compile", round=rnd, files=len(files), compiled=len(comp.compiled), wall=round(comp.wall_s, 2), passes=comp.passes,
+                      via_ir=len(ws_of))
             for rel, err in comp.errors.items():
                 lane = files[rel][0]
                 results[lane.id] = runner.ExecResult(lane.id, "compile_error", compile_errors=err)
@@ -423,7 +465,7 @@ class Swarm:
             lane = files[rel][0]
             self.emit("lane_state", lane=lane.id, round=rnd, state="running")
             async with self.forge_sem:
-                r = await runner.run_lane(self.ws, self.lib, rel, lane.id, self.abi, self.work, timeout_s=self.cfg.swarm.test_timeout_s,
+                r = await runner.run_lane(ws_of.get(rel, self.ws), self.lib, rel, lane.id, self.abi, self.work, timeout_s=self.cfg.swarm.test_timeout_s,
                                           mem_mb=self.cfg.swarm.memory_limit_mb, raw_dir=rdir / lane.id / f"r{rnd}")
             results[lane.id] = r
 

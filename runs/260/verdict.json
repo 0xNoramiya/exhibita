@@ -1,47 +1,58 @@
 {
  "report_id": "260",
- "verdict": "SEVERITY_MISMATCH",
+ "verdict": "CONFIRMED",
  "title": "Anyone who is approving `BlueprintV5` contract to spend ERC20 can get drained because `Payment::payWithERC20`",
  "claimed_severity": "High",
- "measured_severity": "Medium",
- "severity_rule": "R3",
- "measured_impact": "victim_loss=1,000, attacker_gain=1,000 (decimals=18); conditions: victim_extra_approval",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "victim_loss=1,000, attacker_gain=1,000 (decimals=18)",
  "impacts": {
-  "cond_victim_extra_approval": 1,
   "token_decimals": 18,
-  "victim_loss": 1000000000000000000000,
-  "attacker_gain": 1000000000000000000000
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 1000000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_measured:victim_loss": 1000000000000000000000,
+  "exhibit_measured:attacker_gain": 1000000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0,
+  "exhibit_measured:access_violations": 0
  },
- "conditions": [
-  "victim_extra_approval"
- ],
+ "conditions": [],
  "duplicate_of": null,
  "duplicate_similarity": null,
- "nearest": [
-  "185",
-  0.0
- ],
+ "nearest": null,
  "fix_locations": [
   "BlueprintCore:createAgent",
   "BlueprintCore:updateWorkerDeploymentConfigCommon",
   "BlueprintCore:userTopUp",
   "Payment:payWithERC20"
  ],
- "fix_root_cause": "Payment::payWithERC20 is publicly callable and allows an arbitrary fromAddress without verifying msg.sender, letting anyone spend ERC20 tokens from any user who approved the contract.",
+ "fix_root_cause": "Payment.payWithERC20 is publicly callable and transfers tokens from an arbitrary fromAddress, letting anyone spend any user's ERC20 allowance to the Blueprint contract.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 281858,
+  "gas": 497656,
   "impacts": {
-   "cond_victim_extra_approval": 1,
    "token_decimals": 18,
-   "victim_loss": 1000000000000000000000,
-   "attacker_gain": 1000000000000000000000
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 1000000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0,
+   "exhibit_measured:access_violations": 0
   },
   "calls": [
-   "blueprint.addPaymentAddress",
    "mockToken.mint",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "mockToken.balanceOf",
    "mockToken.balanceOf",
    "mockToken.balanceOf"
@@ -49,9 +60,8 @@
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "Only fromAddress can call",
+  "reason": "Only token owner can transfer",
   "impacts": {
-   "cond_victim_extra_approval": 1,
    "token_decimals": 18
   }
  },
@@ -73,27 +83,27 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 90.39,
- "tokens": 278089,
+ "wall_s": 526.73,
+ "tokens": 299876,
  "llm": {
-  "calls": 11,
+  "calls": 12,
   "by_role": {
    "extract": 1,
    "plan": 1,
    "lane": 8,
-   "fix": 1
+   "fix": 2
   },
-  "prompt_tokens": 109630,
-  "completion_tokens": 28934,
-  "median_tokens_per_s": 2682.554088146363,
-  "p90_tokens_per_s": 6000000.0,
-  "median_ttft_s": 4.319833920000292,
+  "prompt_tokens": 125518,
+  "completion_tokens": 42730,
+  "median_tokens_per_s": 886.2331296979436,
+  "p90_tokens_per_s": 987.4989843252442,
+  "median_ttft_s": 5.719305184999939,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 72.27
+  "llm_wall_s_sum": 75.27
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797513993.0601096
+ "finished_at": 1797514913.0919557
 }

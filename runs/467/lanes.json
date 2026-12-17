@@ -1,0 +1,368 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct fake-worker registration then normal ERC-20 payment",
+   "entry": "setWorkerPublicKey -> getWorkerAddresses -> createAgentWithToken",
+   "actor": "unprivileged attacker and victim",
+   "plan": "Attacker calls setWorkerPublicKey with a fake public key, causing their EOA to be appended to workerAddressesMp. Victim queries getWorkerAddresses, selects the attacker as privateWorkerAddress, and calls createAgentWithToken with a normal ERC-20 payment. payWithERC20 sends tokens to feeCollectionWalletAddress, while the attacker ignores the Pickup request and never deploys, leaving the victim without refund."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 32735,
+  "llm_s": 18.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sybil worker-list flooding to dominate selection",
+   "entry": "setWorkerPublicKey (multiple calls) -> getWorkerAddresses -> createAgentWithToken",
+   "actor": "attacker controlling many EOAs",
+   "plan": "Attacker registers many addresses with fake public keys so workerAddressesMp is dominated by attacker-controlled workers. Victim chooses one from getWorkerAddresses and pays via createAgentWithToken. None of the attacker workers deploy the agent, so the paid request remains unfulfilled and funds stay in feeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 32495,
+  "llm_s": 48.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L01_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Copied legitimate public key under attacker address",
+   "entry": "setWorkerPublicKey -> getWorkerPublicKey -> createAgentWithToken",
+   "actor": "attacker front-running or copying a legitimate worker",
+   "plan": "Attacker copies a legitimate worker's public key from the mempool or chain and registers it from an attacker EOA via setWorkerPublicKey. Victim checks getWorkerPublicKey(attackerAddress), sees the expected key, and selects the attacker address as privateWorkerAddress. Victim then pays through createAgentWithToken, but the attacker never deploys and the payment is not refunded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 34485,
+  "llm_s": 18.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L02_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based deployment path with attacker worker",
+   "entry": "setWorkerPublicKey -> createAgentWithTokenWithSig",
+   "actor": "victim signer and attacker relayer/worker",
+   "plan": "Attacker registers a fake worker key, then induces the victim to sign an EIP-712 deployment request naming the attacker as privateWorkerAddress. A relayer submits createAgentWithTokenWithSig, which charges the victim through payWithERC20. The attacker receives the Pickup request but abandons it, so the signature path does not prevent the paid deployment failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 31718,
+  "llm_s": 15.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L03_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X467_L03_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 15.440861984000094
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L03_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.83089105199997
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request leaks proposal without payment",
+   "entry": "setWorkerPublicKey -> getWorkerPublicKey -> createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker worker and victim",
+   "plan": "Attacker registers a fake public key and waits for a victim to encrypt base64Proposal to it via getWorkerPublicKey. Victim calls createProjectIDAndPrivateDeploymentRequest with the attacker as privateWorkerAddress. No ERC-20 payment is required on this path, but the attacker obtains the encrypted proposal and never deploys; this tests the weakest assumption that private deployment requests necessarily involve token loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 32661,
+  "llm_s": 13.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost or dust payment token path",
+   "entry": "setWorkerPublicKey -> createAgentWithToken with zero-cost token",
+   "actor": "attacker worker and victim",
+   "plan": "Attacker registers a fake worker key, and victim selects it while calling createAgentWithToken with a payment token whose configured createAgentTokenCost is zero or dust. payWithERC20 transfers zero or minimal value to feeCollectionWalletAddress, and the attacker still abandons the request. This tests the claim's assumption that every createAgentWithToken selection causes meaningful fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 36716,
+  "llm_s": 25.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L05_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X467_L05_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 16.647969012999965
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L05_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim did not lose funds: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7819194409999
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC-20 callback during payWithERC20",
+   "entry": "setWorkerPublicKey -> createAgentWithToken with callback token -> payWithERC20",
+   "actor": "attacker worker controlling the payment token",
+   "plan": "Attacker registers a fake worker key and causes the victim to use an attacker-controlled ERC-20 as tokenAddress in createAgentWithToken. During payWithERC20's transferFrom, the token callback reenters setWorkerPublicKey to append additional attacker worker addresses before returning success. The victim's payment completes to feeCollectionWalletAddress, but the selected attacker worker never deploys the request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 2.0,
+  "tokens": 24459,
+  "llm_s": 16.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L06_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X467_L06_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 16.784987939000075
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker accepts request and submits bogus deployment proof",
+   "entry": "setWorkerPublicKey -> createAgentWithToken -> submitDeploymentRequest -> submitProofOfDeployment",
+   "actor": "attacker worker",
+   "plan": "After the victim pays through createAgentWithToken, the attacker worker calls submitDeploymentRequest to accept the Pickup request. Attacker then calls submitProofOfDeployment with arbitrary proofBase64 instead of performing a real deployment. This tests whether the attacker can lock the paid request in an accepted/proof-submitted state while funds remain in feeCollectionWalletAddress with no refund."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 2.0,
+  "tokens": 19100,
+  "llm_s": 10.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L07_r1.t.sol",
+    "status": "infra_error",
+    "score": 2.0,
+    "reason": "could not parse forge JSON:  | Error: Failed to create artifact parent folder \"/work/project/out/X467_L07_r1.t.sol\": Read-only file system (os error 30)\n",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 15.610048516999996
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Direct fake-worker registration then normal ERC-20 payment",
+   "entry": "setWorkerPublicKey -> getWorkerAddresses -> createAgentWithToken",
+   "actor": "unprivileged attacker and victim",
+   "plan": "Attacker calls setWorkerPublicKey with a fake public key, causing their EOA to be appended to workerAddressesMp. Victim queries getWorkerAddresses, selects the attacker as privateWorkerAddress, and calls createAgentWithToken with a normal ERC-20 payment. payWithERC20 sends tokens to feeCollectionWalletAddress, while the attacker ignores the Pickup request and never deploys, leaving the victim without refund."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14566,
+  "llm_s": 2.31,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L06b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0,
+     "exhibit_measured:access_violations": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8697443989999556
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Sybil worker-list flooding to dominate selection",
+   "entry": "setWorkerPublicKey (multiple calls) -> getWorkerAddresses -> createAgentWithToken",
+   "actor": "attacker controlling many EOAs",
+   "plan": "Attacker registers many addresses with fake public keys so workerAddressesMp is dominated by attacker-controlled workers. Victim chooses one from getWorkerAddresses and pays via createAgentWithToken. None of the attacker workers deploy the agent, so the paid request remains unfulfilled and funds stay in feeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14348,
+  "llm_s": 10.39,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X467_L07b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

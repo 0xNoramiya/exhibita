@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import sandbox
+from .env import LANE_TEST_DIR
 
 ERR_LOC_RX = re.compile(r"-->\s+(\S+?\.sol):(\d+):(\d+)")
 CHEATCODE = "0x7109709ecfa91a80626ff3989d68f67f5b1dd12d"
@@ -255,43 +256,81 @@ class CompileOutcome:
     errors: dict[str, str]
     wall_s: float
     passes: int
+    via_ir: list[str] = field(default_factory=list)
 
 
 async def compile_batch(workspace: Path, lib: Path, files: dict[str, str], *, timeout_s: float, mem_mb: int,
-                        max_passes: int = 4) -> CompileOutcome:
+                        max_passes: int | None = None) -> CompileOutcome:
     """Write {relpath: source} into the workspace and build them together in one solc job.
-    Broken files are moved aside (and get their errors) until the rest compiles."""
+
+    A failing solc job produces no artifacts at all, so broken files are attributed from the error
+    output, moved aside (.broken) and the rest is rebuilt. Files that fail only with "Stack too
+    deep" get one retry with --via-ir (much slower, so only for those files). Previous lane files
+    are removed first so every round starts from a clean, consistent cache."""
+    lane_dir = workspace / LANE_TEST_DIR
+    for old in lane_dir.glob("X*.t.sol*"):
+        old.unlink()
     for rel, src in files.items():
         (workspace / rel).write_text(src)
     pending = list(files)
     errors: dict[str, str] = {}
     wall = 0.0
     passes = 0
-    for passes in range(1, max_passes + 1):
+    last_text = ""
+    ok = False
+    for passes in range(1, (max_passes or len(files) + 2) + 1):
         if not pending:
+            ok = True
             break
         res = await sandbox.forge(workspace, lib, ["build", "--offline"], writable_project=True,
                                   timeout_s=timeout_s, mem_mb=mem_mb)
         wall += res.wall_s
+        last_text = res.stdout + "\n" + res.stderr
         if res.ok:
+            ok = True
             break
-        text = res.stdout + "\n" + res.stderr
-        per = attribute_errors(text, pending)
+        per = attribute_errors(last_text, pending)
         bad = [f for f in pending if f in per]
         if not bad:
-            # Could not attribute (timeout, infra, or an error outside lane files): fail them all.
-            msg = per.get("__unattributed__") or ("timeout" if res.timed_out else text[-2000:])
+            msg = per.get("__unattributed__") or ("timeout" if res.timed_out else last_text[-2000:])
             for f in pending:
                 errors[f] = msg
-            for f in pending:
                 (workspace / f).rename(workspace / (f + ".broken"))
             pending = []
+            ok = True  # nothing left to compile
             break
         for f in bad:
             errors[f] = per[f]
             (workspace / f).rename(workspace / (f + ".broken"))
             pending.remove(f)
-    return CompileOutcome(pending, errors, wall, passes)
+    if not ok:
+        for f in pending:
+            errors[f] = errors.get(f) or last_text[-2000:]
+            if (workspace / f).exists():
+                (workspace / f).rename(workspace / (f + ".broken"))
+        pending = []
+
+    # Stack-too-deep files are NOT retried here: via_ir is a project-wide solc setting and would
+    # invalidate this workspace's cache. The swarm compiles them in a separate via_ir workspace.
+    s2d = [f for f, e in errors.items() if "Stack too deep" in e]
+    for f in s2d:
+        errors.pop(f, None)
+    return CompileOutcome([f for f in pending if f not in s2d], errors, wall, passes, s2d)
+
+
+async def compile_via_ir(ws: Path, lib: Path, files: dict[str, str], *, timeout_s: float, mem_mb: int) -> tuple[list[str], dict[str, str], float]:
+    """Compile files in a workspace whose profile has via_ir = true. Returns (compiled, errors, wall)."""
+    lane_dir = ws / LANE_TEST_DIR
+    for old in lane_dir.glob("X*.t.sol*"):
+        old.unlink()
+    for rel, src in files.items():
+        (ws / rel).write_text(src)
+    res = await sandbox.forge(ws, lib, ["build", "--offline"], writable_project=True, timeout_s=timeout_s, mem_mb=mem_mb)
+    if res.ok:
+        return list(files), {}, res.wall_s
+    per = attribute_errors(res.stdout + "\n" + res.stderr, list(files))
+    errs = {f: per.get(f) or (per.get("__unattributed__") or (res.stdout + res.stderr)[-1500:]) for f in files}
+    return [], errs, res.wall_s
 
 
 async def run_lane(workspace: Path, lib: Path, rel: str, lane: str, abi: AbiIndex, scratch: Path, *,

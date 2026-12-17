@@ -1,0 +1,25 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,9 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            // check whitelist user\n+            require(whitelistUsers[userAddress] != Status.Init, \"User is not in whitelist\");\n+            require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+            whitelistUsers[userAddress] = Status.Pickup;\n+\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n",
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "root_cause": "The NFT-based agent creation path in createAgent does not enforce the whitelist, allowing non-whitelisted users to bypass createAgentWithWhitelistUsers via createAgentWithNFT.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed"
+}

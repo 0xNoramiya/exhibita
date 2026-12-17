@@ -14,16 +14,15 @@
   "Attacker/user can submit two or more transactions calling the same function within the same block (same block.timestamp)"
  ],
  "attacker_capabilities": [
-  "any user/EOA able to call the public request-creation functions",
-  "ability to submit multiple transactions in the same block"
+  "any EOA / user able to send multiple transactions in the same block"
  ],
  "attack_steps": [
-  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical.",
-  "Because the request/project ID is keccak256 of block.timestamp, user address, encoded params, and chainid (and omits server URL and/or projectId), the second call produces the same ID as the first.",
-  "The second call overwrites requestDeploymentStatus[requestID] onchain and/or collides in the offchain backend, so one request is never processed.",
-  "For createAgent, the user has already paid fees for the colliding request, and submitDeploymentRequest/submitProofOfDeployment cannot be called for both requests."
+  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical",
+  "Because the request/project ID hash omits server URL and/or projectId and relies on block.timestamp, both calls derive the same ID",
+  "The second call overwrites requestDeploymentStatus[requestID] onchain and the backend cannot distinguish the two requests",
+  "One of the requests is never finalized since submitDeploymentRequest and submitProofOfDeployment cannot be called for both"
  ],
- "claimed_impact": "Non-unique request/project IDs caused by using block.timestamp as a salt allow requests in the same block to collide and overwrite each other's onchain status, breaking offchain processing and leaving one paid request permanently unfinalizable.",
+ "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and onchain overwriting of requestDeploymentStatus, so one of the requests can never be finalized even though the user already paid fees (e.g. via createAgent).",
  "impact_type": "accounting",
  "has_coded_poc": false,
  "coded_poc": null
