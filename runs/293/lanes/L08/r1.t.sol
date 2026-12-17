@@ -1,53 +1,41 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.26;
 import "./ExhibitHarness.sol";
-import "../MockERC721.sol";
 
 contract Exploit_293_L08_r1 is ExhibitHarness {
-    function exploit() internal override {
-        _impact("token_decimals", 18);
-        _impact("cond_victim_signature", 1);
+    bytes32 constant PID = keccak256("lock-project");
+    address constant USER = address(0xBEEF);
+    address constant WORKER = address(0xCAFE);
 
-        uint256 pk = 0xA11CE;
-        address signer = vm.addr(pk);
-        address relayer = address(0xBEEF);
-        uint256 tokenId = 777;
-
-        MockERC721 nft = new MockERC721();
-        nft.mint(signer, tokenId);
-
-        // Admin setup: NFT contract and payment token with zero update cost.
-        blueprint.setNFTContractAddress(address(nft));
+    function _setupPayment() private {
         blueprint.addPaymentAddress(address(mockToken));
         blueprint.setUpdateCreateAgentTokenCost(address(mockToken), 0);
+    }
 
-        bytes32 pid = keccak256("nft-withsig-project");
-        string memory proposal = "base64Proposal";
-        string memory serverURL = "app.crestal.network";
+    function exploit() internal override {
+        _impact("token_decimals", 18);
+        _setupPayment();
 
-        bytes32 digest = blueprint.getRequestDeploymentDigest(pid, proposal, serverURL);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, digest);
-        bytes memory sig = abi.encodePacked(r, s, v);
-
-        // Relayer submits the signed NFT agent creation.
-        vm.prank(relayer);
-        bytes32 requestID = blueprint.createAgentWithSigWithNFT(
-            pid, proposal, workerAddress, serverURL, sig, tokenId
+        // User creates a deployment request via the direct path (no deploymentOwners recorded).
+        vm.prank(USER);
+        bytes32 requestID = blueprint.createProjectIDAndDeploymentRequest(
+            PID, "base64Proposal", "https://server"
         );
 
-        // Signer attempts to update the deployment config.
-        vm.prank(signer);
-        (bool ok,) = address(blueprint).call(
-            abi.encodeWithSignature(
-                "updateWorkerDeploymentConfig(address,bytes32,bytes32,string)",
-                address(mockToken),
-                pid,
-                requestID,
-                "updatedConfig"
-            )
-        );
+        // Worker accepts the request, moving status from Issued to Pickup.
+        vm.prank(WORKER);
+        blueprint.submitDeploymentRequest(PID, requestID);
 
-        // Claimed vulnerability: update must revert because deploymentOwners is unset.
-        assertFalse(ok, "update succeeded; deploymentOwners was set and no lock exists");
+        // Creator attempts to update config; should revert because deploymentOwners[requestID] == 0.
+        bool reverted;
+        vm.prank(USER);
+        try blueprint.updateWorkerDeploymentConfig(
+            address(mockToken), PID, requestID, "updatedConfig"
+        ) {
+            reverted = false;
+        } catch {
+            reverted = true;
+        }
+        assertTrue(reverted, "update should fail: deploymentOwners never set");
     }
 }

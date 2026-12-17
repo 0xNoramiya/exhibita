@@ -4,26 +4,62 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Front-run NFT signature with attacker-owned tokenId",
+   "title": "combinatorial seed 0",
    "entry": "createAgentWithSigWithNFT",
-   "actor": "attacker/bundler with second account",
-   "plan": "Observe the victim's signature in the ERC-4337/Biconomy mempool and submit the same signature before the victim with tokenId set to an NFT owned by the attacker's second account. Check whether Payment.checkNFTOwnership validates the recovered signer or msg.sender; if it validates the caller, the substituted tokenId passes. This tests the multi-account ownership-binding assumption and can force the victim's agent to be created with an unintended NFT."
+   "actor": "attacker",
+   "plan": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 7.0,
-  "tokens": 11760,
-  "llm_s": 12.19,
+  "best": 95.0,
+  "tokens": 26236,
+  "llm_s": 14.86,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L00_r1.t.sol",
-    "status": "compile_error",
-    "score": 7.0,
+    "status": "pass",
+    "score": 95.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 2.254352490999736
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "attacker_worker_assigned": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.3737716430005094
    }
   ]
  },
@@ -32,30 +68,62 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Front-run NFT signature with unowned tokenId to force revert/DoS",
-   "entry": "createAgentWithSigWithNFT",
-   "actor": "griefing attacker",
-   "plan": "Submit the observed signature with a tokenId that neither the victim nor attacker owns, using a normal or dust tokenId value. Observe whether ownership validation reverts after request state or nonce is consumed, and whether the victim's original userOp then fails. This tests call ordering and whether failed substituted calls can permanently consume the victim's signature/request slot."
+   "title": "combinatorial seed 1",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "victim then attacker",
+   "plan": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 45.0,
-  "tokens": 18380,
-  "llm_s": 10.37,
+  "best": 95.0,
+  "tokens": 30417,
+  "llm_s": 8.55,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L01_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "DoS: victim call should revert",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_victim_signature": 1,
-     "cond_front_run": 1
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
     },
-    "stalled_at": "blueprint.createAgentWithSigWithNFT reverted: NFT token not owned by user",
-    "wall_s": 2.409468765003112
+    "stalled_at": null,
+    "wall_s": 2.5993766259998665
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L01_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.329110603997833
    }
   ]
  },
@@ -64,26 +132,51 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Substitute privateWorkerAddress to attacker worker for censorship",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "malicious worker",
-   "plan": "Replace privateWorkerAddress in the observed signed call with an attacker-controlled worker address and submit before the victim. If the request is accepted, the attacker worker owns the deployment request and can withhold submitProofOfDeployment or refuse to cooperate. This tests whether worker assignment is immutable and whether a malicious worker can censor honest workers."
+   "title": "combinatorial seed 2",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "worker",
+   "plan": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function)."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 18925,
-  "llm_s": 10.88,
+  "best": 95.0,
+  "tokens": 44585,
+  "llm_s": 22.17,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X225_L02_r1.t.sol",
+    "file": "",
     "status": "compile_error",
-    "score": 6.0,
+    "score": 7.0,
     "reason": null,
     "impacts": {},
     "stalled_at": null,
     "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L02_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.198311301999638
    }
   ]
  },
@@ -92,38 +185,51 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Substitute privateWorkerAddress to zero/invalid worker causing request DoS",
-   "entry": "createAgentWithSigWithNFT",
-   "actor": "attacker",
-   "plan": "Front-run the victim's signature with privateWorkerAddress set to address(0) or a reverting contract address. Observe whether createAgentWithSigWithNFT still records the request or consumes the signature before any worker validation. If so, the victim is DoSed because the intended request cannot be recreated with the same signature."
+   "title": "combinatorial seed 3",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "signer/relayer",
+   "plan": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 87.0,
-  "tokens": 20533,
-  "llm_s": 15.89,
+  "best": 95.0,
+  "tokens": 32994,
+  "llm_s": 11.26,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L03_r1.t.sol",
     "status": "pass",
-    "score": 87.0,
+    "score": 95.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_victim_signature": 1,
-     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
      "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
      "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 1000000000000000000000,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
+     "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.4353258820010524
+    "wall_s": 2.3292472979992453
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -132,41 +238,59 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "TokenAddress substitution to maximum-cost payment token",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "attacker relayer",
-   "plan": "Observe the victim's signature and replace tokenAddress with a payment token whose createAgentTokenCost is set to a maximum or much higher value. Submit the transaction and check whether the fee is pulled from the signer/victim despite tokenAddress being unsigned. This tests the claim's fee-impact path under a max-value regime."
+   "title": "combinatorial seed 4",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "admin setup then attacker",
+   "plan": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 75.0,
-  "tokens": 14109,
-  "llm_s": 7.16,
+  "best": 95.0,
+  "tokens": 32560,
+  "llm_s": 10.59,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L04_r1.t.sol",
     "status": "pass",
-    "score": 75.0,
+    "score": 95.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_victim_signature": 1,
-     "cond_victim_extra_approval": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 10000000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
      "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 9000000000000000000000,
-     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
-     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.2815755240008
+    "wall_s": 2.5077684909992968
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L04_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.241032455000095
    }
   ]
  },
@@ -175,38 +299,60 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "TokenAddress substitution to malicious ERC20 with callback reentrancy",
+   "title": "combinatorial seed 5",
    "entry": "createAgentWithTokenWithSig",
-   "actor": "attacker token contract",
-   "plan": "Deploy an attacker-controlled ERC20 whose transfer/transferFrom calls back into BlueprintCore, then submit the victim's signature with tokenAddress set to that token. Observe whether Payment.payWithERC20 makes the external token call before request state is finalized. This tests a callback/reentrancy hook enabled by the unsigned tokenAddress parameter."
+   "actor": "attacker",
+   "plan": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 87.0,
-  "tokens": 20103,
-  "llm_s": 13.91,
+  "best": 95.0,
+  "tokens": 31353,
+  "llm_s": 10.1,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L05_r1.t.sol",
     "status": "pass",
-    "score": 87.0,
+    "score": 75.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_victim_signature": 1,
-     "cond_admin_action": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -500000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 500000000000000000000,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 500000000000000000000,
-     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.4239968189976935
+    "wall_s": 2.600177619002352
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L05_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2664619269999093
    }
   ]
  },
@@ -215,28 +361,26 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Replay same NFT signature with a second tokenId after first execution",
+   "title": "combinatorial seed 6",
    "entry": "createAgentWithSigWithNFT",
-   "actor": "attacker",
-   "plan": "Allow the victim's original signed transaction to execute with tokenId A, then resubmit the identical signature with tokenId B. Check whether the signature nonce/requestID is bound to tokenId or remains reusable after the first request. This tests the replay assumption and whether one signature can create multiple agents with different tokenIds."
+   "actor": "victim then attacker",
+   "plan": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 45.0,
-  "tokens": 12962,
-  "llm_s": 3.82,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 11539,
+  "llm_s": 10.08,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L06_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "projectId already exists",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
-    "wall_s": 2.319002003998321
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -245,30 +389,26 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Replay same token signature with a different tokenAddress after first execution",
+   "title": "combinatorial seed 7",
    "entry": "createAgentWithTokenWithSig",
-   "actor": "attacker",
-   "plan": "After the victim creates an agent using tokenAddress USDC, resubmit the same signature with tokenAddress set to a malicious or high-cost token. Observe whether the signature is single-use and whether its nonce covers tokenAddress. This tests whether unsigned tokenAddress can be varied across replays to create duplicate requests or charge unintended fees."
+   "actor": "worker",
+   "plan": "If a callback or external call exists in the path, add a malicious contract that hooks it."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 45.0,
-  "tokens": 20077,
-  "llm_s": 10.73,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 14096,
+  "llm_s": 4.13,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L07_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "projectId already exists",
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "cond_victim_extra_approval": 1
-    },
-    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
-    "wall_s": 1.8634257420017093
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -277,22 +417,22 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Submit from a different EOA to test msg.sender binding",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "attacker EOA",
-   "plan": "Use the victim's signature but call createAgentWithTokenWithSig from an attacker-controlled EOA, varying tokenAddress and privateWorkerAddress. This directly tests the weakest assumption that the signature is not bound to msg.sender or caller context. If the function requires msg.sender == signer or includes caller in the EIP-712 digest, the attack fails; otherwise the substitution succeeds."
+   "title": "combinatorial seed 8",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "signer/relayer",
+   "plan": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 7.0,
-  "tokens": 11500,
-  "llm_s": 8.88,
+  "alive": false,
+  "best": 4.0,
+  "tokens": 19729,
+  "llm_s": 8.76,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L08_r1.t.sol",
     "status": "compile_error",
-    "score": 7.0,
+    "score": 4.0,
     "reason": null,
     "impacts": {},
     "stalled_at": null,
@@ -305,35 +445,47 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Direct-path requestID collision front-run",
-   "entry": "createAgentWithToken",
-   "actor": "attacker direct-path caller",
-   "plan": "Observe the victim's signed projectId, base64Proposal, and serverURL in the mempool, then call the direct createAgentWithToken path with those same signed fields but attacker-chosen privateWorkerAddress and tokenAddress before the victim's WithSig transaction. If requestID is derived only from the signed fields, the attacker's direct call may occupy the same requestID and make the victim's WithSig call fail or inherit attacker-controlled parameters. This tests whether omitted parameters are included in requestID derivation and compares direct versus signature paths."
+   "title": "combinatorial seed 9",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "admin setup then attacker",
+   "plan": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 87.0,
-  "tokens": 19082,
-  "llm_s": 11.4,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 40733,
+  "llm_s": 16.97,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L09_r1.t.sol",
     "status": "pass",
-    "score": 87.0,
+    "score": 95.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "cond_front_run": 1,
      "cond_victim_signature": 1,
-     "exhibit_measured:victim_loss": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
+     "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.8140840400010347
+    "wall_s": 1.7558113300001423
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -342,22 +494,43 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Dust or max tokenId substitution to bypass NFT ownership edge cases",
+   "title": "combinatorial seed 10",
    "entry": "createAgentWithSigWithNFT",
    "actor": "attacker",
-   "plan": "Front-run the victim's signature with tokenId set to 0 or type(uint256).max, covering dust and max-value regimes. Observe Payment.checkNFTOwnership and any requestID arithmetic for special-case handling or overflow. If zero/max tokenIds bypass ownership checks or corrupt request state, the attacker can create an unintended agent or DoS the victim."
+   "plan": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function)."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 6.0,
-  "tokens": 11414,
-  "llm_s": 8.2,
+  "alive": false,
+  "best": 87.0,
+  "tokens": 39858,
+  "llm_s": 19.38,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.748543719000736
+   },
+   {
+    "round": 2,
+    "file": "",
     "status": "compile_error",
-    "score": 6.0,
+    "score": 7.0,
     "reason": null,
     "impacts": {},
     "stalled_at": null,
@@ -370,39 +543,215 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Zero tokenAddress substitution to skip payment or consume nonce",
+   "title": "combinatorial seed 11",
    "entry": "createAgentWithTokenWithSig",
-   "actor": "attacker",
-   "plan": "Submit the victim's signature with tokenAddress set to address(0) under a zero-value regime. Observe whether payWithERC20 reverts, treats zero as no payment, or consumes signature/request state before reverting. This tests whether an unsigned zero tokenAddress can create a free agent or permanently DoS the victim's signed request."
+   "actor": "victim then attacker",
+   "plan": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 75.0,
-  "tokens": 21471,
-  "llm_s": 14.25,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 28071,
+  "llm_s": 6.99,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X225_L11_r1.t.sol",
     "status": "pass",
-    "score": 75.0,
+    "score": 95.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_victim_signature": 1,
-     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
      "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.8652553369975067
+    "wall_s": 1.612557767999533
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L11_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "combinatorial seed 0",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16636,
+  "llm_s": 6.56,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L06b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2880128150027303
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L03",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "combinatorial seed 3",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "signer/relayer",
+   "plan": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12915,
+  "llm_s": 7.06,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L07b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "sanity: 0x1bd2374f28c01d588000e3acef7f722fbc95e05f769b2dc2d4cdee81f360818a != 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.589282376000483
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L04",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "combinatorial seed 4",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "admin setup then attacker",
+   "plan": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13420,
+  "llm_s": 2.74,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X225_L08b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5817738779987849
+   }
+  ]
+ },
+ {
+  "id": "L09b2",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "combinatorial seed 0",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b2",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "combinatorial seed 1",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "victim then attacker",
+   "plan": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b2",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "combinatorial seed 2",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "worker",
+   "plan": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
  }
 ]

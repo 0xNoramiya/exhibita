@@ -1,11 +1,11 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -607,4 +607,5 @@\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n         require(\n             requestDeploymentStatus[requestID].status != Status.Pickup,\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -616,4 +616,6 @@\n         );\n \n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n+\n         // currently, do first come, first server, will do a better way in the future\n         requestDeploymentStatus[requestID].status = Status.Pickup;\n",
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "root_cause": "submitDeploymentRequest lacks a check that msg.sender is a registered worker, allowing any address to claim public deployment requests and block legitimate workers.",
+ "root_cause": "submitDeploymentRequest lacks a check that msg.sender is a registered worker (has set a public key), allowing any unregistered address to claim Issued deployment requests and block legitimate workers.",
  "poc_on_fix": {
   "status": "fail",
   "reason": "Worker is not registered",

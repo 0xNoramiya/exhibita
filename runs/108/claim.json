@@ -12,19 +12,20 @@
  "preconditions": [
   "Deployment requests exist that are unclaimed and in a claimable status",
   "Users have paid for agent creation via paymentOpCostMp[tokenAddress][CREATE_AGENT_OP]",
-  "No reassignment, timeout, or per-worker request limit mechanism exists"
+  "No per-worker request limit, no reassignment path, and no timeout/deadline on picked-up requests"
  ],
  "attacker_capabilities": [
   "any address can register/operate a worker node",
-  "ability to monitor the blockchain and front-run or race legitimate workers for new deployment requests"
+  "ability to monitor the blockchain and submit transactions to claim new requests as they appear"
  ],
  "attack_steps": [
-  "Attacker creates a worker node that watches for new deployment requests",
-  "Attacker calls submitDeploymentRequest for each new requestID, setting status to Status.Pickup and deployWorkerAddr to the attacker's address",
-  "Attacker never calls submitProofOfDeployment, leaving requests permanently bound to the malicious worker",
-  "Legitimate workers are blocked because requests are no longer in a claimable status and deployWorkerAddr cannot be changed"
+  "Attacker creates a worker node/address that watches for new deployment requests",
+  "Attacker calls submitDeploymentRequest(projectId, requestID) for every new request, setting status to Status.Pickup and deployWorkerAddr to the attacker's address",
+  "Attacker never calls submitProofOfDeployment or otherwise fulfills the claimed requests",
+  "Because deployWorkerAddr is immutable and status is Pickup, legitimate workers fail the status check and cannot claim or process those requests",
+  "Requests remain permanently stuck, so agent creation is never completed"
  ],
- "claimed_impact": "A single malicious worker can claim all deployment requests and never fulfill them, causing a protocol-wide denial of service where legitimate workers cannot obtain tasks and users who already paid for agent creation receive no service and no refund.",
+ "claimed_impact": "A single malicious worker can claim all deployment requests and never fulfill them, permanently blocking legitimate workers and causing protocol-wide denial of service, while users who already paid for agent creation receive no service and have no refund or reassignment path.",
  "impact_type": "dos",
  "has_coded_poc": false,
  "coded_poc": null,

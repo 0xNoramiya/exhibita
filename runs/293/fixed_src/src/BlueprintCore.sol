@@ -377,7 +377,7 @@ contract BlueprintCore is EIP712, Payment {
 
         deploymentIdList[projectDeploymentId].push(requestID);
 
-        // set deployment owner
+        // set deployment owner so the creator can update the deployment config
         deploymentOwners[requestID] = userAddress;
 
         if (workerAddress == dummyAddress) {

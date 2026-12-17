@@ -1,12 +1,13 @@
 {
  "lane": "L06",
  "status": "fail",
- "reason": "second whitelisted create reverted; no duplicate/overwrite",
+ "reason": "second request with same projectId should succeed to overwrite",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
-  "token_decimals: 18"
+  "token_decimals: 18",
+  "exhibit_role:attacker: 0x0000000000000000000000000000000000000B0b"
  ],
  "impacts": {
   "token_decimals": 18
@@ -17,6 +18,11 @@
   "mockToken": "0x2e234dae75c793f67a35089c9d99245e1c58470b"
  },
  "sstores": [],
+ "attackers": [
+  "0x0000000000000000000000000000000000000b0b"
+ ],
+ "probe_calls": [],
+ "acc_calls": [],
  "calls": [
   {
    "depth": 0,
@@ -36,32 +42,8 @@
   },
   {
    "depth": 1,
-   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.balanceOf",
-   "success": true,
-   "kind": "STATICCALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.balanceOf",
-   "success": true,
-   "kind": "STATICCALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "CREATE",
-   "success": true,
-   "kind": "CREATE",
-   "revert": null
-  },
-  {
-   "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.setNFTContractAddress",
+   "fn": "blueprint.createProjectIDAndPrivateDeploymentRequest",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -69,56 +51,16 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.addWhitelistAddress",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "MockERC20.mint",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "MockERC20.mint",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithWhitelistUsers",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 2,
-   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
-   "fn": "IERC721.ownerOf",
-   "success": true,
-   "kind": "STATICCALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithWhitelistUsers",
+   "fn": "blueprint.createProjectIDAndPrivateDeploymentRequest",
    "success": false,
    "kind": "CALL",
-   "revert": "User already created agent"
+   "revert": "projectId already exists"
   }
  ],
- "gas": 845347,
- "wall_s": 1.7542867529991781,
+ "gas": 314795,
+ "wall_s": 2.425730798000586,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/205/lanes/L06/r3/L06.forge.json",
  "score": 15.0,
- "why": "runs, reverted: second whitelisted create reverted; no duplicate/overwrite",
- "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User already created agent"
+ "why": "runs, reverted: second request with same projectId should succeed to overwrite",
+ "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists"
 }

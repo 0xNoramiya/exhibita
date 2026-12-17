@@ -98,8 +98,6 @@ contract BlueprintCore is EIP712, Payment {
 
     mapping(address => mapping(address => uint256)) public userTopUpMp;
 
-    mapping(bytes32 => uint256) private requestDeploymentPickupTime;
-
     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
     event RequestProposal(
         bytes32 indexed projectID,
@@ -612,18 +610,9 @@ contract BlueprintCore is EIP712, Payment {
             requestDeploymentStatus[requestID].status != Status.GeneratedProof, "requestID has already submitted proof"
         );
 
-        if (requestDeploymentStatus[requestID].status == Status.Pickup) {
-            require(
-                requestDeploymentPickupTime[requestID] != 0
-                    && block.timestamp >= requestDeploymentPickupTime[requestID] + 1 days,
-                "requestID already picked by another worker, try a different requestID"
-            );
-        }
-
         // currently, do first come, first server, will do a better way in the future
         requestDeploymentStatus[requestID].status = Status.Pickup;
         requestDeploymentStatus[requestID].deployWorkerAddr = msg.sender;
-        requestDeploymentPickupTime[requestID] = block.timestamp;
 
         // set project deployed worker address
         isAccepted = true;
@@ -659,7 +648,6 @@ contract BlueprintCore is EIP712, Payment {
         // reset status if it is generated proof
         if (requestDeploymentStatus[requestID].status == Status.GeneratedProof) {
             requestDeploymentStatus[requestID].status = Status.Pickup;
-            requestDeploymentPickupTime[requestID] = block.timestamp;
         }
 
         emit UpdateDeploymentConfig(

@@ -1,0 +1,130 @@
+{
+ "report_id": "268",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "A malicious user can update the config to drain users' funds",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R3",
+ "measured_impact": "victim_loss=300 (decimals=18); conditions: front_run, victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_measured:victim_loss": 300000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "front_run",
+  "victim_signature"
+ ],
+ "duplicate_of": "112",
+ "duplicate_similarity": 0.8653,
+ "nearest": [
+  "112",
+  0.8653
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "fix_root_cause": "updateWorkerDeploymentConfigWithSig does not track used signatures/digests, allowing the same EIP-712 signature to be replayed repeatedly to charge the signer's fee.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1284728,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_measured:victim_loss": 300000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "blueprint.feeCollectionWalletAddress",
+   "blueprint.addPaymentAddress",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.getRequestDeploymentDigest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 87.15,
+ "tokens": 195072,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 147932,
+  "completion_tokens": 47140,
+  "median_tokens_per_s": 850.2160463878812,
+  "p90_tokens_per_s": 1071.9109148477717,
+  "median_ttft_s": 5.132141550999222,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 108.52
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797530368.04192
+}

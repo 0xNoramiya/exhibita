@@ -5,15 +5,15 @@
   "mutation": null,
   "hypothesis": {
    "title": "adapt the report's coded PoC",
-   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest -> BlueprintCore.submitDeploymentRequest",
+   "entry": "BlueprintCore.submitDeploymentRequest",
    "actor": "as in the report",
    "plan": "Port the report's own PoC into the harness format, keeping its logic."
   },
   "adapt_poc": true,
   "alive": true,
   "best": 95.0,
-  "tokens": 14264,
-  "llm_s": 6.1,
+  "tokens": 15556,
+  "llm_s": 7.86,
   "attempts": [
    {
     "round": 1,
@@ -24,6 +24,7 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -31,7 +32,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.1344170800002757
+    "wall_s": 2.5327688439974736
    }
   ]
  },
@@ -40,59 +41,28 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Private-worker deployment request intercepted by non-worker",
-   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest -> BlueprintCore.submitDeploymentRequest",
+   "title": "Direct pickup without worker registration",
+   "entry": "BlueprintCore.submitDeploymentRequest",
    "actor": "unregistered attacker EOA",
-   "plan": "Victim creates a private deployment request with privateWorkerAddress set to a legitimate worker. Attacker calls submitDeploymentRequest before that worker. This tests the weakest assumption that privateWorkerAddress is enforced during pickup rather than only recorded at creation."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 45.0,
-  "tokens": 12762,
-  "llm_s": 2.68,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X446_L01_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "requestID already picked by another worker, try a different requestID",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "src/BlueprintCore.sol:611: \"requestID already picked by another worker, try a different requestID\"",
-    "wall_s": 2.0014402369997697
-   }
-  ]
- },
- {
-  "id": "L02",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig relayer path front-run by relayer or attacker",
-   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig -> BlueprintCore.submitDeploymentRequest",
-   "actor": "relayer or attacker",
-   "plan": "User signs a deployment request and a relayer submits it through the WithSig path. The relayer or a watching attacker immediately calls submitDeploymentRequest for the emitted requestID. This tests whether signature-based creation binds pickup to the signer or intended worker."
+   "plan": "Victim creates an issued deployment request. Attacker never calls setWorkerPublicKey and directly calls submitDeploymentRequest. This tests whether worker registration is required for pickup; if accepted, the attacker claims the request and blocks legitimate workers."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 20522,
-  "llm_s": 8.33,
+  "tokens": 15501,
+  "llm_s": 5.95,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X446_L02_r1.t.sol",
+    "file": "test/exhibit/X446_L01_r1.t.sol",
     "status": "pass",
     "score": 95.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
-     "cond_victim_signature": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 0,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
@@ -101,7 +71,37 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.0769384859995625
+    "wall_s": 2.575781633000588
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private-worker request bypass",
+   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Victim creates a private deployment request specifying privateWorkerAddress. Attacker observes the requestID and calls submitDeploymentRequest before the private worker. This tests whether submitDeploymentRequest enforces privateWorkerAddress; if not, the private request is hijacked."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17015,
+  "llm_s": 9.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X446_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not hijack private-worker deployment request",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.4674804550013505
    }
   ]
  },
@@ -110,29 +110,37 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Paid ERC20 agent creation pickup by arbitrary account",
-   "entry": "BlueprintCore.createAgentWithToken -> BlueprintCore.submitDeploymentRequest",
-   "actor": "attacker EOA",
-   "plan": "Victim pays ERC20 tokens through createAgentWithToken, producing an Issued deployment request. Attacker front-runs the legitimate worker with submitDeploymentRequest. This tests whether payment or worker registration is checked at acceptance time."
+   "title": "WithSig relayer path not binding submitter",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker-controlled relayer",
+   "plan": "Victim signs a deployment request and a relayer submits createProjectIDAndDeploymentRequestWithSig. Attacker extracts the requestID from the transaction or event and calls submitDeploymentRequest. This tests whether the signature authorizes only request creation and not pickup."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 45.0,
-  "tokens": 11105,
-  "llm_s": 6.84,
+  "best": 95.0,
+  "tokens": 21490,
+  "llm_s": 12.07,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X446_L03_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "probe before failed",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "cond_front_run": 1
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
     },
-    "stalled_at": "blueprint.submitDeploymentRequest reverted: projectId does not exist",
-    "wall_s": 2.191908908000187
+    "stalled_at": null,
+    "wall_s": 2.666602483001043
    }
   ]
  },
@@ -141,20 +149,20 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "NFT-gated agent creation pickup without NFT ownership",
-   "entry": "BlueprintCore.createAgentWithNFT -> BlueprintCore.submitDeploymentRequest",
-   "actor": "attacker EOA with no NFT",
-   "plan": "Victim creates a deployment request using createAgentWithNFT and an NFT tokenId. Attacker with no NFT ownership calls submitDeploymentRequest for that requestID. This tests whether NFT ownership or whitelist state is rechecked during pickup."
+   "title": "Mismatched projectId/requestID binding",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker with own project",
+   "plan": "Attacker creates an unrelated project via createProjectID to satisfy hasProject. Attacker then calls submitDeploymentRequest(attackerProjectId, victimRequestID). This tests the weakest assumption that requestID is bound to projectId; if not, the attacker picks up a victim request through an unrelated project."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 7.0,
-  "tokens": 23356,
-  "llm_s": 10.53,
+  "tokens": 18561,
+  "llm_s": 11.09,
   "attempts": [
    {
     "round": 1,
-    "file": "",
+    "file": "test/exhibit/X446_L04_r1.t.sol",
     "status": "compile_error",
     "score": 7.0,
     "reason": null,
@@ -169,16 +177,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Non-whitelisted account picks up whitelist-user request",
-   "entry": "BlueprintCore.createAgentWithWhitelistUsers -> BlueprintCore.submitDeploymentRequest",
-   "actor": "non-whitelisted attacker",
-   "plan": "Victim creates a deployment request through createAgentWithWhitelistUsers. Attacker, not on the whitelist, calls submitDeploymentRequest before the worker. This tests the assumption that whitelist gating applies to acceptance as well as creation."
+   "title": "Registered-worker race against legitimate worker",
+   "entry": "BlueprintCore.setWorkerPublicKey",
+   "actor": "attacker registered worker",
+   "plan": "Attacker registers a worker public key with setWorkerPublicKey, then races a legitimate worker to call submitDeploymentRequest on the victim's issued request. This tests whether registered-worker status alone gates pickup. If there is no ownership or assignment check, the attacker wins the pickup."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 17527,
-  "llm_s": 6.34,
+  "tokens": 17163,
+  "llm_s": 9.39,
   "attempts": [
    {
     "round": 1,
@@ -189,6 +197,9 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -196,7 +207,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 1.7568112130029476
+    "wall_s": 2.3846235659984814
    }
   ]
  },
@@ -205,16 +216,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Zero or dust payment request hijack",
-   "entry": "BlueprintCore.submitDeploymentRequest",
+   "title": "Paid token agent request stuck",
+   "entry": "BlueprintCore.createAgentWithToken",
    "actor": "attacker EOA",
-   "plan": "Target an issued deployment request created with zero or dust token cost. Attacker calls submitDeploymentRequest and becomes pickup address. This tests whether the missing access control is exploitable regardless of payment amount."
+   "plan": "Victim pays tokens via createAgentWithToken, producing an issued deployment request. Attacker calls submitDeploymentRequest before any worker. This tests normal/max token value regimes and whether a paid request can be claimed by an arbitrary account."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 6.0,
-  "tokens": 13023,
-  "llm_s": 4.87,
+  "tokens": 14231,
+  "llm_s": 5.93,
   "attempts": [
    {
     "round": 1,
@@ -233,26 +244,37 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "High-cost maximum payment request hijack",
-   "entry": "BlueprintCore.createAgentWithToken -> BlueprintCore.submitDeploymentRequest",
+   "title": "NFT-gated agent request pickup",
+   "entry": "BlueprintCore.createAgentWithNFT",
    "actor": "attacker EOA",
-   "plan": "Victim creates a high-value deployment request using a maximum-cost payment token. Attacker races the legitimate worker and calls submitDeploymentRequest. This tests whether high payment value triggers any additional authorization or worker check."
+   "plan": "Victim uses createAgentWithNFT to create an issued deployment request. Attacker calls submitDeploymentRequest before a worker. This tests whether the NFT-gated creation path changes submit authorization."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 14752,
-  "llm_s": 6.14,
+  "best": 95.0,
+  "tokens": 20893,
+  "llm_s": 14.28,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X446_L07_r1.t.sol",
-    "status": "compile_error",
-    "score": 6.0,
+    "status": "pass",
+    "score": 95.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 1.908772056998714
    }
   ]
  },
@@ -261,16 +283,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Multi-account sybil race against issued request",
-   "entry": "BlueprintCore.submitDeploymentRequest",
-   "actor": "attacker-controlled multiple EOAs",
-   "plan": "Attacker controls several accounts and races submitDeploymentRequest from each against the victim's issued request. The first transaction locks the request to an attacker-controlled pickup address. This tests whether any account-level or worker-level restriction prevents arbitrary accounts from winning the race."
+   "title": "Whitelist-user agent request pickup",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "attacker EOA",
+   "plan": "A whitelisted victim creates a deployment request via createAgentWithWhitelistUsers. Attacker calls submitDeploymentRequest on the issued request. This tests whether whitelist checks apply only at creation and not at pickup."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 21272,
-  "llm_s": 8.93,
+  "tokens": 18531,
+  "llm_s": 9.38,
   "attempts": [
    {
     "round": 1,
@@ -281,14 +303,15 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:access_violations": 1,
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 1.7485211460007122
+    "wall_s": 1.9469598019968544
    }
   ]
  },
@@ -297,16 +320,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Legitimate worker DoS after attacker pickup",
-   "entry": "BlueprintCore.submitDeploymentRequest",
-   "actor": "attacker then legitimate worker",
-   "plan": "Attacker calls submitDeploymentRequest on an issued request and sets the pickup address to themselves. A legitimate registered worker then calls submitDeploymentRequest for the same requestID. This confirms the claimed DoS where the worker reverts because the request is already picked up."
+   "title": "Zero/dust payload request pickup",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Victim creates an issued request with empty or dust base64Proposal/serverURL values. Attacker calls submitDeploymentRequest before a worker. This tests zero/dust value regimes and whether minimal requests remain hijackable."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 14717,
-  "llm_s": 6.39,
+  "tokens": 13377,
+  "llm_s": 5.07,
   "attempts": [
    {
     "round": 1,
@@ -317,6 +340,8 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000Beef01": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -324,7 +349,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 1.8561001289999695
+    "wall_s": 1.9357705439979327
    }
   ]
  },
@@ -333,34 +358,26 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Owner/admin recovery attempt after unauthorized pickup",
+   "title": "Multi-account Sybil front-run",
    "entry": "BlueprintCore.submitDeploymentRequest",
-   "actor": "owner/admin after attacker",
-   "plan": "Attacker first picks up an issued deployment request. Owner or admin then attempts to call submitDeploymentRequest to reassign or recover the request. This tests whether privileged roles have any recovery path or whether the request remains stuck."
+   "actor": "attacker controlling two EOAs",
+   "plan": "Attacker uses EOA1 to monitor the victim's createProjectIDAndDeploymentRequest and EOA2 to submit submitDeploymentRequest with independent nonce and gas. A second attacker EOA can race if the first fails. This tests whether access control is per-account or absent under a multi-account setup."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 95.0,
-  "tokens": 15433,
-  "llm_s": 7.17,
+  "best": 6.0,
+  "tokens": 13405,
+  "llm_s": 3.43,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X446_L10_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
+    "status": "compile_error",
+    "score": 6.0,
     "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
+    "impacts": {},
     "stalled_at": null,
-    "wall_s": 1.9368775820003066
+    "wall_s": 0.0
    }
   ]
  },
@@ -369,28 +386,29 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Status-boundary overwrite test on already-picked-up request",
+   "title": "Post-pickup overwrite/status-check assumption",
    "entry": "BlueprintCore.submitDeploymentRequest",
    "actor": "attacker EOA",
-   "plan": "After a request has already been marked Pickup, attacker calls submitDeploymentRequest again to test whether missing status/access checks allow overwriting requestDeploymentPickupAddress. This tests the claim's weakest assumption that the vulnerability is limited to Issued-state requests."
+   "plan": "A legitimate worker first picks up an issued request, setting status to Pickup. Attacker then calls submitDeploymentRequest on the same requestID. This tests the weakest assumption that only Issued requests are affected and whether missing status/caller checks allow overwrite or merely revert."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 45.0,
-  "tokens": 17760,
-  "llm_s": 6.44,
+  "tokens": 13713,
+  "llm_s": 4.0,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X446_L11_r1.t.sol",
     "status": "fail",
     "score": 45.0,
-    "reason": "overwrite did not succeed",
+    "reason": "requestID already picked by another worker, try a different requestID",
     "impacts": {
-     "token_decimals": 18
+     "token_decimals": 18,
+     "cond_front_run": 1
     },
-    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
-    "wall_s": 1.5908338890003506
+    "stalled_at": "src/BlueprintCore.sol:611: \"requestID already picked by another worker, try a different requestID\"",
+    "wall_s": 2.014221784000256
    }
   ]
  }

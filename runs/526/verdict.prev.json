@@ -1,0 +1,110 @@
+{
+ "report_id": "526",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "public `payWithERC20(...)` function allows attacker to transfer approver's funds to himself",
+ "claimed_severity": "High",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "victim_loss=100, attacker_gain=100 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -100000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 100000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_measured:victim_loss": 100000000000000000000,
+  "exhibit_measured:attacker_gain": 100000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "260",
+ "duplicate_similarity": 0.8,
+ "nearest": [
+  "260",
+  0.8
+ ],
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "The public payWithERC20 function allowed arbitrary callers to specify any fromAddress and toAddress, letting them spend any user's ERC20 allowance to the blueprint contract.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 512045,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -100000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 100000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_measured:victim_loss": 100000000000000000000,
+   "exhibit_measured:attacker_gain": 100000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.payWithERC20",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only fromAddress can call",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 72.48,
+ "tokens": 182285,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 148292,
+  "completion_tokens": 33993,
+  "median_tokens_per_s": 1122.7726562725077,
+  "p90_tokens_per_s": 1370.021745098981,
+  "median_ttft_s": 3.1583865970023908,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 53.14
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797530880.202041
+}

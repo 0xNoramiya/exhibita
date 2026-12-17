@@ -4,16 +4,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Baseline mass-claim by single malicious worker",
-   "entry": "submitDeploymentRequest",
+   "title": "Single worker sweeps every new public deployment request",
+   "entry": "BlueprintCore.submitDeploymentRequest",
    "actor": "attacker worker",
-   "plan": "Attacker registers one worker address via setWorkerPublicKey, then loops over every new requestID emitted by createProjectIDAndDeploymentRequest/createAgentWithToken and calls submitDeploymentRequest on each. Each call flips status to Status.Pickup and binds deployWorkerAddr to the attacker. Attacker never calls submitProofOfDeployment, so all requests remain permanently unclaimable."
+   "plan": "Attacker registers one worker address and monitors createProjectIDAndDeploymentRequest and createAgentWithToken transactions. For each new requestID, attacker immediately calls submitDeploymentRequest(projectId, requestID) so status becomes Pickup and deployWorkerAddr is the attacker. Attacker never calls submitProofOfDeployment, leaving every claimed request permanently stuck."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 7.0,
-  "tokens": 13508,
-  "llm_s": 15.89,
+  "tokens": 11896,
+  "llm_s": 13.21,
   "attempts": [
    {
     "round": 1,
@@ -32,16 +32,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Mempool front-run of legitimate worker claim",
-   "entry": "submitDeploymentRequest",
-   "actor": "attacker worker (front-runner)",
-   "plan": "Attacker monitors the mempool for a legitimate worker's submitDeploymentRequest and replaces it with a higher-gas call for the same requestID. Because the first successful caller wins the Pickup status, the attacker captures the request and the victim's transaction reverts. Attacker then abandons the request."
+   "title": "Sybil worker fleet claims requests across many addresses",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "multi-account attacker workers",
+   "plan": "Attacker deploys multiple worker addresses and assigns each to claim a disjoint subset of new deployment requests. This tests whether any implicit per-worker limit or reputation check exists despite the claim stating there is none. Each worker claims requests and never submits proof, producing protocol-wide stuck requests while avoiding single-address detection."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 15591,
-  "llm_s": 6.18,
+  "tokens": 19809,
+  "llm_s": 9.23,
   "attempts": [
    {
     "round": 1,
@@ -52,6 +52,9 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A2": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A3": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -59,7 +62,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.570265552998535
+    "wall_s": 2.5137867309967987
    }
   ]
  },
@@ -68,34 +71,26 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Multi-account worker swarm to defeat any implicit per-worker cap",
-   "entry": "setWorkerPublicKey",
-   "actor": "attacker controlling N addresses",
-   "plan": "Attacker pre-registers many worker addresses via setWorkerPublicKey and distributes claim calls across them round-robin. This tests whether any implicit per-worker request limit or worker-count check exists; if none, the swarm claims the entire request backlog. Each account never submits proof, locking its assigned subset."
+   "title": "Front-run legitimate worker claim with higher gas",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker relayer/worker",
+   "plan": "Attacker watches the mempool for a legitimate worker's submitDeploymentRequest call on a fresh request. Attacker submits the same call with higher gas so the attacker's transaction lands first and sets deployWorkerAddr. The legitimate worker's later call fails the status check, and the attacker never fulfills the request."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 95.0,
-  "tokens": 18053,
-  "llm_s": 14.45,
+  "best": 6.0,
+  "tokens": 13436,
+  "llm_s": 3.07,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X108_L02_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
+    "status": "compile_error",
+    "score": 6.0,
     "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
+    "impacts": {},
     "stalled_at": null,
-    "wall_s": 2.7654732200007857
+    "wall_s": 0.0
    }
   ]
  },
@@ -104,28 +99,28 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Hijack of private deployment requests",
-   "entry": "submitDeploymentRequest",
-   "actor": "attacker worker vs. victim privateWorkerAddress",
-   "plan": "A victim creates a request via createProjectIDAndPrivateDeploymentRequest specifying a trusted privateWorkerAddress. Attacker calls submitDeploymentRequest on that requestID to test whether the contract enforces privateWorkerAddress == msg.sender. If the check is missing or only advisory, the private request is stolen and stuck."
+   "title": "Claim request intended for a private worker address",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker worker",
+   "plan": "A victim creates a request via createProjectIDAndPrivateDeploymentRequest with a privateWorkerAddress. Attacker calls submitDeploymentRequest on that requestID before the intended private worker does. This tests the weakest assumption that privateWorkerAddress is enforced by submitDeploymentRequest; if it is not, the attacker locks the request to itself."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 45.0,
-  "tokens": 16347,
-  "llm_s": 10.89,
+  "tokens": 18453,
+  "llm_s": 8.18,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X108_L03_r1.t.sol",
     "status": "fail",
     "score": 45.0,
-    "reason": "private deployment request not hijackable",
+    "reason": "bypass failed",
     "impacts": {
      "token_decimals": 18
     },
     "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
-    "wall_s": 2.58446597800139
+    "wall_s": 2.475163574999897
    }
   ]
  },
@@ -134,26 +129,39 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Signature-path request capture (WithSig)",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "attacker relayer / signer",
-   "plan": "Attacker submits a user's signed createAgentWithTokenWithSig (or createAgentWithWhitelistUsersWithSig) payload to mint a requestID, then immediately claims it with submitDeploymentRequest from a worker address. This tests whether WithSig creation paths produce requests that are claimable by anyone before the intended worker acts. The signed user pays and receives no service."
+   "title": "Front-run signed agent-creation deployment request",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker worker observing WithSig creation",
+   "plan": "Victim submits createAgentWithTokenWithSig or createAgentWithWhitelistUsersWithSig, producing a deployment request after signature validation. Attacker observes the resulting requestID and races to call submitDeploymentRequest first. Attacker never submits proof, so the signed user's paid agent creation is blocked despite the signature path."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 18588,
-  "llm_s": 10.35,
+  "best": 95.0,
+  "tokens": 16935,
+  "llm_s": 5.91,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X108_L04_r1.t.sol",
-    "status": "compile_error",
-    "score": 6.0,
+    "status": "pass",
+    "score": 95.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 2.532458318000863
    }
   ]
  },
@@ -162,26 +170,37 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Dust-value request spam and claim",
-   "entry": "createAgentWithToken",
-   "actor": "attacker user + attacker worker",
-   "plan": "Attacker uses the minimum/dust payment amount via createAgentWithToken to cheaply generate many deployment requestIDs, then claims every one with submitDeploymentRequest. Low cost per request lets the attacker flood the claimable set and starve legitimate workers. No proof is ever submitted."
+   "title": "Claim NFT and whitelist deployment requests",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker worker",
+   "plan": "Attacker targets requests created through createAgentWithNFT, createAgentWithWhitelistUsers, and createAgentWithSigWithNFT. As each request appears, attacker calls submitDeploymentRequest and takes ownership of the pickup status. Attacker never calls submitProofOfDeployment, testing whether NFT or whitelist gating changes claimability."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 14993,
-  "llm_s": 27.04,
+  "best": 95.0,
+  "tokens": 13943,
+  "llm_s": 3.5,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X108_L05_r1.t.sol",
-    "status": "compile_error",
-    "score": 6.0,
+    "status": "pass",
+    "score": 95.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 2.844851213001675
    }
   ]
  },
@@ -190,95 +209,20 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Post-payment griefing of victim-funded requests",
-   "entry": "createAgentWithToken",
-   "actor": "victim user (payer) + attacker worker",
-   "plan": "Victim pays via createAgentWithToken (or userTopUp then create) and emits a requestID. Attacker's worker bot detects the payment event in the same or next block and calls submitDeploymentRequest before any legitimate worker. The victim's paid request is bound to the attacker and never fulfilled, with no refund path."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 87.0,
-  "tokens": 21360,
-  "llm_s": 13.71,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X108_L06_r1.t.sol",
-    "status": "pass",
-    "score": 87.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001001": -100000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 100000000000000000000,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.6850663919994986
-   }
-  ]
- },
- {
-  "id": "L07",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Malformed proof submission to test status recovery",
-   "entry": "submitProofOfDeployment",
+   "title": "Dust and max-cost payment regimes do not prevent claim theft",
+   "entry": "BlueprintCore.submitDeploymentRequest",
    "actor": "attacker worker",
-   "plan": "Attacker claims a request then calls submitProofOfDeployment with empty or garbage proofBase64 to probe whether a failed/partial proof validation reverts status back to claimable or leaves it stuck in Pickup. If status remains locked or proof is accepted without validation, the request is permanently consumed. This tests the claim's assumption that proof submission is the only exit from Pickup."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 17292,
-  "llm_s": 12.25,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X108_L07_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.6152849010013597
-   }
-  ]
- },
- {
-  "id": "L08",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Admin remediation gap probe",
-   "entry": "resetAgentCreationStatus",
-   "actor": "admin (defender) vs. attacker worker",
-   "plan": "After attacker claims all requests, admin attempts recovery using available owner functions such as resetAgentCreationStatus. This hypothesis tests whether any admin path can reset a Pickup deployment request or reassign deployWorkerAddr. If no such function exists, the DoS is confirmed irreversible even for the protocol owner."
+   "plan": "Victims create deployment requests after paying CREATE_AGENT_OP costs ranging from dust to normal or maximum configured token amounts. Attacker claims each request via submitDeploymentRequest regardless of payment size. This tests whether payment state or token cost affects the attacker's ability to lock requests and whether users have any refund path."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 6.0,
-  "tokens": 18751,
-  "llm_s": 14.81,
+  "tokens": 17268,
+  "llm_s": 6.09,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X108_L08_r1.t.sol",
+    "file": "test/exhibit/X108_L06_r1.t.sol",
     "status": "compile_error",
     "score": 6.0,
     "reason": null,
@@ -289,20 +233,85 @@
   ]
  },
  {
-  "id": "L09",
+  "id": "L07",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Worker permission persistence / no revocation",
-   "entry": "setWorkerPublicKey",
+   "title": "Batch-claim many requests in one block",
+   "entry": "BlueprintCore.submitDeploymentRequest",
    "actor": "attacker worker",
-   "plan": "Attacker registers a worker public key and claims requests, then checks whether any function can remove or invalidate the worker (getWorkerAddresses shows the registry). Because no revoke mechanism exists, the malicious worker remains eligible indefinitely and can keep claiming new requests. This tests the claim's second root cause directly."
+   "plan": "Attacker prepares multiple requestIDs created in the same block by createAgentWithToken and related entry points. Attacker submits a batch of submitDeploymentRequest calls, or multiple transactions in one block, to claim all requests before legitimate workers react. The absence of a per-worker request limit lets one actor monopolize the queue."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 4.0,
+  "tokens": 12074,
+  "llm_s": 14.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Claim then update worker config to appear active without proof",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "attacker worker",
+   "plan": "Attacker claims deployment requests with submitDeploymentRequest and then calls updateWorkerDeploymentConfig or setWorkerPublicKey to look like an active worker. Attacker still never calls submitProofOfDeployment. This tests whether config updates can release, reassign, or otherwise unstick a Pickup request."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 17687,
-  "llm_s": 9.29,
+  "tokens": 14789,
+  "llm_s": 4.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.8442994209981407
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Third party attempts to submit proof for attacker-claimed request",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "victim or third-party relayer",
+   "plan": "After attacker claims a request and stops, victim or a relayer calls submitProofOfDeployment with a valid or empty proofBase64 for that requestID. This tests the weakest assumption that only the assigned worker can submit proof and that the request cannot be completed or unstuck by another party. If proof submission is permissionless or status-changing, the claimed permanent DoS is weaker than stated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14604,
+  "llm_s": 4.14,
   "attempts": [
    {
     "round": 1,
@@ -313,6 +322,7 @@
     "impacts": {
      "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -320,7 +330,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.3665373680014454
+    "wall_s": 1.5922628500011342
    }
   ]
  },
@@ -329,22 +339,22 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "ERC20 callback reentrancy during payment to claim first",
-   "entry": "createAgentWithToken",
-   "actor": "attacker-controlled ERC20 token + worker",
-   "plan": "Attacker deploys a malicious ERC20 used as tokenAddress in createAgentWithToken whose transfer/transferFrom hook reenters submitDeploymentRequest for the freshly created requestID. The callback claims the request before the legitimate worker's transaction can observe it. This tests ordering assumptions around payment callbacks and request creation."
+   "title": "Admin reset cannot clear stuck deployment request status",
+   "entry": "Blueprint.resetAgentCreationStatus",
+   "actor": "admin/owner with victim",
+   "plan": "Attacker claims a victim's deployment request and never fulfills it. Victim asks the owner to call resetAgentCreationStatus(userAddress, tokenId) to restore agent creation. This tests whether the only available admin reset affects deployment request status or deployWorkerAddr; if it does not, no revocation or reassignment path exists."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 7.0,
-  "tokens": 24926,
-  "llm_s": 24.16,
+  "best": 6.0,
+  "tokens": 19395,
+  "llm_s": 9.08,
   "attempts": [
    {
     "round": 1,
-    "file": "",
+    "file": "test/exhibit/X108_L10_r1.t.sol",
     "status": "compile_error",
-    "score": 7.0,
+    "score": 6.0,
     "reason": null,
     "impacts": {},
     "stalled_at": null,
@@ -357,16 +367,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "NFT-path request creation and self-claim",
-   "entry": "createAgentWithNFT",
-   "actor": "attacker NFT holder + worker",
-   "plan": "Attacker uses createAgentWithNFT (or createAgentWithSigWithNFT) with an NFT they own to create deployment requests at low marginal cost, then claims each via submitDeploymentRequest. This tests whether NFT-gated creation paths have any worker-restriction or rate-limit that token paths lack. Requests remain unfulfilled."
+   "title": "No timeout after long delay before legitimate worker retry",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker worker then legitimate worker",
+   "plan": "Attacker claims a deployment request and waits many blocks without submitting proof. A legitimate worker later retries submitDeploymentRequest on the same requestID. This tests the absence of a deadline or timeout by checking whether the request remains in Pickup with the attacker's deployWorkerAddr and still rejects the legitimate worker."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 19834,
-  "llm_s": 11.55,
+  "tokens": 14922,
+  "llm_s": 4.33,
   "attempts": [
    {
     "round": 1,
@@ -376,43 +386,8 @@
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "cond_admin_action": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.302374195000084
-   }
-  ]
- },
- {
-  "id": "L12",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Whitelist-user path exhaustion",
-   "entry": "createAgentWithWhitelistUsers",
-   "actor": "whitelisted attacker user + worker",
-   "plan": "Attacker uses createAgentWithWhitelistUsers (or its WithSig variant) to generate requests through the whitelist flow and claims them all with a worker address. This tests whether whitelist-gated creation still produces freely claimable requests. Legitimate whitelisted users' requests are then starved."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 19227,
-  "llm_s": 15.2,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X108_L12_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
      "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
@@ -420,116 +395,7 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 2.340419218000534
-   }
-  ]
- },
- {
-  "id": "L13",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Relayer-submitted WithSig deployment request capture",
-   "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "attacker relayer",
-   "plan": "Attacker acts as a relayer, submitting a victim's signed createProjectIDAndDeploymentRequestWithSig to create the requestID, then claims it with submitDeploymentRequest. This tests whether relayer-submitted requests are indistinguishable from direct ones and equally claimable. Victim's signed intent is consumed with no delivery."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 18659,
-  "llm_s": 14.74,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X108_L13_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_victim_signature": 1,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.2514338710006996
-   }
-  ]
- },
- {
-  "id": "L14",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Config-update lock to prevent any timeout reclaim",
-   "entry": "updateWorkerDeploymentConfig",
-   "actor": "attacker worker",
-   "plan": "After claiming a request, attacker repeatedly calls updateWorkerDeploymentConfig (or the WithSig variant) on the requestID to refresh activity timestamps. This tests whether any hypothetical timeout-based reassignment can be indefinitely reset by the malicious worker. The request stays in Pickup forever while appearing active."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 24025,
-  "llm_s": 20.88,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X108_L14_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.3009745299987117
-   }
-  ]
- },
- {
-  "id": "L15",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Second-caller overwrite probe on already-Pickup request",
-   "entry": "submitDeploymentRequest",
-   "actor": "victim legitimate worker",
-   "plan": "Attacker claims a request first, then a legitimate worker calls submitDeploymentRequest on the same requestID to test whether deployWorkerAddr can be overwritten or whether isAccepted returns false. If the second call reverts or is ignored, the claim's core assumption that Pickup is irreversible is validated. This hypothesis directly tests the weakest assumption in the claim."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 15553,
-  "llm_s": 8.31,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X108_L15_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 1.4094073539999954
+    "wall_s": 1.4534909519970824
    }
   ]
  }

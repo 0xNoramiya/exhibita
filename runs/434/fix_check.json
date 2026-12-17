@@ -1,15 +1,15 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(uint256 => address) private nftTokenIdOwner;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -436,6 +438,9 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n-            // check NFT token id is already used or not\n-            require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n+            // check NFT token id is already used by this owner or not\n+            require(\n+                nftTokenIdMap[tokenId] != Status.Pickup || nftTokenIdOwner[tokenId] != userAddress,\n+                \"NFT token id already used\"\n+            );\n \n             // check NFT ownership\n@@ -448,4 +453,5 @@\n             // update NFT token id status\n             nftTokenIdMap[tokenId] = Status.Pickup;\n+            nftTokenIdOwner[tokenId] = userAddress;\n \n             // set deployment owner\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -74,4 +74,6 @@\n     // NFT token id mapping, one NFT token id can only be used once\n     mapping(uint256 => Status) public nftTokenIdMap;\n+    // tracks which user consumed an NFT token id, so a new owner of a transferred NFT can reuse it\n+    mapping(uint256 => address) private nftTokenIdUser;\n \n     address public nftContractAddress;\n@@ -436,6 +438,9 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n-            // check NFT token id is already used or not\n-            require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n+            // check NFT token id is already used or not by the same user\n+            require(\n+                nftTokenIdMap[tokenId] != Status.Pickup || nftTokenIdUser[tokenId] != userAddress,\n+                \"NFT token id already used\"\n+            );\n \n             // check NFT ownership\n@@ -448,4 +453,5 @@\n             // update NFT token id status\n             nftTokenIdMap[tokenId] = Status.Pickup;\n+            nftTokenIdUser[tokenId] = userAddress;\n \n             // set deployment owner\n",
  "fix_locations": [
   "BlueprintCore:contract-level",
   "BlueprintCore:createAgent"
  ],
- "root_cause": "The NFT token ID usage check only records Status.Pickup without recording which owner consumed it, so a transferred NFT remains permanently blocked for its new owner.",
+ "root_cause": "nftTokenIdMap marks a token ID as used forever without tracking which owner consumed it, so a transferred NFT's new owner is permanently blocked from creating an agent.",
  "poc_on_fix": {
   "status": "fail",
-  "reason": "after probe should revert",
+  "reason": "after probe should revert due to locked token ID",
   "impacts": {
    "token_decimals": 18
   }
@@ -22,5 +22,5 @@
   10,
   10
  ],
- "detail": "PoC fails on fixed code: after probe should revert"
+ "detail": "PoC fails on fixed code: after probe should revert due to locked token ID"
 }

@@ -1,19 +1,18 @@
 {
  "lane": "L07",
  "status": "fail",
- "reason": "second whitelist request should succeed and overwrite (vulnerability)",
+ "reason": "attacker clobber failed",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
   "token_decimals: 18",
-  "cond_victim_signature: 1",
-  "cond_specific_timing: 1"
+  "cond_front_run: 1",
+  "exhibit_role:attacker: 0x000000000000000000000000000000000000cafE"
  ],
  "impacts": {
   "token_decimals": 18,
-  "cond_victim_signature": 1,
-  "cond_specific_timing": 1
+  "cond_front_run": 1
  },
  "strings": {},
  "addresses": {
@@ -21,6 +20,11 @@
   "mockToken": "0x2e234dae75c793f67a35089c9d99245e1c58470b"
  },
  "sstores": [],
+ "attackers": [
+  "0x000000000000000000000000000000000000cafe"
+ ],
+ "probe_calls": [],
+ "acc_calls": [],
  "calls": [
   {
    "depth": 0,
@@ -32,10 +36,34 @@
   },
   {
    "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
    "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
    "fn": "CREATE",
    "success": true,
    "kind": "CREATE",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.setNFTContractAddress",
+   "success": true,
+   "kind": "CALL",
    "revert": null
   },
   {
@@ -49,7 +77,7 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.setNFTContractAddress",
+   "fn": "blueprint.addPaymentAddress",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -57,7 +85,23 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.addWhitelistAddress",
+   "fn": "blueprint.setCreateAgentTokenCost",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.mint",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.approve",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -65,33 +109,9 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.getRequestDeploymentDigest",
-   "success": true,
-   "kind": "STATICCALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.getRequestDeploymentDigest",
-   "success": true,
-   "kind": "STATICCALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithWhitelistUsersWithSig",
+   "fn": "blueprint.createAgentWithNFT",
    "success": true,
    "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 2,
-   "target": "0x0000000000000000000000000000000000000001",
-   "fn": "0xd0989342",
-   "success": true,
-   "kind": "STATICCALL",
    "revert": null
   },
   {
@@ -105,24 +125,24 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithWhitelistUsersWithSig",
+   "fn": "blueprint.createAgentWithToken",
    "success": false,
    "kind": "CALL",
-   "revert": "User already created agent"
+   "revert": "projectId already exists"
   },
   {
    "depth": 2,
-   "target": "0x0000000000000000000000000000000000000001",
-   "fn": "0x0e3c8afe",
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.transferFrom",
    "success": true,
-   "kind": "STATICCALL",
+   "kind": "CALL",
    "revert": null
   }
  ],
- "gas": 614119,
- "wall_s": 1.8151951800027746,
+ "gas": 900871,
+ "wall_s": 2.47316362499987,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/205/lanes/L07/r3/L07.forge.json",
  "score": 15.0,
- "why": "runs, reverted: second whitelist request should succeed and overwrite (vulnerability)",
- "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: User already created agent"
+ "why": "runs, reverted: attacker clobber failed",
+ "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists"
 }

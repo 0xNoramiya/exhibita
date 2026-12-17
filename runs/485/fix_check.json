@@ -1,17 +1,16 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,8 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            // check whitelist user\n+            require(whitelistUsers[userAddress] != Status.Init, \"User is not in whitelist\");\n+            require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n@@ -448,4 +452,5 @@\n             // update NFT token id status\n             nftTokenIdMap[tokenId] = Status.Pickup;\n+            whitelistUsers[userAddress] = Status.Pickup;\n \n             // set deployment owner\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,7 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            require(whitelistUsers[userAddress] != Status.Init, \"User is not in whitelist\");\n+            require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n@@ -448,4 +451,5 @@\n             // update NFT token id status\n             nftTokenIdMap[tokenId] = Status.Pickup;\n+            whitelistUsers[userAddress] = Status.Pickup;\n \n             // set deployment owner\n",
  "fix_locations": [
   "BlueprintCore:createAgent"
  ],
- "root_cause": "NFT-based agent creation in createAgent does not enforce the whitelist, allowing non-whitelisted NFT holders to bypass createAgentWithWhitelistUsers via createAgentWithNFT or createAgentWithSigWithNFT.",
+ "root_cause": "The internal createAgent NFT branch does not enforce the whitelist, allowing non-whitelisted NFT holders to bypass createAgentWithWhitelistUsers via createAgentWithNFT (and the signature variant).",
  "poc_on_fix": {
   "status": "fail",
   "reason": "bypass failed",
   "impacts": {
-   "token_decimals": 18,
-   "cond_admin_action": 1
+   "token_decimals": 18
   }
  },
  "base_tests_before": [

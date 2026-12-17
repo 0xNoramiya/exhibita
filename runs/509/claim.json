@@ -13,19 +13,20 @@
  "preconditions": [
   "A project has an active deployment request with requestDeploymentID set",
   "A worker has picked up the request via submitDeploymentRequest, setting status to Pickup and deployWorkerAddr",
+  "The assigned worker never calls submitProofOfDeployment",
   "No cancellation or timeout mechanism exists to reset the request"
  ],
  "attacker_capabilities": [
-  "Any worker (or malicious worker) able to call submitDeploymentRequest and then simply not submit proof"
+  "Any worker (or a malicious/griefing worker) able to call submitDeploymentRequest and then withhold the deployment proof"
  ],
  "attack_steps": [
   "Project owner creates a deployment request via deploymentRequest, setting projects[projectId].requestDeploymentID",
-  "A worker calls submitDeploymentRequest, setting requestDeploymentStatus[requestID].status to Pickup and deployWorkerAddr to msg.sender",
-  "The assigned worker never calls submitProofOfDeployment",
+  "A worker calls submitDeploymentRequest, which sets requestDeploymentStatus[requestID].status to Pickup and records deployWorkerAddr as msg.sender",
+  "The assigned worker never submits the proof through submitProofOfDeployment",
   "The request remains indefinitely in Pickup state with no way to cancel or reset it",
-  "Further deploymentRequest calls for the project revert because requestDeploymentID is non-zero"
+  "Any further deploymentRequest for the project reverts because requestDeploymentID is non-zero, permanently stalling the project's deployment"
  ],
- "claimed_impact": "The project's deployment process is permanently stalled because the single deployment request slot stays occupied by a Pickup request that never completes, and the owner cannot initiate a new request. Funds or NFT-based agent creation fees become unusable as the deployment never completes.",
+ "claimed_impact": "The project's deployment process is permanently stalled because the single deployment request slot stays occupied by a Pickup-state request that is never completed, so the owner cannot initiate new deployment requests and any funds or NFT-based agent creation fees become unusable.",
  "impact_type": "dos",
  "has_coded_poc": false,
  "coded_poc": null,

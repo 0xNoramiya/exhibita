@@ -8,6 +8,7 @@
  "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
  "impacts": {
   "token_decimals": 18,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -19,17 +20,18 @@
  "duplicate_similarity": null,
  "nearest": [
   "108",
-  0.4125
+  0.4553
  ],
  "fix_locations": [
   "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
  ],
- "fix_root_cause": "createCommonProjectIDAndDeploymentRequest never records deploymentOwners[requestID] = userAddress, so requests created via createProjectIDAndDeploymentRequest (and its WithSig variant) have no owner and can never pass the owner check in updateWorkerDeploymentConfigCommon.",
+ "fix_root_cause": "createCommonProjectIDAndDeploymentRequest never records deploymentOwners[requestID] for the creating user, so requests created via createProjectIDAndDeploymentRequest (and its WithSig/private variants) can never pass the owner check in updateWorkerDeploymentConfigCommon.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1205521,
+  "gas": 1429562,
   "impacts": {
    "token_decimals": 18,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -37,19 +39,22 @@
    "exhibit_measured:dos_blocked": 1
   },
   "calls": [
+   "mockToken.balanceOf",
    "blueprint.addPaymentAddress",
    "blueprint.setCreateAgentTokenCost",
    "blueprint.setUpdateCreateAgentTokenCost",
    "blueprint.createAgentWithToken",
-   "blueprint.updateWorkerDeploymentConfig",
-   "blueprint.createProjectIDAndDeploymentRequest",
    "blueprint.submitDeploymentRequest",
-   "blueprint.updateWorkerDeploymentConfig"
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
+   "mockToken.balanceOf"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "direct request update should revert",
+  "reason": "creator update should fail because deploymentOwners is unset",
   "impacts": {
    "token_decimals": 18
   }
@@ -64,35 +69,42 @@
    10
   ]
  },
- "winning_lane": "L00",
+ "winning_lane": "L10",
  "winning_round": 1,
  "rounds_run": 1,
  "attempts": 12,
  "lanes": 12,
  "closest": null,
- "rejected_candidates": [],
+ "rejected_candidates": [
+  {
+   "lane": "L09",
+   "round": 1,
+   "verdict": "passes_on_fix",
+   "detail": "PoC still passes after the fix: it does not demonstrate this root cause"
+  }
+ ],
  "stop_reason": "confirmed in round 1",
- "wall_s": 240.99,
- "tokens": 220730,
+ "wall_s": 120.42,
+ "tokens": 243664,
  "llm": {
-  "calls": 15,
+  "calls": 17,
   "by_role": {
    "extract": 1,
    "plan": 1,
    "lane": 12,
-   "fix": 1
+   "fix": 3
   },
-  "prompt_tokens": 148903,
-  "completion_tokens": 71827,
-  "median_tokens_per_s": 846.1845629043723,
-  "p90_tokens_per_s": 933.7090958318413,
-  "median_ttft_s": 6.6285663779999595,
+  "prompt_tokens": 170500,
+  "completion_tokens": 73164,
+  "median_tokens_per_s": 1079.2122282494413,
+  "p90_tokens_per_s": 1347.8450096804008,
+  "median_ttft_s": 4.391776551998191,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 122.04
+  "llm_wall_s_sum": 97.29
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797530605.2127378
+ "finished_at": 1797532288.0594144
 }

@@ -1,13 +1,6 @@
 --- a/src/BlueprintCore.sol
 +++ b/src/BlueprintCore.sol
-@@ -98,4 +98,6 @@
- 
-     mapping(address => mapping(address => uint256)) public userTopUpMp;
-+
-+    mapping(bytes32 => uint256) private requestDeploymentPickupTime;
- 
-     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
-@@ -608,15 +610,19 @@
+@@ -608,9 +608,4 @@
          require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
          require(
 -            requestDeploymentStatus[requestID].status != Status.Pickup,
@@ -17,24 +10,3 @@
 -        require(
              requestDeploymentStatus[requestID].status != Status.GeneratedProof, "requestID has already submitted proof"
          );
-+
-+        if (requestDeploymentStatus[requestID].status == Status.Pickup) {
-+            require(
-+                requestDeploymentPickupTime[requestID] != 0
-+                    && block.timestamp >= requestDeploymentPickupTime[requestID] + 1 days,
-+                "requestID already picked by another worker, try a different requestID"
-+            );
-+        }
- 
-         // currently, do first come, first server, will do a better way in the future
-         requestDeploymentStatus[requestID].status = Status.Pickup;
-         requestDeploymentStatus[requestID].deployWorkerAddr = msg.sender;
-+        requestDeploymentPickupTime[requestID] = block.timestamp;
- 
-         // set project deployed worker address
-@@ -654,4 +660,5 @@
-         if (requestDeploymentStatus[requestID].status == Status.GeneratedProof) {
-             requestDeploymentStatus[requestID].status = Status.Pickup;
-+            requestDeploymentPickupTime[requestID] = block.timestamp;
-         }
- 

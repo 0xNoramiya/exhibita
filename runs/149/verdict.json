@@ -9,6 +9,9 @@
  "impacts": {
   "token_decimals": 18,
   "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -19,21 +22,24 @@
   "front_run"
  ],
  "duplicate_of": "108",
- "duplicate_similarity": 0.6848,
+ "duplicate_similarity": 0.6575,
  "nearest": [
   "108",
-  0.6848
+  0.6575
  ],
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "fix_root_cause": "submitDeploymentRequest lacks a check that msg.sender is a registered worker, allowing any address to claim public deployment requests and block legitimate workers.",
+ "fix_root_cause": "submitDeploymentRequest lacks a check that msg.sender is a registered worker (has set a public key), allowing any unregistered address to claim Issued deployment requests and block legitimate workers.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1022146,
+  "gas": 1374057,
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -41,12 +47,22 @@
    "exhibit_measured:dos_blocked": 1
   },
   "calls": [
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "blueprint.setWorkerPublicKey",
    "blueprint.createProjectIDAndDeploymentRequest",
    "blueprint.createProjectIDAndDeploymentRequest",
    "blueprint.submitDeploymentRequest",
    "blueprint.submitDeploymentRequest",
-   "blueprint.submitDeploymentRequest"
+   "blueprint.requestDeploymentStatus",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
   ]
  },
  "fix_fail": {
@@ -70,31 +86,31 @@
  "winning_lane": "L00",
  "winning_round": 1,
  "rounds_run": 1,
- "attempts": 16,
- "lanes": 16,
+ "attempts": 12,
+ "lanes": 12,
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 98.23,
- "tokens": 299847,
+ "wall_s": 75.62,
+ "tokens": 194231,
  "llm": {
-  "calls": 19,
+  "calls": 15,
   "by_role": {
    "extract": 1,
    "plan": 1,
-   "lane": 16,
+   "lane": 12,
    "fix": 1
   },
-  "prompt_tokens": 220721,
-  "completion_tokens": 79126,
-  "median_tokens_per_s": 637.2401295946997,
-  "p90_tokens_per_s": 714.5513848219884,
-  "median_ttft_s": 9.067914833000032,
+  "prompt_tokens": 152310,
+  "completion_tokens": 41921,
+  "median_tokens_per_s": 974.2742120158034,
+  "p90_tokens_per_s": 1145.475719408537,
+  "median_ttft_s": 4.234912485997484,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast"
   ],
-  "llm_wall_s_sum": 198.78
+  "llm_wall_s_sum": 65.82
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797519897.5797093
+ "finished_at": 1797531888.7319245
 }

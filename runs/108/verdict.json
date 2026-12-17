@@ -9,6 +9,9 @@
  "impacts": {
   "token_decimals": 18,
   "cond_front_run": 1,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A1": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A2": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A3": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -21,21 +24,22 @@
  "duplicate_of": null,
  "duplicate_similarity": null,
  "nearest": [
-  "96",
-  0.1825
+  "112",
+  0.36
  ],
  "fix_locations": [
-  "BlueprintCore:contract-level",
-  "BlueprintCore:deploymentRequest",
   "BlueprintCore:submitDeploymentRequest"
  ],
- "fix_root_cause": "Public deployment requests are permanently locked to the first worker that calls submitDeploymentRequest, with no reassignment path, allowing a malicious worker to claim requests and never submit proof.",
+ "fix_root_cause": "Any unregistered address can call submitDeploymentRequest to permanently claim (pick up) deployment requests it never fulfills, with no worker registration requirement or reassignment path to unblock the request.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 919752,
+  "gas": 2373217,
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A1": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A2": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A3": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -43,16 +47,31 @@
    "exhibit_measured:dos_blocked": 1
   },
   "calls": [
-   "blueprint.createProjectIDAndDeploymentRequest",
-   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setFeeCollectionWalletAddress",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.createAgentWithToken",
+   "mockToken.balanceOf",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
    "blueprint.submitDeploymentRequest",
    "blueprint.submitDeploymentRequest",
-   "blueprint.submitDeploymentRequest"
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "legitimate claim after attack unexpectedly succeeded",
+  "reason": "before probe failed",
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1
@@ -71,32 +90,32 @@
  "winning_lane": "L01",
  "winning_round": 1,
  "rounds_run": 1,
- "attempts": 16,
- "lanes": 16,
+ "attempts": 12,
+ "lanes": 12,
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 214.6,
- "tokens": 334861,
+ "wall_s": 207.76,
+ "tokens": 252868,
  "llm": {
-  "calls": 20,
+  "calls": 17,
   "by_role": {
    "extract": 1,
    "plan": 1,
-   "lane": 16,
-   "fix": 2
+   "lane": 12,
+   "fix": 3
   },
-  "prompt_tokens": 226812,
-  "completion_tokens": 108049,
-  "median_tokens_per_s": 550.8299096391079,
-  "p90_tokens_per_s": 750.3755616663527,
-  "median_ttft_s": 10.924233015000937,
+  "prompt_tokens": 170063,
+  "completion_tokens": 82805,
+  "median_tokens_per_s": 1216.5532534231409,
+  "p90_tokens_per_s": 1329.193874178915,
+  "median_ttft_s": 5.445723415999964,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 360.98
+  "llm_wall_s_sum": 203.35
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797519801.6457672
+ "finished_at": 1797531887.944209
 }

@@ -606,7 +606,6 @@ contract BlueprintCore is EIP712, Payment {
     {
         require(requestID.length > 0, "requestID is empty");
         require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
-        require(workersPublicKey[msg.sender].length > 0, "Worker is not registered");
         require(
             requestDeploymentStatus[requestID].status != Status.Pickup,
             "requestID already picked by another worker, try a different requestID"
@@ -615,6 +614,8 @@ contract BlueprintCore is EIP712, Payment {
         require(
             requestDeploymentStatus[requestID].status != Status.GeneratedProof, "requestID has already submitted proof"
         );
+
+        require(workersPublicKey[msg.sender].length > 0, "Worker is not registered");
 
         // currently, do first come, first server, will do a better way in the future
         requestDeploymentStatus[requestID].status = Status.Pickup;

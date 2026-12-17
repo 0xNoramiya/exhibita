@@ -1,16 +1,17 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -607,4 +607,5 @@\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker not registered\");\n         require(\n             requestDeploymentStatus[requestID].status != Status.Pickup,\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -607,4 +607,5 @@\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker public key is not set\");\n         require(\n             requestDeploymentStatus[requestID].status != Status.Pickup,\n",
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "root_cause": "submitDeploymentRequest allows any unregistered address to claim a deployment request as worker, enabling a malicious actor to lock the request without deploying.",
+ "root_cause": "submitDeploymentRequest allows any arbitrary address to claim a paid deployment request as its worker without being a registered worker, letting an attacker lock the request and never fulfill it.",
  "poc_on_fix": {
   "status": "fail",
   "reason": "before probe failed",
   "impacts": {
-   "token_decimals": 18
+   "token_decimals": 18,
+   "cond_front_run": 1
   }
  },
  "base_tests_before": [

@@ -1,0 +1,26 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -82,4 +82,7 @@\n     // deployment owner\n     mapping(bytes32 => address) private deploymentOwners;\n+\n+    // used deployment proposals per user\n+    mapping(address => mapping(bytes32 => bool)) private usedDeploymentProposals;\n \n     // payment related variables\n@@ -434,4 +437,8 @@\n         address tokenAddress\n     ) internal returns (bytes32 requestID) {\n+        bytes32 proposalHash = keccak256(bytes(base64Proposal));\n+        require(!usedDeploymentProposals[userAddress][proposalHash], \"Proposal already used\");\n+        usedDeploymentProposals[userAddress][proposalHash] = true;\n+\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgent"
+ ],
+ "root_cause": "createAgent allows the same user to create multiple deployment requests with identical base64Proposal, so a second request can be created and paid for even though only one can be finalized, causing fee loss.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Proposal already used",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Proposal already used"
+}

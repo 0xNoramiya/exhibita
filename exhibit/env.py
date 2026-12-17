@@ -244,25 +244,30 @@ abstract contract ExhibitHarness is {bt.contract} {{
 
     // ---- probes ------------------------------------------------------------------------------
     struct Probe {{
-        address target; bytes firstData; address firstSender; bool firstOk;
-        bytes lastData; address lastSender; bool lastOk; bool called;
+        address target; bytes firstData; bool firstOk; uint256 snap;
+        bytes lastData; bool lastOk; bool called;
     }}
     mapping(bytes32 => Probe) private _probes;
     string[] private _probeLabels;
 
-    /// Call the same legitimate operation before the attack (expect true) and after it (expect
-    /// false) under the same label. The harness later checks the counterfactual: with the attack
-    /// rolled back, do the same calls still work? Only then is the failure caused by the attack.
+    /// Call a legitimate operation before the attack (expect true) and a fresh one after it (expect
+    /// false) under the same label. The harness snapshots the state at the first probe and later
+    /// replays every call between the probes except the attacker's: the block counts only if the
+    /// operation succeeds in that replay, i.e. the attacker's calls caused it.
     function _probe(string memory label, address target, bytes memory data) internal returns (bool ok) {{
         emit log_named_bytes(string.concat("exhibit_probe_call:", label), data);
-        (ok,) = target.call(data);
         bytes32 k = keccak256(bytes(label));
         Probe storage p = _probes[k];
         if (!p.called) {{
-            p.called = true; p.target = target; p.firstData = data; p.firstSender = msg.sender; p.firstOk = ok;
+            p.snap = vm.snapshotState();
+        }}
+        (ok,) = target.call(data);
+        p = _probes[k];
+        if (!p.called) {{
+            p.called = true; p.target = target; p.firstData = data; p.firstOk = ok;
             _probeLabels.push(label);
         }} else {{
-            p.lastData = data; p.lastSender = msg.sender; p.lastOk = ok;
+            p.lastData = data; p.lastOk = ok;
         }}
     }}
 
@@ -284,29 +289,82 @@ abstract contract ExhibitHarness is {bt.contract} {{
         Vm.AccountAccess[] memory acc = vm.stopAndReturnStateDiff();
         _exhibitWrites(acc);
         _exhibitReport();
-        _exhibitDosControl();
+        _exhibitDosControl(acc);  // last: it reverts state for the counterfactual replay
     }}
 
-    /// Decide which blocked probes count as DoS. A probe counts when the legitimate operation
-    /// succeeded before the attack and fails after it, AND the after-call is a fresh operation:
-    /// if it is literally the same sender + target + calldata as the before-call, then the first
-    /// call itself is what blocks the second one (a user colliding with themselves, e.g. calling
-    /// createProjectID() twice in one block). That is self-inflicted, not an attack, and is not
-    /// counted. A real DoS blocks a new operation (another request, another user, other args).
-    function _exhibitDosControl() private {{
+    struct ProbeCopy {{ string label; address target; bytes firstData; bool firstOk; uint256 snap; bytes lastData; bool lastOk; }}
+
+    /// Decide which blocked probes count as DoS (all checks use the state diff, whose accessor is
+    /// the real, pranked sender):
+    ///   was-already-failing / still-ok          the probes do not show a block
+    ///   blocked-only-for-repeat-of-own-call     same sender + same calldata: the first call blocks
+    ///                                           the second (self-inflicted, e.g. createProjectID twice)
+    ///   blocked-even-without-attacker           counterfactual: revert to the first probe, replay every
+    ///                                           top-level call up to the last probe EXCEPT the registered
+    ///                                           attackers', retry the last probe -> it still fails, so
+    ///                                           the attacker did not cause the block (design or setup)
+    ///   blocked-by-attack                       the last probe succeeds without the attacker's calls
+    function _exhibitDosControl(Vm.AccountAccess[] memory acc) private {{
         uint256 n = _probeLabels.length;
-        uint256 dos;
+        ProbeCopy[] memory ps = new ProbeCopy[](n);
         for (uint256 i; i < n; i++) {{
             Probe storage p = _probes[keccak256(bytes(_probeLabels[i]))];
+            ps[i] = ProbeCopy(_probeLabels[i], p.target, p.firstData, p.firstOk, p.snap, p.lastData, p.lastOk);
+        }}
+        address[] memory attackers = _attackers;
+        uint256 dos;
+        for (uint256 i; i < n; i++) {{
+            ProbeCopy memory p = ps[i];
             string memory verdict_;
             if (!p.firstOk) verdict_ = " :was-already-failing";
-            else if (p.lastOk) verdict_ = " :still-ok";
-            else if (p.target == p.target && p.firstSender == p.lastSender && keccak256(p.firstData) == keccak256(p.lastData))
-                verdict_ = " :blocked-only-for-repeat-of-own-call";
-            else {{ verdict_ = " :blocked-by-attack"; dos++; }}
-            emit log_named_string("exhibit_probe", string.concat(_probeLabels[i], verdict_));
+            else if (p.lastOk || p.lastData.length == 0) verdict_ = " :still-ok";
+            else {{
+                (uint256 i1, uint256 i2, bool found) = _findProbeCalls(acc, p);
+                if (!found) verdict_ = " :probe-calls-not-found";
+                else if (acc[i1].accessor == acc[i2].accessor && keccak256(p.firstData) == keccak256(p.lastData))
+                    verdict_ = " :blocked-only-for-repeat-of-own-call";
+                else if (_succeedsWithoutAttackers(acc, i1, i2, p, attackers)) {{ verdict_ = " :blocked-by-attack"; dos++; }}
+                else verdict_ = " :blocked-even-without-attacker";
+            }}
+            emit log_named_string("exhibit_probe", string.concat(p.label, verdict_));
         }}
         emit log_named_uint("exhibit_measured:dos_blocked", dos);
+    }}
+
+    function _findProbeCalls(Vm.AccountAccess[] memory acc, ProbeCopy memory p) private pure returns (uint256 i1, uint256 i2, bool found) {{
+        bytes32 h1 = keccak256(p.firstData);
+        bytes32 h2 = keccak256(p.lastData);
+        bool f1; bool f2;
+        for (uint256 j; j < acc.length; j++) {{
+            if (acc[j].kind != VmSafe.AccountAccessKind.Call || acc[j].account != p.target) continue;
+            bytes32 h = keccak256(acc[j].data);
+            if (!f1 && h == h1) {{ i1 = j; f1 = true; }}
+            if (h == h2) {{ i2 = j; f2 = true; }}
+        }}
+        found = f1 && f2 && i2 > i1;
+    }}
+
+    function _isAttacker(address a, address[] memory attackers) private pure returns (bool) {{
+        for (uint256 k; k < attackers.length; k++) if (attackers[k] == a) return true;
+        return false;
+    }}
+
+    function _succeedsWithoutAttackers(Vm.AccountAccess[] memory acc, uint256 i1, uint256 i2, ProbeCopy memory p, address[] memory attackers)
+        private returns (bool ok)
+    {{
+        vm.revertToState(p.snap);
+        uint64 top = acc[i1].depth;
+        for (uint256 j = i1; j < i2; j++) {{
+            Vm.AccountAccess memory x = acc[j];
+            if (x.kind != VmSafe.AccountAccessKind.Call || x.depth != top) continue;
+            if (x.account == address(vm) || x.account == address(this)) continue;
+            if (_isAttacker(x.accessor, attackers)) continue;
+            if (x.accessor != address(this)) vm.prank(x.accessor);
+            (bool ignored,) = x.account.call{{value: x.value}}(x.data);
+            ignored;
+        }}
+        if (acc[i2].accessor != address(this)) vm.prank(acc[i2].accessor);
+        (ok,) = p.target.call(p.lastData);
     }}
 
     function _exhibitReport() private {{

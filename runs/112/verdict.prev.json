@@ -1,0 +1,128 @@
+{
+ "report_id": "112",
+ "verdict": "CONFIRMED",
+ "title": "updateWorkerDeploymentConfigWithSig allows for signature replay so that older versions of updates might be set",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R3",
+ "measured_impact": "victim_loss=300 (decimals=18); conditions: victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_measured:victim_loss": 300000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_signature"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "108",
+  0.3633
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "fix_root_cause": "The signature digest for updateWorkerDeploymentConfigWithSig lacks a nonce or replay protection, allowing the same signature to be reused to reapply an older configuration and reset deployment status.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1468222,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_measured:victim_loss": 300000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.getDeploymentProof",
+   "mockToken.balanceOf",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "mockToken.balanceOf",
+   "blueprint.getDeploymentProof",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.getDeploymentProof",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 16,
+ "lanes": 16,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 132.03,
+ "tokens": 394281,
+ "llm": {
+  "calls": 19,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 16,
+   "fix": 1
+  },
+  "prompt_tokens": 221737,
+  "completion_tokens": 172544,
+  "median_tokens_per_s": 745.1403939088533,
+  "p90_tokens_per_s": 941.3777652951529,
+  "median_ttft_s": 13.600151287000699,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 310.05
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797519801.8652878
+}

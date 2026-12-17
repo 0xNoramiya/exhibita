@@ -606,7 +606,7 @@ contract BlueprintCore is EIP712, Payment {
     {
         require(requestID.length > 0, "requestID is empty");
         require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
-        require(workersPublicKey[msg.sender].length > 0, "Worker not registered");
+        require(workersPublicKey[msg.sender].length > 0, "Worker public key is not set");
         require(
             requestDeploymentStatus[requestID].status != Status.Pickup,
             "requestID already picked by another worker, try a different requestID"

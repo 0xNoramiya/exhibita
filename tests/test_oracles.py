@@ -274,7 +274,7 @@ async def test_dos_without_attacker_action_is_not_counted(base, lib, abi, worksp
     assert res.passed, res
     m = oracles.measure(res)
     assert m.dos_blocked == 0 and m.kind == "none", m
-    assert any("no-registered-attacker-acted-between-probes" in p for p in m.probes), m.probes
+    assert any("no-registered-attacker-acted-between-probes" in p or "blocked-even-without-attacker" in p for p in m.probes), m.probes
 
 
 def test_severity_attacker_profit_and_signatures():
@@ -290,3 +290,40 @@ def test_severity_attacker_profit_and_signatures():
     # attacker profits directly: High
     m = oracles.measure(ExecResult("L", "pass", impacts=base | {"exhibit_measured:attacker_gain": 100}))
     assert oracles.severity_of(m) == ("High", "R2")
+
+
+DECOY_DOS = HEADER + """
+contract DecoyDos is ExhibitHarness {
+    // Shape of the second #293 PoC: an "attacker" makes an irrelevant call between the probes, but
+    // the after-probe fails because of the code path the user took, not because of the attacker.
+    address constant USER = address(0xB0B);
+    address constant ATTACKER = address(0xBAD);
+    function exploit() internal override {
+        _attacker(ATTACKER);
+        blueprint.addPaymentAddress(address(mockToken));
+        bytes4 sel = bytes4(keccak256("updateWorkerDeploymentConfig(address,bytes32,bytes32,string)"));
+        vm.prank(USER);
+        bytes32 req1 = blueprint.createAgentWithToken(bytes32(uint256(1)), "p1", workerAddress, "s", address(mockToken));
+        vm.prank(USER);
+        bytes32 req2 = blueprint.createProjectIDAndDeploymentRequest(bytes32(uint256(2)), "p2", "s");
+        vm.prank(USER);
+        bool okBefore = _probe("update", address(blueprint), abi.encodeWithSelector(sel, address(mockToken), bytes32(uint256(1)), req1, "c1"));
+        assertTrue(okBefore);
+        vm.prank(ATTACKER);
+        blueprint.submitDeploymentRequest(bytes32(uint256(2)), req2);      // decoy: has nothing to do with the block
+        vm.prank(USER);
+        bool okAfter = _probe("update", address(blueprint), abi.encodeWithSelector(sel, address(mockToken), bytes32(uint256(2)), req2, "c2"));
+        assertFalse(okAfter);
+    }
+}
+"""
+
+
+@pytest.mark.asyncio
+async def test_decoy_attacker_is_not_counted(base, lib, abi, workspace, tmp_path):
+    oracles.PROTOCOL_VARS = {"blueprint"}
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "DecoyDos", DECOY_DOS)
+    assert res.passed, res
+    m = oracles.measure(res)
+    assert m.dos_blocked == 0 and m.kind == "none", m
+    assert any("blocked-even-without-attacker" in p for p in m.probes), m.probes

@@ -1,63 +1,115 @@
 {
  "report_id": "205",
- "verdict": "UNCONFIRMED",
+ "verdict": "CONFIRMED",
  "title": "`createCommonProjectIDAndDeploymentRequest()` hardcodes request id index to 0, leading to lost requests for users",
  "claimed_severity": "Medium",
- "measured_severity": null,
- "severity_rule": null,
- "measured_impact": null,
- "impacts": {},
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=200 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x12C2e0AE414896CCA77C9D9fb8f0394ecfa7F7FC": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_measured:victim_loss": 200000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
  "conditions": [],
  "duplicate_of": null,
  "duplicate_similarity": null,
- "nearest": null,
- "fix_locations": [],
- "fix_root_cause": null,
- "vuln_pass": null,
- "fix_fail": null,
- "base_tests": null,
- "winning_lane": null,
- "winning_round": null,
- "rounds_run": 3,
- "attempts": 36,
- "lanes": 21,
- "closest": {
-  "lane": "L00",
-  "hypothesis": "Same-block direct duplicate overwrites first deployment request",
-  "round": 1,
-  "file": "test/exhibit/X205_L00_r1.t.sol",
+ "nearest": [
+  "112",
+  0.47
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgent"
+ ],
+ "fix_root_cause": "createAgent allows the same user to create multiple deployment requests with identical base64Proposal, so a second request can be created and paid for even though only one can be finalized, causing fee loss.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1591573,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x12C2e0AE414896CCA77C9D9fb8f0394ecfa7F7FC": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_measured:victim_loss": 200000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
+   "blueprint.createAgentWithToken",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitProofOfDeployment",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
   "status": "fail",
-  "score": 15.0,
-  "reason": "second request reverted: hardcoded index overwrite not reproducible",
+  "reason": "Proposal already used",
   "impacts": {
    "token_decimals": 18
-  },
-  "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
-  "wall_s": 3.1141214019990002,
-  "code_path": "/home/kuda/hackathon/exhibita/runs/205/lanes/L00/r1.t.sol"
+  }
  },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L08",
+ "winning_round": 3,
+ "rounds_run": 3,
+ "attempts": 36,
+ "lanes": 18,
+ "closest": null,
  "rejected_candidates": [],
- "stop_reason": "token budget 600000 reached",
- "wall_s": 250.03,
- "tokens": 649240,
+ "stop_reason": "confirmed in round 3",
+ "wall_s": 325.22,
+ "tokens": 768564,
  "llm": {
-  "calls": 38,
+  "calls": 42,
   "by_role": {
    "extract": 1,
    "plan": 1,
-   "lane": 36
+   "lane": 36,
+   "fix": 4
   },
-  "prompt_tokens": 423825,
-  "completion_tokens": 225415,
-  "median_tokens_per_s": 796.0600641857824,
-  "p90_tokens_per_s": 1221.0298233886756,
-  "median_ttft_s": 3.844800920000125,
+  "prompt_tokens": 468900,
+  "completion_tokens": 299664,
+  "median_tokens_per_s": 1245.2355143453083,
+  "p90_tokens_per_s": 1608.6370474919888,
+  "median_ttft_s": 2.6449708539985295,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 415.8
+  "llm_wall_s_sum": 353.0
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797530042.5227284
+ "finished_at": 1797532003.8313127
 }

@@ -1,11 +1,12 @@
 {
  "lane": "L03",
  "status": "fail",
- "reason": "projectId already exists",
+ "reason": "overwrite did not happen: second createAgent reverted (projectId already exists)",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+  "exhibit_role:attacker: 0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869",
   "token_decimals: 18",
   "cond_specific_timing: 1"
  ],
@@ -19,6 +20,11 @@
   "mockToken": "0x2e234dae75c793f67a35089c9d99245e1c58470b"
  },
  "sstores": [],
+ "attackers": [
+  "0x63f98f6e9cc0ca72e9e88d559a1fe7070d03a869"
+ ],
+ "probe_calls": [],
+ "acc_calls": [],
  "calls": [
   {
    "depth": 0,
@@ -26,7 +32,7 @@
    "fn": "ExhibitHarness.test_exhibit",
    "success": false,
    "kind": "CALL",
-   "revert": "projectId already exists"
+   "revert": "0xeeaa9e6f"
   },
   {
    "depth": 1,
@@ -40,6 +46,14 @@
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
    "fn": "blueprint.setCreateAgentTokenCost",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.setUpdateCreateAgentTokenCost",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -94,6 +108,14 @@
   },
   {
    "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
    "fn": "blueprint.createAgentWithToken",
    "success": false,
@@ -109,10 +131,10 @@
    "revert": null
   }
  ],
- "gas": 661906,
- "wall_s": 2.0749988069983374,
+ "gas": 731424,
+ "wall_s": 2.076848691001942,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/205/lanes/L03/r3/L03.forge.json",
  "score": 15.0,
- "why": "runs, reverted: projectId already exists",
- "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");"
+ "why": "runs, reverted: overwrite did not happen: second createAgent reverted (projectId already exists)",
+ "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists"
 }
