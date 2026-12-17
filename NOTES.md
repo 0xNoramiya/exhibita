@@ -236,3 +236,30 @@ R5b maps "a forbidden call succeeds" to Medium. That matches M-6 (whitelist bypa
 user's project fields; real behaviour, judged Low/Info as #620 because the impact is small). Execution
 alone cannot tell those two apart without measuring downstream harm, so #538/#579 show up as flagged
 false confirmations instead of being tuned away.
+
+## Third oracle pass: counterfactual attribution (final)
+
+Requiring "an attacker acted between the probes" was not enough: lanes inserted a decoy attacker
+call (#293) or registered an ordinary NFT holder as the attacker (#434). And a victim registered before
+paying the normal 1-wei creation fee showed a "loss" (#293 again). The fix is one idea applied twice:
+
+- **Fund impact** = balances in the real run minus balances in an attacker-free replay. The harness
+  snapshots state when the first party is registered (a marker call `exhibitMark()` records the
+  position in the state diff), reverts to it after the exploit, replays every top-level call made
+  after the marker except the registered attackers', and compares. Normal fees cancel out; a replayed
+  signature counts once per extra charge (#391: raw 600 -> attributable 500; #112: 300 -> 100).
+- **DoS** = the blocked operation succeeds when the replay (from the first probe) leaves out the
+  attacker's calls. A decoy call changes nothing, so it is labelled `blocked-even-without-attacker`.
+
+Gotchas found while building it:
+- `vm.revertToState` also reverts the harness's own storage (probe records, registered parties), so
+  both controls copy everything they need into memory before either one reverts. Snapshots stay valid
+  after reverting to an earlier one, and logs emitted before a revert are kept.
+- An abstract harness is only type-checked, never code-generated, so a "Stack too deep" inside it
+  showed up in every lane instead of in the base build. The base build now includes a concrete
+  `HarnessCheck` subclass.
+
+`exhibit rescore --reexecute` then re-ran all 29 recorded PoCs and their fix-fail checks under the
+final harness (all 29 still pass on vulnerable code and fail after their fix) and re-decided every
+verdict. Final numbers are in README.md and runs/eval.md; the pre-rescore eval is kept as
+runs/eval.pre-rescore.md for comparison.
