@@ -4,57 +4,71 @@
  "title": "If the user directly uses the createProjectIDAndDeploymentRequest() function to create a deployment request, it cannot be updated",
  "claimed_severity": "Medium",
  "measured_severity": "Medium",
- "severity_rule": "R5",
- "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=1e-18 (decimals=18)",
  "impacts": {
   "token_decimals": 18,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
-  "exhibit_measured:victim_loss": 0,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_measured:victim_loss": 1,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
   "exhibit_measured:access_violations": 0,
-  "exhibit_measured:dos_blocked": 1
+  "exhibit_measured:dos_blocked": 0
  },
  "conditions": [],
  "duplicate_of": null,
  "duplicate_similarity": null,
  "nearest": [
   "108",
-  0.4553
+  0.3625
  ],
  "fix_locations": [
   "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
  ],
- "fix_root_cause": "createCommonProjectIDAndDeploymentRequest never records deploymentOwners[requestID] for the creating user, so requests created via createProjectIDAndDeploymentRequest (and its WithSig/private variants) can never pass the owner check in updateWorkerDeploymentConfigCommon.",
+ "fix_root_cause": "The shared createCommonProjectIDAndDeploymentRequest path never records deploymentOwners[requestID], so requests created directly via createProjectIDAndDeploymentRequest cannot pass the owner check in updateWorkerDeploymentConfigCommon.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1429562,
+  "gas": 1988807,
   "impacts": {
    "token_decimals": 18,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
-   "exhibit_measured:victim_loss": 0,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_measured:victim_loss": 1,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
    "exhibit_measured:access_violations": 0,
-   "exhibit_measured:dos_blocked": 1
+   "exhibit_measured:dos_blocked": 0
   },
   "calls": [
+   "mockToken.mint",
+   "mockToken.mint",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "mockToken.balanceOf",
    "blueprint.addPaymentAddress",
    "blueprint.setCreateAgentTokenCost",
    "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.approve",
+   "mockToken.approve",
    "blueprint.createAgentWithToken",
-   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
    "blueprint.createProjectIDAndDeploymentRequest",
-   "blueprint.updateWorkerDeploymentConfig",
    "blueprint.submitDeploymentRequest",
    "blueprint.updateWorkerDeploymentConfig",
-   "mockToken.balanceOf"
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "creator update should fail because deploymentOwners is unset",
+  "reason": "after probe should fail (ownership unset)",
   "impacts": {
    "token_decimals": 18
   }
@@ -69,42 +83,35 @@
    10
   ]
  },
- "winning_lane": "L10",
- "winning_round": 1,
- "rounds_run": 1,
- "attempts": 12,
- "lanes": 12,
+ "winning_lane": "L04",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
  "closest": null,
- "rejected_candidates": [
-  {
-   "lane": "L09",
-   "round": 1,
-   "verdict": "passes_on_fix",
-   "detail": "PoC still passes after the fix: it does not demonstrate this root cause"
-  }
- ],
- "stop_reason": "confirmed in round 1",
- "wall_s": 120.42,
- "tokens": 243664,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 107.45,
+ "tokens": 480009,
  "llm": {
-  "calls": 17,
+  "calls": 27,
   "by_role": {
    "extract": 1,
    "plan": 1,
-   "lane": 12,
-   "fix": 3
+   "lane": 24,
+   "fix": 1
   },
-  "prompt_tokens": 170500,
-  "completion_tokens": 73164,
-  "median_tokens_per_s": 1079.2122282494413,
-  "p90_tokens_per_s": 1347.8450096804008,
-  "median_ttft_s": 4.391776551998191,
+  "prompt_tokens": 298664,
+  "completion_tokens": 181345,
+  "median_tokens_per_s": 1088.790651131251,
+  "p90_tokens_per_s": 1542.2102508041728,
+  "median_ttft_s": 3.2022119860012026,
   "models_served": [
-   "deepseek-v4p1-flash-1214-ultrafast",
-   "glm-5p3"
+   "deepseek-v4p1-flash-1214-ultrafast"
   ],
-  "llm_wall_s_sum": 97.29
+  "llm_wall_s_sum": 195.11
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797532288.0594144
+ "harness": "89f87cfd52e980e4",
+ "finished_at": 1797533589.262894
 }

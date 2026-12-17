@@ -1,15 +1,20 @@
 {
  "lane": "L07",
  "status": "fail",
- "reason": "update succeeded - signer was recorded as owner",
+ "reason": "after probe succeeded",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
-  "token_decimals: 18"
+  "token_decimals: 18",
+  "cond_victim_signature: 1",
+  "exhibit_role:attacker: 0x000000000000000000000000000000000000cafE",
+  "exhibit_probe_call:updateConfig: 0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b00000000000000000000000000000000000000000000000000000000000000011313bb5190961760b9ec86cd60ff49cb2b2f60b00e2c3e61acf1225ff096d0e800000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000006636f6e6669670000000000000000000000000000000000000000000000000000",
+  "exhibit_probe_call:updateConfig: 0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b0000000000000000000000000000000000000000000000000000000000000002d7ab3d6bebe012f89395d30b117c457620fa0a041e6b9e1716eeaadaf486f50600000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000006636f6e6669670000000000000000000000000000000000000000000000000000"
  ],
  "impacts": {
-  "token_decimals": 18
+  "token_decimals": 18,
+  "cond_victim_signature": 1
  },
  "strings": {},
  "addresses": {
@@ -17,8 +22,19 @@
   "mockToken": "0x2e234dae75c793f67a35089c9d99245e1c58470b"
  },
  "sstores": [],
- "attackers": [],
- "probe_calls": [],
+ "attackers": [
+  "0x000000000000000000000000000000000000cafe"
+ ],
+ "probe_calls": [
+  [
+   "updateConfig",
+   "0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b00000000000000000000000000000000000000000000000000000000000000011313bb5190961760b9ec86cd60ff49cb2b2f60b00e2c3e61acf1225ff096d0e800000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000006636f6e6669670000000000000000000000000000000000000000000000000000"
+  ],
+  [
+   "updateConfig",
+   "0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b0000000000000000000000000000000000000000000000000000000000000002d7ab3d6bebe012f89395d30b117c457620fa0a041e6b9e1716eeaadaf486f50600000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000006636f6e6669670000000000000000000000000000000000000000000000000000"
+  ]
+ ],
  "acc_calls": [],
  "calls": [
   {
@@ -31,8 +47,24 @@
   },
   {
    "depth": 1,
+   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
+   "fn": "CREATE",
+   "success": true,
+   "kind": "CREATE",
+   "revert": null
+  },
+  {
+   "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.addPaymentAddress",
+   "fn": "blueprint.setNFTContractAddress",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
+   "fn": "MockERC20.mint",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -40,7 +72,15 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.setCreateAgentTokenCost",
+   "fn": "blueprint.addWhitelistAddress",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.addPaymentAddress",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -55,8 +95,8 @@
   },
   {
    "depth": 1,
-   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.mint",
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.setCreateAgentTokenCost",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -64,7 +104,31 @@
   {
    "depth": 1,
    "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.approve",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.createAgentWithToken",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.updateWorkerDeploymentConfig",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -80,7 +144,7 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.createAgentWithTokenWithSig",
+   "fn": "blueprint.createAgentWithWhitelistUsersWithSig",
    "success": true,
    "kind": "CALL",
    "revert": null
@@ -88,31 +152,15 @@
   {
    "depth": 2,
    "target": "0x0000000000000000000000000000000000000001",
-   "fn": "0x1990a328",
+   "fn": "0x440dd0bf",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
   },
   {
    "depth": 2,
-   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.transferFrom",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.submitDeploymentRequest",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.getRequestDeploymentDigest",
+   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
+   "fn": "IERC721.ownerOf",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
@@ -120,32 +168,24 @@
   {
    "depth": 1,
    "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
-   "fn": "blueprint.updateWorkerDeploymentConfigWithSig",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 2,
-   "target": "0x0000000000000000000000000000000000000001",
-   "fn": "0x8cd1a1dd",
+   "fn": "blueprint.getLatestDeploymentRequestID",
    "success": true,
    "kind": "STATICCALL",
    "revert": null
   },
   {
-   "depth": 2,
-   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.transferFrom",
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.updateWorkerDeploymentConfig",
    "success": true,
    "kind": "CALL",
    "revert": null
   }
  ],
- "gas": 530646,
- "wall_s": 2.3324557169980835,
+ "gas": 1429684,
+ "wall_s": 2.012857540001278,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/293/lanes/L07/r1/L07.forge.json",
  "score": 15.0,
- "why": "runs, reverted: update succeeded - signer was recorded as owner",
+ "why": "runs, reverted: after probe succeeded",
  "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f"
 }

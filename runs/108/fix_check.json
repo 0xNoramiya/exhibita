@@ -1,16 +1,17 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -606,4 +606,5 @@\n     {\n         require(requestID.length > 0, \"requestID is empty\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker public key is not set\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n         require(\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -608,5 +608,6 @@\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n         require(\n-            requestDeploymentStatus[requestID].status != Status.Pickup,\n+            requestDeploymentStatus[requestID].status != Status.Pickup\n+                || requestDeploymentStatus[requestID].deployWorkerAddr != msg.sender,\n             \"requestID already picked by another worker, try a different requestID\"\n         );\n",
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "root_cause": "Any unregistered address can call submitDeploymentRequest to permanently claim (pick up) deployment requests it never fulfills, with no worker registration requirement or reassignment path to unblock the request.",
+ "root_cause": "submitDeploymentRequest permanently binds a deployment request to the first worker that claims it (Status.Pickup) with no reassignment/revocation mechanism, so a malicious worker can claim every request and never deliver, denying service to legitimate workers and users.",
  "poc_on_fix": {
   "status": "fail",
-  "reason": "before probe failed",
+  "reason": "legitimate worker could still claim after attacker pickup",
   "impacts": {
    "token_decimals": 18,
+   "cond_victim_signature": 1,
    "cond_front_run": 1
   }
  },
@@ -22,5 +23,5 @@
   10,
   10
  ],
- "detail": "PoC fails on fixed code: before probe failed"
+ "detail": "PoC fails on fixed code: legitimate worker could still claim after attacker pickup"
 }

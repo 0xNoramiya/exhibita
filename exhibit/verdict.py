@@ -265,6 +265,17 @@ def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set
         claim = Claim.model_validate_json((d / "claim.json").read_text())
         res = runner.parse_test_json(raw.read_text(), old.get("winning_lane") or "poc", abi)
         fcj = json.loads((d / "fix_check.json").read_text())
+        if res.status != "pass" or not fcj.get("accepted"):
+            v = Verdict(**{k: old.get(k) for k in Verdict.__dataclass_fields__ if k in old})
+            v.verdict, v.measured_severity, v.duplicate_of, v.duplicate_similarity = "UNCONFIRMED", None, None, None
+            v.closest = {"lane": old.get("winning_lane"), "round": old.get("winning_round"), "status": res.status,
+                         "reason": f"re-execution: vuln-pass {res.status} ({res.reason}), fix-fail {fcj.get('verdict')}",
+                         "stalled_at": f"re-execution: {res.reason or fcj.get('detail', '')}"}
+            v.stop_reason = "recorded PoC no longer verifies under the current harness"
+            vp.write_text(json.dumps(asdict(v), indent=1, default=str))
+            (d / "fingerprint.json").unlink(missing_ok=True)
+            changes[rid] = (old["verdict"], "UNCONFIRMED")
+            continue
         fix = oracles.FixCheck(**{k: fcj.get(k) for k in ("accepted", "verdict", "diff", "fix_locations", "root_cause",
                                                             "poc_on_fix", "base_tests_before", "base_tests_after", "detail")})
         cand = Candidate(old.get("winning_lane") or "poc", old.get("winning_round") or 0,
@@ -274,6 +285,7 @@ def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set
         calls = []
         v, fp = decide(claim, out, dup, in_scope_vars, calls, contest_commit, owner_only)
         v.llm, v.wall_s, v.tokens, v.finished_at = old.get("llm") or {}, old.get("wall_s"), old.get("tokens"), old.get("finished_at")
+        v.harness = old.get("harness") or ""
         if not (d / "verdict.prev.json").exists():
             (d / "verdict.prev.json").write_text(vp.read_text())
         vp.write_text(json.dumps(asdict(v), indent=1, default=str))
@@ -284,3 +296,60 @@ def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set
         changes[rid] = (old["verdict"] + (f"/{old.get('measured_severity')}" if old.get("measured_severity") else ""),
                         v.verdict + (f"/{v.measured_severity}" if v.measured_severity else ""))
     return changes
+
+
+async def reexecute(ids: list[str], runs_dir: Path, base: Path, lib: Path, abi, base_test_path: str,
+                    test_timeout_s: float = 60, mem_mb: int = 8192) -> dict[str, str]:
+    """Re-run every bundle's recorded PoC under the CURRENT harness (vuln-pass) and against the
+    recorded fixed source (fix-fail). No model calls. Writes fresh evidence and fix_check.json, keeping
+    the previous files as *.prev. Returns {id: short status}."""
+    from . import runner, sandbox
+
+    bundles = {}
+    for rid in sorted(ids, key=int):
+        d = runs_dir / rid
+        if (d / "poc.t.sol").exists() and (d / "poc_path.txt").exists() and (d / "fixed_src").exists():
+            bundles[rid] = ((d / "poc_path.txt").read_text().strip(), (d / "poc.t.sol").read_text())
+    status: dict[str, str] = {}
+    if not bundles:
+        return status
+    work = runs_dir / "_reexecute"
+    shutil.rmtree(work, ignore_errors=True)
+    ws = sandbox.clone_workspace(base, work / "ws")
+    comp = await runner.compile_batch(ws, lib, {rel: src for rel, src in bundles.values()}, timeout_s=600, mem_mb=mem_mb)
+    ws_of = {rel: ws for rel in comp.compiled}
+    if comp.via_ir:
+        wsv = sandbox.clone_workspace(base, work / "ws-viair")
+        with (wsv / "foundry.toml").open("a") as f:
+            f.write("\nvia_ir = true\n")
+        ok, _, _ = await runner.compile_via_ir(wsv, lib, {rel: src for rel, src in bundles.values() if rel in comp.via_ir}, timeout_s=1200, mem_mb=mem_mb)
+        ws_of.update({rel: wsv for rel in ok})
+    baseline = await oracles.base_suite(base, lib, base_test_path, work, test_timeout_s, mem_mb)
+    for rid, (rel, src) in bundles.items():
+        d = runs_dir / rid
+        if rel not in ws_of:
+            status[rid] = "poc no longer compiles: " + (comp.errors.get(rel) or "")[:200]
+            continue
+        raw_dir = work / "raw" / rid
+        r = await runner.run_lane(ws_of[rel], lib, rel, "reexec", abi, work, timeout_s=test_timeout_s, mem_mb=mem_mb, raw_dir=raw_dir)
+        ev = d / "evidence"
+        ev.mkdir(exist_ok=True)
+        if (ev / "vuln_pass.forge.json").exists() and not (ev / "vuln_pass.forge.json.prev").exists():
+            shutil.copy2(ev / "vuln_pass.forge.json", ev / "vuln_pass.forge.json.prev")
+        shutil.copy2(raw_dir / "reexec.forge.json", ev / "vuln_pass.forge.json")
+        fixed = {str(p.relative_to(d / "fixed_src")): p.read_text() for p in (d / "fixed_src").rglob("*") if p.is_file()}
+        fc = await oracles.check_fix(base, lib, work / f"fix-{rid}", rel, src, fixed, abi, base_test_path=base_test_path,
+                                     baseline=baseline, timeout_s=600, test_timeout_s=test_timeout_s, mem_mb=mem_mb,
+                                     raw_dir=work / "rawfix" / rid)
+        old = json.loads((d / "fix_check.json").read_text()) if (d / "fix_check.json").exists() else {}
+        if (d / "fix_check.json").exists() and not (d / "fix_check.json.prev").exists():
+            shutil.copy2(d / "fix_check.json", d / "fix_check.json.prev")
+        merged = old | {k: v for k, v in fc.to_json().items() if k in ("accepted", "verdict", "poc_on_fix", "base_tests_before", "base_tests_after", "detail")}
+        (d / "fix_check.json").write_text(json.dumps(merged, indent=1, default=str))
+        fixraw = next((work / "rawfix" / rid).glob("*.forge.json"), None)
+        if fixraw:
+            shutil.copy2(fixraw, ev / "fix_fail.forge.json")
+        status[rid] = f"vuln-pass {r.status}, fix-fail {fc.verdict}"
+        shutil.rmtree(work / f"fix-{rid}", ignore_errors=True)
+    shutil.rmtree(work, ignore_errors=True)
+    return status

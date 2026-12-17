@@ -142,6 +142,18 @@ def cmd_rescore(args):
     in_scope_vars = {n for t, n in env.contract_vars(pack.base_test) if t in in_scope_types}
     oracles.PROTOCOL_VARS = in_scope_vars
     ids = resolve_ids(args.contest, args.set, args.ids.split(",") if args.ids else None)
+    if args.reexecute:
+        from .verdict import reexecute
+        st = asyncio.run(reexecute(ids, RUNS_DIR, base, env.lib_dir(c), abi, pack.base_test.path))
+        for rid, msg in st.items():
+            print(f"re-executed {rid:>4}: {msg}")
+        harness = json.loads((base / ".exhibit-built").read_text()).get("harness", "")
+        for rid in st:
+            vp = RUNS_DIR / rid / "verdict.json"
+            if vp.exists():
+                v = json.loads(vp.read_text())
+                v["harness"] = harness
+                vp.write_text(json.dumps(v, indent=1, default=str))
     changes = rescore(ids, RUNS_DIR, load(), abi, in_scope_vars, abi.owner_only, c.code_commit)
     for rid, (a, b) in changes.items():
         print(f"{rid:>4}  {a:<28} -> {b}{'' if a == b else '   *'}")
@@ -204,6 +216,7 @@ def main(argv=None):
 
     sp = sub.add_parser("rescore", help="re-apply the current oracle to recorded evidence (no model calls)")
     common(sp)
+    sp.add_argument("--reexecute", action="store_true", help="re-run recorded PoCs and fix-fail under the current harness first")
     sp.add_argument("--set", default="default")
     sp.add_argument("--ids")
     sp.set_defaults(fn=cmd_rescore)

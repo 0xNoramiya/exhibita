@@ -9,8 +9,8 @@
  "impacts": {
   "token_decimals": 18,
   "cond_front_run": 1,
-  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001234": 800000000000000000000,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 800000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
@@ -22,23 +22,23 @@
   "front_run"
  ],
  "duplicate_of": "108",
- "duplicate_similarity": 0.9028,
+ "duplicate_similarity": 0.6929,
  "nearest": [
   "108",
-  0.9028
+  0.6929
  ],
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "fix_root_cause": "submitDeploymentRequest allows any arbitrary address to claim a paid deployment request as its worker without being a registered worker, letting an attacker lock the request and never fulfill it.",
+ "fix_root_cause": "submitDeploymentRequest allows any arbitrary caller to claim the worker role for an open deployment request, letting an attacker lock a paid request without ever deploying it.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1694964,
+  "gas": 1834080,
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1,
-   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001234": 800000000000000000000,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 800000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
    "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
@@ -52,23 +52,24 @@
    "mockToken.balanceOf",
    "blueprint.addPaymentAddress",
    "blueprint.setCreateAgentTokenCost",
-   "blueprint.setFeeCollectionWalletAddress",
    "mockToken.mint",
    "mockToken.approve",
    "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
    "blueprint.createAgentWithToken",
    "blueprint.submitDeploymentRequest",
    "blueprint.submitDeploymentRequest",
-   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "blueprint.submitDeploymentRequest",
-   "mockToken.balanceOf",
-   "mockToken.balanceOf",
-   "mockToken.balanceOf"
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "before probe failed",
+  "reason": "baseline worker pickup failed",
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1
@@ -84,7 +85,7 @@
    10
   ]
  },
- "winning_lane": "L00",
+ "winning_lane": "L01",
  "winning_round": 1,
  "rounds_run": 1,
  "attempts": 12,
@@ -92,27 +93,28 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 339.14,
- "tokens": 218571,
+ "wall_s": 208.05,
+ "tokens": 247564,
  "llm": {
-  "calls": 15,
+  "calls": 16,
   "by_role": {
    "extract": 1,
    "plan": 1,
    "lane": 12,
-   "fix": 1
+   "fix": 2
   },
-  "prompt_tokens": 148295,
-  "completion_tokens": 70276,
-  "median_tokens_per_s": 1249.3817017409363,
-  "p90_tokens_per_s": 1289.6795820303726,
-  "median_ttft_s": 4.131428567998228,
+  "prompt_tokens": 157828,
+  "completion_tokens": 89736,
+  "median_tokens_per_s": 1078.4872831411367,
+  "p90_tokens_per_s": 1213.8922607537684,
+  "median_ttft_s": 4.620620853998844,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 349.88
+  "llm_wall_s_sum": 234.92
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797532221.8445346
+ "harness": "89f87cfd52e980e4",
+ "finished_at": 1797533484.0415003
 }

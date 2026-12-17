@@ -7,24 +7,23 @@
  ],
  "target_functions": [
   "createProjectIDAndDeploymentRequest",
-  "createCommonProjectIDAndDeploymentRequest",
-  "deploymentRequest"
+  "createCommonProjectIDAndDeploymentRequest"
  ],
  "preconditions": [
-  "A deployment request is created via createProjectIDAndDeploymentRequest() (or the shared internal createCommonProjectIDAndDeploymentRequest helper) rather than a path that records the owner",
-  "deploymentOwners[requestID] is left unset for that requestID"
+  "A deployment request is created via createProjectIDAndDeploymentRequest() (or the shared internal createCommonProjectIDAndDeploymentRequest path)",
+  "deploymentOwners[requestID] is not set for that request"
  ],
  "attacker_capabilities": [
-  "any user who creates a deployment request through createProjectIDAndDeploymentRequest"
+  "any user who creates a deployment request via createProjectIDAndDeploymentRequest()"
  ],
  "attack_steps": [
   "User calls createProjectIDAndDeploymentRequest() to create a deployment request",
-  "The internal createCommonProjectIDAndDeploymentRequest() creates the request but never writes deploymentOwners[requestID]",
-  "Later the user attempts to update the DeploymentConfig for that requestID",
-  "The update path requires deploymentOwners[requestID] == userAddress, which fails because the mapping entry was never set"
+  "The internal createCommonProjectIDAndDeploymentRequest() creates the request but never writes deploymentOwners[requestID] = userAddress",
+  "User later attempts to update the DeploymentConfig for that requestID",
+  "The update function's require(deploymentOwners[requestID] == userAddress) check fails, so the update reverts"
  ],
- "claimed_impact": "Users who create a deployment request directly via createProjectIDAndDeploymentRequest() are unable to update the DeploymentConfig for that request, because deploymentOwners[requestID] is never recorded.",
- "impact_type": "fund_lock",
+ "claimed_impact": "Users who create a deployment request directly through createProjectIDAndDeploymentRequest() are unable to update the DeploymentConfig for that request because deploymentOwners is never recorded.",
+ "impact_type": "dos",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": [

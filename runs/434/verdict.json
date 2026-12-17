@@ -9,7 +9,7 @@
  "impacts": {
   "token_decimals": 18,
   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
@@ -18,24 +18,24 @@
   "exhibit_measured:dos_blocked": 1
  },
  "conditions": [],
- "duplicate_of": "205",
- "duplicate_similarity": 0.6273,
+ "duplicate_of": "96",
+ "duplicate_similarity": 0.725,
  "nearest": [
-  "205",
-  0.6273
+  "96",
+  0.725
  ],
  "fix_locations": [
   "BlueprintCore:contract-level",
   "BlueprintCore:createAgent"
  ],
- "fix_root_cause": "nftTokenIdMap marks a token ID as used forever without tracking which owner consumed it, so a transferred NFT's new owner is permanently blocked from creating an agent.",
+ "fix_root_cause": "NFT usage is tracked only by tokenId, so a previously used token remains marked Pickup even after ownership transfers to a new user, permanently blocking the new owner from creating an agent with it.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 1898046,
+  "gas": 2424235,
   "impacts": {
    "token_decimals": 18,
    "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
    "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
@@ -44,25 +44,30 @@
    "exhibit_measured:dos_blocked": 1
   },
   "calls": [
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
    "CREATE",
    "blueprint.setNFTContractAddress",
+   "blueprint.addWhitelistAddress",
+   "blueprint.addWhitelistAddress",
    "MockERC20.mint",
    "MockERC20.mint",
-   "mockToken.balanceOf",
-   "mockToken.balanceOf",
-   "mockToken.balanceOf",
-   "blueprint.createAgentWithNFT",
+   "blueprint.createAgentWithWhitelistUsers",
    "blueprint.createAgentWithNFT",
    "MockERC20.mint",
-   "blueprint.createAgentWithNFT",
+   "blueprint.createAgentWithWhitelistUsers",
    "mockToken.balanceOf",
    "mockToken.balanceOf",
-   "mockToken.balanceOf"
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithWhitelistUsers",
+   "MockERC20.mint",
+   "blueprint.createAgentWithWhitelistUsers"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "after probe should revert due to locked token ID",
+  "reason": "after probe succeeded - whitelist bypasses lock",
   "impacts": {
    "token_decimals": 18
   }
@@ -77,7 +82,7 @@
    10
   ]
  },
- "winning_lane": "L00",
+ "winning_lane": "L02",
  "winning_round": 1,
  "rounds_run": 1,
  "attempts": 12,
@@ -85,8 +90,8 @@
  "closest": null,
  "rejected_candidates": [],
  "stop_reason": "confirmed in round 1",
- "wall_s": 109.97,
- "tokens": 233765,
+ "wall_s": 81.55,
+ "tokens": 237480,
  "llm": {
   "calls": 15,
   "by_role": {
@@ -95,18 +100,17 @@
    "lane": 12,
    "fix": 1
   },
-  "prompt_tokens": 149459,
-  "completion_tokens": 84306,
-  "median_tokens_per_s": 850.9902478489594,
-  "p90_tokens_per_s": 1026.7657361401507,
-  "median_ttft_s": 7.336363251000876,
+  "prompt_tokens": 150951,
+  "completion_tokens": 86529,
+  "median_tokens_per_s": 956.2670625519772,
+  "p90_tokens_per_s": 1213.041690996785,
+  "median_ttft_s": 7.576567103002162,
   "models_served": [
-   "deepseek-v4p1-flash-1214",
-   "deepseek-v4p1-flash-1214-ultrafast",
-   "glm-5p3"
+   "deepseek-v4p1-flash-1214-ultrafast"
   ],
-  "llm_wall_s_sum": 166.73
+  "llm_wall_s_sum": 111.34
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797532330.1060042
+ "harness": "89f87cfd52e980e4",
+ "finished_at": 1797533589.4322462
 }

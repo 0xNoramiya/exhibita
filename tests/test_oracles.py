@@ -327,3 +327,36 @@ async def test_decoy_attacker_is_not_counted(base, lib, abi, workspace, tmp_path
     m = oracles.measure(res)
     assert m.dos_blocked == 0 and m.kind == "none", m
     assert any("blocked-even-without-attacker" in p for p in m.probes), m.probes
+
+
+FEE_ONLY = HEADER + """
+contract FeeOnly is ExhibitHarness {
+    // Shape of the third #293 PoC: the victim pays the normal creation fee for their own agent and
+    // an attacker does something irrelevant. The fee is ordinary use, not a loss caused by the attack.
+    function exploit() internal override {
+        address victim = address(0xB0B);
+        address attacker = address(0xBAD);
+        mockToken.mint(victim, 1000e18);
+        _victim(victim);
+        _attacker(attacker);
+        blueprint.addPaymentAddress(address(mockToken));
+        blueprint.setCreateAgentTokenCost(address(mockToken), 100e18);
+        vm.prank(victim);
+        mockToken.approve(address(blueprint), type(uint256).max);
+        vm.prank(victim);
+        blueprint.createAgentWithToken(bytes32(uint256(1)), "p", workerAddress, "s", address(mockToken));
+        vm.prank(attacker);
+        blueprint.setWorkerPublicKey(hex"01");
+        assertEq(mockToken.balanceOf(victim), 900e18);
+    }
+}
+"""
+
+
+@pytest.mark.asyncio
+async def test_normal_fee_is_not_attributed_to_attacker(base, lib, abi, workspace, tmp_path):
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "FeeOnly", FEE_ONLY)
+    assert res.passed, res
+    assert res.impacts.get("exhibit_raw:victim_loss") == 100e18          # the raw delta sees the fee
+    m = oracles.measure(res)
+    assert m.kind == "none" and not m.amounts.get("victim_loss"), m      # the counterfactual does not

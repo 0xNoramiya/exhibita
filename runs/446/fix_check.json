@@ -1,14 +1,14 @@
 {
  "accepted": true,
  "verdict": "fix_fail",
- "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -607,4 +607,5 @@\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n         require(\n             requestDeploymentStatus[requestID].status != Status.Pickup,\n",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -606,4 +606,5 @@\n     {\n         require(requestID.length > 0, \"requestID is empty\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker public key not set\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n         require(\n",
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "root_cause": "submitDeploymentRequest allows any caller to claim an Issued deployment request because it never verifies that msg.sender is a registered worker.",
+ "root_cause": "submitDeploymentRequest does not verify that msg.sender is a registered worker, allowing any account to claim an issued deployment request and block legitimate workers.",
  "poc_on_fix": {
   "status": "fail",
-  "reason": "legitimate worker could not accept first request",
+  "reason": "before probe failed",
   "impacts": {
    "token_decimals": 18,
    "cond_front_run": 1
@@ -22,5 +22,5 @@
   10,
   10
  ],
- "detail": "PoC fails on fixed code: legitimate worker could not accept first request"
+ "detail": "PoC fails on fixed code: before probe failed"
 }

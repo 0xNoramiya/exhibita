@@ -13,8 +13,7 @@
  "preconditions": [
   "A project has an active deployment request with requestDeploymentID set",
   "A worker has picked up the request via submitDeploymentRequest, setting status to Pickup and deployWorkerAddr",
-  "The assigned worker never calls submitProofOfDeployment",
-  "No cancellation or timeout mechanism exists to reset the request"
+  "The assigned worker never calls submitProofOfDeployment"
  ],
  "attacker_capabilities": [
   "Any worker (or a malicious/griefing worker) able to call submitDeploymentRequest and then withhold the deployment proof"
@@ -22,11 +21,11 @@
  "attack_steps": [
   "Project owner creates a deployment request via deploymentRequest, setting projects[projectId].requestDeploymentID",
   "A worker calls submitDeploymentRequest, which sets requestDeploymentStatus[requestID].status to Pickup and records deployWorkerAddr as msg.sender",
-  "The assigned worker never submits the proof through submitProofOfDeployment",
-  "The request remains indefinitely in Pickup state with no way to cancel or reset it",
-  "Any further deploymentRequest for the project reverts because requestDeploymentID is non-zero, permanently stalling the project's deployment"
+  "The assigned worker never submits proof through submitProofOfDeployment",
+  "The request remains indefinitely in Pickup state with no cancel or reset function",
+  "Any new deploymentRequest for the project reverts because requestDeploymentID is non-zero, permanently stalling the project"
  ],
- "claimed_impact": "The project's deployment process is permanently stalled because the single deployment request slot stays occupied by a Pickup-state request that is never completed, so the owner cannot initiate new deployment requests and any funds or NFT-based agent creation fees become unusable.",
+ "claimed_impact": "The project's deployment process is permanently stalled because the single deployment request slot can never be reset, so the owner cannot progress deployment and any funds or NFT-based agent creation fees become unusable.",
  "impact_type": "dos",
  "has_coded_poc": false,
  "coded_poc": null,

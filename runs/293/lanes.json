@@ -4,16 +4,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Baseline direct creator cannot update own deployment config",
+   "title": "Baseline direct deployment request leaves deploymentOwners unset",
    "entry": "createProjectIDAndDeploymentRequest",
-   "actor": "user/creator",
-   "plan": "User creates a project ID, then calls createProjectIDAndDeploymentRequest with normal base64Proposal and serverURL. Immediately afterward, the same user calls updateWorkerDeploymentConfig for that requestID with a new config. This tests whether deploymentOwners[requestID] remains unset and blocks the creator's own update."
+   "actor": "unprivileged user",
+   "plan": "Create a fresh projectID, call createProjectIDAndDeploymentRequest with a normal base64Proposal and serverURL, and record the returned requestID. Immediately call updateWorkerDeploymentConfig with the same projectID/requestID and a changed config. The expected revert is the deploymentOwners[requestID] == userAddress check, confirming the direct path never records ownership."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 75.0,
-  "tokens": 15483,
-  "llm_s": 5.93,
+  "tokens": 38500,
+  "llm_s": 14.53,
   "attempts": [
    {
     "round": 1,
@@ -30,7 +30,17 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.4919712730006722
+    "wall_s": 2.3449685750019853
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -39,16 +49,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "WithSig relayer submission leaves signer unable to update",
+   "title": "WithSig deployment request path omits ownership for signer",
    "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "signer plus relayer",
-   "plan": "A signer signs the deployment digest and a separate relayer submits createProjectIDAndDeploymentRequestWithSig. The signer later calls updateWorkerDeploymentConfig directly. This tests whether the WithSig creation path records the signer as deployment owner or leaves the mapping unset."
+   "actor": "relayer submitting a user-signed request",
+   "plan": "Have the user sign the EIP712 deployment digest for a fresh projectID and have a relayer submit createProjectIDAndDeploymentRequestWithSig. After the requestID is emitted, have the same user call updateWorkerDeploymentConfig. Check whether the signature path records deploymentOwners[requestID]; if not, update reverts despite the user being the signer."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 70.0,
-  "tokens": 13303,
-  "llm_s": 3.31,
+  "tokens": 40885,
+  "llm_s": 16.49,
   "attempts": [
    {
     "round": 1,
@@ -58,8 +68,9 @@
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
@@ -68,7 +79,17 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 2.4340219629993953
+    "wall_s": 2.0839354019990424
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -77,20 +98,40 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "WithSig creation followed by WithSig update from same signer",
-   "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "signer plus relayer",
-   "plan": "User signs and submits createProjectIDAndDeploymentRequestWithSig for their own request. Later the same signer authorizes updateWorkerDeploymentConfigWithSig and a relayer submits it. This tests whether the signature-based update path also depends on deploymentOwners[requestID] being set by the creation path."
+   "title": "Private deployment request branch does not record creator ownership",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "user with privateWorkerAddress",
+   "plan": "Call createProjectIDAndPrivateDeploymentRequest with a non-zero privateWorkerAddress and normal proposal/serverURL. Then attempt updateWorkerDeploymentConfig as the creator. This tests whether the private-worker branch of createCommonProjectIDAndDeploymentRequest also omits deploymentOwners[requestID]."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 7.0,
-  "tokens": 23479,
-  "llm_s": 12.88,
+  "best": 70.0,
+  "tokens": 39777,
+  "llm_s": 16.18,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L02_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.15893768299793
+   },
+   {
+    "round": 2,
+    "file": "",
     "status": "compile_error",
     "score": 7.0,
     "reason": null,
@@ -105,22 +146,34 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Private deployment request creator update attempt",
-   "entry": "createProjectIDAndPrivateDeploymentRequest",
-   "actor": "user/creator and private worker",
-   "plan": "User creates a private deployment request via createProjectIDAndPrivateDeploymentRequest with a specified privateWorkerAddress. The user then attempts updateWorkerDeploymentConfig, and separately the private worker attempts the same update. This tests whether the private path records either the creator or worker as deployment owner."
+   "title": "Token-paid agent creation may set deploymentOwners and weaken claim",
+   "entry": "createAgentWithToken",
+   "actor": "user paying normal ERC20 cost",
+   "plan": "Approve the configured token cost and call createAgentWithToken for a fresh projectID with a normal base64Proposal and privateWorkerAddress. Capture requestID and call updateWorkerDeploymentConfig as the same user. This tests the weakest assumption that only the direct path omits ownership; if this path sets deploymentOwners, the update succeeds and the claimed DoS is path-specific."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 17917,
-  "llm_s": 6.62,
+  "best": 15.0,
+  "tokens": 44702,
+  "llm_s": 19.17,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L03_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9659811810015526
+   },
+   {
+    "round": 2,
+    "file": "",
     "status": "compile_error",
-    "score": 6.0,
+    "score": 7.0,
     "reason": null,
     "impacts": {},
     "stalled_at": null,
@@ -133,28 +186,49 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Token-funded agent creation with dust top-up then update",
-   "entry": "createAgentWithToken",
-   "actor": "user with token payment",
-   "plan": "User tops up a dust amount of the configured token and calls createAgentWithToken with tokenAddress to create the deployment request. After the request exists, the user calls updateWorkerDeploymentConfig with a new config. This tests whether the token-funded path writes deploymentOwners or inherits the same missing-owner behavior."
+   "title": "WithSig token-paid creation with dust cost leaves ownership unset",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer submitting user-signed token request",
+   "plan": "Configure a dust token cost, have the user sign the token deployment request digest, and submit it through createAgentWithTokenWithSig from a relayer account. Then have the user call updateWorkerDeploymentConfig with the resulting requestID. This checks whether the WithSig token path writes deploymentOwners or leaves it unset."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 15.0,
-  "tokens": 15174,
-  "llm_s": 4.69,
+  "best": 87.0,
+  "tokens": 40023,
+  "llm_s": 16.61,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L04_r1.t.sol",
     "status": "fail",
     "score": 15.0,
-    "reason": "update succeeded: deploymentOwners was set, no lock",
+    "reason": "after probe should fail (ownership unset)",
     "impacts": {
-     "token_decimals": 18
+     "token_decimals": 18,
+     "cond_victim_signature": 1
     },
     "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 2.4474333799989836
+    "wall_s": 1.9462009830021998
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X293_L04_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3834661900000356
    }
   ]
  },
@@ -163,110 +237,32 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "NFT-gated agent creation then creator update",
+   "title": "NFT-gated creation path may record or omit deploymentOwners",
    "entry": "createAgentWithNFT",
-   "actor": "NFT holder",
-   "plan": "An NFT-holding user calls createAgentWithNFT with a valid tokenId and deployment proposal. The same user then attempts updateWorkerDeploymentConfig for the resulting requestID. This tests whether the NFT path records deploymentOwners[requestID] before the update."
+   "actor": "NFT-holding user",
+   "plan": "Use an owned NFT tokenId and call createAgentWithNFT with a fresh projectID and normal proposal. After obtaining requestID, attempt updateWorkerDeploymentConfig as the NFT holder. This tests whether NFT-gated creation records deploymentOwners[requestID]."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 15.0,
-  "tokens": 13751,
-  "llm_s": 4.17,
+  "best": 75.0,
+  "tokens": 25876,
+  "llm_s": 6.39,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L05_r1.t.sol",
     "status": "fail",
     "score": 15.0,
-    "reason": "update should fail due to missing deploymentOwners",
+    "reason": "update should revert due to missing deploymentOwners",
     "impacts": {
      "token_decimals": 18
     },
     "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 2.3377716779978073
-   }
-  ]
- },
- {
-  "id": "L06",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Whitelist-user agent creation then update",
-   "entry": "createAgentWithWhitelistUsers",
-   "actor": "whitelisted user",
-   "plan": "A whitelisted user creates a deployment request through createAgentWithWhitelistUsers using a valid tokenId. The user then calls updateWorkerDeploymentConfig for that requestID. This tests whether the whitelist creation path sets the deployment owner mapping."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 15.0,
-  "tokens": 14098,
-  "llm_s": 4.23,
-  "attempts": [
+    "wall_s": 2.145149918000243
+   },
    {
-    "round": 1,
-    "file": "test/exhibit/X293_L06_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "update should fail due to missing deployment owner",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 2.285901246999856
-   }
-  ]
- },
- {
-  "id": "L07",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig token agent creation by relayer then signer update",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "signer plus relayer",
-   "plan": "Signer authorizes createAgentWithTokenWithSig and a relayer submits the transaction using the signer's signature. The signer later attempts updateWorkerDeploymentConfigWithSig for the same requestID. This tests whether the token WithSig path records the signer as owner."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 15.0,
-  "tokens": 14494,
-  "llm_s": 4.59,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X293_L07_r1.t.sol",
-    "status": "fail",
-    "score": 15.0,
-    "reason": "update succeeded - signer was recorded as owner",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
-    "wall_s": 2.3324557169980835
-   }
-  ]
- },
- {
-  "id": "L08",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Update after worker accepts deployment request",
-   "entry": "submitDeploymentRequest",
-   "actor": "creator and worker",
-   "plan": "User creates a deployment request via createProjectIDAndDeploymentRequest, then a worker calls submitDeploymentRequest to accept it. After acceptance, the creator attempts updateWorkerDeploymentConfig. This tests whether submitDeploymentRequest backfills deploymentOwners or whether the missing owner persists after acceptance."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 75.0,
-  "tokens": 13066,
-  "llm_s": 3.22,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X293_L08_r1.t.sol",
+    "round": 2,
+    "file": "test/exhibit/X293_L05_r2.t.sol",
     "status": "pass",
     "score": 75.0,
     "reason": null,
@@ -279,7 +275,116 @@
      "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.6694470560032642
+    "wall_s": 1.4497920260000683
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist user creation path leaves deploymentOwners unset",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted user",
+   "plan": "As a whitelisted address, call createAgentWithWhitelistUsers with a valid tokenId and fresh projectID. Then call updateWorkerDeploymentConfig for the returned requestID. This verifies whether the whitelist creation path sets deploymentOwners or inherits the same omission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 25718,
+  "llm_s": 5.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "update succeeded; deploymentOwners was set",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1032132649997948
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X293_L06_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3812127849996614
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist WithSig creation path omits ownership for signer",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer submitting whitelisted user's signature",
+   "plan": "Have a whitelisted user sign the whitelist deployment digest and submit createAgentWithWhitelistUsersWithSig via a relayer. Then have the user attempt updateWorkerDeploymentConfig. This tests signature and whitelist branches together for missing deploymentOwners."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 18628,
+  "llm_s": 8.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "after probe succeeded",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.012857540001278
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT WithSig creation path omits ownership for signer",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "relayer submitting NFT user's signature",
+   "plan": "Have an NFT-holding user sign the deployment digest and submit createAgentWithSigWithNFT from a relayer. Capture requestID and attempt updateWorkerDeploymentConfig as the signer. This checks whether the combined signature/NFT path records ownership."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 18326,
+  "llm_s": 7.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "after should revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0312338109979464
    }
   ]
  },
@@ -288,36 +393,47 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Update after deployment proof submission",
-   "entry": "submitProofOfDeployment",
-   "actor": "creator and worker",
-   "plan": "User creates a deployment request directly, and a worker later calls submitProofOfDeployment for that project and request. The creator then attempts updateWorkerDeploymentConfig. This tests whether proof submission records or repairs deploymentOwners before the update path checks it."
+   "title": "WithSig update may bypass missing deploymentOwners mapping",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "user signer plus relayer",
+   "plan": "Create a deployment request through the direct createProjectIDAndDeploymentRequest path so deploymentOwners[requestID] is expected to be unset. Have the creator sign the update digest and submit updateWorkerDeploymentConfigWithSig from a relayer. This tests whether the WithSig update path still enforces deploymentOwners or bypasses the missing mapping."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 87.0,
-  "tokens": 22006,
-  "llm_s": 9.77,
+  "best": 75.0,
+  "tokens": 43872,
+  "llm_s": 17.73,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L09_r1.t.sol",
     "status": "pass",
-    "score": 87.0,
+    "score": 75.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001234": 900000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
      "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
+     "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.709789455999271
+    "wall_s": 1.9281041190006363
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -326,34 +442,46 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Two-account check distinguishing unset owner from wrong caller",
+   "title": "Second-account update distinguishes DoS from ordinary authorization revert",
    "entry": "updateWorkerDeploymentConfig",
-   "actor": "creator and separate attacker account",
-   "plan": "Account A creates a deployment request via createProjectIDAndDeploymentRequest. Account B first attempts updateWorkerDeploymentConfig for that requestID and is expected to fail as an unauthorized caller. Account A then attempts the same update; if A also fails, the mapping is unset rather than merely owned by another account."
+   "actor": "second account / unauthorized user",
+   "plan": "Account A creates a direct deployment request; account B then calls updateWorkerDeploymentConfig for that requestID with a changed config. Also have A attempt the same call. This distinguishes the claimed creator-DoS from an ordinary authorization revert and checks whether any account can update when deploymentOwners is unset."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 87.0,
-  "tokens": 15651,
-  "llm_s": 5.08,
+  "best": 75.0,
+  "tokens": 47224,
+  "llm_s": 24.03,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L10_r1.t.sol",
     "status": "pass",
-    "score": 87.0,
+    "score": 75.0,
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
      "exhibit_measured:protocol_loss": 0,
      "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
+     "exhibit_measured:dos_blocked": 0
     },
     "stalled_at": null,
-    "wall_s": 1.6654046600015135
+    "wall_s": 1.6927352550010255
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  },
@@ -362,34 +490,110 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Fresh project versus existing project owner-recording check",
+   "title": "Owner-created direct request tests role independence and zero/dust parameters",
    "entry": "createProjectIDAndDeploymentRequest",
-   "actor": "user/creator",
-   "plan": "User creates a fresh project with createProjectID and then calls createProjectIDAndDeploymentRequest for it, then attempts updateWorkerDeploymentConfig. In a second run, the user calls createProjectIDAndDeploymentRequest against an already-existing project and attempts the same update. This tests the weakest assumption that owner recording depends on project creation ordering rather than being omitted by the shared helper."
+   "actor": "contract owner/admin",
+   "plan": "Have the owner call createProjectIDAndDeploymentRequest for a fresh projectID using zero or dust proposal parameters, then attempt updateWorkerDeploymentConfig as the owner. This tests whether privileged role or value regime changes the ownership-writing behavior; if the owner also reverts, the omission is role-independent."
   },
   "adapt_poc": false,
-  "alive": true,
-  "best": 87.0,
-  "tokens": 18827,
-  "llm_s": 7.71,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 14721,
+  "llm_s": 4.68,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X293_L11_r1.t.sol",
-    "status": "pass",
-    "score": 87.0,
+    "status": "compile_error",
+    "score": 6.0,
     "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
+    "impacts": {},
     "stalled_at": null,
-    "wall_s": 1.7118133670010138
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Baseline direct deployment request leaves deploymentOwners unset",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "unprivileged user",
+   "plan": "Create a fresh projectID, call createProjectIDAndDeploymentRequest with a normal base64Proposal and serverURL, and record the returned requestID. Immediately call updateWorkerDeploymentConfig with the same projectID/requestID and a changed config. The expected revert is the deploymentOwners[requestID] == userAddress check, confirming the direct path never records ownership."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14375,
+  "llm_s": 3.55,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X293_L07b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L09",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "WithSig update may bypass missing deploymentOwners mapping",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "user signer plus relayer",
+   "plan": "Create a deployment request through the direct createProjectIDAndDeploymentRequest path so deploymentOwners[requestID] is expected to be unset. Have the creator sign the update digest and submit updateWorkerDeploymentConfigWithSig from a relayer. This tests whether the WithSig update path still enforces deploymentOwners or bypasses the missing mapping."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24514,
+  "llm_s": 12.29,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L10",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Second-account update distinguishes DoS from ordinary authorization revert",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "second account / unauthorized user",
+   "plan": "Account A creates a direct deployment request; account B then calls updateWorkerDeploymentConfig for that requestID with a changed config. Also have A attempt the same call. This distinguishes the claimed creator-DoS from an ordinary authorization revert and checks whether any account can update when deploymentOwners is unset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24742,
+  "llm_s": 12.58,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
    }
   ]
  }

@@ -64,9 +64,10 @@ FILE RULES
 MEASURING IMPACT (the harness measures it; your own _impact numbers are only a claim)
 - Fund loss: register what to watch BEFORE any funds move:
     `_victim(victimAddr); _attacker(attackerAddr); _protocol(protocolAddr);` and `_measureToken(tokenAddr)`
-    (mockToken is already registered). The harness snapshots ERC20 balances at registration and emits the
-    measured victim_loss / attacker_gain / protocol_loss after exploit(). Then assert the balance change.
-  A run counts as fund loss only if the harness measures a real balance delta.
+    (mockToken is already registered). The harness replays your test without the registered attacker's
+    calls and counts only the balance difference the attacker caused (fees the victim pays anyway cancel
+    out). Then assert the balance change. Every address that performs the attack must be registered with
+    `_attacker()`, otherwise no impact is attributed.
 - DoS: use `_probe(label, target, data)` twice under the same label: once before the attack (a legitimate
   operation that must succeed) and once after it (a FRESH legitimate operation of the same kind that must
   now revert), e.g. a second user's request, a second projectId, a second requestID. assertTrue(okBefore)

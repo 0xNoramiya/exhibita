@@ -1,16 +1,20 @@
 {
  "lane": "L04",
  "status": "fail",
- "reason": "update succeeded: deploymentOwners was set, no lock",
+ "reason": "after probe should fail (ownership unset)",
  "compile_errors": "",
  "logs": [
   "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
   "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+  "exhibit_role:attacker: 0x0000000000000000000000000000000000000B0b",
   "token_decimals: 18",
-  "exhibit_role:attacker: 0x0000000000000000000000000000000000000B0b"
+  "cond_victim_signature: 1",
+  "exhibit_probe_call:updateConfig: 0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b00000000000000000000000000000000000000000000000000000000000000014b8045c48dd21d90d5290c587c1825d8bde168d69605cb80d790419353dd62810000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a6e6577436f6e6669673100000000000000000000000000000000000000000000",
+  "exhibit_probe_call:updateConfig: 0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b00000000000000000000000000000000000000000000000000000000000000024972e1b871693bde4efde2db4a75c6000c6ad1d0ebe87580eb2994091a9e6c610000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a6e6577436f6e6669673200000000000000000000000000000000000000000000"
  ],
  "impacts": {
-  "token_decimals": 18
+  "token_decimals": 18,
+  "cond_victim_signature": 1
  },
  "strings": {},
  "addresses": {
@@ -21,7 +25,16 @@
  "attackers": [
   "0x0000000000000000000000000000000000000b0b"
  ],
- "probe_calls": [],
+ "probe_calls": [
+  [
+   "updateConfig",
+   "0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b00000000000000000000000000000000000000000000000000000000000000014b8045c48dd21d90d5290c587c1825d8bde168d69605cb80d790419353dd62810000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a6e6577436f6e6669673100000000000000000000000000000000000000000000"
+  ],
+  [
+   "updateConfig",
+   "0x799645470000000000000000000000002e234dae75c793f67a35089c9d99245e1c58470b00000000000000000000000000000000000000000000000000000000000000024972e1b871693bde4efde2db4a75c6000c6ad1d0ebe87580eb2994091a9e6c610000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000a6e6577436f6e6669673200000000000000000000000000000000000000000000"
+  ]
+ ],
  "acc_calls": [],
  "calls": [
   {
@@ -31,6 +44,22 @@
    "success": false,
    "kind": "CALL",
    "revert": "0xeeaa9e6f"
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.mint",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
   },
   {
    "depth": 1,
@@ -75,14 +104,6 @@
   {
    "depth": 1,
    "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
-   "fn": "mockToken.mint",
-   "success": true,
-   "kind": "CALL",
-   "revert": null
-  },
-  {
-   "depth": 1,
-   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
    "fn": "mockToken.approve",
    "success": true,
    "kind": "CALL",
@@ -111,12 +132,52 @@
    "success": true,
    "kind": "CALL",
    "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.getRequestDeploymentDigest",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.createAgentWithTokenWithSig",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 2,
+   "target": "0x0000000000000000000000000000000000000001",
+   "fn": "0x80bff87a",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 2,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.transferFrom",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.updateWorkerDeploymentConfig",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
   }
  ],
- "gas": 653142,
- "wall_s": 2.4474333799989836,
+ "gas": 1271687,
+ "wall_s": 1.9462009830021998,
  "raw_path": "/home/kuda/hackathon/exhibita/runs/293/lanes/L04/r1/L04.forge.json",
  "score": 15.0,
- "why": "runs, reverted: update succeeded: deploymentOwners was set, no lock",
+ "why": "runs, reverted: after probe should fail (ownership unset)",
  "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f"
 }

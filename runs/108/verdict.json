@@ -5,13 +5,12 @@
  "claimed_severity": "High",
  "measured_severity": "Medium",
  "severity_rule": "R5",
- "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run, victim_signature",
  "impacts": {
   "token_decimals": 18,
+  "cond_victim_signature": 1,
   "cond_front_run": 1,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A1": 0,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A2": 0,
-  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A3": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
   "exhibit_measured:victim_loss": 0,
   "exhibit_measured:attacker_gain": 0,
   "exhibit_measured:protocol_loss": 0,
@@ -19,27 +18,27 @@
   "exhibit_measured:dos_blocked": 1
  },
  "conditions": [
-  "front_run"
+  "front_run",
+  "victim_signature"
  ],
  "duplicate_of": null,
  "duplicate_similarity": null,
  "nearest": [
   "112",
-  0.36
+  0.2606
  ],
  "fix_locations": [
   "BlueprintCore:submitDeploymentRequest"
  ],
- "fix_root_cause": "Any unregistered address can call submitDeploymentRequest to permanently claim (pick up) deployment requests it never fulfills, with no worker registration requirement or reassignment path to unblock the request.",
+ "fix_root_cause": "submitDeploymentRequest permanently binds a deployment request to the first worker that claims it (Status.Pickup) with no reassignment/revocation mechanism, so a malicious worker can claim every request and never deliver, denying service to legitimate workers and users.",
  "vuln_pass": {
   "status": "pass",
-  "gas": 2373217,
+  "gas": 1247190,
   "impacts": {
    "token_decimals": 18,
+   "cond_victim_signature": 1,
    "cond_front_run": 1,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A1": 0,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A2": 0,
-   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000000A3": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
    "exhibit_measured:victim_loss": 0,
    "exhibit_measured:attacker_gain": 0,
    "exhibit_measured:protocol_loss": 0,
@@ -47,33 +46,26 @@
    "exhibit_measured:dos_blocked": 1
   },
   "calls": [
-   "blueprint.addPaymentAddress",
-   "blueprint.setCreateAgentTokenCost",
-   "blueprint.setFeeCollectionWalletAddress",
-   "mockToken.mint",
-   "mockToken.approve",
-   "blueprint.createAgentWithToken",
-   "blueprint.submitDeploymentRequest",
-   "blueprint.createAgentWithToken",
    "mockToken.balanceOf",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.createProjectIDAndDeploymentRequestWithSig",
    "blueprint.submitDeploymentRequest",
-   "mockToken.balanceOf",
-   "blueprint.createAgentWithToken",
-   "blueprint.submitDeploymentRequest",
-   "mockToken.balanceOf",
-   "blueprint.createAgentWithToken",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.createProjectIDAndDeploymentRequestWithSig",
    "blueprint.submitDeploymentRequest",
    "blueprint.submitDeploymentRequest",
    "mockToken.balanceOf",
-   "mockToken.balanceOf",
-   "mockToken.balanceOf"
+   "blueprint.submitDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequestWithSig",
+   "blueprint.submitDeploymentRequest"
   ]
  },
  "fix_fail": {
   "status": "fail",
-  "reason": "before probe failed",
+  "reason": "legitimate worker could still claim after attacker pickup",
   "impacts": {
    "token_decimals": 18,
+   "cond_victim_signature": 1,
    "cond_front_run": 1
   }
  },
@@ -87,35 +79,49 @@
    10
   ]
  },
- "winning_lane": "L01",
- "winning_round": 1,
- "rounds_run": 1,
- "attempts": 12,
- "lanes": 12,
+ "winning_lane": "L04",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
  "closest": null,
- "rejected_candidates": [],
- "stop_reason": "confirmed in round 1",
- "wall_s": 207.76,
- "tokens": 252868,
+ "rejected_candidates": [
+  {
+   "lane": "L00",
+   "round": 1,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  },
+  {
+   "lane": "L01",
+   "round": 1,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  }
+ ],
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 334.93,
+ "tokens": 534750,
  "llm": {
-  "calls": 17,
+  "calls": 31,
   "by_role": {
    "extract": 1,
    "plan": 1,
-   "lane": 12,
-   "fix": 3
+   "lane": 24,
+   "fix": 5
   },
-  "prompt_tokens": 170063,
-  "completion_tokens": 82805,
-  "median_tokens_per_s": 1216.5532534231409,
-  "p90_tokens_per_s": 1329.193874178915,
-  "median_ttft_s": 5.445723415999964,
+  "prompt_tokens": 337945,
+  "completion_tokens": 196805,
+  "median_tokens_per_s": 967.5155983958481,
+  "p90_tokens_per_s": 1549.674616634577,
+  "median_ttft_s": 2.132117607001419,
   "models_served": [
    "deepseek-v4p1-flash-1214-ultrafast",
    "glm-5p3"
   ],
-  "llm_wall_s_sum": 203.35
+  "llm_wall_s_sum": 398.17
  },
  "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
- "finished_at": 1797531887.944209
+ "harness": "89f87cfd52e980e4",
+ "finished_at": 1797533483.6142523
 }

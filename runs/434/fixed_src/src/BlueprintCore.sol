@@ -73,8 +73,6 @@ contract BlueprintCore is EIP712, Payment {
 
     // NFT token id mapping, one NFT token id can only be used once
     mapping(uint256 => Status) public nftTokenIdMap;
-    // tracks which user consumed an NFT token id, so a new owner of a transferred NFT can reuse it
-    mapping(uint256 => address) private nftTokenIdUser;
 
     address public nftContractAddress;
 
@@ -99,6 +97,8 @@ contract BlueprintCore is EIP712, Payment {
     mapping(address => mapping(string => uint256)) public paymentOpCostMp;
 
     mapping(address => mapping(address => uint256)) public userTopUpMp;
+
+    mapping(uint256 => address) private nftTokenIdOwner;
 
     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
     event RequestProposal(
@@ -437,11 +437,10 @@ contract BlueprintCore is EIP712, Payment {
     ) internal returns (bytes32 requestID) {
         if (tokenAddress == address(0)) {
             // create agent with nft
-            // check NFT token id is already used or not by the same user
-            require(
-                nftTokenIdMap[tokenId] != Status.Pickup || nftTokenIdUser[tokenId] != userAddress,
-                "NFT token id already used"
-            );
+            // check NFT token id is already used or not
+            if (nftTokenIdMap[tokenId] == Status.Pickup) {
+                require(nftTokenIdOwner[tokenId] != userAddress, "NFT token id already used");
+            }
 
             // check NFT ownership
             require(checkNFTOwnership(nftContractAddress, tokenId, userAddress), "NFT token not owned by user");
@@ -452,7 +451,7 @@ contract BlueprintCore is EIP712, Payment {
 
             // update NFT token id status
             nftTokenIdMap[tokenId] = Status.Pickup;
-            nftTokenIdUser[tokenId] = userAddress;
+            nftTokenIdOwner[tokenId] = userAddress;
 
             // set deployment owner
             deploymentOwners[requestID] = userAddress;

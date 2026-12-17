@@ -4,26 +4,35 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Direct Pickup-and-Withhold Griefing",
+   "title": "Direct worker pickup then permanent deployment-slot lock",
    "entry": "submitDeploymentRequest",
    "actor": "malicious worker",
-   "plan": "Project owner creates a normal deployment request via createProjectIDAndDeploymentRequest, setting requestDeploymentID. Malicious worker immediately calls submitDeploymentRequest, becoming deployWorkerAddr with status Pickup. Worker never calls submitProofOfDeployment; owner's subsequent createProjectIDAndDeploymentRequest for the same project should revert while requestDeploymentID remains occupied."
+   "plan": "Project owner creates a normal deployment request via createProjectIDAndDeploymentRequest, setting requestDeploymentID. The malicious worker calls submitDeploymentRequest, moving the request to Pickup and recording deployWorkerAddr, then never calls submitProofOfDeployment. The owner's next createProjectIDAndDeploymentRequest should revert because requestDeploymentID is non-zero, permanently stalling the project."
   },
   "adapt_poc": false,
   "alive": true,
-  "best": 6.0,
-  "tokens": 15974,
-  "llm_s": 11.85,
+  "best": 95.0,
+  "tokens": 16787,
+  "llm_s": 6.85,
   "attempts": [
    {
     "round": 1,
     "file": "test/exhibit/X509_L00_r1.t.sol",
-    "status": "compile_error",
-    "score": 6.0,
+    "status": "pass",
+    "score": 95.0,
     "reason": null,
-    "impacts": {},
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
     "stalled_at": null,
-    "wall_s": 0.0
+    "wall_s": 2.401976776000083
    }
   ]
  },
@@ -32,228 +41,16 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Private Request Picked Up by Non-Designated Worker",
-   "entry": "submitDeploymentRequest",
-   "actor": "non-designated malicious worker",
-   "plan": "Owner uses createProjectIDAndPrivateDeploymentRequest with an honest privateWorkerAddress. Attacker worker calls submitDeploymentRequest for that requestID before the designated worker; if privateWorkerAddress is not enforced, status becomes Pickup under the attacker. Attacker withholds proof, testing whether private deployment requests are also griefable."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 45.0,
-  "tokens": 13108,
-  "llm_s": 5.25,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L01_r1.t.sol",
-    "status": "fail",
-    "score": 45.0,
-    "reason": "attacker should not be able to pick up private request",
-    "impacts": {
-     "token_decimals": 18
-    },
-    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
-    "wall_s": 2.3922347650004667
-   }
-  ]
- },
- {
-  "id": "L02",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig Deployment Request Front-Run by Worker",
-   "entry": "createProjectIDAndDeploymentRequestWithSig",
-   "actor": "relayer plus malicious worker",
-   "plan": "Owner signs a deployment request and a relayer submits createProjectIDAndDeploymentRequestWithSig. Malicious worker observes the emitted requestID and calls submitDeploymentRequest before the intended worker. Worker withholds proof; the signed request cannot be replaced because requestDeploymentID is occupied."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 20855,
-  "llm_s": 18.81,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L02_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000600d": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.412277803003235
-   }
-  ]
- },
- {
-  "id": "L03",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Maximum-Cost Agent Creation Fee Locked by Pickup",
-   "entry": "createAgentWithToken",
-   "actor": "fee-paying project owner and malicious worker",
-   "plan": "Owner pays the maximum configured ERC20 token cost via createAgentWithToken, creating a deployment request and consuming the fee. Malicious worker calls submitDeploymentRequest and never submits proof. Owner cannot retry createAgentWithToken for the same project, leaving the paid agent-creation fee and request slot stuck."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 22845,
-  "llm_s": 25.21,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L03_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.4223464409988082
-   }
-  ]
- },
- {
-  "id": "L04",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "NFT-Based Agent Creation Stalled After Pickup",
-   "entry": "createAgentWithNFT",
-   "actor": "NFT-owning project owner and malicious worker",
-   "plan": "Owner uses createAgentWithNFT with a valid tokenId, creating a deployment request tied to NFT-based agent creation. Malicious worker picks up the request via submitDeploymentRequest and withholds submitProofOfDeployment. Project remains stalled and the NFT/tokenId flow cannot be retried through the same project slot."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 17883,
-  "llm_s": 16.37,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L04_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.4663039170009142
-   }
-  ]
- },
- {
-  "id": "L05",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Whitelist Agent Creation Stalled by Malicious Worker",
-   "entry": "createAgentWithWhitelistUsers",
-   "actor": "whitelisted user and malicious worker",
-   "plan": "Whitelisted user creates an agent via createAgentWithWhitelistUsers using a tokenId. Malicious worker calls submitDeploymentRequest and withholds proof. Because requestDeploymentID remains nonzero, the whitelisted user cannot create a replacement deployment request for that project."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 6.0,
-  "tokens": 19367,
-  "llm_s": 17.02,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L05_r1.t.sol",
-    "status": "compile_error",
-    "score": 6.0,
-    "reason": null,
-    "impacts": {},
-    "stalled_at": null,
-    "wall_s": 0.0
-   }
-  ]
- },
- {
-  "id": "L06",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig Agent Creation Stalled by Front-Running Worker",
-   "entry": "createAgentWithTokenWithSig",
-   "actor": "relayer and malicious worker",
-   "plan": "Relayer submits owner-signed createAgentWithTokenWithSig, producing a deployment request. Malicious worker front-runs the intended worker by calling submitDeploymentRequest and then never calls submitProofOfDeployment. The signed agent-creation path is stalled and cannot be replayed to create a fresh request."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 20527,
-  "llm_s": 18.38,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L06_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
-     "cond_victim_signature": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.3942192920003436
-   }
-  ]
- },
- {
-  "id": "L07",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Malformed Config Update Followed by Withheld Proof",
-   "entry": "updateWorkerDeploymentConfig",
-   "actor": "assigned malicious worker",
-   "plan": "After being assigned through submitDeploymentRequest, malicious worker calls updateWorkerDeploymentConfig with malformed or empty updatedBase64Config. Worker then withholds submitProofOfDeployment. Request remains in Pickup with corrupted config and no cancellation path."
+   "title": "Private-worker assignment griefing",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "malicious privateWorkerAddress",
+   "plan": "Owner creates a private deployment request naming the attacker as privateWorkerAddress. The attacker calls submitDeploymentRequest for that request and withholds submitProofOfDeployment. Because the project slot remains occupied, the owner cannot create a replacement private deployment request."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 7.0,
-  "tokens": 23504,
-  "llm_s": 26.9,
+  "tokens": 23475,
+  "llm_s": 14.56,
   "attempts": [
    {
     "round": 1,
@@ -268,20 +65,212 @@
   ]
  },
  {
-  "id": "L08",
+  "id": "L02",
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Honest Worker Proof Rescue Test",
-   "entry": "submitProofOfDeployment",
-   "actor": "honest worker",
-   "plan": "Malicious worker picks up a deployment request via submitDeploymentRequest and withholds proof. Honest worker then calls submitProofOfDeployment with a valid proof for the same requestID. If proof submission is not restricted to deployWorkerAddr, the request can be rescued; if restricted, the claimed permanent DoS is confirmed."
+   "title": "Signed deployment request relayer lane",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer with malicious worker",
+   "plan": "Owner signs a deployment request and a relayer submits it through createProjectIDAndDeploymentRequestWithSig. A malicious worker then picks up the request via submitDeploymentRequest and withholds the proof. The owner cannot submit a fresh signed deployment request because requestDeploymentID remains set."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 21997,
+  "llm_s": 11.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "Error != expected error: projectId already exists != deployment requestID already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.5535583249984484
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent token fee locked by withheld proof",
+   "entry": "createAgentWithToken",
+   "actor": "project owner victim and malicious worker",
+   "plan": "Owner calls createAgentWithToken with a normal ERC20 payment, creating an agent deployment request. A malicious worker picks it up via submitDeploymentRequest and never calls submitProofOfDeployment. The paid agent creation remains stuck and a retry through createAgentWithToken should revert due to the occupied requestDeploymentID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17249,
+  "llm_s": 6.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent creation stalled after pickup",
+   "entry": "createAgentWithNFT",
+   "actor": "project owner victim and malicious worker",
+   "plan": "Owner submits an NFT-based agent request via createAgentWithNFT using a valid tokenId. The malicious worker accepts the request with submitDeploymentRequest and withholds proof. The owner cannot retry createAgentWithNFT or createAgentWithWhitelistUsers for the project because the single request slot remains non-zero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 5.0,
+  "tokens": 21162,
+  "llm_s": 10.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 5.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted user retry blocked by stale pickup",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted user victim and malicious worker",
+   "plan": "A whitelisted user creates an agent request through createAgentWithWhitelistUsers. A malicious worker picks up the request and never submits proof. The whitelisted user's subsequent createAgentWithWhitelistUsers attempt should revert because requestDeploymentID is still occupied."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 95.0,
-  "tokens": 22124,
-  "llm_s": 20.94,
+  "tokens": 20966,
+  "llm_s": 11.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.5268765770015307
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value request blocks later paid deployment",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "project owner victim and malicious worker",
+   "plan": "Owner creates a zero-value deployment request via createProjectIDAndDeploymentRequest, then a malicious worker picks it up and withholds proof. Later, when the owner attempts a paid createAgentWithToken deployment, the call should revert because the stale zero-value request still occupies requestDeploymentID. This tests whether only paid requests are considered griefable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23498,
+  "llm_s": 12.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Maximum-cost agent request locks maximum fee",
+   "entry": "createAgentWithToken",
+   "actor": "owner/admin victim and malicious worker",
+   "plan": "Owner or admin configures the maximum create-agent token cost and the owner calls createAgentWithToken at that maximum value. A malicious worker picks up the request and withholds submitProofOfDeployment. The maximum fee remains unusable and the project cannot progress to a new deployment request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20549,
+  "llm_s": 11.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -2000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 2000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.5251650619975408
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Second worker cannot rescue or overwrite pickup",
+   "entry": "submitDeploymentRequest",
+   "actor": "malicious worker A and honest worker B",
+   "plan": "Worker A calls submitDeploymentRequest and then withholds proof. Honest worker B later calls submitDeploymentRequest on the same request to test whether the pickup can be reassigned or reset. If the call reverts or leaves deployWorkerAddr as A, the request remains stuck; if it succeeds, B can still withhold proof and preserve the denial of service."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18620,
+  "llm_s": 7.62,
   "attempts": [
    {
     "round": 1,
@@ -291,83 +280,6 @@
     "reason": null,
     "impacts": {
      "token_decimals": 18,
-     "cond_front_run": 1,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac1": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 2.453595184000733
-   }
-  ]
- },
- {
-  "id": "L09",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "Owner Retry Overwrite Test",
-   "entry": "createProjectIDAndDeploymentRequest",
-   "actor": "project owner",
-   "plan": "After a malicious worker picks up the first request and withholds proof, owner attempts a second createProjectIDAndDeploymentRequest for the same project. Observe whether the function reverts because requestDeploymentID is nonzero or overwrites the slot with a new request. This tests the claim's assumption that no further deploymentRequest can be initiated."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 19492,
-  "llm_s": 14.28,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L09_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
-     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
-     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
-     "exhibit_measured:victim_loss": 0,
-     "exhibit_measured:attacker_gain": 0,
-     "exhibit_measured:protocol_loss": 0,
-     "exhibit_measured:access_violations": 0,
-     "exhibit_measured:dos_blocked": 1
-    },
-    "stalled_at": null,
-    "wall_s": 1.2868043160015077
-   }
-  ]
- },
- {
-  "id": "L10",
-  "parent": null,
-  "mutation": null,
-  "hypothesis": {
-   "title": "WithSig Whitelist Agent Creation Stalled",
-   "entry": "createAgentWithWhitelistUsersWithSig",
-   "actor": "relayer, whitelisted user, and malicious worker",
-   "plan": "Whitelisted user signs a createAgentWithWhitelistUsersWithSig request and a relayer submits it. Malicious worker observes the requestID and calls submitDeploymentRequest before the intended worker. Worker withholds proof, leaving the signed whitelist agent-creation request stuck in Pickup."
-  },
-  "adapt_poc": false,
-  "alive": true,
-  "best": 95.0,
-  "tokens": 19885,
-  "llm_s": 19.83,
-  "attempts": [
-   {
-    "round": 1,
-    "file": "test/exhibit/X509_L10_r1.t.sol",
-    "status": "pass",
-    "score": 95.0,
-    "reason": null,
-    "impacts": {
-     "token_decimals": 18,
-     "cond_front_run": 1,
      "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
      "exhibit_measured:victim_loss": 0,
      "exhibit_measured:attacker_gain": 0,
@@ -376,7 +288,66 @@
      "exhibit_measured:dos_blocked": 1
     },
     "stalled_at": null,
-    "wall_s": 1.2958911620007711
+    "wall_s": 2.4092454990022816
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner upgradeProject does not clear occupied slot",
+   "entry": "upgradeProject",
+   "actor": "project owner",
+   "plan": "After a malicious worker picks up the request and withholds proof, the owner calls upgradeProject(projectId) to test whether upgrading resets requestDeploymentID or request status. If the slot remains occupied, a subsequent createProjectIDAndDeploymentRequest still reverts. This directly tests the claim's weakest assumption that no reset path exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23489,
+  "llm_s": 14.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signed token-agent request via relayer",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer with malicious worker",
+   "plan": "Owner signs a token-based agent request and a relayer submits it through createAgentWithTokenWithSig. A malicious worker picks up the resulting request via submitDeploymentRequest and withholds proof. The owner cannot submit another signed token-agent request because requestDeploymentID remains non-zero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 22542,
+  "llm_s": 12.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not occur: fresh signed token-agent request still succeeds",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.485503754000092
    }
   ]
  },
@@ -385,20 +356,20 @@
   "parent": null,
   "mutation": null,
   "hypothesis": {
-   "title": "Zero/Dust-Cost Agent Creation Slot Occupation",
+   "title": "Malicious ERC20 callback occupies request slot before payment returns",
    "entry": "createAgentWithToken",
-   "actor": "project owner with zero/dust-cost token and malicious worker",
-   "plan": "Owner creates an agent using a tokenAddress whose createAgentTokenCost is zero or dust, producing a low-value deployment request. Malicious worker picks up the request via submitDeploymentRequest and withholds proof. Even this low-value request occupies requestDeploymentID and blocks later higher-value deployment attempts for the project."
+   "actor": "malicious token deployer and malicious worker",
+   "plan": "Owner calls createAgentWithToken using an attacker-controlled ERC20 token whose transfer callback reenters submitDeploymentRequest or createProjectIDAndDeploymentRequest during payment. The callback occupies the project's requestDeploymentID before the original call completes, and the assigned worker withholds proof. The owner's retry then reverts, testing whether callback ordering can make the slot-lock griefing easier."
   },
   "adapt_poc": false,
   "alive": true,
   "best": 7.0,
-  "tokens": 23523,
-  "llm_s": 27.05,
+  "tokens": 23513,
+  "llm_s": 12.9,
   "attempts": [
    {
     "round": 1,
-    "file": "test/exhibit/X509_L11_r1.t.sol",
+    "file": "",
     "status": "compile_error",
     "score": 7.0,
     "reason": null,

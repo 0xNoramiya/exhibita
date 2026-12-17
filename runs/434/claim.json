@@ -9,21 +9,21 @@
   "createAgentWithNFT"
  ],
  "preconditions": [
-  "An agent has already been created using NFT token ID X, setting nftTokenIdMap[X] to Status.Pickup",
-  "The NFT is transferable and has been transferred from the original owner to a new owner",
-  "nftTokenIdMap tracks status by token ID alone with no reset on ownership change"
+  "An NFT token ID has already been used once to create an agent, setting nftTokenIdMap[tokenId] to Status.Pickup",
+  "The NFT is transferable and ownership has moved from the original user to a new owner",
+  "nftTokenIdMap is keyed by token ID alone and is never reset on ownership change"
  ],
  "attacker_capabilities": [
-  "any NFT holder / new owner of a previously used NFT"
+  "any EOA that acquires the previously used NFT (e.g. via purchase or transfer)"
  ],
  "attack_steps": [
-  "Alice creates an agent with NFT ID 123, setting nftTokenIdMap[123] = Pickup",
-  "Alice sells or transfers NFT 123 to Bob",
-  "Bob calls createAgentWithNFT with token 123",
-  "Contract checks nftTokenIdMap[123] == Pickup and reverts with 'NFT token id already used'",
+  "Alice creates an agent using NFT token ID 123, which sets nftTokenIdMap[123] = Status.Pickup",
+  "Alice transfers or sells NFT 123 to Bob",
+  "Bob calls createAgentWithNFT with token ID 123",
+  "The contract checks nftTokenIdMap[123] == Pickup and reverts with 'NFT token id already used'",
   "Bob's NFT 123 remains permanently unusable for agent creation"
  ],
- "claimed_impact": "A new owner of a transferred NFT is permanently blocked from using that NFT to create an agent, because the token ID stays marked as Pickup regardless of ownership change.",
+ "claimed_impact": "A new owner of a previously used NFT is permanently blocked from using that NFT to create an agent, because the token ID's status stays marked as Pickup regardless of ownership changes.",
  "impact_type": "dos",
  "has_coded_poc": false,
  "coded_poc": null,
