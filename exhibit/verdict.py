@@ -160,11 +160,11 @@ def claim_alignment(claim: Claim, fix_locations: list[str], res) -> tuple[bool, 
 
     claimed  = functions the extractor assigned to the claim + in-scope functions named in the text
     exploited = functions the fix changed + state-changing calls the test makes into in-scope code
-    If the report names no in-scope function at all, there is nothing to align against and the
-    exploit is accepted (the oracle still requires measured harm and fix-fail)."""
+    If the report names no in-scope function at all, a working exploit cannot be attributed to the
+    claim (it must be some other bug), so the report is not confirmed and is sent to manual review."""
     claimed = {f.lower() for f in list(claim.target_functions) + list(claim.report_functions) if f}
     if not claimed:
-        return True, "report names no in-scope function"
+        return False, "the report names no in-scope function, so a working exploit cannot be attributed to the claim"
     exploited = {loc.split(":")[-1].lower() for loc in fix_locations}
     exploited |= {c.fn.split(".")[-1].lower() for c in res.calls if c.depth == 1}
     exploited.discard("contract-level")

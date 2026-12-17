@@ -125,9 +125,11 @@ def parse_report(path: Path, known_functions: set[str] | None = None, known_cont
         sections[name] = raw[m.end():end].strip()
     blocks = CODE_RX.findall(raw)
     poc = _find_poc(sections, blocks)
-    fn_mentions = sorted({f for f in re.findall(r"\b([a-z]\w{2,})\s*\(", raw)} | {f for f in re.findall(r"`(?:\w+(?:\.|::))?([a-z]\w{2,})(?:\(\))?`", raw)})
     if known_functions is not None:
-        fn_mentions = [f for f in fn_mentions if f in known_functions]
+        # any in-scope function name appearing as a word in the report (calls, backticks or prose)
+        fn_mentions = sorted(f for f in known_functions if re.search(rf"\b{re.escape(f)}\b", raw))
+    else:
+        fn_mentions = sorted({f for f in re.findall(r"\b([a-z]\w{2,})\s*\(", raw)} | {f for f in re.findall(r"`(?:\w+(?:\.|::))?([a-z]\w{2,})(?:\(\))?`", raw)})
     contracts = sorted(set(re.findall(r"\b([A-Z][A-Za-z0-9]+)(?:\.sol|::|\.)", raw)))
     if known_contracts is not None:
         contracts = [c for c in contracts if c in known_contracts]

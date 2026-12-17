@@ -205,9 +205,10 @@ def test_claim_alignment():
     calls = [CallNode(1, "0xb", "blueprint.payWithERC20", True, "CALL")]
     ok, _ = verdict_alignment(c, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))
     assert ok
-    # report about mapping visibility (no functions named): anything goes
+    # report about mapping visibility (no function named): an exploit cannot be attributed to it
     c2 = Claim(report_id="2", claimed_severity="High", title="y")
-    assert verdict_alignment(c2, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))[0]
+    ok, why = verdict_alignment(c2, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))
+    assert not ok and "names no in-scope function" in why
     # report about upgradeProject, exploit drains via payWithERC20: misaligned
     c3 = Claim(report_id="3", claimed_severity="Medium", title="z", target_functions=["upgradeProject"], report_functions=["upgradeProject"])
     ok, why = verdict_alignment(c3, ["Payment:payWithERC20"], ExecResult("L", "pass", calls=calls))
