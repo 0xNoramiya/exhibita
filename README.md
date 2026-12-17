@@ -59,7 +59,7 @@ report.md ──▶ ingest ──▶ Claim ──▶ swarm of lanes (N x R round
   `fs_permissions = []`, offline, no RPC), memory/file limits and a hard timeout that kills the
   process group. The sandbox tests prove `vm.ffi`, `vm.envString`, file reads/writes, forks and raw
   TCP all fail.
-- **Swarm** (`swarm.py`): default 16 lanes × 8 rounds (configurable to 64 lanes). A planner proposes
+- **Swarm** (`swarm.py`): default 16 lanes × 8 rounds (configurable up to 64 lanes; the eval run used 12 × 5). A planner proposes
   diverse hypotheses (entry function, actor, ordering, values); one lane adapts the report's coded
   PoC when there is one. Each round every live lane writes a complete `exploit()`; all files are
   compiled together in one solc job (≈10 s) and each lane runs in its own sandbox (≈1.2 s).
@@ -128,17 +128,76 @@ hand-verified duplicates (4 each of H-1, M-3, M-5, M-6, each read and confirmed 
 canonical root cause), and 8 invalid reports (a seeded sample, hand-checked; one of them, #580,
 describes the H-1 bug while judged invalid, as a deliberate false-confirmation probe).
 
-<!-- EVAL_RESULTS -->
+### Results (default set, 31 reports)
+
+Run with 12 lanes × up to 5 rounds per report, `reasoning_effort=low` for lanes, then
+`exhibit rescore --reexecute`: every recorded PoC and its fix-fail check was re-executed under the
+final harness (no model calls), so all verdicts rest on the same oracle. Full table: `runs/eval.md`.
+
+| Metric | Result |
+|---|---|
+| Valid reports with a fix-fail-verified exploit (any verified verdict) | **21/23 (91%)** |
+| Valid reports that are CONFIRMED or SEVERITY_MISMATCH (first of their cluster) | 5/23; the other 16 verified ones are DUPLICATE_BY_TRACE by design |
+| Severity agreement with the final judging (verified exploits) | **21/21**; submitters' own claims agreed 12/23 |
+| Duplicate clustering, trace fingerprints (pairwise P / R, ARI) | **1.00 / 1.00, ARI 1.00** on 21 verified reports |
+| Duplicate clustering, TF-IDF text baseline on the same reports | 1.00 / 0.30, ARI 0.41 |
+| Judged-invalid reports with a verified exploit (flagged for review) | 4/8: #434, #538, #579, #580 (see below) |
+| Median wall time to verdict / to a verified exploit | 93 s / 88 s |
+| Same tokens at a simulated 100 tok/s (critical path) | 284 s / 274 s |
+| LLM critical path per report, recorded vs 100 tok/s | 36 s vs 226 s |
+| Decode speed per call (p10 / p50 / p90 / max) | 426 / 897 / 1273 / 1715 tok/s |
+| Tokens | 6,356,449 prompt (4,859,097 cache reads) + 3,285,246 completion in 602 calls |
+| Provider-reported cost | $4.54 (511/602 calls reported a cost) |
+| Models served by Nexus Auto | `deepseek-v4p1-flash-1214-ultrafast` (555), `glm-5p3` (46), `glm-5p3-flash` (1) |
+
+Per family: H-1 5/5, M-3 5/5, M-4 1/1, M-5 5/5, M-6 5/5 verified with fix-fail evidence;
+M-1 (#205) and M-2 (#225) ended UNCONFIRMED.
+
+Trace clusters (among valid reports every cluster is exactly one Sherlock family; the flagged invalid
+reports join the cluster of the code they exercise):
+- canonical #96: #96, #201, #278, #434, #485, #576
+- canonical #108: #108, #149, #213, #446, #509
+- canonical #112: #112, #268, #391, #420, #456
+- canonical #260: #260, #277, #406, #442, #526, #580
+- canonical #467: #467
+- canonical #538: #538, #579
+
+**What the misses and flags are:**
+
+- **#205 (M-1, missed)**: hard-coded index 0 makes a user's second request overwrite the first. There
+  is no attacker; the user harms themselves by using the protocol. The oracle attributes impact only
+  to a registered attacker's calls (that is what stops normal fees from counting as losses), so this
+  logic bug ends UNCONFIRMED. A PoC exists in the bundle; it just isn't an attack.
+- **#225 (M-2, missed)**: the only "verified" PoCs relied on the trusted owner whitelisting a malicious
+  token, which the oracle rejects. The real attack (front-running a signed agent creation with
+  unsigned parameters) was not found within the budget.
+- **#580 (judged invalid, flagged)** describes exactly the H-1 bug (`payWithERC20` drains approvals)
+  and clusters with #260. This looks like a judging miss rather than an oracle error.
+- **#538, #579 (judged Low/Info, flagged)**: `upgradeProject` really lets anyone reset another
+  user's project fields; the exploit and fix-fail are genuine, but Sherlock judged the impact Low.
+  The rule table maps any access-control bypass to Medium (it has to, to get M-6 right) and cannot
+  tell the two apart without measuring downstream harm.
+- **#434 (judged invalid, flagged)**: an NFT used once stays marked "used" after transfer, blocking the
+  new owner. Real, reproducible behaviour; Sherlock treated it as design. It clustered with the
+  whitelist family (#96) because the fix lands in the same function.
+
 
 ## Honest limitations
 
-- **UNCONFIRMED is not "invalid".** No working exploit after the budget means exactly that. Economic,
-  oracle-dependent, griefing and gas-related bugs often end UNCONFIRMED (M-5 here is a DoS/griefing
-  issue that needed the right probe shape). "No exploit found" is not proof of safety.
-- **The oracle is only as strong as its measurements.** Fund loss is verified from ERC20 balance
-  deltas of addresses the lane registers; a bug whose harm is not a balance delta, a fresh-operation
-  DoS or a forbidden call succeeding is invisible to it. Non-ERC20 value, off-chain effects and
-  "the protocol earns less" are not measured.
+- **UNCONFIRMED is not "invalid".** No working exploit after the budget means exactly that.
+  Economic, oracle-dependent and gas-related bugs often end UNCONFIRMED, and so do logic bugs with
+  no attacker: impact is attributed only to a registered attacker's calls, which is what keeps
+  ordinary fees from counting as losses, but it also means M-1 (a user's own second request
+  overwrites the first) is missed. "No exploit found" is not proof of safety.
+- **The oracle is only as strong as its measurements.** Fund impact is the difference in ERC20
+  balances of registered addresses between the real run and an attacker-free replay; DoS is a fresh
+  legitimate operation that succeeds without the attacker's calls and fails with them; access harm
+  is a forbidden call that succeeds. Harm outside those three (non-ERC20 value, off-chain effects,
+  "the protocol earns less") is invisible. The replay skips calls made by contracts the attacker
+  deployed only when those calls are nested; an exploit that routes attacker actions through a
+  helper contract called by the test itself would be under-attributed.
+- **Severity of access-control bypasses is coarse.** R5b maps any forbidden call that succeeds to
+  Medium. That is right for M-6 and wrong for the `upgradeProject` family Sherlock judged Low.
 - **Claim alignment is lexical.** It checks that the exploit touches a function the report names. A
   report naming many functions can still be confirmed by an exploit that hits a different one of them.
 - **Ground truth for duplicates is partial.** GitHub provides no duplicate mapping for this contest;

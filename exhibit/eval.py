@@ -16,6 +16,32 @@ from .config import RUNS_DIR, Config
 VERIFIED_EXPLOIT = {"CONFIRMED", "SEVERITY_MISMATCH", "DUPLICATE_BY_TRACE"}
 
 
+def critical_path(calls_path: Path, wall_s: float) -> dict | None:
+    """LLM time on a report's critical path, recorded vs at a simulated 100 tok/s.
+
+    Lane calls of one round run in parallel and start within seconds of each other; a round is
+    bounded by its slowest lane. extract / plan / fix calls are sequential. At 100 tok/s a call takes
+    its recorded TTFT + completion_tokens / 100. Forge time is unchanged, so
+    simulated wall = recorded wall - recorded LLM critical path + simulated LLM critical path."""
+    if not calls_path.exists():
+        return None
+    calls = json.loads(calls_path.read_text())
+    if not calls:
+        return None
+    sim = lambda c: (c.get("ttft_s") or 0) + c["completion_tokens"] / 100
+    lanes = sorted((c for c in calls if c["role"] == "lane"), key=lambda c: c["started_at"])
+    groups, prev = [], None
+    for c in lanes:
+        if prev is None or c["started_at"] - prev > 5:
+            groups.append([])
+        groups[-1].append(c)
+        prev = c["started_at"]
+    seq = [c for c in calls if c["role"] != "lane"]
+    real = sum(max(c["wall_s"] for c in g) for g in groups) + sum(c["wall_s"] for c in seq)
+    simt = sum(max(sim(c) for c in g) for g in groups) + sum(sim(c) for c in seq)
+    return {"real_llm": real, "sim_llm": simt, "sim_wall": wall_s - real + simt, "rounds": len(groups)}
+
+
 def pairwise(pred: dict[str, str], truth: dict[str, str]) -> dict:
     """Pairwise precision/recall/F1 of 'same cluster' decisions over the common items."""
     items = sorted(set(pred) & set(truth))
@@ -139,6 +165,8 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
         by_role[role] = {"calls": sum(1 for c in calls if c["role"] == role), "p50_tps": _pct(xs, 0.5), "p90_tps": _pct(xs, 0.9),
                          "p50_ttft": _pct([c["ttft_s"] for c in calls if c["role"] == role and c.get("ttft_s") is not None], 0.5)}
     confirmed_walls = [v["wall_s"] for v in verdicts.values() if v["verdict"] in VERIFIED_EXPLOIT]
+    crit = {r: critical_path(runs_dir / r / "llm_calls.json", verdicts[r].get("wall_s") or 0) for r in verdicts}
+    crit = {r: c for r, c in crit.items() if c}
     speed = {
         "reports_with_verdict": len(verdicts),
         "median_wall_s_per_report": statistics.median(walls) if walls else None,
@@ -158,6 +186,11 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
         # what the same completion tokens would take at 100 tok/s, sequentially per lane-round
         "simulated_100tps_llm_s": round(sum(c["completion_tokens"] for c in calls) / 100, 1),
         "real_llm_s_sum": round(sum(c["wall_s"] for c in calls), 1),
+        # per-report critical path (rounds bounded by their slowest lane + sequential calls)
+        "median_llm_critical_path_s": statistics.median(c["real_llm"] for c in crit.values()) if crit else None,
+        "median_llm_critical_path_100tps_s": statistics.median(c["sim_llm"] for c in crit.values()) if crit else None,
+        "median_wall_s_simulated_100tps": statistics.median(c["sim_wall"] for c in crit.values()) if crit else None,
+        "median_wall_s_simulated_100tps_verified": statistics.median(crit[r]["sim_wall"] for r in crit if verdicts[r]["verdict"] in VERIFIED_EXPLOIT) if crit else None,
     }
 
     rows = []
@@ -244,8 +277,13 @@ def render_md(r: dict) -> str:
     L += ["", "## Speed by role", "", "| Role | Calls | p50 tok/s | p90 tok/s | p50 TTFT s |", "|---|---|---|---|---|"]
     for role, d in s["by_role"].items():
         L.append(f"| {role} | {d['calls']} | {_f(d['p50_tps'], nd=0)} | {_f(d['p90_tps'], nd=0)} | {_f(d['p50_ttft'])} |")
-    L += ["", f"At a simulated 100 tok/s, the completion tokens alone would take {s['simulated_100tps_llm_s']:,} s of generation; "
-          f"the real recorded LLM time (sum over calls, which overlap) was {s['real_llm_s_sum']:,} s.", "",
+    L += ["", "Speed on the critical path (per report, median): each round is bounded by its slowest lane; "
+          "extract/plan/fix calls are sequential; forge time is the same in both columns.", "",
+          "| | Recorded on Fireworks | Simulated at 100 tok/s (same tokens) |", "|---|---|---|",
+          f"| LLM critical path per report | {_f(s.get('median_llm_critical_path_s'), nd=0)} s | {_f(s.get('median_llm_critical_path_100tps_s'), nd=0)} s |",
+          f"| Wall time to verdict per report | {_f(s['median_wall_s_per_report'], nd=0)} s | {_f(s.get('median_wall_s_simulated_100tps'), nd=0)} s |",
+          f"| Wall time to a verified exploit | {_f(s['median_wall_s_to_verified_exploit'], nd=0)} s | {_f(s.get('median_wall_s_simulated_100tps_verified'), nd=0)} s |",
+          "", f"Sum over all calls (they overlap): {s['real_llm_s_sum']:,} s recorded vs {s['simulated_100tps_llm_s']:,} s of completion at 100 tok/s.", "",
           "## Clusters", "", "Trace-based (canonical: members):", ""]
     for k, v in r["clustering"]["trace_clusters"].items():
         L.append(f"- {k}: {', '.join(v)}")

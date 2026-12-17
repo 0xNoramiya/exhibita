@@ -1,6 +1,6 @@
 # Exhibit A evaluation: crestal
 
-Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 12, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797533156.1523566, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 565.2, "rescored": true}`
+Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 12, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797533156.1523566, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 565.2}`
 
 31 reports (23 valid: canonicals + duplicates, 8 judged invalid/low). Verdicts: CONFIRMED 3, DUPLICATE_BY_TRACE 19, SEVERITY_MISMATCH 3, UNCONFIRMED 6.
 
@@ -80,7 +80,15 @@ Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149"
 | lane | 488 | 904 | 1284 | 5.11 |
 | plan | 31 | 796 | 1059 | 4.36 |
 
-At a simulated 100 tok/s, the completion tokens alone would take 32,852.5 s of generation; the real recorded LLM time (sum over calls, which overlap) was 5,756.9 s.
+Speed on the critical path (per report, median): each round is bounded by its slowest lane; extract/plan/fix calls are sequential; forge time is the same in both columns.
+
+| | Recorded on Fireworks | Simulated at 100 tok/s (same tokens) |
+|---|---|---|
+| LLM critical path per report | 36 s | 226 s |
+| Wall time to verdict per report | 93 s | 284 s |
+| Wall time to a verified exploit | 88 s | 274 s |
+
+Sum over all calls (they overlap): 5,756.9 s recorded vs 32,852.5 s of completion at 100 tok/s.
 
 ## Clusters
 
