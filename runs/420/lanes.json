@@ -1,0 +1,434 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exact replay of victim's successful WithSig transaction",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA / on-chain observer",
+   "plan": "Read a victim's successful updateWorkerDeploymentConfigWithSig transaction and copy tokenAddress, projectId, requestID, updatedBase64Config, and signature verbatim. Submit the identical call from the attacker EOA. If the contract lacks a consumed-signature/nonce check and only recovers signerAddr, the victim's allowance is charged again."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14250,
+  "llm_s": 6.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0897252120012126
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run replay before victim's own WithSig transaction",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker relayer",
+   "plan": "Observe a pending victim WithSig update in the mempool and copy its signature and arguments. Submit the same call with higher gas so the attacker's transaction executes first. The victim's allowance pays for the attacker-submitted update, and the victim's original transaction may then revert or charge again depending on nonce handling."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 21320,
+  "llm_s": 15.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0299824959984107
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account same-block duplicate submission",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker controlling two EOAs",
+   "plan": "After observing the victim's signature, have two attacker-controlled accounts submit the same updateWorkerDeploymentConfigWithSig arguments in the same block. If signature consumption is not atomically recorded per digest, both calls recover the victim as signer and charge the victim twice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16951,
+  "llm_s": 9.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": -400000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 400000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.035502914000972
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Parameter substitution if digest omits updatedBase64Config",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Reuse the victim's signature but replace updatedBase64Config with an attacker-chosen or empty config before calling. If getRequestDeploymentDigest does not bind updatedBase64Config, getSignerAddress still recovers the victim and the victim pays for an update the victim never approved. This tests the weakest assumption that the signed digest covers all mutable arguments."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14544,
+  "llm_s": 7.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2058505269997113
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-address substitution if digest omits tokenAddress",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Replay the victim's signature while changing tokenAddress to another token for which the victim has granted allowance. If the EIP-712 digest does not include tokenAddress, the recovered signer remains the victim and the contract charges the victim in the attacker-selected token. This probes whether the digest binds the payment asset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17894,
+  "llm_s": 10.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.133227607999288
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function digest replay from deployment or proposal WithSig",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Take a victim signature produced for createProjectIDAndDeploymentRequestWithSig or createProjectIDAndProposalRequestWithSig and replay it against updateWorkerDeploymentConfigWithSig with matching projectId/requestID fields. If getRequestDeploymentDigest lacks function/domain separation, getSignerAddress recovers the victim and the victim's allowance is charged for an update. This tests whether the digest is domain-separated by action type."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16638,
+  "llm_s": 8.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-contract replay under a shared EIP-712 domain",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Collect a victim signature from another BlueprintCore/EIP712 deployment that shares the same name, version, and chain but may not bind verifyingContract. Replay the same calldata and signature on the target contract. If getEIP712ContractAddress is not included in the digest, the victim is charged on the target deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23425,
+  "llm_s": 15.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-chain replay on another deployment at the same address",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Obtain a victim signature on one chain and replay it on another chain where the contract is deployed at the same address and the victim has allowance. If the EIP-712 domain omits chainId, the signature remains valid and the victim pays on the target chain. This tests chain binding in the digest."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17246,
+  "llm_s": 8.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "cross-chain replay should succeed if chainId not bound",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfigWithSig reverted: Only deployment owner can update config",
+    "wall_s": 2.0224412989991833
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature malleability bypass of exact-signature consumption",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "If the contract records the exact signature bytes as used, derive a malleable ECDSA variant for the same digest by replacing s with n-s and flipping v. Submit the variant after the victim's original transaction. getSignerAddress recovers the same victim, so the victim's allowance is charged again unless consumption is keyed by digest/signer rather than raw bytes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12162,
+  "llm_s": 17.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -300000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6698639699970954
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy through malicious payment-token callback during replay",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker with malicious ERC20/ERC777 payment token",
+   "plan": "Use a tokenAddress whose transferFrom triggers a callback hook during payWithERC20. Reenter updateWorkerDeploymentConfigWithSig with the same victim signature before the used-signature marker or state update is written. If the contract lacks a reentrancy guard or CEI ordering, the victim's allowance can be charged multiple times in one transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23437,
+  "llm_s": 16.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated dust replay to exhaust victim allowance",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Replay the victim's signature repeatedly with a minimal or dust updatedBase64Config so each call is cheap on Base. If no nonce or consumed-signature check exists, loop until the victim's allowance is exhausted or the victim notices. This tests the griefing impact under dust-value regimes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16186,
+  "llm_s": 8.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -50000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 50000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.821042715000658
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after request state transition or upgradeProject",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Have the victim sign an update for a requestID, then wait until submitDeploymentRequest, upgradeProject, or another state transition changes the request/project status. Replay the old signature afterward. If updateWorkerDeploymentConfigCommon checks neither request freshness nor a per-signature nonce, the stale signature still recovers the victim and charges the victim's allowance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16610,
+  "llm_s": 9.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7738902179989964
+   }
+  ]
+ }
+]

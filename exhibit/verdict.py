@@ -131,6 +131,20 @@ def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: 
     v.fix_fail = fix.poc_on_fix
     v.base_tests = {"before": fix.base_tests_before, "after_fix": fix.base_tests_after}
     v.winning_lane, v.winning_round = out.confirmed.lane, out.confirmed.round
+    # Oracle bar (also re-applied by `exhibit rescore` to recorded evidence): measured harm, and no
+    # dependence on a trusted admin misbehaving.
+    bar_fail = None
+    if m.kind == "none":
+        bar_fail = "no harness-measured impact under the current oracle" + (f" ({'; '.join(m.probes)})" if m.probes else "")
+    elif "admin_action" in m.conditions:
+        bar_fail = "exploit depends on a trusted admin action"
+    if bar_fail:
+        v.verdict = "UNCONFIRMED"
+        v.closest = {"lane": out.confirmed.lane, "round": out.confirmed.round, "status": "pass", "score": out.confirmed.score,
+                     "reason": f"test passes and fix-fail holds, but {bar_fail}", "stalled_at": f"oracle: {bar_fail}",
+                     "code_path": str(out.confirmed.rel)}
+        v.stop_reason = f"rejected by oracle: {bar_fail}"
+        return v, None
     # Claim alignment: the exploit must be about the bug the report claims. Otherwise a lane that
     # wandered off and found some other real bug would "confirm" an unrelated (even invalid) report.
     aligned, why = claim_alignment(claim, fix.fix_locations, res)
@@ -220,3 +234,52 @@ def write_bundle(out_dir: Path, claim: Claim, report_path: Path, v: Verdict, out
     bus.emit("verdict", report=claim.report_id, **{k: val for k, val in asdict(v).items() if k not in ("rejected_candidates",)},
              poc=(out.confirmed.src if out.confirmed else None), fix_diff=(out.fix.diff if out.fix and out.confirmed else None),
              fingerprint=(fp.to_json() if fp else None))
+
+
+# ------------------------------------------------------------------------------------------
+# Rescore: re-apply the current oracle to recorded evidence (no model calls, no forge runs)
+
+
+def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set[str], owner_only: set[str],
+            contest_commit: str) -> dict[str, tuple[str, str]]:
+    """For every bundle in inbox order: re-parse evidence/vuln_pass.forge.json with the current parser,
+    re-measure, re-decide (oracle bar, alignment, severity, duplicates). The fix-fail result is
+    recorded evidence and is reused as is. Returns {id: (old verdict, new verdict)}."""
+    from . import runner
+    from .ingest import Claim
+    from .swarm import Candidate, SwarmOutcome
+
+    dup = DuplicateIndex(cfg)
+    changes: dict[str, tuple[str, str]] = {}
+    for rid in sorted(ids, key=int):
+        d = runs_dir / rid
+        vp = d / "verdict.json"
+        if not vp.exists():
+            continue
+        old = json.loads(vp.read_text())
+        raw = d / "evidence" / "vuln_pass.forge.json"
+        if not (d / "poc.t.sol").exists() or not raw.exists() or not (d / "fix_check.json").exists():
+            changes[rid] = (old["verdict"], old["verdict"])
+            continue
+        claim = Claim.model_validate_json((d / "claim.json").read_text())
+        res = runner.parse_test_json(raw.read_text(), old.get("winning_lane") or "poc", abi)
+        fcj = json.loads((d / "fix_check.json").read_text())
+        fix = oracles.FixCheck(**{k: fcj.get(k) for k in ("accepted", "verdict", "diff", "fix_locations", "root_cause",
+                                                            "poc_on_fix", "base_tests_before", "base_tests_after", "detail")})
+        cand = Candidate(old.get("winning_lane") or "poc", old.get("winning_round") or 0,
+                         (d / "poc_path.txt").read_text().strip() if (d / "poc_path.txt").exists() else "", (d / "poc.t.sol").read_text(), res, 0.0)
+        out = SwarmOutcome(cand, fix, [None] * int(old.get("lanes") or 0), old.get("rounds_run") or 0, old.get("attempts") or 0,
+                           None, old.get("rejected_candidates") or [], old.get("stop_reason") or "", old.get("wall_s") or 0.0, old.get("tokens") or 0)
+        calls = []
+        v, fp = decide(claim, out, dup, in_scope_vars, calls, contest_commit, owner_only)
+        v.llm, v.wall_s, v.tokens, v.finished_at = old.get("llm") or {}, old.get("wall_s"), old.get("tokens"), old.get("finished_at")
+        if not (d / "verdict.prev.json").exists():
+            (d / "verdict.prev.json").write_text(vp.read_text())
+        vp.write_text(json.dumps(asdict(v), indent=1, default=str))
+        if fp:
+            (d / "fingerprint.json").write_text(json.dumps(fp.to_json(), indent=1))
+        elif (d / "fingerprint.json").exists():
+            (d / "fingerprint.json").unlink()
+        changes[rid] = (old["verdict"] + (f"/{old.get('measured_severity')}" if old.get("measured_severity") else ""),
+                        v.verdict + (f"/{v.measured_severity}" if v.measured_severity else ""))
+    return changes

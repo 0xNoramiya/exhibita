@@ -128,6 +128,27 @@ def cmd_reproduce(args):
     asyncio.run(go())
 
 
+def cmd_rescore(args):
+    """Re-apply the current oracle to recorded evidence (no model calls, no forge runs)."""
+    from . import contests, env, oracles, runner
+    from . import eval as ev
+    from .pipeline import resolve_ids
+    from .verdict import rescore
+    c = contests.get(args.contest)
+    base = asyncio.run(env.prepare_base(c))
+    pack = env.context_pack(c, base)
+    abi = runner.AbiIndex.build(base / "out", [Path(p).stem for p in c.in_scope], {p: (base / p).read_text() for p in c.in_scope})
+    in_scope_types = {Path(p).stem for p in c.in_scope}
+    in_scope_vars = {n for t, n in env.contract_vars(pack.base_test) if t in in_scope_types}
+    oracles.PROTOCOL_VARS = in_scope_vars
+    ids = resolve_ids(args.contest, args.set, args.ids.split(",") if args.ids else None)
+    changes = rescore(ids, RUNS_DIR, load(), abi, in_scope_vars, abi.owner_only, c.code_commit)
+    for rid, (a, b) in changes.items():
+        print(f"{rid:>4}  {a:<28} -> {b}{'' if a == b else '   *'}")
+    meta = json.loads((RUNS_DIR / "run.json").read_text()) if (RUNS_DIR / "run.json").exists() else {}
+    ev.evaluate(args.contest, ids, load(), RUNS_DIR, meta | {"rescored": True})
+
+
 def cmd_groundtruth(args):
     from . import groundtruth
     r = groundtruth.build(args.contest, refresh=args.refresh)
@@ -180,6 +201,12 @@ def main(argv=None):
     common(sp)
     sp.add_argument("bundle")
     sp.set_defaults(fn=cmd_reproduce)
+
+    sp = sub.add_parser("rescore", help="re-apply the current oracle to recorded evidence (no model calls)")
+    common(sp)
+    sp.add_argument("--set", default="default")
+    sp.add_argument("--ids")
+    sp.set_defaults(fn=cmd_rescore)
 
     sp = sub.add_parser("groundtruth", help="rebuild ground truth from GitHub")
     common(sp)

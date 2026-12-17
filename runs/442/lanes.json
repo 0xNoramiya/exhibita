@@ -1,0 +1,462 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct full-allowance sweep to attacker EOA",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker enumerates Approval events where spender == Payment contract, picks a victim with a large remaining allowance, and calls payWithERC20(token, allowance, victim, attackerEOA) directly. Max-value regime: spend the entire allowance in one call. Success confirms the missing msg.sender authorization check and yields immediate fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14422,
+  "llm_s": 6.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9360083290011971
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-probe then drain using zero/one-unit calls",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "First call payWithERC20(token, 0, victim, attacker) to check the function does not revert or gate on msg.sender; then call with amount=1 to confirm allowance is live and transfer succeeds. Finally sweep the remaining allowance at max value. Tests the weakest assumption that the call path is truly permissionless even for degenerate amounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 12678,
+  "llm_s": 3.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0204798429986113
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-transfer control test to disprove implicit fromAddress==msg.sender check",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Call payWithERC20(token, 1, victim, victim) where fromAddress equals toAddress and neither is the caller. If this succeeds (rather than reverting on an authorization check), it proves no implicit caller/fromAddress binding exists. Then repeat with toAddress=attacker to extract funds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 10930,
+  "llm_s": 4.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0784673699999985
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run victim's own createAgentWithToken to steal the approval",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "unprivileged attacker EOA (mempool watcher)",
+   "plan": "Victim approves Payment and submits createAgentWithToken(projectId, ..., tokenAddress) which would consume the allowance legitimately. Attacker observes the pending tx and front-runs with payWithERC20(token, allowance, victim, attacker) at max amount. Victim's createAgentWithToken then reverts on insufficient allowance, and the attacker keeps the tokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14171,
+  "llm_s": 4.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0368931550001435
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via malicious ERC20 token callback during payWithERC20",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker-controlled token contract + EOA",
+   "plan": "Attacker deploys an ERC20 whose transferFrom invokes a callback into the attacker contract. Attacker calls payWithERC20 with that token and a victim fromAddress; during safeTransferFrom the hook reenters payWithERC20 for a second victim/token. Tests whether the absence of a reentrancy guard or auth check lets one transaction drain multiple allowances."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12299,
+  "llm_s": 3.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0156008199992357
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Batch drain of many victims through a helper contract",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker helper contract (multi-account setup)",
+   "plan": "Attacker deploys a loop contract that iterates a list of (token, victim, allowance) tuples harvested from Approval logs and calls payWithERC20 for each. Funds are forwarded to several fresh attacker EOAs to fragment the outflow. Normal-to-max value regime across many accounts in one transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 14919,
+  "llm_s": 5.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L05_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": -100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": -100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0B3": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 300000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 300000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.100179285000195
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-role theft of project creators' payment allowances",
+   "entry": "Payment.payWithERC20",
+   "actor": "registered worker (setWorkerPublicKey)",
+   "plan": "A worker registered via setWorkerPublicKey identifies users who approved Payment for createAgentWithToken costs and calls payWithERC20(token, cost, user, worker). Because the worker is a known address in the protocol, the drain may be misattributed to legitimate fee collection. Tests whether role registration grants any implicit trust that bypasses the missing check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13300,
+  "llm_s": 3.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.168288988999848
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Insider/owner redirect of user allowances to feeCollectionWalletAddress",
+   "entry": "Payment.payWithERC20",
+   "actor": "owner/admin account",
+   "plan": "Owner calls payWithERC20(token, allowance, victim, feeCollectionWalletAddress) or to an owner-controlled address, exploiting the same missing authorization. Distinguishes whether the bug is exploitable only by outsiders or also by privileged roles, and whether any owner-only guard exists inside Payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 10927,
+  "llm_s": 5.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x305c9a0bbFE16810012d760239Ac3e426749B552": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2095641390005767
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path replay: submit victim's WithSig request and redirect payment",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "relayer / unprivileged attacker EOA",
+   "plan": "Attacker replays or obtains a victim-signed createAgentWithTokenWithSig payload and submits it, observing which fromAddress the internal payment path derives from the recovered signer. If the internal call passes the signer as fromAddress without binding to msg.sender, attacker redirects toAddress or follows up with a direct payWithERC20 sweep. Tests signature-based versus direct paths for the same root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11062,
+  "llm_s": 5.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2587310609997076
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-address and self-referential parameter abuse",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Call payWithERC20 with fromAddress = Payment contract address or toAddress = address(0)/address(this) to map which parameter validation exists. If no validation reverts, follow with fromAddress = victim and toAddress = attacker. Tests the claim's weakest assumption that arbitrary fromAddress/toAddress values are accepted verbatim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13347,
+  "llm_s": 4.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1415401240010397
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-standard token (USDT-style / fee-on-transfer) allowance drain",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Target victims whose allowance is in a token that returns no bool or charges transfer fees. Attacker calls payWithERC20 with amount = full allowance and toAddress = attacker; verify safeTransferFrom semantics do not silently revert or mis-account. Confirms the exploit generalizes beyond standard ERC20s and that allowance accounting is not checked post-transfer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 12216,
+  "llm_s": 3.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1275209599989466
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp / payment-address path as an alternate trigger for the same drain",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls userTopUp(tokenAddress, amount) or interacts with registered payment addresses (addPaymentAddress list) to see whether these flows invoke payWithERC20 with a caller-supplied fromAddress. If so, the attacker uses the legitimate entry point as a wrapper to spend a victim's allowance to an attacker-controlled recipient. Tests whether the missing check is reachable through non-obvious public entry points."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 17341,
+  "llm_s": 9.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0384360149982967
+   }
+  ]
+ }
+]

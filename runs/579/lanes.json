@@ -1,0 +1,380 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct unprivileged reset after legitimate deployment request",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim creates a project with createProjectID and a pending deployment request with createProjectIDAndDeploymentRequest. Attacker discovers the projectId from getLatestUserProjectID or logs and calls upgradeProject(projectId) with zero value. If access control is missing, requestDeploymentID and requestProposalID become 0 and proposedSolverAddr becomes dummyAddress, so the victim's submitDeploymentRequest with the original requestID reverts. Attacker repeats after each victim retry."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 15796,
+  "llm_s": 4.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.8472955340002954
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run reset before deployment request creation",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim calls createProjectID, and attacker calls upgradeProject(projectId) before the victim submits createProjectIDAndDeploymentRequest. This tests the claim's weakest precondition: whether a pending request must already exist for the reset to matter. If proposedSolverAddr remains dummyAddress or request creation binds to the poisoned state, the attacker can block the project before any deployment request is recorded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23399,
+  "llm_s": 12.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Helper-contract loop for repeated reset",
+   "entry": "upgradeProject",
+   "actor": "attacker helper contract",
+   "plan": "Attacker deploys a helper contract that calls upgradeProject(projectId) many times in one transaction immediately after a victim's deployment request. This tests whether hasProject remains true after the first reset and whether repeated calls are gas-efficient without an EOA-only limitation. If the loop succeeds, the victim cannot keep a request active long enough for submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 15986,
+  "llm_s": 6.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.817515115999413
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after WithSig deployment request",
+   "entry": "upgradeProject",
+   "actor": "attacker or relayer EOA",
+   "plan": "Victim signs an EIP712 deployment digest and a relayer submits createProjectIDAndDeploymentRequestWithSig. Attacker immediately calls upgradeProject(projectId) after the signature-based request is recorded. This tests whether the signature path leaves requestID or nonce state that becomes inconsistent when requestDeploymentID is zeroed, causing relayer retries to fail or duplicate."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23396,
+  "llm_s": 11.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request erased before private worker acts",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim calls createProjectIDAndPrivateDeploymentRequest with a privateWorkerAddress, creating a pending private deployment request. Attacker calls upgradeProject(projectId) with zero value, resetting proposedSolverAddr to dummyAddress and requestDeploymentID to 0. The private worker's later submitDeploymentRequest or updateWorkerDeploymentConfig call then fails because the request is no longer active."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23402,
+  "llm_s": 12.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC20-paid agent creation reset causes payment loss",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim calls createAgentWithToken with a normal or dust ERC20 payment, producing a deployment request and transferring payment. Attacker calls upgradeProject(projectId) immediately afterward, erasing requestDeploymentID while the payment remains spent. Victim must pay again to retry, testing whether the claimed temporary DoS can become direct token loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18859,
+  "llm_s": 8.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.786915142001817
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-based agent creation reset with consumed token",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim calls createAgentWithNFT using a whitelisted tokenId, including boundary tokenId values such as 0 or max, to create a deployment request. Attacker calls upgradeProject(projectId), zeroing the request and setting proposedSolverAddr to dummyAddress. This tests whether the NFT creation status remains consumed so the victim cannot retry with the same token, weakening the 'temporary' impact assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 22144,
+  "llm_s": 11.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist WithSig path reset after signature submission",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA",
+   "plan": "Victim uses createAgentWithWhitelistUsersWithSig with a valid signature to create a whitelist-gated deployment request. Attacker calls upgradeProject(projectId) after the transaction is mined, resetting requestDeploymentID and proposedSolverAddr. The test checks whether whitelist status is unaffected while the signed request is erased, forcing a new signature and blocking proof submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20769,
+  "llm_s": 9.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7351057389969355
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset between submitDeploymentRequest and submitProofOfDeployment",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim or worker successfully calls submitDeploymentRequest(projectId, requestID), so the request is accepted. Attacker calls upgradeProject(projectId) before submitProofOfDeployment is called, zeroing requestDeploymentID. The proof submission with the original requestID should then revert, testing whether an already-accepted request can be invalidated mid-flow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23399,
+  "llm_s": 12.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run worker config update with reset",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "A worker prepares updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, updatedBase64Config) for an active request. Attacker front-runs the worker transaction with upgradeProject(projectId), resetting requestDeploymentID to 0. The worker update then reverts or targets stale state, testing whether worker-side configuration can be griefed without any worker role."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23397,
+  "llm_s": 12.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ProjectId discovery and two-account repeated griefing",
+   "entry": "upgradeProject",
+   "actor": "two attacker EOAs",
+   "plan": "Attacker queries getLatestUserProjectID(victim) and getProjectInfo to identify an active project, then EOA1 calls upgradeProject(projectId). After the victim recreates a deployment request, EOA2 immediately calls upgradeProject again. This tests multi-account persistence and whether public view functions make victim projectIds trivially discoverable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23393,
+  "llm_s": 14.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Poison project before any deployment request exists",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker creates or identifies a project, calls upgradeProject(projectId) while no proposal or deployment request is pending, then calls createProjectIDAndDeploymentRequest. This tests whether upgradeProject's dummy proposedSolverAddr persists and causes the subsequent request creation to bind to a dummy solver or fail. If so, the attacker can poison a project before the victim's request, showing the pending-request precondition is unnecessary."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16707,
+  "llm_s": 7.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L11_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7990297530013777
+   }
+  ]
+ }
+]

@@ -1,0 +1,17 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -436,4 +436,8 @@
+         if (tokenAddress == address(0)) {
+             // create agent with nft
++            // check whitelist user
++            require(whitelistUsers[userAddress] != Status.Init, "User is not in whitelist");
++            require(whitelistUsers[userAddress] != Status.Pickup, "User already created agent");
++
+             // check NFT token id is already used or not
+             require(nftTokenIdMap[tokenId] != Status.Pickup, "NFT token id already used");
+@@ -448,4 +452,5 @@
+             // update NFT token id status
+             nftTokenIdMap[tokenId] = Status.Pickup;
++            whitelistUsers[userAddress] = Status.Pickup;
+ 
+             // set deployment owner

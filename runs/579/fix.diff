@@ -1,0 +1,21 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(bytes32 => address) private projectOwners;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -180,4 +182,5 @@
+         // set project info into mapping
+         projects[projectId] = project;
++        projectOwners[projectId] = userAddr;
+ 
+         // set latest project
+@@ -197,4 +200,5 @@
+ 
+     function upgradeProject(bytes32 projectId) public hasProject(projectId) {
++        require(projectOwners[projectId] == msg.sender, "Only project owner can upgrade");
+         // reset project info
+         projects[projectId].requestProposalID = 0;

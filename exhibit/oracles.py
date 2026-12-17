@@ -62,6 +62,43 @@ class MeasuredImpact:
         return s
 
 
+# Base-test variables that hold protocol (in-scope) contracts; set by the pipeline. When unset, every
+# recorded contract except tokens/NFTs/mocks counts as protocol.
+PROTOCOL_VARS: set[str] | None = None
+
+
+def _protocol_addrs(res: runner.ExecResult) -> set[str]:
+    if PROTOCOL_VARS is not None:
+        return {a for n, a in res.addresses.items() if n in PROTOCOL_VARS}
+    return {a for n, a in res.addresses.items() if not any(x in n.lower() for x in ("token", "nft", "mock"))}
+
+
+def attacker_acted_between(res: runner.ExecResult, label: str) -> bool:
+    """True if a registered attacker made a successful state-changing call into a protocol contract
+    between the first and the last probe of `label`. A DoS without an attacker acting in between is a
+    property of the code paths the probes took (design), not an attack."""
+    datas = [d for l, d in res.probe_calls if l == label]
+    if len(datas) < 2 or not res.attackers:
+        return False
+    first, last = datas[0], datas[-1]
+    calls = res.acc_calls  # (msg.sender, target, ok, calldata) in execution order, from the state diff
+    i1 = next((i for i, c in enumerate(calls) if c[3] == first), None)
+    i2 = next((i for i in range(len(calls) - 1, -1, -1) if calls[i][3] == last), None)
+    if i1 is None or i2 is None or i2 <= i1:
+        return False
+    attackers, proto = set(res.attackers), _protocol_addrs(res)
+    return any(ok and sender in attackers and target in proto for sender, target, ok, _ in calls[i1 + 1: i2])
+
+
+def auto_conditions(res: runner.ExecResult) -> list[str]:
+    """Limiting conditions the oracle infers from the trace instead of trusting the lane to declare
+    them: an exploit that succeeds through a *WithSig function consumes a signature some user produced."""
+    conds = []
+    if any(c.depth == 1 and c.success and c.fn.split(".")[-1].endswith("WithSig") for c in res.calls):
+        conds.append("victim_signature")
+    return conds
+
+
 def measure(res: runner.ExecResult) -> MeasuredImpact:
     """Impact comes from the harness (exhibit_measured:*), never from the lane's own claims.
 
@@ -71,14 +108,18 @@ def measure(res: runner.ExecResult) -> MeasuredImpact:
     im = res.impacts
     meas = {k.split(":", 1)[1]: v for k, v in im.items() if k.startswith("exhibit_measured:")}
     decimals = im.get("token_decimals", im.get("decimals", 18))
-    conds = sorted(k[5:] for k, v in im.items() if k.startswith("cond_") and v and k[5:] in CONDITIONS)
+    conds = sorted(set(k[5:] for k, v in im.items() if k.startswith("cond_") and v and k[5:] in CONDITIONS) | set(auto_conditions(res)))
     victim_loss = meas.get("victim_loss", 0)
     attacker_gain = meas.get("attacker_gain", 0)
     protocol_loss = meas.get("protocol_loss", 0)
-    dos = meas.get("dos_blocked", 0)
+    blocked = [l.split(": ", 1)[1].rsplit(" :", 1)[0] for l in res.logs
+               if l.startswith("exhibit_probe: ") and l.endswith(":blocked-by-attack")]
+    dos_by_attacker = [l for l in blocked if attacker_acted_between(res, l)]
+    dos = len(dos_by_attacker)
     access = meas.get("access_violations", 0)
     inv = res.strings.get("broken_invariant")
-    probes = [l.split(": ", 1)[0] + ": " + l.split(": ", 1)[1] for l in res.logs if l.startswith("exhibit_probe: ")]
+    probes = [l.split(": ", 1)[1] for l in res.logs if l.startswith("exhibit_probe: ")]
+    probes += [f"{l} :no-registered-attacker-acted-between-probes" for l in blocked if l not in dos_by_attacker]
 
     unsupported = None
     declared_loss = im.get("victim_loss", 0)
@@ -124,8 +165,9 @@ def measure(res: runner.ExecResult) -> MeasuredImpact:
 SEVERITY_RULES: list[tuple[str, str, str]] = [
     # (rule id, condition in words, severity)  -- evaluated top to bottom, first match wins
     ("R1", "needs a trusted admin action", "Low/Info"),
-    ("R2", "direct fund loss, no limiting conditions", "High"),
+    ("R2", "direct fund loss to the attacker's benefit, no limiting conditions", "High"),
     ("R3", "fund loss that needs a limiting external condition (victim signature, unusual approval, front-run, timing, victim mistake)", "Medium"),
+    ("R3g", "victim or protocol loses funds but the attacker does not profit (griefing, overcharge)", "Medium"),
     ("R4", "funds locked", "Medium"),
     ("R5", "core functionality blocked (DoS of legitimate users)", "Medium"),
     ("R5b", "an access restriction is bypassed (forbidden action succeeds)", "Medium"),
@@ -139,6 +181,8 @@ def severity_of(m: MeasuredImpact) -> tuple[str, str]:
         return "Low/Info", "R1"
     limiting = [c for c in m.conditions if c != "admin_action"]
     if m.kind == "fund_loss":
+        if not m.amounts.get("attacker_gain"):
+            return "Medium", "R3g"  # victim/protocol loses, attacker does not profit: griefing / overcharge
         return ("Medium", "R3") if limiting else ("High", "R2")
     if m.kind == "fund_lock":
         return "Medium", "R4"

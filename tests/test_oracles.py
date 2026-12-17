@@ -111,8 +111,9 @@ def test_severity_table():
         base = {"amounts": {}, "decimals": 18, "conditions": [], "dos_blocked": 0, "access_violations": 0,
                 "broken_invariant": None, "kind": "none"}
         return oracles.MeasuredImpact(**(base | kw))
-    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1})) == ("High", "R2")
-    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1}, conditions=["victim_signature"])) == ("Medium", "R3")
+    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1, "attacker_gain": 1})) == ("High", "R2")
+    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1})) == ("Medium", "R3g")
+    assert oracles.severity_of(mk(kind="fund_loss", amounts={"victim_loss": 1, "attacker_gain": 1}, conditions=["victim_signature"])) == ("Medium", "R3")
     assert oracles.severity_of(mk(kind="fund_loss", conditions=["admin_action"])) == ("Low/Info", "R1")
     assert oracles.severity_of(mk(kind="dos", dos_blocked=1)) == ("Medium", "R5")
     assert oracles.severity_of(mk(kind="fund_lock")) == ("Medium", "R4")
@@ -170,6 +171,7 @@ contract RealDos is ExhibitHarness {
         bool okBefore = _probe("claim", address(blueprint), abi.encodeWithSignature("submitDeploymentRequest(bytes32,bytes32)", bytes32(uint256(1)), req1));
         assertTrue(okBefore, "honest worker could not claim before the attack");
         bytes32 req2 = _req(bytes32(uint256(2)), "proposal-two");
+        _attacker(ATTACKER);
         vm.prank(ATTACKER);
         blueprint.submitDeploymentRequest(bytes32(uint256(2)), req2);          // attacker grabs it and never deploys
         vm.prank(WORKER);
@@ -236,3 +238,55 @@ Error: Encountered invalid solc version in test/exhibit/X1_L12_r2.t.sol: No solc
     r = attribute_errors(out, files)
     assert "test/exhibit/X1_L00_r1.t.sol" in r and "test/exhibit/X1_L12_r2.t.sol" in r
     assert "test/exhibit/X1_L05_r2.t.sol" not in r
+
+
+DESIGN_DOS = HEADER + """
+contract DesignDos is ExhibitHarness {
+    // Shape of the false confirmation on report #293: the "after" operation fails because the user
+    // took a different code path (createProjectIDAndDeploymentRequest never records an owner), not
+    // because anyone attacked. A registered attacker exists but does nothing between the probes.
+    address constant USER = address(0xB0B);
+    function exploit() internal override {
+        _attacker(address(0xBAD));
+        blueprint.addPaymentAddress(address(mockToken));
+        bytes4 sel = bytes4(keccak256("updateWorkerDeploymentConfig(address,bytes32,bytes32,string)"));
+        vm.prank(USER);
+        bytes32 req1 = blueprint.createAgentWithToken(bytes32(uint256(1)), "p1", workerAddress, "s", address(mockToken));
+        vm.prank(USER);
+        bool okBefore = _probe("update", address(blueprint), abi.encodeWithSelector(sel, address(mockToken), bytes32(uint256(1)), req1, "c1"));
+        assertTrue(okBefore);
+        vm.prank(USER);
+        bytes32 req2 = blueprint.createProjectIDAndDeploymentRequest(bytes32(uint256(2)), "p2", "s");
+        vm.prank(workerAddress);
+        blueprint.submitDeploymentRequest(bytes32(uint256(2)), req2);
+        vm.prank(USER);
+        bool okAfter = _probe("update", address(blueprint), abi.encodeWithSelector(sel, address(mockToken), bytes32(uint256(2)), req2, "c2"));
+        assertFalse(okAfter);
+    }
+}
+"""
+
+
+@pytest.mark.asyncio
+async def test_dos_without_attacker_action_is_not_counted(base, lib, abi, workspace, tmp_path):
+    oracles.PROTOCOL_VARS = {"blueprint"}
+    rel, res = await _vuln_pass(workspace, lib, abi, tmp_path, "DesignDos", DESIGN_DOS)
+    assert res.passed, res
+    m = oracles.measure(res)
+    assert m.dos_blocked == 0 and m.kind == "none", m
+    assert any("no-registered-attacker-acted-between-probes" in p for p in m.probes), m.probes
+
+
+def test_severity_attacker_profit_and_signatures():
+    from exhibit.runner import CallNode, ExecResult
+    base = {"exhibit_measured:victim_loss": 100, "exhibit_measured:attacker_gain": 0, "exhibit_measured:protocol_loss": 0}
+    # victim pays, attacker gains nothing (replayed fee): griefing / overcharge -> Medium
+    m = oracles.measure(ExecResult("L", "pass", impacts=dict(base)))
+    assert oracles.severity_of(m) == ("Medium", "R3g")
+    # attacker profits through a *WithSig call: victim signature is inferred -> Medium
+    calls = [CallNode(1, "0xb", "blueprint.createAgentWithTokenWithSig", True, "CALL")]
+    m = oracles.measure(ExecResult("L", "pass", impacts=base | {"exhibit_measured:attacker_gain": 100}, calls=calls))
+    assert "victim_signature" in m.conditions and oracles.severity_of(m) == ("Medium", "R3")
+    # attacker profits directly: High
+    m = oracles.measure(ExecResult("L", "pass", impacts=base | {"exhibit_measured:attacker_gain": 100}))
+    assert oracles.severity_of(m) == ("High", "R2")

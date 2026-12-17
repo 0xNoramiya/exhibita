@@ -1,0 +1,374 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline: Worker picks up public request and withholds proof",
+   "entry": "submitDeploymentRequest",
+   "actor": "Malicious worker",
+   "plan": "Victim calls createProjectIDAndDeploymentRequest to set requestDeploymentID. Attacker (any whitelisted worker) calls submitDeploymentRequest, setting status Pickup and deployWorkerAddr. Attacker never calls submitProofOfDeployment. Verify subsequent deploymentRequest calls for the project revert and no state path resets requestDeploymentID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17753,
+  "llm_s": 8.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.160716574999242
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run victim's deployment request to lock the slot",
+   "entry": "submitDeploymentRequest",
+   "actor": "Attacker worker front-running",
+   "plan": "Attacker monitors mempool for a victim's createProjectIDAndDeploymentRequest (or createAgentWithNFT) tx, front-runs with submitDeploymentRequest in the same block. The slot is locked before the victim even sees the request. Confirm permanent lock and that fees were already taken."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18064,
+  "llm_s": 8.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1784285020003153
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Paid agent creation (ERC20 fee) locked by non-cooperating worker",
+   "entry": "createAgentWithToken",
+   "actor": "Victim payer + malicious worker",
+   "plan": "Victim pays createAgentTokenCost via createAgentWithToken (or createAgentWithNFT), then attacker worker submits submitDeploymentRequest and goes silent. Check whether fee is escrowed/refundable and whether any function (e.g., updateWorkerDeploymentConfig or resetAgentCreationStatus) can unblock the paid request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 21248,
+  "llm_s": 12.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path: signature-based agent creation also lockable",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "Victim signer + malicious worker",
+   "plan": "Victim signs an EIP712 digest and a relayer submits createAgentWithSigWithNFT. Attacker worker immediately picks up via submitDeploymentRequest and withholds proof. Confirms the DoS applies equally to WithSig paths where the signer cannot cancel after relaying."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23444,
+  "llm_s": 12.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request griefed by non-designated worker",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "Attacker worker (not the designated privateWorkerAddress)",
+   "plan": "Victim creates a private deployment request designating an honest worker. Test whether an unauthorized worker can call submitDeploymentRequest on that requestID (missing privateWorkerAddr check) and lock it, or whether the check exists. This tests the claim's assumption that any worker can lock any request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12379,
+  "llm_s": 2.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not lock private deployment request",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.1486535759977414
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multiple projects griefer: lock many requests cheaply",
+   "entry": "submitDeploymentRequest",
+   "actor": "Attacker worker (scale test)",
+   "plan": "Attacker calls createProjectID for many self-owned projects, or watches others' requests, and calls submitDeploymentRequest on each requestID without ever submitting proof. Measure gas cost per lock and confirm no per-worker limit, quota, or bond/slashing exists, showing economy-wide griefing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 15754,
+  "llm_s": 6.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin-only recovery check: does resetAgentCreationStatus unblock?",
+   "entry": "resetAgentCreationStatus",
+   "actor": "Admin",
+   "plan": "After the lock, have admin call resetAgentCreationStatus(user, tokenId) and test whether it clears requestDeploymentID or Pickup status. If it only resets NFT creation status, the lock is permanent absent admin; if it works, the claim's 'no reset mechanism' assumption is weakened (centralized mitigation only)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23447,
+  "llm_s": 13.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Honest worker blocked by malicious worker's pickup",
+   "entry": "submitDeploymentRequest",
+   "actor": "Honest worker as victim",
+   "plan": "Malicious worker picks up a request first; honest worker then tries submitDeploymentRequest on the same requestID. Confirm it reverts (already Pickup) so no worker replacement exists, and that the honest worker cannot complete the deployment, proving worker-level lockout too."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14323,
+  "llm_s": 5.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.127820478999638
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner retry paths: all re-entry functions revert",
+   "entry": "deploymentRequest",
+   "actor": "Victim project owner",
+   "plan": "After the lock, the owner attempts deploymentRequest, createProjectIDAndDeploymentRequest, createAgentWithNFT, and createAgentWithWhitelistUsers on the same projectId. Record which revert and why (non-zero requestDeploymentID), testing the claim's assumption that every retry path shares the single slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23444,
+  "llm_s": 14.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Stale proof and config-update manipulation while locked",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "Malicious worker",
+   "plan": "While the request is in Pickup, the malicious worker calls updateWorkerDeploymentConfig (or the WithSig variant) to mutate the config, then still never submits proof. Tests whether config updates change status or can be used to keep the request 'active' indefinitely, deepening the DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23440,
+  "llm_s": 14.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker submits invalid/garbage proof to consume the slot differently",
+   "entry": "submitProofOfDeployment",
+   "actor": "Malicious worker",
+   "plan": "Instead of never submitting, the worker submits an arbitrary/empty proofBase64 string. Check whether submitProofOfDeployment validates proof content; if not, the request 'completes' with garbage, showing an alternate griefing flavor and testing whether validation assumptions in the claim hold."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23439,
+  "llm_s": 13.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "UpgradeProject bypass attempt on the locked project",
+   "entry": "upgradeProject",
+   "actor": "Victim project owner",
+   "plan": "With the deployment request stuck in Pickup, the owner calls upgradeProject on the projectId to see if it resets or bypasses requestDeploymentID, then tries a fresh deploymentRequest. This tests the claim's weakest assumption that no indirect state-transition path exists to clear the stuck request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22470,
+  "llm_s": 13.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1383731989990338
+   }
+  ]
+ }
+]

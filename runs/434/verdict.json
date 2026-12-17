@@ -1,0 +1,98 @@
+{
+ "report_id": "434",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "NFT token IDs become permanently locked after initial agent creation, blocking future owners",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": "96",
+ "duplicate_similarity": 0.58,
+ "nearest": [
+  "96",
+  0.58
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgent"
+ ],
+ "fix_root_cause": "The NFT token ID usage check only records Status.Pickup without recording which owner consumed it, so a transferred NFT remains permanently blocked for its new owner.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1533064,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "CREATE",
+   "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
+   "MockERC20.mint",
+   "blueprint.createAgentWithNFT",
+   "blueprint.createAgentWithNFT",
+   "IERC20.transferFrom",
+   "blueprint.createAgentWithNFT"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "after probe should revert",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 83.09,
+ "tokens": 228362,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 149687,
+  "completion_tokens": 78675,
+  "median_tokens_per_s": 835.8969953427296,
+  "p90_tokens_per_s": 1130.0353785762754,
+  "median_ttft_s": 6.780817152000964,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 118.46
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797530688.5077453
+}

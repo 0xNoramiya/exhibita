@@ -196,7 +196,7 @@ def harness_source(bt: BaseTest) -> str:
 //       succeeds it is counted as an access-control violation.
 pragma solidity ^0.8.20;
 
-import {{Vm}} from "forge-std/Vm.sol";
+import {{Vm, VmSafe}} from "forge-std/Vm.sol";
 import {{{bt.contract}}} from "{rel}";
 
 abstract contract ExhibitHarness is {bt.contract} {{
@@ -230,7 +230,11 @@ abstract contract ExhibitHarness is {bt.contract} {{
     }}
 
     function _victim(address a) internal {{ _victims.push(a); for (uint256 i; i < _tokens.length; i++) _snap(_tokens[i], a); }}
-    function _attacker(address a) internal {{ _attackers.push(a); for (uint256 i; i < _tokens.length; i++) _snap(_tokens[i], a); }}
+    function _attacker(address a) internal {{
+        _attackers.push(a);
+        emit log_named_address("exhibit_role:attacker", a);
+        for (uint256 i; i < _tokens.length; i++) _snap(_tokens[i], a);
+    }}
     function _protocol(address a) internal {{ _protocols.push(a); for (uint256 i; i < _tokens.length; i++) _snap(_tokens[i], a); }}
 
     function _bal(address token, address party) private view returns (uint256) {{
@@ -250,6 +254,7 @@ abstract contract ExhibitHarness is {bt.contract} {{
     /// false) under the same label. The harness later checks the counterfactual: with the attack
     /// rolled back, do the same calls still work? Only then is the failure caused by the attack.
     function _probe(string memory label, address target, bytes memory data) internal returns (bool ok) {{
+        emit log_named_bytes(string.concat("exhibit_probe_call:", label), data);
         (ok,) = target.call(data);
         bytes32 k = keccak256(bytes(label));
         Probe storage p = _probes[k];
@@ -331,6 +336,16 @@ abstract contract ExhibitHarness is {bt.contract} {{
     }}
 
     function _exhibitWrites(Vm.AccountAccess[] memory acc) private {{
+        // Ordered call log with the real msg.sender (accessor): the execution trace records the
+        // test contract as caller even under vm.prank, the state diff records the pranked sender.
+        for (uint256 i; i < acc.length; i++) {{
+            if (acc[i].kind != VmSafe.AccountAccessKind.Call) continue;
+            if (acc[i].account == address(vm) || acc[i].account == address(this)) continue;
+            emit log_named_bytes(
+                string.concat("exhibit_call:", vm.toString(acc[i].accessor), ":", vm.toString(acc[i].account), ":", acc[i].reverted ? "0" : "1"),
+                acc[i].data
+            );
+        }}
         for (uint256 i; i < acc.length; i++) {{
             Vm.StorageAccess[] memory s = acc[i].storageAccesses;
             for (uint256 j; j < s.length; j++) {{

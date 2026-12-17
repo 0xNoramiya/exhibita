@@ -10,6 +10,7 @@
   "getWorkerAddresses",
   "getWorkerPublicKey",
   "createProjectIDAndPrivateDeploymentRequest",
+  "createAgent",
   "createAgentWithToken",
   "payWithERC20"
  ],
@@ -20,17 +21,25 @@
   "No refund mechanism exists for tokens sent to feeCollectionWalletAddress"
  ],
  "attacker_capabilities": [
-  "any EOA / unprivileged address on Base",
-  "only gas costs required"
+  "any EOA / any address able to send transactions to the contract on Base"
  ],
  "attack_steps": [
   "Attacker calls setWorkerPublicKey with a fake public key, registering their address in workersPublicKey and appending it to workerAddressesMp[WORKER_ADDRESS_KEY]",
   "User queries getWorkerAddresses or getWorkerPublicKey and picks the attacker's address as privateWorkerAddress",
   "User pays ERC-20 tokens to create an agent, encrypting base64Proposal with the attacker's public key and submitting the deployment request",
-  "Attacker receives the deployment request (status Pickup) but never deploys the agent, retaining the encrypted data or ignoring the request, so the deployment fails"
+  "Attacker receives the deployment request (status Pickup) but never deploys the agent, keeping the encrypted data or ignoring the request, so the deployment fails"
  ],
- "claimed_impact": "Any address can register a fake Worker public key and be selected by users, who then pay ERC-20 tokens for a deployment that never completes; the tokens go to feeCollectionWalletAddress with no refund path, so users lose their funds and the attacker may also obtain the encrypted base64Proposal data.",
+ "claimed_impact": "Users lose the ERC-20 tokens paid for agent creation because the malicious Worker never fulfills the deployment and the protocol has no refund path; the attacker gains no direct funds but may extract value from the encrypted base64Proposal data.",
  "impact_type": "fund_loss",
  "has_coded_poc": false,
- "coded_poc": null
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createAgentWithToken",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "getWorkerAddresses",
+  "getWorkerPublicKey",
+  "payWithERC20",
+  "setWorkerPublicKey"
+ ]
 }

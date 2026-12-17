@@ -71,8 +71,10 @@ MEASURING IMPACT (the harness measures it; your own _impact numbers are only a c
   operation that must succeed) and once after it (a FRESH legitimate operation of the same kind that must
   now revert), e.g. a second user's request, a second projectId, a second requestID. assertTrue(okBefore)
   and assertFalse(okAfter). Prank the legitimate user around each call. A probe that simply repeats the
-  identical call (same sender, same calldata) is self-inflicted and is NOT counted; it counts only when
-  the attack blocks a fresh operation that would otherwise succeed.
+  identical call (same sender, same calldata) is self-inflicted and is NOT counted. It counts only when a
+  registered attacker (`_attacker(addr)`) makes a state-changing call into the protocol BETWEEN the two
+  probes and that attack blocks a fresh operation that would otherwise succeed.
+- Always register the attacking address with `_attacker(addr)` before it acts.
 - Access-control bypass (an action that should be forbidden succeeds): perform it through
     `bool ok = _bypass("nonWhitelistedCreatesAgent", address(blueprint), data); assertTrue(ok, "bypass failed");`
   and assert the forbidden effect. It counts when the call succeeds on the vulnerable code and reverts

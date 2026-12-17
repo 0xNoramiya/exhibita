@@ -1,0 +1,34 @@
+{
+ "report_id": "580",
+ "claimed_severity": "High",
+ "title": "Unauthorized Token Transfers via Unprotected `payWithERC20` Function",
+ "target_contracts": [
+  "Payment"
+ ],
+ "target_functions": [
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "Payment contract is deployed with a public payWithERC20 function",
+  "A victim has granted ERC-20 token allowance to the Payment contract",
+  "The contract has a mapping associating token payment operations with costs"
+ ],
+ "attacker_capabilities": [
+  "any EOA / unprivileged external caller",
+  "can send a transaction specifying arbitrary from and to parameters"
+ ],
+ "attack_steps": [
+  "Victim approves the Payment contract to spend their ERC-20 tokens",
+  "Attacker calls payWithERC20 with from set to the victim's address, to set to the attacker's wallet, and an amount within the approved allowance",
+  "Contract executes safeTransferFrom(from, to, amount), moving tokens from victim to attacker",
+  "Attacker repeats the call until the victim's allowance or balance is depleted"
+ ],
+ "claimed_impact": "Any attacker can call the unprotected public payWithERC20 to transfer ERC-20 tokens from any user who has approved the contract to an arbitrary address, draining victim funds without authorization.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithToken",
+  "payWithERC20"
+ ]
+}

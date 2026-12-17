@@ -1,0 +1,101 @@
+{
+ "report_id": "485",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Whitelist can be bypassed, making createAgentWithWhitelistUsers redundant",
+ "claimed_severity": "Medium",
+ "measured_severity": "Low/Info",
+ "severity_rule": "R1",
+ "measured_impact": "1 forbidden operation(s) succeeded; conditions: admin_action",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_admin_action": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "admin_action"
+ ],
+ "duplicate_of": "96",
+ "duplicate_similarity": 0.78,
+ "nearest": [
+  "96",
+  0.78
+ ],
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "fix_root_cause": "NFT-based agent creation in createAgent does not enforce the whitelist, allowing non-whitelisted NFT holders to bypass createAgentWithWhitelistUsers via createAgentWithNFT or createAgentWithSigWithNFT.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 803437,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_admin_action": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "CREATE",
+   "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
+   "blueprint.createAgentWithNFT",
+   "blueprint.isWhitelistUser",
+   "blueprint.getLatestDeploymentRequestID"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_admin_action": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 69.69,
+ "tokens": 225406,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 147028,
+  "completion_tokens": 78378,
+  "median_tokens_per_s": 1194.6482811442934,
+  "p90_tokens_per_s": 1347.397783998889,
+  "median_ttft_s": 5.073356294000405,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 91.97
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797530833.6588144
+}

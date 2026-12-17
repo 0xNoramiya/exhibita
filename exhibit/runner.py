@@ -132,6 +132,9 @@ class ExecResult:
     strings: dict[str, str] = field(default_factory=dict)
     addresses: dict[str, str] = field(default_factory=dict)  # name -> address
     sstores: list[tuple[str, str]] = field(default_factory=list)  # (contract name/address, var label/slot)
+    attackers: list[str] = field(default_factory=list)  # addresses registered with _attacker()
+    probe_calls: list[tuple[str, str]] = field(default_factory=list)  # (label, calldata) in call order
+    acc_calls: list[tuple[str, str, bool, str]] = field(default_factory=list)  # (msg.sender, target, ok, calldata) in order
     calls: list[CallNode] = field(default_factory=list)
     gas: int | None = None
     wall_s: float = 0.0
@@ -196,6 +199,13 @@ def parse_test_json(stdout: str, lane: str, abi: AbiIndex) -> ExecResult:
         k, v = k.strip(), v.strip()
         if k.startswith("exhibit_addr:"):
             res.addresses[k.split(":", 1)[1]] = v.lower()
+        elif k == "exhibit_role:attacker":
+            res.attackers.append(v.lower())
+        elif k.startswith("exhibit_call:"):
+            _, accessor, account, ok = k.split(":")
+            res.acc_calls.append((accessor.lower(), account.lower(), ok == "1", v.lower()))
+        elif k.startswith("exhibit_probe_call:"):
+            res.probe_calls.append((k.split(":", 1)[1], v.lower()))
         elif k.startswith("exhibit_sstore:"):
             res.sstores.append((k.split(":", 1)[1].lower(), v.lower()))
         elif re.fullmatch(r"-?\d+", v):

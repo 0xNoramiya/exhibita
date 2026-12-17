@@ -1,0 +1,98 @@
+{
+ "report_id": "293",
+ "verdict": "CONFIRMED",
+ "title": "If the user directly uses the createProjectIDAndDeploymentRequest() function to create a deployment request, it cannot be updated",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "108",
+  0.4125
+ ],
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "fix_root_cause": "createCommonProjectIDAndDeploymentRequest never records deploymentOwners[requestID] = userAddress, so requests created via createProjectIDAndDeploymentRequest (and its WithSig variant) have no owner and can never pass the owner check in updateWorkerDeploymentConfigCommon.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1205521,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "blueprint.createAgentWithToken",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "direct request update should revert",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 240.99,
+ "tokens": 220730,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 148903,
+  "completion_tokens": 71827,
+  "median_tokens_per_s": 846.1845629043723,
+  "p90_tokens_per_s": 933.7090958318413,
+  "median_ttft_s": 6.6285663779999595,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 122.04
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "finished_at": 1797530605.2127378
+}

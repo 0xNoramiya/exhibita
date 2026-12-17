@@ -6,18 +6,25 @@
   "BlueprintCore"
  ],
  "target_functions": [
-  "createCommonProjectIDAndDeploymentRequest",
   "createProjectIDAndDeploymentRequest",
-  "deploymentRequest",
-  "setProjectId"
+  "createCommonProjectIDAndDeploymentRequest",
+  "deploymentRequest"
  ],
  "preconditions": [
-  "unnecessary"
+  "A deployment request is created via createProjectIDAndDeploymentRequest (or the shared internal createCommonProjectIDAndDeploymentRequest path)",
+  "deploymentOwners[requestID] is never set for that request, so it remains address(0)"
  ],
- "attacker_capabilities": [],
- "attack_steps": [],
- "claimed_impact": "Users cannot update DeploymentConfig.",
- "impact_type": "other",
+ "attacker_capabilities": [
+  "any user who creates a deployment request via createProjectIDAndDeploymentRequest"
+ ],
+ "attack_steps": [
+  "User calls createProjectIDAndDeploymentRequest to create a deployment request",
+  "The internal createCommonProjectIDAndDeploymentRequest creates the request but does not record deploymentOwners[requestID] = userAddress",
+  "Later, when the user attempts to update the DeploymentConfig, the check require(deploymentOwners[requestID] == userAddress) fails",
+  "The DeploymentConfig update reverts, leaving the config unmodifiable"
+ ],
+ "claimed_impact": "Users who create a deployment request directly through createProjectIDAndDeploymentRequest are unable to update their DeploymentConfig because deploymentOwners is never set for the request.",
+ "impact_type": "fund_lock",
  "has_coded_poc": false,
  "coded_poc": null,
  "report_functions": [

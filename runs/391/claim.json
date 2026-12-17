@@ -6,26 +6,31 @@
   "BlueprintCore"
  ],
  "target_functions": [
-  "getRequestDeploymentDigest",
-  "getSignerAddress",
-  "payWithERC20",
+  "updateWorkerDeploymentConfigWithSig",
   "updateWorkerDeploymentConfigCommon",
-  "updateWorkerDeploymentConfigWithSig"
+  "payWithERC20",
+  "getRequestDeploymentDigest",
+  "getSignerAddress"
  ],
  "preconditions": [
-  "The `updateWorkerDeploymentConfigWithSig` function remains public and unchanged in the deployed contract.",
-  "A user (deployment owner) has approved the `BlueprintCore.sol` contract to spend their ERC-20 tokens via `approve` on the token contract.",
-  "The user has signed a valid message (with `projectId`, `updatedBase64Config`, \"app.crestal.network\") and submitted it to update a deployment configuration for a `requestID` with `status` not equal to `Init` or `Issued`.",
-  "The `paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP]` returns a non-zero `cost`."
+  "updateWorkerDeploymentConfigWithSig remains public and unchanged in the deployed contract",
+  "The deployment owner has approved BlueprintCore to spend their ERC-20 tokens via approve on the token contract",
+  "The user has signed a valid message containing projectId, updatedBase64Config and the domain 'app.crestal.network' and submitted it for a requestID whose status is not Init or Issued",
+  "paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP] returns a non-zero cost",
+  "The signed digest contains no nonce, timestamp, or chain ID, so the signature stays valid indefinitely"
  ],
- "attacker_capabilities": [],
+ "attacker_capabilities": [
+  "any EOA / malicious actor able to observe on-chain transaction data and copy the signature",
+  "ability to submit transactions to the Base blockchain"
+ ],
  "attack_steps": [
-  "A user (deployment owner) signs a message to update a deployment configuration (projectId, requestID, updatedBase64Config) and submits it via `updateWorkerDeploymentConfigWithSig`, paying $token to `feeCollectionWalletAddress` via `payWithERC20`.",
-  "The transaction succeeds, updating the configuration and emitting `UpdateDeploymentConfig`, with the signature recorded on-chain.",
-  "A malicious actor captures the signature and replays the transaction by calling `updateWorkerDeploymentConfigWithSig` with the same parameters (tokenAddress, projectId, requestID, updatedBase64Config, signature).",
-  "Each replay re-executes `updateWorkerDeploymentConfigCommon`, transferring another $token from the user to `feeCollectionWalletAddress` (if funds/allowance remain) and resetting status to `Pickup` if it was `GeneratedProof`, repeatable until the user’s funds are drained or allowance is revoked."
+  "User (deployment owner) signs a message to update a deployment configuration and submits it via updateWorkerDeploymentConfigWithSig, paying tokens to feeCollectionWalletAddress through payWithERC20",
+  "The transaction succeeds, updating the configuration and emitting UpdateDeploymentConfig, leaving the signature recorded on-chain",
+  "A malicious actor captures the signature and replays updateWorkerDeploymentConfigWithSig with the same tokenAddress, projectId, requestID, updatedBase64Config and signature",
+  "Each replay re-executes updateWorkerDeploymentConfigCommon, transferring another payment from the user to feeCollectionWalletAddress while funds/allowance remain, and resetting status to Pickup if it was GeneratedProof",
+  "The attacker repeats the replay until the user's funds are drained or the allowance is revoked"
  ],
- "claimed_impact": "The user suffers an approximate loss of $token per replay. If replayed indefinitely (e.g., 20 times), the loss could reach 20x more, potentially draining 100% of approved funds. The attacker gains no direct funds but indirectly benefits `feeCollectionWalletAddress`, incurring only gas costs per replay. The protocol didn't have the functionality to refund this token to the respective users if this issue occurs. So anyway user is gonna lose their fund.",
+ "claimed_impact": "Repeated replay of the same signature drains the deployment owner's approved ERC-20 tokens by charging the update fee to feeCollectionWalletAddress on every call, with no protocol mechanism to refund the user.",
  "impact_type": "sig_replay",
  "has_coded_poc": false,
  "coded_poc": null,
