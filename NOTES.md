@@ -186,3 +186,53 @@ The first smoke runs exposed three ways a lane can look successful without provi
 - Measured cost on the clean reports of that run: valid reports ~300–400k tokens each (16 lanes,
   usually confirmed in round 1), the invalid #185 ~690k in 2 rounds. The resumed run uses an 800k
   per-report budget so invalid reports, which never stop early, fit the plan cap.
+
+## Cost levers on Nexus Auto (measured 2026-12-17)
+
+- The usage block reports `cost`, `prompt_tokens_details.cached_tokens` and
+  `completion_tokens_details.reasoning_tokens`. Output is ~4x the price of input, so the plan cap is
+  driven by output (mostly reasoning).
+- `reasoning_effort: "low"` on `deepseek-v4p1-flash-1214-ultrafast` cut a sample completion from
+  1,307 to 792 tokens (reasoning 777 -> 508). `"none"` makes Nexus Auto route to `glm-5p3` instead,
+  so it is not used. Lanes run at `low`; extraction and fix generation keep the default.
+- Prompt caching works across lanes: in the resumed run 1.25M of 1.43M lane prompt tokens were cache
+  reads (the system prompt + context pack is identical for all lanes of a report).
+- Stripping comments from the in-scope source cut the context pack from 49k to 43k characters.
+- After these changes a valid report verified in round 1 costs ~165-250k tokens and ~75-100 s.
+
+## Second oracle pass: reports with no attacker, fee "losses", trusted admins
+
+Found by reading the first complete run's verdicts against the judging:
+
+1. **DoS with no attacker** (#293 "deploymentOwners not set", #434 "NFT stays used after transfer", both
+   judged invalid): the two probes differed only because the user took a different code path or an
+   ordinary user transferred an NFT. Nobody attacked. Rule now: a blocked probe counts only if a
+   registered `_attacker()` address made a successful state-changing call into a protocol contract
+   between the first and the last probe. Gotcha: forge's execution trace reports the test contract as
+   `caller` even under `vm.prank`; the state diff's `AccountAccess.accessor` has the real sender, so the
+   harness logs every call from the state diff (`exhibit_call:<sender>:<target>:<ok>` + calldata) and the
+   oracle matches probe calldata against that ordered list.
+2. **Paying a fee is not theft.** #391 (M-3) and #467 (M-4) measured "High" because the victim's balance
+   dropped, but the money went to the protocol's fee wallet and the attacker gained nothing; Sherlock
+   judged both Medium. New rule R3g: fund loss without attacker profit is Medium (griefing/overcharge).
+   High (R2) requires measured attacker gain with no limiting condition.
+3. **Signatures are a condition the oracle can see.** An exploit that succeeds through a `*WithSig`
+   function consumes a signature a user produced, so `victim_signature` is now inferred from the trace
+   instead of trusted to the lane's own declaration.
+4. **Trusted admin.** #225 (M-2) was "verified" by a PoC in which the owner whitelists a malicious
+   payment token. The owner is trusted in this contest, so such PoCs are rejected as candidates and the
+   lane is told to find a path without owner misbehaviour.
+
+`exhibit rescore` re-applies the oracle to recorded evidence (`evidence/vuln_pass.forge.json`,
+`fix_check.json`) with no model calls; the pre-rescore eval is kept as `runs/eval.pre-rescore.md`.
+Rescore moved #391 High -> Medium and #467 to SEVERITY_MISMATCH/Medium (both now match the judging),
+dropped #293/#434 (invalid) to UNCONFIRMED, and dropped the M-5 DoS verdicts, whose evidence came from
+the older harness that did not log senders. Those, #205, #225 and #485 were rerun under the current oracle.
+
+## Known disagreement: access-control bypass severity
+
+R5b maps "a forbidden call succeeds" to Medium. That matches M-6 (whitelist bypass via
+`createAgentWithNFT`, judged Medium) but not the `upgradeProject` family (anyone can reset another
+user's project fields; real behaviour, judged Low/Info as #620 because the impact is small). Execution
+alone cannot tell those two apart without measuring downstream harm, so #538/#579 show up as flagged
+false confirmations instead of being tuned away.
