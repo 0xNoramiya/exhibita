@@ -237,7 +237,6 @@ def write_bundle(out_dir: Path, claim: Claim, report_path: Path, v: Verdict, out
              fingerprint=(fp.to_json() if fp else None))
 
 
-# ------------------------------------------------------------------------------------------
 # Rescore: re-apply the current oracle to recorded evidence (no model calls, no forge runs)
 
 

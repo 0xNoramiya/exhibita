@@ -31,9 +31,6 @@ function report(rid) {
   return S.reports.get(rid);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Event handling
-
 const handlers = {
   run_start(e) {
     S.resultsMode = e.mode === "results";
@@ -137,9 +134,6 @@ function logLine(rid, text) {
   const r = report(rid); r.log.push(text);
   if (S.active === rid) { const el = $("#swarmLog"); el.insertAdjacentHTML("beforeend", `<div>${esc(text)}</div>`); el.scrollTop = el.scrollHeight; }
 }
-
-// ---------------------------------------------------------------------------------------------
-// Rendering
 
 function setActive(rid) {
   S.active = rid; renderActive(); renderInbox();
@@ -317,9 +311,6 @@ document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => tab(
 $("#inboxList").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) { S.pinned = true; setActive(li.dataset.rid); } });
 $("#lanes").addEventListener("dblclick", () => { S.pinned = false; });
 
-// ---------------------------------------------------------------------------------------------
-// Speed: recorded vs simulated 100 tok/s
-
 let speedCall = null, speedPoc = "", raf = null;
 
 async function prepareSpeed(rid) {
@@ -375,9 +366,6 @@ $("#replayBtn").onclick = () => {
   raf = requestAnimationFrame(step);
 };
 
-// ---------------------------------------------------------------------------------------------
-// Speedometer + clock
-
 const spark = $("#spark").getContext("2d"), sparkHist = [];
 setInterval(() => {
   const now = S.lastTs;
@@ -392,9 +380,6 @@ setInterval(() => {
   spark.stroke();
   if (S.runStart && !S.runDone) $("#runClock").textContent = `${fmt(Date.now() / 1000 - S.runStart, 0)} s elapsed`;
 }, 250);
-
-// ---------------------------------------------------------------------------------------------
-// Stream
 
 $("#legend").innerHTML = STATES.map(([s, c]) => `<span><i style="background:${c}"></i>${STATE_LABEL[s]}</span>`).join("");
 function connect() {

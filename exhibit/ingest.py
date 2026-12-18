@@ -88,10 +88,6 @@ class _Extracted(BaseModel):
         return [str(x) if not isinstance(x, str) else x for x in v][:20]
 
 
-# ------------------------------------------------------------------------------------------
-# Deterministic layer
-
-
 class ParsedReport(BaseModel):
     report_id: str
     pseudonym: str
@@ -151,9 +147,6 @@ def _find_poc(sections: dict[str, str], blocks: list[str]) -> str | None:
             return b.strip()
     return None
 
-
-# ------------------------------------------------------------------------------------------
-# LLM layer
 
 EXTRACT_SYSTEM = """You extract structured facts from smart contract vulnerability reports for an automated triage system.
 

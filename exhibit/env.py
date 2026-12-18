@@ -90,10 +90,6 @@ async def prepare_base(c: contests.Contest, force: bool = False) -> Path:
     return base
 
 
-# ------------------------------------------------------------------------------------------
-# Base test detection
-
-
 @dataclass
 class BaseTest:
     path: str  # relative to project, e.g. test/BlueprintV5.t.sol
@@ -160,7 +156,6 @@ def detect_base_test(c: contests.Contest, project: Path) -> BaseTest:
     return best
 
 
-# ------------------------------------------------------------------------------------------
 # Harness: the only test entry point. Lanes write `exploit()`; the harness records which storage
 # the exploit wrote (resolved to root slots, so mapping keys do not matter) and the addresses of
 # the deployed contracts, both as structured logs for fingerprint.py.
@@ -528,10 +523,6 @@ abstract contract ExhibitHarness is {bt.contract} {{
     }}
 }}
 """
-
-
-# ------------------------------------------------------------------------------------------
-# Context pack
 
 
 SIG_RX = re.compile(r"function\s+(\w+)\s*\(([^)]*)\)\s*([^{;]*)")

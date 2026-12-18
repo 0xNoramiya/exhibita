@@ -29,10 +29,7 @@ from .config import Config
 from .env import LANE_TEST_DIR, ContextPack, contract_vars
 from .events import bus
 from .ingest import Claim
-from .llm import LLM, BudgetExceeded, LLMAuthError, LLMError, current_lane, strip_reasoning
-
-# ------------------------------------------------------------------------------------------
-# Prompts
+from .llm import LLM, BudgetExceeded, LLMAuthError, current_lane, strip_reasoning
 
 LANE_SYSTEM = """You are an exploit engineer inside an automated triage system for smart contract audit reports.
 You write ONE Foundry test file that tries to demonstrate a claimed vulnerability against the real in-scope
@@ -134,10 +131,6 @@ MUTATIONS = [
 FORBIDDEN_RX = re.compile(r"\bvm\s*\.\s*(store|etch|mockCall|mockCallRevert|mockFunction|ffi|env\w*|setEnv|readFile|readLine|writeFile|writeLine|createFork|createSelectFork|selectFork|rpc|projectRoot|copyStorage|cool|resetNonce)\b")
 
 
-# ------------------------------------------------------------------------------------------
-# Lane state
-
-
 @dataclass
 class Attempt:
     round: int
@@ -188,10 +181,6 @@ class SwarmOutcome:
     stop_reason: str
     wall_s: float
     tokens: int
-
-
-# ------------------------------------------------------------------------------------------
-# Helpers
 
 
 def extract_solidity(text: str) -> str | None:
@@ -316,10 +305,6 @@ def feedback_for(res: runner.ExecResult, why: str, sources: dict[str, str]) -> s
     return "\n".join(lines)
 
 
-# ------------------------------------------------------------------------------------------
-# Swarm
-
-
 class Swarm:
     def __init__(self, *, llm: LLM, cfg: Config, claim: Claim, pack: ContextPack, base: Path, lib: Path,
                  abi: runner.AbiIndex, out_dir: Path, forge_sem: asyncio.Semaphore):
@@ -341,7 +326,6 @@ class Swarm:
         self.system = (LANE_SYSTEM.replace("__BASE_CONTRACT__", pack.base_test.contract).replace("__STATE_VARS__", vars_)
                        .replace("__CONTEXT__", pack.render()))
 
-    # -- token accounting --------------------------------------------------------------------
     def tokens_used(self) -> int:
         # only this report's calls: reports run concurrently and share one client
         return sum(c.prompt_tokens + c.completion_tokens for c in self.llm.calls if c.report == self.rid)
@@ -352,7 +336,6 @@ class Swarm:
     def emit(self, type_: str, **kw):
         bus.emit(type_, report=self.rid, **kw)
 
-    # -- seeding -----------------------------------------------------------------------------
     async def seed(self) -> None:
         n = self.cfg.swarm.lanes
         hyps: list[Hypothesis] = []
@@ -381,7 +364,6 @@ class Swarm:
                                                   actor="as in the report", plan="Port the report's own PoC into the harness format, keeping its logic.")
         self.emit("lanes_seeded", lanes=[{"id": l.id, "title": l.hypothesis.title, "entry": l.hypothesis.entry, "actor": l.hypothesis.actor, "adapt_poc": l.adapt_poc} for l in self.lanes])
 
-    # -- generation --------------------------------------------------------------------------
     def lane_messages(self, lane: Lane) -> list[dict]:
         h = lane.hypothesis
         first = (f"<claim report=\"{self.rid}\">\n{self.claim.brief()}\n</claim>\n\n"
@@ -411,7 +393,6 @@ class Swarm:
         finally:
             current_lane.reset(token)
 
-    # -- one round ---------------------------------------------------------------------------
     async def run_round(self, rnd: int) -> list[Candidate]:
         live = [l for l in self.lanes if l.alive]
         self.emit("round_start", round=rnd, lanes=[l.id for l in live])
@@ -517,7 +498,6 @@ class Swarm:
                 candidates.append(Candidate(lane.id, rnd, rel_of[lane.id], files[rel_of[lane.id]][1], r, s))
         return sorted(candidates, key=lambda c: -c.score)
 
-    # -- oracle gate -------------------------------------------------------------------------
     async def check_candidate(self, cand: Candidate) -> oracles.FixCheck | None:
         m = oracles.measure(cand.result)
         if m.kind == "none":
@@ -588,7 +568,6 @@ class Swarm:
             break
         return last
 
-    # -- selection ---------------------------------------------------------------------------
     def select(self, rnd: int) -> None:
         live = sorted([l for l in self.lanes if l.alive], key=lambda l: -(l.attempts[-1].score if l.attempts else 0))
         k = int(len(live) * self.cfg.swarm.cull_fraction)
@@ -605,7 +584,6 @@ class Swarm:
             self.lanes.append(child)
             self.emit("lane_branch", killed=dead.id, parent=parent.id, child=child.id, mutation=mut, round=rnd)
 
-    # -- main loop ---------------------------------------------------------------------------
     async def run(self) -> SwarmOutcome:
         t0 = time.monotonic()
         self.ws = sandbox.clone_workspace(self.base, self.work / "ws")

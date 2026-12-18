@@ -3,7 +3,6 @@ extraction layer runs only when a model key is configured."""
 
 import asyncio
 import os
-from pathlib import Path
 
 import pytest
 

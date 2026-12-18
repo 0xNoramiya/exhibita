@@ -1,6 +1,5 @@
 """Vuln-pass / fix-fail oracle. No model involved: the fix is hand-written here."""
 
-from pathlib import Path
 
 import pytest
 
@@ -136,8 +135,6 @@ def test_apply_edits_rejects_out_of_scope(base):
     _, err = oracles.apply_edits(base, [oracles.Edit(file="test/BlueprintV5.t.sol", search="a", replace="b")], IN_SCOPE)
     assert err and "non-in-scope" in err
 
-
-# --- counterfactual DoS control -------------------------------------------------------------
 
 SELF_DOS = HEADER + """
 contract SelfDos is ExhibitHarness {

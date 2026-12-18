@@ -99,7 +99,6 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
     invalid = [r for r in ids if truth.get(r, {}).get("status") in ("invalid", "low")]
     vd = lambda r: verdicts.get(r, {}).get("verdict")
 
-    # --- recall / false confirmation ---------------------------------------------------------
     rec_strict = [r for r in valid if vd(r) in ("CONFIRMED", "SEVERITY_MISMATCH")]
     rec_any = [r for r in valid if vd(r) in VERIFIED_EXPLOIT]
     false_conf = [r for r in invalid if vd(r) in VERIFIED_EXPLOIT]
@@ -111,7 +110,6 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
         d["verified"] += vd(r) in VERIFIED_EXPLOIT
         d["ids"].append({"id": r, "verdict": vd(r)})
 
-    # --- severity agreement -------------------------------------------------------------------
     sev_rows = []
     for r in valid:
         v = verdicts.get(r)
@@ -121,7 +119,6 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
     sev_agree = sum(1 for x in sev_rows if x["measured"] == x["final"])
     claimed_agree = sum(1 for r in valid if oracles.normalize_severity(truth[r]["claimed_severity"]) == truth[r]["final_severity"])
 
-    # --- duplicate clustering -------------------------------------------------------------------
     fam_of = {r: truth[r]["family"] for r in valid}
     trace_pred = {}
     for r in ids:
@@ -151,7 +148,6 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
         "all_reports": {"pairwise": pairwise(text_pred_all, fam_all), "ari": adjusted_rand(text_pred_all, fam_all)},
     }
 
-    # --- speed --------------------------------------------------------------------------------
     walls = [v["wall_s"] for v in verdicts.values() if v.get("wall_s")]
     calls = []
     for r in ids:

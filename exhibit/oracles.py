@@ -21,9 +21,6 @@ from . import runner, sandbox
 from .ingest import Claim
 from .llm import LLM
 
-# ------------------------------------------------------------------------------------------
-# Impact measurement
-
 CONDITIONS = {
     # condition key -> human meaning. Lanes declare them with _impact("cond_<key>", 1).
     "victim_signature": "needs a signature the victim produced for a legitimate action",
@@ -149,7 +146,6 @@ def measure(res: runner.ExecResult) -> MeasuredImpact:
     return MeasuredImpact(amounts, decimals, conds, dos, access, inv, kind, unsupported, probes)
 
 
-# ------------------------------------------------------------------------------------------
 # Severity rule table (Sherlock criteria, explicit and readable)
 #
 # Sherlock: High = direct loss of funds without (extensive) limitations of external conditions.
@@ -202,10 +198,6 @@ def normalize_severity(s: str) -> str:
     if s.startswith(("low", "info")):
         return "Low/Info"
     return s.title() or "Unknown"
-
-
-# ------------------------------------------------------------------------------------------
-# Minimal fix generation
 
 
 class Edit(BaseModel):
@@ -317,10 +309,6 @@ async def propose_fix(llm: LLM, claim: Claim, in_scope_src: dict[str, str], poc_
     fix, _ = await llm.structured([{"role": "system", "content": FIX_SYSTEM}, {"role": "user", "content": user}],
                                   FixProposal, role="fix", max_tokens=12000, temperature=0.1)
     return fix
-
-
-# ------------------------------------------------------------------------------------------
-# Vuln-pass / fix-fail
 
 
 @dataclass

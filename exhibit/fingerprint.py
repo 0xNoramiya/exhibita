@@ -107,9 +107,6 @@ class OnlineClusterer:
         return out
 
 
-# ------------------------------------------------------------------------------------------
-# Text baseline (TF-IDF cosine), dependency-free
-
 TOKEN_RX = re.compile(r"[a-z][a-z0-9_]{2,}")
 STOP = set("""the and for that this with from are was were will can could would should which when then than into onto
 their there these those have has had not but any all its it's also such may might must been being user users

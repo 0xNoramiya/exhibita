@@ -28,9 +28,6 @@ from pathlib import Path
 from . import contests
 from .config import CACHE_DIR
 
-# --------------------------------------------------------------------------------------------
-# GitHub access (authenticated through the gh CLI)
-
 
 def gh_api(path: str, paginate: bool = False) -> list | dict:
     # gh 2.45 has no --slurp; --jq '.[]' streams one JSON value per line across all pages.
@@ -109,10 +106,6 @@ def fetch_timelines(contest: contests.Contest, numbers: list[int], refresh: bool
     return {int(k): v for k, v in cached.items()}
 
 
-# --------------------------------------------------------------------------------------------
-# Final report parsing
-
-
 @dataclass
 class FinalIssue:
     label: str  # H-1, M-3 ...
@@ -136,10 +129,6 @@ def parse_final_report(readme: Path) -> list[FinalIssue]:
         names = [n.strip().replace("\\_", "_") for n in fb.group(1).split(",")] if fb else []
         out.append(FinalIssue(label.strip(), title.strip(), int(src.group(1)), [n for n in names if n]))
     return out
-
-
-# --------------------------------------------------------------------------------------------
-# Report files
 
 
 @dataclass
@@ -167,7 +156,6 @@ def report_text(meta: ReportMeta) -> str:
     return Path(meta.path).read_text(errors="replace")
 
 
-# --------------------------------------------------------------------------------------------
 # Silver: root-cause signature rules (contest specific, deliberately readable)
 
 FAMILY_RULES: dict[str, list[tuple[str, str]]] = {
@@ -245,10 +233,6 @@ def classify(contest: str, title: str, text: str) -> tuple[str | None, str]:
         if re.search(rx, hay):
             return fam, f"{where}~/{rx[:60]}/"
     return None, ""
-
-
-# --------------------------------------------------------------------------------------------
-# Assembly
 
 
 @dataclass

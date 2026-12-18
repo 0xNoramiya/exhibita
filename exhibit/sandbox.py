@@ -140,10 +140,6 @@ async def forge(project: Path, lib: Path | None, args: list[str], *, writable_pr
     return await run(argv, timeout_s=timeout_s, mem_mb=mem_mb)
 
 
-# ------------------------------------------------------------------------------------------
-# foundry.toml hardening
-
-
 def harden_foundry_toml(text: str) -> str:
     """Return the project's foundry.toml with every escape hatch closed."""
     lines = []
@@ -161,7 +157,6 @@ def harden_foundry_toml(text: str) -> str:
         lines.append(line)
     out = "\n".join(lines)
     hardened = "ffi = false\nfs_permissions = []\noffline = true\n"
-    # insert right after [profile.default]
     if "[profile.default]" in out:
         out = out.replace("[profile.default]", "[profile.default]\n# --- exhibit-a sandbox hardening ---\n" + hardened, 1)
     else:
@@ -180,10 +175,6 @@ def assert_hardened(toml_path: Path) -> None:
         problems.append("rpc")
     if problems:
         raise RuntimeError(f"refusing to run forge: {toml_path} is not hardened ({', '.join(problems)})")
-
-
-# ------------------------------------------------------------------------------------------
-# Workspaces
 
 
 def clone_workspace(base: Path, dst: Path) -> Path:

@@ -120,8 +120,6 @@ class LLM:
     async def aclose(self) -> None:
         await self._client.aclose()
 
-    # ---------------------------------------------------------------------------------------
-
     async def chat(self, messages: list[dict], *, role: str, max_tokens: int | None = None,
                    temperature: float | None = None, json_mode: bool = False,
                    reasoning_effort: str | None = None) -> tuple[str, CallRecord]:
@@ -242,8 +240,6 @@ class LLM:
         self.calls.append(rec)
         bus.emit("llm_call", **{k: v for k, v in asdict(rec).items() if k != "stream_marks"})
         return text, rec
-
-    # ---------------------------------------------------------------------------------------
 
     async def structured(self, messages: list[dict], schema: type[T], *, role: str, max_tokens: int | None = None,
                          temperature: float | None = None) -> tuple[T, list[CallRecord]]:

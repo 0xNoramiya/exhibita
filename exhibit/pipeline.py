@@ -7,7 +7,6 @@ import json
 import shutil
 import time
 import traceback
-from dataclasses import asdict
 from pathlib import Path
 
 from . import contests, env, groundtruth, ingest, runner
@@ -151,7 +150,7 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
             return v
 
     try:
-        verdicts = await asyncio.gather(*[one(r) for r in order])
+        await asyncio.gather(*[one(r) for r in order])
     finally:
         await llm.aclose()
     meta["wall_s"] = round(time.monotonic() - t_run, 1)

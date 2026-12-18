@@ -8,7 +8,6 @@ Round pipeline (see NOTES.md for the measurements behind it):
 
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 import shutil
@@ -25,7 +24,6 @@ ERROR_STRING = "08c379a0"
 PANIC = "4e487b71"
 
 
-# ------------------------------------------------------------------------------------------
 # ABI index (selector -> name, storage slot -> variable) from compiled artifacts
 
 
@@ -49,7 +47,7 @@ class AbiIndex:
                 continue
             try:
                 art = json.loads(f.read_text())
-            except Exception:
+            except json.JSONDecodeError:
                 continue
             name = f.stem
             for sig, sel in (art.get("methodIdentifiers") or {}).items():
@@ -105,10 +103,6 @@ def keccak(data: bytes) -> bytes:
     for i in range(4):
         out += st[i % 5][i // 5].to_bytes(8, "little")
     return out
-
-
-# ------------------------------------------------------------------------------------------
-# Results
 
 
 @dataclass
@@ -266,10 +260,6 @@ def attribute_errors(output: str, files: list[str]) -> dict[str, str]:
         for hit in hits or ["__unattributed__"]:
             per.setdefault(hit, []).append(b.strip()[:1500])
     return {k: "\n\n".join(v) for k, v in per.items()}
-
-
-# ------------------------------------------------------------------------------------------
-# Operations
 
 
 @dataclass
