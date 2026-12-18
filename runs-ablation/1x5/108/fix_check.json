@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -608,6 +608,7 @@\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n         require(\n-            requestDeploymentStatus[requestID].status != Status.Pickup,\n-            \"requestID already picked by another worker, try a different requestID\"\n+            requestDeploymentStatus[requestID].status != Status.Pickup\n+                || requestDeploymentStatus[requestID].deployWorkerAddr != msg.sender,\n+            \"requestID already picked by this worker\"\n         );\n \n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "Deployment requests are permanently bound to the first worker who calls submitDeploymentRequest because the function rejects any claim once status is Pickup, with no reassignment mechanism, allowing a malicious worker to hoard requests and block legitimate workers.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "legit claim after attacker hoard should revert",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: legit claim after attacker hoard should revert",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs legitimate workers by claiming deployment requests as a malicious worker and never fulfilling them, exploiting the same permanent Pickup binding and lack of reassignment that the report describes."
+ }
+}

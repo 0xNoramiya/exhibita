@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct allowance drain via public payWithERC20 with attacker-chosen fromAddress and toAddress",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Assume an admin has enabled an ERC20 payment token and a victim has approved the BlueprintV5 proxy to spend more than the agent-creation cost. The attacker calls payWithERC20(erc20TokenAddress, amount, victim, attacker) directly, choosing amount within the victim's remaining allowance and their own address as recipient. This tests whether the function relies on msg.sender or caller-supplied fromAddress without verifying that the caller is authorized to spend the victim's allowance. If successful, safeTransferFrom moves the victim's approved tokens to the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13780,
+  "llm_s": 3.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X260_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.206631759996526
+   }
+  ]
+ }
+]

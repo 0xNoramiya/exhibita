@@ -1,0 +1,34 @@
+{
+ "report_id": "213",
+ "claimed_severity": "Medium",
+ "title": "Attacker can call `submitDeploymentRequest()` and never deploy anything, DoSing users who have paid fees",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitDeploymentRequest",
+  "createAgentWithNFT",
+  "createAgent"
+ ],
+ "preconditions": [
+  "A user has created an agent/deployment request with workerAddress set to dummyAddress and paid fees",
+  "No worker whitelisting exists on submitDeploymentRequest"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary unpermissioned caller"
+ ],
+ "attack_steps": [
+  "User calls createAgentWithNFT() or another agent-creation function, paying fees with workerAddress == dummyAddress",
+  "Attacker calls submitDeploymentRequest() for that request id and becomes the assigned worker",
+  "Attacker performs no deployment, leaving the request unfulfilled offchain"
+ ],
+ "claimed_impact": "Users who paid fees for agent creation never get their deployment request fulfilled because an attacker can claim the worker role and do nothing, effectively denying service.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createAgentWithNFT",
+  "submitDeploymentRequest"
+ ]
+}

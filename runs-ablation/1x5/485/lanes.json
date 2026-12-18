@@ -1,0 +1,52 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct createAgentWithNFT call skips whitelist gate enforced only in createAgentWithWhitelistUsers",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "any NFT holder (non-whitelisted EOA)",
+   "plan": "Attacker first calls createProjectID() to mint their own projectId, then invokes createAgentWithNFT(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId) with a tokenId they own, never touching createAgentWithWhitelistUsers or the whitelist registry. Confirm the call succeeds even though isWhitelistUser(attacker) returns false, demonstrating that the whitelist check is scoped only to the *WithWhitelistUsers entrypoint and is trivially bypassed by choosing the sibling function. Weakest-assumption probe: also test whether createAgentWithNFT internally re-checks Payment.checkNFTOwnership/isWhitelistUser (e.g., via a non-owned tokenId or a whitelisted-only NFT contract) to verify the claim's premise that no equivalent access control exists on this path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 29313,
+  "llm_s": 8.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X485_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X485_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.195931741000095
+   }
+  ]
+ }
+]

@@ -1,0 +1,155 @@
+{
+ "report_id": "112",
+ "verdict": "CONFIRMED",
+ "title": "updateWorkerDeploymentConfigWithSig allows for signature replay so that older versions of updates might be set",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=100 (decimals=18); conditions: victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "broken_invariant": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 100000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_signature"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "108",
+  0.3081
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "fix_root_cause": "updateWorkerDeploymentConfigWithSig recovers the signer from an EIP-712 digest that contains no nonce or replay tracking, so the same valid signature can be replayed by anyone to re-apply an old config, charge the victim again, and reset the deployment status.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1946328,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "broken_invariant": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 100000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createAgentWithToken",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "mockToken.balanceOf",
+   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createAgentWithToken",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.updateWorkerDeploymentConfigWithSig",
+   "blueprint.submitProofOfDeployment",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "broken_invariant": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 4,
+ "lanes": 1,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 4",
+ "wall_s": 107.4,
+ "tokens": 83391,
+ "llm": {
+  "calls": 8,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 4,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 64914,
+  "completion_tokens": 18477,
+  "median_tokens_per_s": 1249.92609676538,
+  "p90_tokens_per_s": 1380.780709037254,
+  "median_ttft_s": 3.1195881530002225,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 45.35
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays a previously signed updateWorkerDeploymentConfigWithSig payload to re-apply an old config, reset deployment status, and charge the victim again, which is exactly the missing-nonce signature replay flaw the report describes and the fix blocks."
+ },
+ "finished_at": 1797592794.5692375
+}

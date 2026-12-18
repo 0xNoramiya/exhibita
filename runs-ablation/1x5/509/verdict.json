@@ -1,0 +1,125 @@
+{
+ "report_id": "509",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Worker-Induced Denial-of-Service in Deployment Requests Due to Lack of a Cancellation Mechanism",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run"
+ ],
+ "duplicate_of": "108",
+ "duplicate_similarity": 0.6633,
+ "nearest": [
+  "108",
+  0.6633
+ ],
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "fix_root_cause": "The submitDeploymentRequest function permanently locks a deployment request to the first worker who picks it up, preventing any other worker from taking over if the assigned worker never submits proof, which stalls the project.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1432116,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.requestDeploymentStatus",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "fresh worker pickup unexpectedly succeeded",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 1,
+ "lanes": 1,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 96.18,
+ "tokens": 62754,
+ "llm": {
+  "calls": 6,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 1,
+   "fix": 2,
+   "match": 1
+  },
+  "prompt_tokens": 35478,
+  "completion_tokens": 27276,
+  "median_tokens_per_s": 954.1751320796801,
+  "p90_tokens_per_s": 1209.769192198216,
+  "median_ttft_s": 7.374994695994246,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 37.75
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs a worker's submitDeploymentRequest so the attacker's pickup locks the request in Pickup state and the legitimate pickup reverts, matching the claimed worker-induced DoS through the same first-worker lock that the fix removes."
+ },
+ "finished_at": 1797593651.1398685
+}

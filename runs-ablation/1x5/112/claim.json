@@ -1,0 +1,39 @@
+{
+ "report_id": "112",
+ "claimed_severity": "Medium",
+ "title": "updateWorkerDeploymentConfigWithSig allows for signature replay so that older versions of updates might be set",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "updateWorkerDeploymentConfigCommon",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "Alice has updated her agent at least twice, producing at least two signed update payloads",
+  "Alice approved ERC20 tokens to the Blueprint contract for more than 2x the update cost (if any cost exists)",
+  "A prior signature over projectId, updatedBase64Config and serverURL exists and remains valid because the digest contains no nonce",
+  "The deployment request status is Status.GeneratedProof after the worker submitted a proof"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary third party (Bob) can submit the replayed signature call"
+ ],
+ "attack_steps": [
+  "Alice performs a first update via updateWorkerDeploymentConfigWithSig, emitting UpdateDeploymentConfig with the old config",
+  "Alice performs a second update, and the worker submits proof of deployment, setting status to Status.GeneratedProof",
+  "Bob calls updateWorkerDeploymentConfigWithSig again with the arguments and signature of the first update",
+  "The status is reset from Status.GeneratedProof to Status.Pickup",
+  "The worker may then submit the older proof of deployment, overwriting deploymentProof[requestID]"
+ ],
+ "claimed_impact": "Because the signed digest lacks a nonce, the same signature can be replayed to re-apply an older deployment config, resetting the deployment status to Pickup and allowing an outdated proof of deployment to be stored, disrupting the system.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "payWithERC20",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

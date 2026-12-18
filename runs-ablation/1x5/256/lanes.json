@@ -1,0 +1,83 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Inherited-contract storage isolation disproves public-mapping mutation claim",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker",
+   "plan": "Deploy an attacker contract that inherits BlueprintCore and attempt to write to whitelistUsers, paymentAddressesMp, paymentOpCostMp, and userTopUpMp via the auto-generated public setters. Since the attacker's contract has its own independent storage, verify the deployed protocol's mappings (via isWhitelistUser and getPaymentAddresses) remain unchanged. Then, from the attacker's own EOA, call createProjectIDAndProposalRequest and createAgentWithToken on the real deployed BlueprintCore to confirm no unauthorized whitelist/payment/cost state can be mutated through any public path, showing the claim's core assumption (that public mappings in the live contract are writable by anyone) is false."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 81649,
+  "llm_s": 23.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X256_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X256_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "CLAIM FALSE: attacker not whitelisted in real protocol",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1695672400019248
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X256_L00_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1051875949997338
+   },
+   {
+    "round": 5,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

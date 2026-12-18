@@ -1,0 +1,19 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,7 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    // consumed signature digests to prevent replay of signed messages
++    mapping(bytes32 => bool) private usedSignatureDigests;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -683,4 +686,8 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        // prevent signature replay: each signed message can only be used once
++        require(!usedSignatureDigests[digest], "Signature already used");
++        usedSignatureDigests[digest] = true;
++
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
+     }

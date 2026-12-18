@@ -1,0 +1,44 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay a victim's prior updateWorkerDeploymentConfigWithSig signature to charge the victim again",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "arbitrary third-party EOA observing on-chain transactions",
+   "plan": "Attacker scans past updateWorkerDeploymentConfigWithSig transactions, selects a victim with remaining ERC20 allowance to the contract, and copies the exact tokenAddress, projectId, requestID, updatedBase64Config, and signature from a successful victim transaction. Attacker then submits updateWorkerDeploymentConfigWithSig again with those same arguments. Because the signature digest does not bind a nonce or consumed-signature state and updateWorkerDeploymentConfigCommon does not require the signer to be msg.sender, the call should pass validation and trigger the payment path again, charging the victim's allowance for the same config update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17625,
+  "llm_s": 6.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X420_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x8EBe19a6BfdDA21068e163e73FBaE80D93969F7C": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1705347140014055
+   }
+  ]
+ }
+]

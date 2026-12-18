@@ -1,0 +1,37 @@
+{
+ "report_id": "509",
+ "claimed_severity": "Medium",
+ "title": "Worker-Induced Denial-of-Service in Deployment Requests Due to Lack of a Cancellation Mechanism",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "deploymentRequest",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "A project has an active deployment request with requestDeploymentID set",
+  "A worker has picked up the request via submitDeploymentRequest, setting status to Pickup and deployWorkerAddr",
+  "The assigned worker never calls submitProofOfDeployment"
+ ],
+ "attacker_capabilities": [
+  "Any worker (or a malicious/griefing worker) able to call submitDeploymentRequest and then withhold the deployment proof"
+ ],
+ "attack_steps": [
+  "Project owner creates a deployment request, setting projects[projectId].requestDeploymentID",
+  "A worker calls submitDeploymentRequest, setting requestDeploymentStatus[requestID].status to Pickup and deployWorkerAddr to msg.sender",
+  "The worker never submits proof via submitProofOfDeployment",
+  "The request remains in Pickup indefinitely with no cancel or reset path",
+  "Any new deploymentRequest for the project reverts because requestDeploymentID is non-zero"
+ ],
+ "claimed_impact": "The project's deployment process is permanently stalled because no new deployment request can be created while the stuck request's ID remains set, making the project lifecycle halt and any funds or NFT-based agent creation fees unusable.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "deploymentRequest",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

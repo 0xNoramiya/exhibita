@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,6 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            // check user is whitelisted before allowing agent creation with nft\n+            require(whitelistUsers[userAddress] != Status.Init, \"User is not in whitelist\");\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n",
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "root_cause": "The NFT payment path in the internal createAgent function (reachable directly via createAgentWithNFT and createAgentWithSigWithNFT) performs no whitelist check, so any NFT holder can create an agent without being whitelisted, bypassing createAgentWithWhitelistUsers.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls createAgentWithNFT as an NFT holder to create an agent without whitelist status, exactly the whitelist bypass the report describes, and the fix adds the missing whitelist check on that NFT path."
+ }
+}

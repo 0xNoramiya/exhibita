@@ -1,0 +1,495 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct same-argument signature replay after public execution",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Alice submits a legitimate updateWorkerDeploymentConfigWithSig transaction, exposing her signature in calldata. Bob copies the exact tokenAddress, projectId, requestID, updatedBase64Config, and signature, then calls updateWorkerDeploymentConfigWithSig repeatedly. Each call re-validates the same signature and should pull the configured fee from Alice to the fee collection wallet if no nonce or used-signature state exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14766,
+  "llm_s": 4.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1895485850000114
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of victim WithSig transaction",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer/attacker",
+   "plan": "Bob observes Alice's pending updateWorkerDeploymentConfigWithSig transaction in the mempool and submits the same signature first with identical arguments. Alice's original transaction may still execute afterward, producing at least two fee transfers from Alice. Bob repeats the copied signature while it remains valid to test whether the victim's own pending call consumes it."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17766,
+  "llm_s": 8.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.141167580997717
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-fee repeated replay",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Configure or use a dust-level update fee, then have Alice sign one config update. Bob replays the same signature many times in separate transactions, each time charging the tiny fee from Alice. This tests whether cumulative drain is possible even when a single replay appears economically insignificant."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16969,
+  "llm_s": 7.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 999000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.220265403997473
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-fee replay with high configured fee",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Use a high or maximum configured update fee and Alice's single signed config update. Bob replays the signature repeatedly with the same arguments, attempting to transfer the maximum fee from Alice on every call. This tests whether the fee amount is bounded by signature contents or by current contract configuration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15163,
+  "llm_s": 5.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9209362299989152
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-fee control replay to prove signature is not consumed",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Set or use a zero update fee so the replay causes no direct value transfer. Bob calls updateWorkerDeploymentConfigWithSig twice with Alice's identical signature and arguments. If both calls succeed, the test confirms the missing nonce/used marker independently of the fee-drain assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13801,
+  "llm_s": 3.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.95434802499949
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-tokenAddress replay if digest omits tokenAddress",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Alice signs an update for one payment token, then Bob reuses the same signature while changing tokenAddress to another supported payment token. If getRequestDeploymentDigest does not bind tokenAddress, the signature remains valid and can charge Alice in a different asset or against a different fee configuration. Bob repeats with each token address to test digest binding."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18086,
+  "llm_s": 7.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.058919283997966
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-requestID/project replay if digest omits requestID",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Alice signs a config update for one deployment request. Bob reuses that signature with a different requestID or projectId that still passes hasProject and signature checks. If the digest does not bind requestID/projectId, Bob can replay across deployment contexts and charge Alice repeatedly."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17060,
+  "llm_s": 8.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9909841509979742
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function signature reuse from createAgentWithTokenWithSig",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Alice signs a createAgentWithTokenWithSig request, exposing a signature under the same EIP-712 domain. Bob attempts to submit that signature to updateWorkerDeploymentConfigWithSig with matching digest inputs. This tests whether typehash/domain separation prevents a creation signature from being replayed as a config-update authorization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14791,
+  "llm_s": 5.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.000219969999307
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker/relayer replays victim signature and fee-payer check",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "worker/relayer",
+   "plan": "A worker or relayer obtains Alice's signed config update and calls updateWorkerDeploymentConfigWithSig on her behalf multiple times. The test records whether the fee is pulled from the signer Alice or from msg.sender. If it is pulled from Alice, the relayer can drain her without being the signer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17577,
+  "llm_s": 7.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.923571022998658
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account replay of one victim signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker-controlled EOA set",
+   "plan": "Bob controls several EOAs and uses each to submit Alice's identical signature in separate transactions. Because no nonce or used-signature marker is expected, each account's call may re-validate the same authorization and charge Alice again. This tests whether replay protection is per-caller rather than per-signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14945,
+  "llm_s": 4.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xeBaa10Eb0985A3f6F5e70E2DdB56E45ef3c16d4c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x606fBd0C4786B1ca87adb09dfd5CE8631b0118c3": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.954588276999857
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ECDSA malleability alternate-signature replay",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Bob takes Alice's valid signature and derives an alternate ECDSA encoding, such as a high-s/low-s variant, that getSignerAddress still recovers to Alice. He submits the original and alternate signatures to updateWorkerDeploymentConfigWithSig. If both are accepted and no signature hash is marked used, the same authorization can charge Alice more than once."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11668,
+  "llm_s": 6.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after victim updates config via direct path",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Alice signs a WithSig config update, then later changes her deployment config through the direct updateWorkerDeploymentConfig path. Bob replays the older WithSig signature afterward. This tests whether direct updates invalidate prior signatures or whether the stale authorization can overwrite state and charge Alice again."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15733,
+  "llm_s": 6.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.049801387001935
+   }
+  ]
+ }
+]

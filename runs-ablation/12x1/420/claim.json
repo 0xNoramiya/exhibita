@@ -1,0 +1,41 @@
+{
+ "report_id": "420",
+ "claimed_severity": "High",
+ "title": "Attacker will be able to reuse signature and force someone to over-pay for updating config",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "updateWorkerDeploymentConfigCommon",
+  "getRequestDeploymentDigest",
+  "getSignerAddress"
+ ],
+ "preconditions": [
+  "Victim has granted sufficient token allowance to the contract",
+  "Victim has previously executed an updateWorkerDeploymentConfigWithSig transaction, so a valid signature is visible on-chain",
+  "The signature is not bound to msg.sender and carries no replay protection/nonce check"
+ ],
+ "attacker_capabilities": [
+  "Any EOA / unprivileged on-chain observer",
+  "Ability to read executed transaction data from the chain",
+  "Ability to submit a transaction replaying the victim's signature"
+ ],
+ "attack_steps": [
+  "Attacker observes executed transactions on-chain",
+  "Attacker identifies a victim with sufficient allowance who successfully executed an updateWorkerDeploymentConfigWithSig transaction",
+  "Attacker replays the same call with the victim's signature",
+  "Contract recovers signerAddr from the signature and executes updateWorkerDeploymentConfigCommon without checking that the signer is msg.sender",
+  "Victim is charged again for the config update"
+ ],
+ "claimed_impact": "The victim is forced to pay again for re-updating their config, causing loss of funds (a griefing attack that is cheap on Base).",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "getRequestDeploymentDigest",
+  "getSignerAddress",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

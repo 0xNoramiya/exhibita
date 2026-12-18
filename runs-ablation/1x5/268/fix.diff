@@ -1,0 +1,17 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(bytes32 => bool) private usedUpdateConfigDigests;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -680,4 +682,7 @@
+         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, "app.crestal.network");
+ 
++        require(!usedUpdateConfigDigests[digest], "Signature already used");
++        usedUpdateConfigDigests[digest] = true;
++
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);

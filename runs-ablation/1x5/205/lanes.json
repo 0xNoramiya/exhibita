@@ -1,0 +1,79 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block duplicate deployment request overwrites first requestId at index 0",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker/user EOA with fee payment ability",
+   "plan": "Call createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL_A), then in the same block call it again with the same projectId and base64Proposal but serverURL_B, so the hardcoded request-id index 0 maps both calls to the same deployment request slot. After the second transaction, inspect getLatestDeploymentRequestID and the project's request list to confirm only one requestId remains, then call submitProofOfDeployment(projectId, requestID, proof) and submitDeploymentRequest(projectId, requestID) to verify only one request can be finalized while the first paid request is unrecoverable. This tests the weakest assumption that distinct serverURLs or same-block ordering prevent requestId collision or that both requests remain independently finalizable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 92170,
+  "llm_s": 33.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X205_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second same-block request reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.030022041995835
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X205_L00_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second same-block request reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.1777662579988828
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X205_L00_r5.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second same-block request reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.2061768720013788
+   }
+  ]
+ }
+]

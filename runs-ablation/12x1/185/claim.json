@@ -1,0 +1,41 @@
+{
+ "report_id": "185",
+ "claimed_severity": "Medium",
+ "title": "`block.timestamp` is flawed as salt and will lead to request overwrite",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "proposalRequest",
+  "deploymentRequest",
+  "createProjectID",
+  "createAgent",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "Attacker or user can submit multiple transactions within the same block (same block.timestamp)"
+ ],
+ "attacker_capabilities": [
+  "any user/EOA able to call the request functions",
+  "ability to submit two calls in the same block"
+ ],
+ "attack_steps": [
+  "Call proposalRequest, deploymentRequest, or createProjectID twice within the same block so block.timestamp is identical",
+  "Observe that the derived requestID/projectId collides because the salt (block.timestamp) is stale and server url/projectId are omitted from the hash",
+  "For createAgent, the second call overwrites requestDeploymentStatus[requestID] with a possibly different deploymentStatus",
+  "Backend cannot distinguish the two requests, so one request is never finalized and submitDeploymentRequest/submitProofOfDeployment cannot be called for both"
+ ],
+ "claimed_impact": "Non-unique request/project IDs cause offchain backend conflicts and onchain overwriting of requestDeploymentStatus, so one of two same-block requests is never finalized even though the user already paid fees.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createProjectID",
+  "deploymentRequest",
+  "proposalRequest",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct arbitrary from/to drain via payWithERC20",
+   "entry": "Payment.payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Assume a victim has granted the Payment contract ERC-20 allowance. Attacker calls payWithERC20(erc20TokenAddress, amount, victim, attacker) directly with amount set to the victim's approved allowance or a dust value first, then repeats with max remaining allowance. This tests whether the function fails to enforce msg.sender == fromAddress or any payment-operation authorization before safeTransferFrom(from, to, amount)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12515,
+  "llm_s": 2.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X580_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4301842880013282
+   }
+  ]
+ }
+]

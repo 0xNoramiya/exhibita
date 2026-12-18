@@ -1,0 +1,44 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Single malicious worker front-runs and hoards every public deployment request via submitDeploymentRequest, then withholds submitProofOfDeployment",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker-controlled worker EOA (unprivileged, no whitelist/ownership role)",
+   "plan": "Attacker pre-registers a worker address via setWorkerPublicKey, then watches the mempool/chain for createProjectIDAndDeploymentRequest, createAgentWithToken, createAgentWithNFT, and createAgentWithWhitelistUsers events where the request is unclaimed and in a claimable status (privateWorkerAddress unset or equal to attacker). For each new requestID, attacker calls submitDeploymentRequest(projectId, requestID) with enough gas to land first, flipping status to Status.Pickup and binding deployWorkerAddr to the attacker, and repeats this across all pending requests from a single worker identity to test whether any per-worker cap, reassignment, or timeout exists. Attacker then never calls submitProofOfDeployment nor updateWorkerDeploymentConfig, and later attempts a second sweep to confirm the request is permanently non-claimable by legitimate workers. This tests the weakest assumption that status transitions or deployWorkerAddr binding are reversible by the owner or by a competing worker; also probe the dust/normal value regimes by paying the minimum CREATE_AGENT_OP cost so the victim's paid request is stuck with no refund path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17717,
+  "llm_s": 6.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2604087020008592
+   }
+  ]
+ }
+]

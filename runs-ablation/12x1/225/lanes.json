@@ -1,0 +1,457 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool NFT tokenId substitution front-run",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "malicious bundler/attacker EOA",
+   "plan": "Observe a victim's signed createAgentWithSigWithNFT user operation in the ERC-4337/Biconomy mempool and keep projectId, base64Proposal, serverURL, privateWorkerAddress, and signature unchanged. Before the original is included, submit the same signature directly with tokenId replaced by a different victim-owned or high-value NFT tokenId. Check whether the contract accepts the substituted tokenId and creates a request/payment tied to the attacker-chosen NFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16819,
+  "llm_s": 5.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.222173866000958
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC20 tokenAddress substitution to expensive token",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker relayer",
+   "plan": "Capture a victim signature for createAgentWithTokenWithSig and resubmit it with tokenAddress changed to a token with a higher createAgentTokenCost or an attacker-controlled token, while preserving all signed fields. Submit from a separate EOA before the original user operation lands. Verify whether the victim is charged or committed to the substituted token address despite it not being covered by the signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11488,
+  "llm_s": 4.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2288825349969557
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private worker substitution to attacker-controlled worker",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "malicious worker with attacker relayer",
+   "plan": "Take an observed signature for createAgentWithSigWithNFT and replace privateWorkerAddress with an attacker-controlled worker address, leaving tokenId and signed fields intact. Submit the modified call before the victim's intended request is mined. Check whether the resulting request assigns deployment rights to the attacker worker and censors the victim's intended worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16465,
+  "llm_s": 6.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-address worker DoS substitution",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker EOA",
+   "plan": "Use an observed createAgentWithTokenWithSig signature and substitute privateWorkerAddress with address(0) or another invalid/non-whitelisted worker. Submit the call with a zero-value/dust regime and observe whether validation rejects it or whether it consumes the signature/request state. If accepted or state-consuming, the victim's intended agent creation is blocked or forced into a failed request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17969,
+  "llm_s": 9.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0965684020011395
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Bundler reordering with substituted user operation first",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "malicious bundler",
+   "plan": "Hold a victim's signed user operation and construct a substituted variant with a different tokenId or privateWorkerAddress. Include the substituted variant first in the bundle, then include the original signed operation. Check whether the first call consumes the signer's nonce/project state so the original reverts, demonstrating call-ordering exploitation of unsigned parameters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11838,
+  "llm_s": 12.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct relayer call using observed signature",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker relayer EOA",
+   "plan": "Observe a victim's signature and call createAgentWithTokenWithSig directly from an attacker EOA, bypassing the bundler path, with tokenAddress or privateWorkerAddress substituted. Keep projectId, proposal, serverURL, and signature unchanged. Check whether signature recovery is bound to msg.sender or only to the signer, and whether the substituted parameters are accepted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18203,
+  "llm_s": 7.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.22519696100062
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-inclusion replay with altered tokenId",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Wait for the victim's legitimate createAgentWithSigWithNFT transaction to be included, then replay the same signature with a different tokenId or privateWorkerAddress. This tests the weakest assumption that the signature is single-use or nonce-bound. If replay succeeds, the attacker can create additional unintended requests from one signed authorization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 22467,
+  "llm_s": 12.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.1857655309977417
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan NFT ownership check bypass via substituted tokenId",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "flash-loan borrower/attacker",
+   "plan": "Use a flash loan to temporarily hold an NFT tokenId that the attacker does not normally own, then submit an observed victim signature with that tokenId substituted. The hypothesis tests whether Payment.checkNFTOwnership is evaluated against the signer or against the caller/relayer. If ownership is checked against the attacker-controlled caller, the flash-loaned NFT can satisfy validation while the victim's signature authorizes the request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18607,
+  "llm_s": 7.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1300015739980154
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust and max tokenId boundary substitution",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Replay an observed signature with tokenId set to 0, 1, or type(uint256).max while keeping signed fields unchanged. Submit through both direct and bundler paths to test boundary handling and request-state collisions. Check whether invalid tokenIds are accepted, cause overflow, or permanently consume the victim's signature/project state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23522,
+  "llm_s": 12.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC20 callback reentrancy via substituted tokenAddress",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker-controlled ERC20 contract",
+   "plan": "Substitute tokenAddress with an attacker-deployed ERC20 that executes a callback or reentrant hook during transfer/allowance handling. Submit the observed signature so the contract enters payment logic with the malicious token. During the callback, reenter createAgentWithTokenWithSig or another state-changing function to consume the signature or create a second request with attacker-chosen parameters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23539,
+  "llm_s": 10.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function signature reuse between token and NFT WithSig paths",
+   "entry": "createAgentWithSigWithNFT (using signature from createAgentWithTokenWithSig)",
+   "actor": "attacker EOA",
+   "plan": "Capture a signature intended for createAgentWithTokenWithSig and submit it to createAgentWithSigWithNFT with an attacker-chosen tokenId, or vice versa with a substituted tokenAddress. This tests whether the EIP-712 digest/domain separates the two target functions when token fields are omitted. If the digest collides or validation is shared, the signature can authorize the wrong agent-creation path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17786,
+  "llm_s": 6.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1406841900025029
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious worker captures deployment after privateWorker substitution",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious worker plus relayer account",
+   "plan": "Observe a victim signature and submit createAgentWithTokenWithSig with privateWorkerAddress replaced by the attacker's worker account and tokenAddress replaced by a chosen token. Use a second relayer account to submit the modified call before the original. Then have the attacker worker attempt submitProofOfDeployment/submitDeploymentRequest for the resulting request to test whether worker substitution lets the attacker capture deployment control or fees."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19612,
+  "llm_s": 8.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X225_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.141854132001754
+   }
+  ]
+ }
+]

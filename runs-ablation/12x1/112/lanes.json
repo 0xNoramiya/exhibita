@@ -1,0 +1,441 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline post-proof signature replay resets GeneratedProof to Pickup",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Alice performs two signed config updates; after the worker submits proof for the second update, Bob replays the first update's signature and arguments. Because the digest has no nonce and does not bind to the current request state, the call re-applies the old config and resets the request status from GeneratedProof back to Pickup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 18308,
+  "llm_s": 7.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signature onto a different requestID in the same project",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Bob takes Alice's signature from an earlier update for requestID A and submits it with the same projectId, updatedBase64Config, and serverURL but with requestID B belonging to the same project. This tests the weakest assumption that requestID is not part of the signed digest, allowing the old config to overwrite a different deployment request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23625,
+  "llm_s": 14.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signature with a different tokenAddress payment path",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Bob replays Alice's valid signature but supplies a different tokenAddress than the one used in the original update. If tokenAddress is omitted from the digest, the signature still validates and the old config is applied while charging or referencing the wrong payment token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 23596,
+  "llm_s": 11.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0420933899986267
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct updateWorkerDeploymentConfig call re-applies old config without signature",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Bob calls the direct updateWorkerDeploymentConfig path with Alice's old config after the request reaches GeneratedProof. This tests whether the replay issue is specific to WithSig or whether the direct path also permits an unauthorized caller to reset status and overwrite the stored config."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 15392,
+  "llm_s": 5.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "direct update should succeed for Bob",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 2.0817032899976766
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer submits replay from a fresh EOA after second update",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Relayer / fresh EOA",
+   "plan": "A relayer controlled by Bob submits Alice's old signature from a fresh address after Alice's second update and proof submission. The fresh sender avoids any address-based filtering while still triggering the same status reset and old-config overwrite."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17619,
+  "llm_s": 6.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0850675539986696
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay causes a second ERC20 update charge from Alice's approval",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Alice approves exactly 2x the update cost; after her second update, Bob replays the first signature. The replay re-applies the old config and may pull the update cost again from Alice's approval, turning the replay into both a state reset and an economic drain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20142,
+  "llm_s": 11.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8182438379990344
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost token replay without approval",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Bob replays Alice's old signature using a payment token whose configured update cost is zero or a tokenAddress with no cost. This tests the zero-value regime where no ERC20 approval is needed and the replay still resets GeneratedProof to Pickup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 22300,
+  "llm_s": 12.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L06_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0895551680005156
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run worker proof after Alice's second update",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "After Alice's second update but before the worker submits proof, Bob replays the first update's signature. The stored config is reverted to the old version before the worker's proof transaction lands, so the worker's proof is recorded against a mismatched or stale deployment configuration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19074,
+  "llm_s": 10.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.189832487998501
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-proof replay followed by worker resubmitting old proof",
+   "entry": "updateWorkerDeploymentConfigWithSig; submitProofOfDeployment",
+   "actor": "Bob then worker",
+   "plan": "Bob replays Alice's first signature after the request reaches GeneratedProof, resetting status to Pickup and restoring the old config. The worker then calls submitProofOfDeployment again, overwriting deploymentProof[requestID] with the older proof and completing the claimed disruption chain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22130,
+  "llm_s": 11.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2196489790003398
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature malleability bypasses exact-signature replay tracking",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Bob takes Alice's valid signature and malleates v/s to produce a second valid signature over the same digest, then submits it after the proof is generated. This tests the weakest assumption that replay protection could rely on exact signature bytes rather than a nonce or request binding."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21941,
+  "llm_s": 11.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 880000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 10000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.09683593400041
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay old signature after project upgrade",
+   "entry": "upgradeProject; updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Alice upgrades the project, changing project state but not projectId. Bob then replays an old config-update signature for the same projectId; because the digest does not include project version or nonce, the stale config is accepted against the upgraded project."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23605,
+  "llm_s": 15.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signature onto a private deployment request",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Bob (arbitrary third party)",
+   "plan": "Alice has a private deployment request under the same projectId; Bob replays a signature from an earlier public update onto that private requestID. If the digest omits requestID and privateWorkerAddress, the old config overwrites the private request's deployment configuration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 23058,
+  "llm_s": 12.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X112_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

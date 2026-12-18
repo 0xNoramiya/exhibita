@@ -311,6 +311,30 @@ min/max limit check (M-1: #128, #184, #191, #259) or the `userTokens` bookkeepin
 non-gold reports that never mention `updateParticipation` (so an unlabelled duplicate cannot slip in)
 plus 2 of the 8 gold `Invalid` reports.
 
+### First run: two port bugs (kept in `runs-rova-first/`)
+
+The first Rova run (22 reports, $10.57, 41 min) verified 6 of 10 valid reports, but every one of them
+in round 3 or 4, and rounds 1 and 2 were compile errors in all 264 lane files each:
+- Round 1: the lane prompt hard-coded `pragma solidity ^0.8.26`, Crestal's version. Rova pins solc
+  0.8.22, so forge found no compiler for any lane file.
+- Round 2: with the pragma fixed from the error, lanes imported `../src/Launch.sol`. Lane files live
+  in `test/exhibit/`, and the generic prompt line only said "the base test's file".
+
+Fix: `env.context_pack` derives two prompt notes from the project unless the contest pins them: the
+pragma from the in-scope sources (Crestal's say `^0.8.26`, so its prompt stays byte-identical) and
+the relative import paths of the in-scope files and base test (`tests/test_env.py`). No oracle,
+severity or verdict code changed. The results below are from the rerun.
+
+The first run also turned up one real held-out gap, which the rerun cannot fix and I did not fix
+afterwards because that would be tuning on the held-out set: judged-invalid #378 ("malicious user can
+cancel other users' participation") verified, measured Medium (R3g). Its exploit signs the cancel
+request with the test's backend signer key. In Rova every user action carries a signature from a
+trusted off-chain signer that checks ownership, so the attack needs the signer to sign something it
+never would. R1 only knows trusted admins acting on-chain; the lane declared `admin_action` without
+the `cond_` prefix, so the declaration was ignored too. The first run also merged M-1 #191 and #259
+into the M-2 cluster: both bugs are fixed in `updateParticipation`, so the fix-location feature,
+half the fingerprint weight, cannot separate them (pairwise precision 0.47).
+
 ## Random invalid sample and the claim-match check (2026-12-18)
 
 The default set has only 8 judged-invalid reports, so 50 more were drawn with
@@ -381,3 +405,24 @@ After `exhibit rescore --match-claims`: 3 of 20.
 
 Cost as run: $0.62 per slop report with no exploit found (median 919k tokens, the full budget) against $0.25 per
 report where one was verified.
+
+## Ablation: lanes vs rounds (2026-12-18)
+
+The review point: 24 of 25 default-run exploits came from round 1, so does the feedback loop matter?
+Same 31 reports, same code (the claim check live from the start in both ablations; the 12 × 5 run is
+the re-executed and rescored default run), one run each:
+
+| | 12 × 5 (`runs/`) | 12 × 1 (`runs-ablation/12x1`) | 1 × 5 (`runs-ablation/1x5`) |
+|---|---|---|---|
+| Valid verified | 21/23 | 20/23 | 21/23 |
+| Invalid flagged | 4/8 (#580 #538 #579 #434) | 4/8 (#293 instead of #434) | 4/8, same as 12 × 5 |
+| Severity agreement | 21/21 | 19/20 (#442 High) | 21/21 |
+| Winning round | 1: 24, 2: 1 | 1: 24 | 1: 18, 2: 4, 3: 1, 4: 2 |
+| Tokens / calls | 9.6M / 602 | 7.3M / 502 | 1.9M / 192 |
+| Cost | $4.54 (511 of 602 calls reported) | $4.10 | $1.10 |
+| Median wall per report | 93 s | 85 s | 59 s |
+
+1 × 5's seven late wins all began with a round-1 compile error; #112 and #467 then passed without
+measured impact and fixed that from the feedback, and #278 was first rejected as admin-dependent.
+So the loop does work, and twelve parallel round-1 attempts are its substitute. 12 × 1 missing #278
+and flagging #293 rather than #434 are round-1 events in the other runs, i.e. sampling variance.

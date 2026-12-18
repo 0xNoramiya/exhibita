@@ -145,15 +145,31 @@ carries out the attack the report describes. Of the 3 left, #9006 wraps the real
 function that does not exist, which a human should see; #9001 and #9011 are false accepts, where
 the harm and the entry point match a real bug but the claimed mechanism is impossible.
 
-### Where the verified exploits come from
+### Where the verified exploits come from: lanes vs rounds
 
-Of the 25 verified exploits in the default run, 24 were found in round 1, and 14 by lane L00, which
-carries the planner's first hypothesis. The one round-2 win is not learning from feedback either: ten
-of #108's twelve round-1 lanes already had a working DoS exploit, but the fix-proposal call returned no
-JSON twice, so the round-2 candidate was the first that could be checked. In the invalid sample all
-29 verified exploits came from round 1. So the swarm works as twelve different attack hypotheses run
-at once; the feedback rounds exist and cost money, but on this contest they have not found an exploit
-that round 1 missed.
+In the default run 24 of 25 verified exploits came from round 1, and 14 from lane L00, which carries
+the planner's first hypothesis. The one round-2 win was not learning either: ten of #108's twelve
+round-1 lanes had a working DoS exploit, but the fix-proposal call returned no JSON twice. So I ran
+the same 31 reports with the swarm cut down two ways:
+
+| Same 31 reports | 12 lanes × 5 rounds | 12 lanes × 1 round | 1 lane × 5 rounds |
+|---|---|---|---|
+| Valid reports with a verified exploit | 21/23 | 20/23 | 21/23 |
+| Judged-invalid reports flagged | 4/8 | 4/8 | 4/8 |
+| Severity agreement | 21/21 | 19/20 | 21/21 |
+| Verified exploits found after round 1 | 1 of 25 | n/a | 7 of 25 |
+| Tokens | 9.6M | 7.3M | 1.9M |
+| Provider-reported cost | $4.54 (511 of 602 calls reported) | $4.10 | $1.10 |
+| Median wall time per report | 93 s | 85 s | 59 s |
+
+One lane with feedback matched the full swarm at a quarter of the cost. All 7 of its late wins
+started with a compile error in round 1. Four were fixed by the next round; #112 and #467 then passed
+without moving any balance and needed the "no measured impact" feedback; #278 was rejected once for
+relying on the trusted admin and found a path without it in round 4. Twelve lanes get there in round
+1 by covering more attempts at once, and pay for it. Breadth and iteration substitute for each other here, so the default of 12 × 5
+buys wall-clock speed on the reports that verify, not recall. Each configuration ran once; the
+12 × 1 misses (#278, and #434 not flagged) are round-1 exploits the 12 × 5 run found, so the
+one-report differences are run-to-run variance.
 
 ### Cost per report
 

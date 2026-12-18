@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -607,8 +607,5 @@\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n-        require(\n-            requestDeploymentStatus[requestID].status != Status.Pickup,\n-            \"requestID already picked by another worker, try a different requestID\"\n-        );\n+\n \n         require(\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "The submitDeploymentRequest function permanently locks a deployment request to the first worker who picks it up, preventing any other worker from taking over if the assigned worker never submits proof, which stalls the project.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "fresh worker pickup unexpectedly succeeded",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: fresh worker pickup unexpectedly succeeded",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs a worker's submitDeploymentRequest so the attacker's pickup locks the request in Pickup state and the legitimate pickup reverts, matching the claimed worker-induced DoS through the same first-worker lock that the fix removes."
+ }
+}

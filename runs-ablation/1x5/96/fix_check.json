@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -434,4 +434,8 @@\n         address tokenAddress\n     ) internal returns (bytes32 requestID) {\n+        if (whitelistUsers[userAddress] != Status.Init) {\n+            require(whitelistUsers[userAddress] != Status.Pickup, \"User already created agent\");\n+            whitelistUsers[userAddress] = Status.Pickup;\n+        }\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n",
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "root_cause": "createAgent does not enforce the one-agent-per-whitelist-user restriction for whitelisted users when called via non-whitelist entrypoints such as createAgentWithNFT.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "whitelist status unexpectedly changed after NFT path: 2 != 1",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: whitelist status unexpectedly changed after NFT path: 2 != 1",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported path\u2014a whitelisted user calling createAgentWithNFT to bypass the one-agent-per-whitelist-user restriction\u2014and the fix enforces that restriction in createAgent, confirming the same flaw."
+ }
+}

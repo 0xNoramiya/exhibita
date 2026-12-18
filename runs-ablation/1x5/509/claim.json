@@ -1,0 +1,38 @@
+{
+ "report_id": "509",
+ "claimed_severity": "Medium",
+ "title": "Worker-Induced Denial-of-Service in Deployment Requests Due to Lack of a Cancellation Mechanism",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "deploymentRequest",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "A project has an active deployment request with requestDeploymentID set",
+  "A worker has picked up the request via submitDeploymentRequest, setting status to Pickup and deployWorkerAddr",
+  "No cancellation or timeout mechanism exists to reset the request"
+ ],
+ "attacker_capabilities": [
+  "Any worker (or a malicious/griefing worker) can pick up a deployment request",
+  "Worker can simply refuse to call submitProofOfDeployment"
+ ],
+ "attack_steps": [
+  "Project owner creates a deployment request via deploymentRequest, setting projects[projectId].requestDeploymentID",
+  "A worker calls submitDeploymentRequest, setting requestDeploymentStatus[requestID].status to Pickup and deployWorkerAddr to msg.sender",
+  "The assigned worker never calls submitProofOfDeployment",
+  "The request remains indefinitely in Pickup state with no way to cancel or reset",
+  "Any new deploymentRequest for the project reverts because requestDeploymentID is non-zero, permanently stalling the project"
+ ],
+ "claimed_impact": "The project's deployment process is permanently stalled because the single deployment request slot stays occupied by a Pickup-state request that the worker never completes, and no cancellation or timeout exists. The project owner cannot progress deployment, and funds or NFT-based agent creation fees become unusable.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "deploymentRequest",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

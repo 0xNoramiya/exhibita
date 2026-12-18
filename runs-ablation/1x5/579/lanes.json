@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unprivileged repeated upgradeProject() resets pending deployment request (griefing DoS)",
+   "entry": "BlueprintCore.upgradeProject(bytes32 projectId)",
+   "actor": "Unprivileged attacker EOA (no role), with a separate victim EOA acting as legitimate project owner",
+   "plan": "Two-account setup: victim calls createProjectID() then createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL) so the project has an active pending deployment request (requestDeploymentID != 0, proposedSolverAddr set). Attacker EOA, holding no role and no signature, then calls upgradeProject(projectId) directly with the same projectId; since the function is only guarded by hasProject(projectId) and not by an owner/creator check, verify it overwrites requestProposalID=0, requestDeploymentID=0 and proposedSolverAddr=dummyAddress, and confirm via getProjectInfo/getLatestDeploymentRequestID that the pending request is erased. Attacker then loops upgradeProject(projectId) in the same or subsequent blocks immediately after each victim re-submission (createProjectIDAndDeploymentRequest / createProjectIDAndProposalRequest / WithSig variants) to keep the state pinned at zero and block the project from ever reaching submitDeploymentRequest. This tests the claim's weakest assumption that upgradeProject performs the destructive reset unconditionally rather than only when the project is in a specific state or already upgraded, and that no msg.sender/ownership check exists on the path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 19053,
+  "llm_s": 8.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1300846529993578
+   }
+  ]
+ }
+]

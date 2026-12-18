@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -616,4 +616,6 @@\n         );\n \n+        require(whitelistUsers[msg.sender] != Status.Init, \"Worker is not whitelisted\");\n+\n         // currently, do first come, first server, will do a better way in the future\n         requestDeploymentStatus[requestID].status = Status.Pickup;\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest lacks any worker authorization/whitelist check, allowing an arbitrary caller to claim a public deployment request and permanently lock it as Pickup.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "legitimate worker could not claim before attack",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: legitimate worker could not claim before attack",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported attack by having an unprivileged caller invoke submitDeploymentRequest to claim a paid deployment request as worker and lock it, and the fix confirms the same flaw\u2014missing worker authorization/whitelist in submitDeploymentRequest."
+ }
+}

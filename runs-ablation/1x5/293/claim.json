@@ -1,0 +1,35 @@
+{
+ "report_id": "293",
+ "claimed_severity": "Medium",
+ "title": "If the user directly uses the createProjectIDAndDeploymentRequest() function to create a deployment request, it cannot be updated",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndDeploymentRequest",
+  "createCommonProjectIDAndDeploymentRequest",
+  "deploymentRequest"
+ ],
+ "preconditions": [
+  "A deployment request is created via createProjectIDAndDeploymentRequest, which does not record deploymentOwners[requestID]"
+ ],
+ "attacker_capabilities": [
+  "any user who creates a deployment request via createProjectIDAndDeploymentRequest"
+ ],
+ "attack_steps": [
+  "User calls createProjectIDAndDeploymentRequest to create a deployment request",
+  "deploymentOwners[requestID] is left unset (zero address)",
+  "User later attempts to update the DeploymentConfig for that requestID",
+  "The ownership check require(deploymentOwners[requestID] == userAddress) reverts, so the update fails"
+ ],
+ "claimed_impact": "Users who create a deployment request directly through createProjectIDAndDeploymentRequest are unable to update the DeploymentConfig for that request because deploymentOwners is never set.",
+ "impact_type": "fund_lock",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequest",
+  "deploymentRequest",
+  "setProjectId"
+ ]
+}

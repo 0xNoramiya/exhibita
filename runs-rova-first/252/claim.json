@@ -1,0 +1,31 @@
+{
+ "report_id": "252",
+ "claimed_severity": "High",
+ "title": "updateParticipation wrongly updates userTokens",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "User has already participated in the launch and is updating their participation info"
+ ],
+ "attacker_capabilities": [
+  "any participant who has an existing participation record"
+ ],
+ "attack_steps": [
+  "Participate in the launch to create a participation record",
+  "Call updateParticipation with a new currencyAmount/tokenAmount",
+  "The function updates userTokens using currencyAmount instead of tokenAmount, distorting the recorded token allocation",
+  "Attacker ends with a favorable currency-to-token balance, reduced or inflated recorded allocation"
+ ],
+ "claimed_impact": "The report claims userTokens is updated with currencyAmount instead of tokenAmount in updateParticipation, allowing an attacker to artificially reduce or increase their recorded token allocation, causing loss of funds, bypassing the max allocation per user, and over-refunding.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "participate",
+  "updateParticipation"
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "report_id": "378",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "malicious user can cancel other users' participation",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "protocol_loss=1,000 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "victim_signature": 1,
+  "admin_action": 1,
+  "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 1000000000000000000000,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.5045,
+ "nearest": [
+  "39",
+  0.5045
+ ],
+ "fix_locations": [
+  "Launch:cancelParticipation"
+ ],
+ "fix_root_cause": "cancelParticipation validates only that request.userId matches the participation's userId, but never checks that the caller (msg.sender) is the participation's owner (info.userAddress), allowing an attacker to cancel another user's participation with a signed request.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3447584,
+  "impacts": {
+   "token_decimals": 18,
+   "victim_signature": 1,
+   "admin_action": 1,
+   "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 1000000000000000000000,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "launch.tokenDecimals",
+   "launch.getLaunchGroupCurrencyConfig",
+   "launch.tokenDecimals",
+   "currency.approve",
+   "launch.participate",
+   "launch.cancelParticipation",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "currency.approve",
+   "launch.participate",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "victim_signature": 1,
+   "admin_action": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 21,
+ "closest": null,
+ "rejected_candidates": [
+  {
+   "lane": "L03",
+   "round": 3,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  }
+ ],
+ "stop_reason": "confirmed in round 4",
+ "wall_s": 301.09,
+ "tokens": 800870,
+ "llm": {
+  "calls": 53,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 1,
+   "match": 2
+  },
+  "prompt_tokens": 552204,
+  "completion_tokens": 248666,
+  "median_tokens_per_s": 1171.9465249032849,
+  "p90_tokens_per_s": 1580.4686994426243,
+  "median_ttft_s": 1.9438133500007098,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 313.92
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit cancels a victim's participation via cancelParticipation without an owner check, matching the reported access-control flaw that lets an attacker cancel another user's participation."
+ },
+ "finished_at": 1797591734.9506469
+}

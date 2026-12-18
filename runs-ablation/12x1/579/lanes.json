@@ -1,0 +1,473 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct repeated reset of an active deployment request",
+   "entry": "upgradeProject",
+   "actor": "unprivileged EOA attacker",
+   "plan": "Victim calls createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL), leaving requestDeploymentID and proposedSolverAddr set. Attacker calls upgradeProject(projectId) repeatedly from a normal EOA with no special role. Observe whether requestProposalID, requestDeploymentID, and proposedSolverAddr are zeroed/dummy-reset and whether victim's submitDeploymentRequest then fails."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 21371,
+  "llm_s": 10.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.447741167001368
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run submitDeploymentRequest with upgradeProject reset",
+   "entry": "submitDeploymentRequest",
+   "actor": "unprivileged EOA attacker",
+   "plan": "Victim creates a deployment request and later submits submitDeploymentRequest(projectId, requestID). Attacker watches the mempool and calls upgradeProject(projectId) immediately before the victim's submit transaction. Test whether the stale requestID is rejected after the reset and whether repeating the front-run blocks deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 19353,
+  "llm_s": 8.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS not demonstrated: submitDeploymentRequest succeeded after upgradeProject",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.4686611959987204
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset proposal request before deployment request creation",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "unprivileged EOA attacker",
+   "plan": "Victim calls createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) to establish a proposal request. Attacker calls upgradeProject(projectId) before the victim creates the deployment request. Check whether requestProposalID is erased and whether subsequent createProjectIDAndDeploymentRequest or submitProofOfDeployment depends on that erased proposal state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17635,
+  "llm_s": 8.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5154789999942295
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig deployment path reset by relayer-visible signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer or unprivileged EOA attacker",
+   "plan": "Victim signs a deployment request and a relayer submits createProjectIDAndDeploymentRequestWithSig(projectId, base64Proposal, serverURL, signature). Attacker front-runs or follows with upgradeProject(projectId) to reset requestDeploymentID. Test whether the signature path leaves the same reset surface and whether the relayer must resubmit after each reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16245,
+  "llm_s": 6.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.363388563004264
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request reset targeting worker submission",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "unprivileged EOA attacker with worker victim",
+   "plan": "Victim creates a private deployment request via createProjectIDAndPrivateDeploymentRequest(projectId, base64Proposal, privateWorkerAddress, serverURL). Attacker calls upgradeProject(projectId) to clear requestDeploymentID and proposedSolverAddr before the private worker acts. Observe whether the worker's later deployment/proof submission is blocked and whether the attacker can repeat the reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17580,
+  "llm_s": 7.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L04_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 2,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4022166729992023
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent-with-token zero/dust/max payment reset",
+   "entry": "createAgentWithToken",
+   "actor": "unprivileged EOA attacker and victim payer",
+   "plan": "Victim calls createAgentWithToken(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenAddress) under zero, dust, and max token-cost regimes. Attacker calls upgradeProject(projectId) immediately after the request is created and again before worker action. Test whether payment amount changes the reset effect and whether the pending deployment request is erased regardless of value."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17297,
+  "llm_s": 8.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent-with-NFT reset after ownership-checked request",
+   "entry": "createAgentWithNFT",
+   "actor": "unprivileged EOA attacker and NFT-holding victim",
+   "plan": "Victim uses createAgentWithNFT(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId) with a valid NFT tokenId. Attacker calls upgradeProject(projectId) after the request is recorded. Check whether requestDeploymentID and proposedSolverAddr are reset even though NFT ownership was checked and whether the victim must restart with the same tokenId."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14400,
+  "llm_s": 5.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L06_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.8882834749965696
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user WithSig reset via signer/relayer split",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted signer and relayer, attacker EOA",
+   "plan": "Whitelisted victim signs a request and a relayer submits createAgentWithWhitelistUsersWithSig(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId, signature). Attacker calls upgradeProject(projectId) before or after the relayer transaction. Test whether whitelist status or signature validation prevents the reset and whether repeated resets force repeated relayer submissions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 18245,
+  "llm_s": 9.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.378656619999674
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrant upgradeProject during malicious ERC20 payment callback",
+   "entry": "createAgentWithToken",
+   "actor": "attacker-controlled ERC20 contract",
+   "plan": "Attacker deploys a malicious ERC20 whose transfer/transferFrom path calls BlueprintCore.upgradeProject(projectId) while createAgentWithToken is executing payment. The reentrant call resets requestDeploymentID and proposedSolverAddr mid-creation. Test whether the outer createAgentWithToken continues with stale local state and whether the project is left with a request that cannot be submitted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 21879,
+  "llm_s": 14.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.292520160001004
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account griefing after learning victim projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "two attacker EOAs and victim",
+   "plan": "Victim calls createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL), exposing projectId in calldata/events. Attacker account A calls upgradeProject(projectId) and attacker account B repeats it from a different address to test whether per-account limits exist. Observe whether rotating accounts sustains the reset and prevents deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20160,
+  "llm_s": 12.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L09_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.13881335699989
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset project with no pending request to test weakest precondition",
+   "entry": "upgradeProject",
+   "actor": "unprivileged EOA attacker",
+   "plan": "Victim only calls createProjectID() and does not create a proposal or deployment request. Attacker calls upgradeProject(projectId) anyway. Test whether the function still resets proposedSolverAddr/request IDs, showing the claim's 'active pending request' precondition is unnecessary and the missing access control is broader."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 12340,
+  "llm_s": 2.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3558298209973145
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-reset submission of old requestID to test DoS assumption",
+   "entry": "submitDeploymentRequest",
+   "actor": "victim EOA",
+   "plan": "Victim creates a deployment request, attacker calls upgradeProject(projectId) to reset requestDeploymentID, then victim still calls submitDeploymentRequest(projectId, oldRequestID). Test whether the old requestID mapping remains usable despite the reset pointer. If submission succeeds, the claimed reset-based DoS is weaker than stated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13483,
+  "llm_s": 3.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X579_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3342119560038554
+   }
+  ]
+ }
+]

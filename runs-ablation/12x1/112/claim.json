@@ -1,0 +1,41 @@
+{
+ "report_id": "112",
+ "claimed_severity": "Medium",
+ "title": "updateWorkerDeploymentConfigWithSig allows for signature replay so that older versions of updates might be set",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "updateWorkerDeploymentConfigCommon",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "Alice has updated her agent at least twice (two prior signed config updates exist)",
+  "Alice has approved the Blueprint contract for enough ERC20 tokens to cover the update cost (at least 2x cost if a cost applies)",
+  "The signature digest contains only projectId, updatedBase64Config and serverURL, with no nonce",
+  "The deployment request status is Status.GeneratedProof after the worker submitted a proof"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary third party (Bob) can submit the transaction",
+  "no special role or worker privilege required",
+  "can reuse previously observed signature and arguments from an earlier update"
+ ],
+ "attack_steps": [
+  "Alice performs a first config update via updateWorkerDeploymentConfigWithSig, producing a signature over projectId, updatedBase64Config and serverURL",
+  "Alice later performs a second config update, and the worker submits proof of deployment, setting requestDeploymentStatus[requestID].status to Status.GeneratedProof",
+  "Bob calls updateWorkerDeploymentConfigWithSig again with the arguments and signature from the first update",
+  "The function resets the status from Status.GeneratedProof back to Status.Pickup and emits UpdateDeploymentConfig with the old config",
+  "The worker may then call submitProofOfDeployment again, overwriting deploymentProof[requestID] with the older proof"
+ ],
+ "claimed_impact": "Because the signed digest has no nonce, the same signature can be replayed to re-apply an older configuration update, resetting the deployment status from GeneratedProof to Pickup and allowing an old deployment proof to be resubmitted, which could disrupt the system.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "payWithERC20",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

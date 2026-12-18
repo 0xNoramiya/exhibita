@@ -1,0 +1,45 @@
+{
+ "report_id": "455",
+ "claimed_severity": "Medium",
+ "title": "Operators may face failed withdrawals as _withdrawableAmountByCurrency does not update after refunds",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "_processRefund",
+  "withdraw",
+  "finalizeWinners",
+  "batchRefund",
+  "claimRefund",
+  "participate"
+ ],
+ "preconditions": [
+  "Users have participated and deposited funds into the launch",
+  "The launch has been finalized via finalizeWinners/finalizeParticipation, setting _withdrawableAmountByCurrency to at least the total finalized participation amount",
+  "Refunds are processed through _processRefund (via batchRefund or claimRefund) without decrementing _withdrawableAmountByCurrency",
+  "_withdrawableAmountByCurrency therefore exceeds the contract's actual token balance"
+ ],
+ "attacker_capabilities": [
+  "operator/owner role able to call finalizeWinners, batchRefund, and withdraw",
+  "users able to claim refunds after finalization"
+ ],
+ "attack_steps": [
+  "Users participate and deposit funds (e.g. 10,000 USDC), increasing _withdrawableAmountByCurrency",
+  "Launch is finalized, updating _withdrawableAmountByCurrency to reflect finalized allocations",
+  "Users claim refunds via _processRefund; contract transfers funds out but _withdrawableAmountByCurrency is not reduced",
+  "Operator calls withdraw relying on the stale _withdrawableAmountByCurrency value",
+  "Withdrawal request exceeds the contract's actual balance and the transaction fails"
+ ],
+ "claimed_impact": "Because _withdrawableAmountByCurrency is not decremented on refunds, it overstates the funds available, causing operator withdrawals to fail when the contract lacks sufficient balance and creating accounting confusion.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "_processRefund",
+  "batchRefund",
+  "claimRefund",
+  "finalizeWinners",
+  "participate",
+  "withdraw"
+ ]
+}

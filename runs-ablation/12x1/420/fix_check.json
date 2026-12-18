@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(bytes32 => bool) private usedUpdateConfigDigests;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -680,4 +682,8 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, \"app.crestal.network\");\n \n+        // prevent replay of the same signature\n+        require(!usedUpdateConfigDigests[digest], \"Signature already used\");\n+        usedUpdateConfigDigests[digest] = true;\n+\n         // get signer address\n         address signerAddr = getSignerAddress(digest, signature);\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "root_cause": "The updateWorkerDeploymentConfigWithSig function reuses the same EIP-712 digest without any replay protection, allowing an attacker to replay a victim's signature and force repeated fee payments.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Signature already used",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays a victim's updateWorkerDeploymentConfigWithSig signature to charge the victim's allowance twice, exactly the signature-replay fee griefing the report describes, and the fix blocks it by tracking used digests."
+ }
+}

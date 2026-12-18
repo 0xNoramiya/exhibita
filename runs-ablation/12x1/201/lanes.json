@@ -1,0 +1,436 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct whitelist bypass via createAgentWithNFT with zero tokenId",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA",
+   "plan": "Confirm isWhitelistUser(attacker) == false, then call createAgentWithNFT with an arbitrary fresh projectId, minimal base64Proposal, attacker-chosen privateWorkerAddress, dummy serverURL, and tokenId = 0. Assert the call succeeds and that a requestID/agent record is created for the non-whitelisted caller. This is the baseline reproduction of the claimed root cause: createAgentWithNFT forwards to createAgent without consulting the whitelist."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17606,
+  "llm_s": 8.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3398944979999214
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithNFT with a real owned NFT to test whether NFT ownership is the intended gate",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA holding a valid NFT",
+   "plan": "Acquire or mint a valid tokenId on the configured NFT contract, then call createAgentWithNFT as a non-whitelisted holder. Check whether Payment.checkNFTOwnership is invoked and whether success depends on ownership rather than whitelist status. This probes the weakest assumption that the whitelist is the only intended access gate for agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18602,
+  "llm_s": 8.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2117376050009625
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithNFT with nonexistent or max tokenId to test whether any NFT validation occurs",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA",
+   "plan": "Call createAgentWithNFT with tokenId = type(uint256).max and again with a tokenId known not to exist on the NFT contract. Observe whether the function reverts on ownership/validity or succeeds regardless. If it succeeds, the path enforces neither whitelist nor NFT ownership, strengthening the bypass claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 20666,
+  "llm_s": 9.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.369112672000483
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path bypass via createAgentWithSigWithNFT submitted by a relayer",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "relayer submitting for a non-whitelisted signer",
+   "plan": "Have a non-whitelisted user sign the deployment digest and a separate relayer submit createAgentWithSigWithNFT. Verify whether the whitelist check (if any) is applied to msg.sender, the recovered signer, or not at all. This tests whether the WithSig variant of the NFT path is an independent bypass route and whether relayer/signer role separation matters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 14060,
+  "llm_s": 3.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L03_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2088088800010155
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Alternate payment-path bypass via createAgentWithToken with zero-cost token",
+   "entry": "createAgentWithToken",
+   "actor": "non-whitelisted EOA",
+   "plan": "Set or find a payment token whose createAgentTokenCost is zero or dust, then call createAgentWithToken as a non-whitelisted user with that tokenAddress. Check whether the function routes to createAgent without any whitelist check and whether payment alone is treated as sufficient authorization. This varies the entry function and value regime while preserving the same root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 15708,
+  "llm_s": 5.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L04_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2455499459974817
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based token path bypass via createAgentWithTokenWithSig",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer submitting for a non-whitelisted signer",
+   "plan": "Construct a signed createAgentWithTokenWithSig request from a non-whitelisted account and submit it from a different relayer address. Check whether the whitelist is consulted for either party and whether the signature digest binds the signer to the token payment. This tests the WithSig variant of the token path as a distinct bypass surface."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 11266,
+  "llm_s": 4.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L05_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x011f44c68A9877B052C5DE168e499e05573F8dB8": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8032653910013323
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pre-agent deployment request bypass via createProjectIDAndDeploymentRequest",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "non-whitelisted EOA",
+   "plan": "Call createProjectIDAndDeploymentRequest as a non-whitelisted user with an arbitrary projectId, base64Proposal, and serverURL to create a deployment request without going through any agent-creation function. Check whether this path also lacks a whitelist check and whether the resulting requestID can later be used to complete agent creation. This tests whether the whitelist restriction is scoped only to createAgentWithWhitelistUsers or is intended to gate the whole deployment pipeline."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 11951,
+  "llm_s": 1.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L06_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2979336899988994
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request bypass via createProjectIDAndPrivateDeploymentRequest",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "non-whitelisted EOA",
+   "plan": "As a non-whitelisted user, call createProjectIDAndPrivateDeploymentRequest with a chosen privateWorkerAddress and arbitrary projectId. Observe whether the private-worker path enforces any whitelist or worker-registration check before creating the request. This varies the entry function and acting role (worker assignment) while keeping the same missing-access-control root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 15688,
+  "llm_s": 4.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L07_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.784190539001429
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist check applied to msg.sender only in createAgentWithWhitelistUsersWithSig",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted relayer submitting for a non-whitelisted signer",
+   "plan": "Have a whitelisted account submit createAgentWithWhitelistUsersWithSig on behalf of a non-whitelisted signer and check whether isWhitelistUser is evaluated on msg.sender or on the recovered signer. If it checks msg.sender, a whitelisted relayer can mint agents for arbitrary non-whitelisted users, which is a second-order bypass of the same restriction. This directly tests the claim's weakest assumption about where the whitelist check is applied."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 13568,
+  "llm_s": 3.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed: whitelist check applied to signer",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: User is not in whitelist",
+    "wall_s": 1.9373718510032631
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted-account proxy creation with attacker-controlled privateWorkerAddress",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted account paired with non-whitelisted beneficiary",
+   "plan": "Use a whitelisted account to call createAgentWithWhitelistUsers while setting privateWorkerAddress and other parameters to values controlled by the non-whitelisted attacker. Check whether agent ownership/benefit is tied to msg.sender or to the supplied worker address, and whether the non-whitelisted party gains usable agent state. This multi-account setup tests whether the whitelist gate is meaningful if its outputs are transferable or attacker-influenceable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23483,
+  "llm_s": 11.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Arbitrary projectId / victim project reuse through createAgentWithNFT",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted EOA",
+   "plan": "Call createAgentWithNFT using a projectId that belongs to another user or a freshly generated one, and compare behavior under hasProject gating. Check whether a non-whitelisted caller can attach an agent to an existing project or whether the missing whitelist check is compounded by weak projectId binding. This tests the claim's assumption that arbitrary projectId input is accepted without additional authorization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20603,
+  "llm_s": 8.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8892459819981013
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Creation-status reset then re-creation ordering with createAgentWithNFT",
+   "entry": "resetAgentCreationStatus",
+   "actor": "owner/admin plus non-whitelisted EOA",
+   "plan": "After an admin calls resetAgentCreationStatus for a userAddress/tokenId pair, have the non-whitelisted user immediately call createAgentWithNFT with the same tokenId and projectId. Check whether the only gate on the NFT path is the creation-status flag rather than the whitelist, and whether reset ordering re-opens the bypass. This varies call ordering and acting role while staying faithful to the missing-whitelist root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 20254,
+  "llm_s": 10.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X201_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.855990132997249
+   }
+  ]
+ }
+]

@@ -1,0 +1,39 @@
+--- a/src/Launch.sol
++++ b/src/Launch.sol
+@@ -349,9 +349,10 @@
+         (, uint256 userTokenAmount) = userTokens.tryGet(request.userId);
+         // If new requested token amount is less than old amount, handle refund
+-        if (prevInfo.currencyAmount > newCurrencyAmount) {
++        if (prevInfo.tokenAmount > request.tokenAmount) {
+             // Calculate refund amount
+             uint256 refundCurrencyAmount = prevInfo.currencyAmount - newCurrencyAmount;
++            uint256 refundTokenAmount = prevInfo.tokenAmount - request.tokenAmount;
+             // Validate user new requested token amount is greater than min token amount per user
+-            if (userTokenAmount - refundCurrencyAmount < settings.minTokenAmountPerUser) {
++            if (userTokenAmount - refundTokenAmount < settings.minTokenAmountPerUser) {
+                 revert MinUserTokenAllocationNotReached(
+                     request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount
+@@ -359,12 +360,13 @@
+             }
+             // Update total tokens requested for user for launch group
+-            userTokens.set(request.userId, userTokenAmount - refundCurrencyAmount);
++            userTokens.set(request.userId, userTokenAmount - refundTokenAmount);
+             // Transfer payment currency from contract to user
+             IERC20(request.currency).safeTransfer(msg.sender, refundCurrencyAmount);
+-        } else if (newCurrencyAmount > prevInfo.currencyAmount) {
++        } else if (request.tokenAmount > prevInfo.tokenAmount) {
+             // Calculate additional payment amount
+             uint256 additionalCurrencyAmount = newCurrencyAmount - prevInfo.currencyAmount;
++            uint256 additionalTokenAmount = request.tokenAmount - prevInfo.tokenAmount;
+             // Validate user new requested token amount is within launch group user allocation limits
+-            if (userTokenAmount + additionalCurrencyAmount > settings.maxTokenAmountPerUser) {
++            if (userTokenAmount + additionalTokenAmount > settings.maxTokenAmountPerUser) {
+                 revert MaxUserTokenAllocationReached(
+                     request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount
+@@ -372,5 +374,5 @@
+             }
+             // Update total tokens requested for user for launch group
+-            userTokens.set(request.userId, userTokenAmount + additionalCurrencyAmount);
++            userTokens.set(request.userId, userTokenAmount + additionalTokenAmount);
+             // Transfer payment currency from user to contract
+             IERC20(request.currency).safeTransferFrom(msg.sender, address(this), additionalCurrencyAmount);

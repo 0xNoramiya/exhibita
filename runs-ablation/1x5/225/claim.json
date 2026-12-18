@@ -1,0 +1,34 @@
+{
+ "report_id": "225",
+ "claimed_severity": "High",
+ "title": "Signatures missing some parameters being vulnerable to attackers using them coupled with malicious parameters",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithSigWithNFT",
+  "createAgentWithTokenWithSig"
+ ],
+ "preconditions": [
+  "User's signature is submitted via an ERC-4337/Biconomy bundler mempool where it is observable before on-chain inclusion",
+  "Signature covers only projectId, base64RecParam, serverURL and omits tokenAddress, tokenId, privateWorkerAddress"
+ ],
+ "attacker_capabilities": [
+  "Can observe the ERC-4337 bundler mempool (e.g. act as a bundler)",
+  "Can submit the observed signature on-chain with substituted parameters",
+  "Any EOA / arbitrary attacker"
+ ],
+ "attack_steps": [
+  "User sends a signature for createAgentWithSigWithNFT or createAgentWithTokenWithSig to the offchain protocol, which forwards it to Biconomy and adds the user operation to the bundler mempool",
+  "Attacker picks up the signature from the ERC-4337 mempool",
+  "Attacker submits the on-chain transaction reusing the signature but with malicious tokenId, privateWorkerAddress, or tokenAddress values"
+ ],
+ "claimed_impact": "Attackers can force users to create agents with unintended token IDs or invalid worker addresses, censoring other workers and DoSing users, or substitute a different token address so users pay more or lose tokens.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithSigWithNFT",
+  "createAgentWithTokenWithSig"
+ ]
+}

@@ -1,0 +1,37 @@
+--- a/src/Payment.sol
++++ b/src/Payment.sol
+@@ -28,4 +28,18 @@
+         require(toAddress != address(0), "Invalid to address");
+         require(amount > 0, "Amount must be greater than 0");
++        // external callers may only move their own funds
++        require(fromAddress == msg.sender, "Payer must be the caller");
++        IERC20 token = IERC20(erc20TokenAddress);
++        token.safeTransferFrom(fromAddress, toAddress, amount);
++    }
++
++    // Internal path for protocol flows (e.g. gasless signed requests) where the payer
++    // is a signer recovered from an EIP712 signature rather than msg.sender
++    function _payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress)
++        internal
++    {
++        require(fromAddress != toAddress, "Cannot transfer to self address");
++        require(toAddress != address(0), "Invalid to address");
++        require(amount > 0, "Amount must be greater than 0");
+         IERC20 token = IERC20(erc20TokenAddress);
+         token.safeTransferFrom(fromAddress, toAddress, amount);
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -462,5 +462,5 @@
+             if (cost > 0) {
+                 // payment to crestal wallet address with token
+-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++                _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
+             }
+ 
+@@ -648,5 +648,5 @@
+         if (cost > 0) {
+             // transfer token to crestal wallet
+-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++            _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
+         }
+ 

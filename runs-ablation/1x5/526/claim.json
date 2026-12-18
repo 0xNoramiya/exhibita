@@ -1,0 +1,31 @@
+{
+ "report_id": "526",
+ "claimed_severity": "High",
+ "title": "public `payWithERC20(...)` function allows attacker to transfer approver's funds to himself",
+ "target_contracts": [
+  "Payment",
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "A user has approved the blueprint contract for some amount of an ERC20 token"
+ ],
+ "attacker_capabilities": [
+  "any EOA",
+  "can read public on-chain approval transactions"
+ ],
+ "attack_steps": [
+  "Attacker observes a user's token approval to the blueprint contract from a processed public transaction",
+  "Attacker calls payWithERC20 with the token address, the approved amount, the victim user's address as fromAddress, and the attacker's own address as toAddress",
+  "The function transfers the victim's approved tokens to the attacker"
+ ],
+ "claimed_impact": "Any user who has approved the blueprint contract for an ERC20 token can have those funds transferred to an arbitrary attacker, causing loss of funds for users.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "payWithERC20"
+ ]
+}

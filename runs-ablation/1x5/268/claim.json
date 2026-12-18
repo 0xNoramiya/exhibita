@@ -1,0 +1,39 @@
+{
+ "report_id": "268",
+ "claimed_severity": "High",
+ "title": "A malicious user can update the config to drain users' funds",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "updateWorkerDeploymentConfigCommon",
+  "getRequestDeploymentDigest",
+  "getSignerAddress"
+ ],
+ "preconditions": [
+  "A user (Alice) has signed an EIP712 digest authorizing a deployment config update for her project",
+  "The signature is not invalidated or marked as used after first execution",
+  "A fee is transferred from the signer's address to the fee collection wallet on each call"
+ ],
+ "attacker_capabilities": [
+  "Any attacker (Bob) who can obtain the victim's signature, e.g. from a public transaction or other means",
+  "Ability to call updateWorkerDeploymentConfigWithSig repeatedly"
+ ],
+ "attack_steps": [
+  "Alice signs a message to update the deployment configuration for her project",
+  "Bob obtains Alice's signature (e.g. from a public transaction or other means)",
+  "Bob calls updateWorkerDeploymentConfigWithSig() multiple times reusing Alice's signature",
+  "Each call transfers a fee from Alice's address to the fee collection wallet, depleting her balance"
+ ],
+ "claimed_impact": "A malicious actor can repeatedly call updateWorkerDeploymentConfigWithSig with the same signature, and each call charges a fee from the victim's address to the fee collection wallet, draining the user's funds.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "getRequestDeploymentDigest",
+  "getSignerAddress",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

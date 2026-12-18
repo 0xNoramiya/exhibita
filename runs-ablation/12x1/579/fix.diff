@@ -1,0 +1,29 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -82,4 +82,7 @@
+     // deployment owner
+     mapping(bytes32 => address) private deploymentOwners;
++
++    // project owner (legacy projects created before this mapping have address(0))
++    mapping(bytes32 => address) private projectOwners;
+ 
+     // payment related variables
+@@ -181,4 +184,7 @@
+         projects[projectId] = project;
+ 
++        // set project owner
++        projectOwners[projectId] = userAddr;
++
+         // set latest project
+         latestProjectID[userAddr] = projectId;
+@@ -197,4 +203,10 @@
+ 
+     function upgradeProject(bytes32 projectId) public hasProject(projectId) {
++        // only the project owner (or legacy projects with no recorded owner) can reset project info
++        require(
++            projectOwners[projectId] == dummyAddress || projectOwners[projectId] == msg.sender,
++            "Only project owner can upgrade project"
++        );
++
+         // reset project info
+         projects[projectId].requestProposalID = 0;

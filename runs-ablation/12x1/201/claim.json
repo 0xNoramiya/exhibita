@@ -1,0 +1,35 @@
+{
+ "report_id": "201",
+ "claimed_severity": "Medium",
+ "title": "createAgentWithWhitelistUsers can bypass using createAgentWithNFT",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithWhitelistUsers",
+  "createAgentWithNFT",
+  "createAgent"
+ ],
+ "preconditions": [
+  "Protocol intends that only whitelisted users may create an agent",
+  "A non-whitelisted user exists who can call public functions"
+ ],
+ "attacker_capabilities": [
+  "any EOA / non-whitelisted user",
+  "ability to call the public createAgentWithNFT function"
+ ],
+ "attack_steps": [
+  "Call createAgentWithNFT with arbitrary projectId, base64Proposal, privateWorkerAddress, serverURL, and tokenId",
+  "createAgentWithNFT forwards directly to createAgent without any whitelist check",
+  "Agent is created for the non-whitelisted caller, bypassing the whitelist restriction enforced in createAgentWithWhitelistUsers"
+ ],
+ "claimed_impact": "A user who is not on the whitelist can create an agent by calling createAgentWithNFT, bypassing the intended whitelist-only restriction and causing unintended protocol behavior.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createAgentWithNFT",
+  "createAgentWithWhitelistUsers"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "report_id": "267",
+ "claimed_severity": "High",
+ "title": "Hardcoded Initial Withdrawal Address - Rove-Movement-Contract",
+ "target_contracts": [
+  "Rove-Movement-Contract",
+  "rova_sale"
+ ],
+ "target_functions": [
+  "withdraw"
+ ],
+ "preconditions": [
+  "@withdrawal_addr is a hardcoded compile-time constant in init_module",
+  "the hardcoded @withdrawal_addr is not replaced with the correct address during deployment or a mistake occurs"
+ ],
+ "attacker_capabilities": [
+  "none required beyond deployment misconfiguration; no attacker action described"
+ ],
+ "attack_steps": [
+  "init_module is executed at deployment, setting withdrawal_address and withdrawal_role to the hardcoded @withdrawal_addr",
+  "if that address is not the intended one, the withdraw function sends funds to the unintended address",
+  "the initial withdrawal role member is invalid, so legitimate role updates cannot be performed"
+ ],
+ "claimed_impact": "Withdrawals are irreversibly sent to an incorrect address, and role management is broken because the initial withdrawal role member is invalid, preventing legitimate role or withdrawal-address updates.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "withdraw"
+ ]
+}

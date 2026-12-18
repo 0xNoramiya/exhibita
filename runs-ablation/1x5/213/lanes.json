@@ -1,0 +1,54 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run worker assignment on fee-paid dummy-worker deployment request and stall proof submission",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "arbitrary unpermissioned EOA attacker",
+   "plan": "Victim calls createAgentWithNFT (or createAgentWithToken) with privateWorkerAddress set to dummyAddress and pays the required fee, producing a deployment requestID. Attacker observes the requestID via getLatestDeploymentRequestID/events and calls submitDeploymentRequest(projectId, requestID) with zero value, becoming the assigned worker without any whitelist check. Attacker then never calls submitProofOfDeployment, leaving the paid request unfulfilled; also test the weakest assumption by checking whether the victim or another worker can later overwrite/reassign the worker or submit proof despite the attacker's claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 30029,
+  "llm_s": 8.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X213_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1991039329950581
+   }
+  ]
+ }
+]

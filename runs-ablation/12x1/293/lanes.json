@@ -1,0 +1,433 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct self-DoS with minimal deployment request",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "user",
+   "plan": "User calls createProjectIDAndDeploymentRequest with empty base64Proposal and serverURL, captures the returned requestID, then immediately calls updateWorkerDeploymentConfig for that requestID. Because deploymentOwners[requestID] was never written, the ownership check should revert and the user cannot update their own request. This tests the minimal zero-value direct path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16821,
+  "llm_s": 6.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.832966158999625
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct creation followed by signed update",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer and signer",
+   "plan": "User creates a deployment request directly, then signs the update digest and has a relayer submit updateWorkerDeploymentConfigWithSig. Even with a valid signature, deploymentOwners[requestID] is unset, so the update should revert. This tests whether the WithSig update path independently bypasses or repairs the missing owner mapping."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 22506,
+  "llm_s": 12.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8775064450019272
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request owner mismatch",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "private worker",
+   "plan": "User creates a private deployment request with privateWorkerAddress and then the designated private worker attempts to update the DeploymentConfig. If the private path also leaves deploymentOwners[requestID] unset, the worker's update reverts despite being the intended worker. This tests whether private-worker routing sets any ownership fallback."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14194,
+  "llm_s": 5.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner/admin update after direct creation",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "admin/owner",
+   "plan": "User creates a deployment request via createProjectIDAndDeploymentRequest, then the contract owner attempts updateWorkerDeploymentConfig for that requestID. If the update requires deploymentOwners[requestID] == caller and has no admin bypass, even the owner cannot repair the request. This tests the weakest assumption that only the creator ownership check gates updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 22698,
+  "llm_s": 13.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.059548489000008
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account attacker then victim update attempts",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker and victim",
+   "plan": "Victim creates a direct deployment request; attacker first tries to update it and should revert because deploymentOwners[requestID] is zero. Victim then tries the same update and should also revert for the same reason. This tests whether an unauthorized caller or the original creator can trigger any fallback ownership assignment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16687,
+  "llm_s": 7.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9818311250019178
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Submit deployment request before update",
+   "entry": "submitDeploymentRequest",
+   "actor": "user and worker",
+   "plan": "User creates a direct deployment request, calls submitDeploymentRequest(projectId, requestID), and only afterward attempts updateWorkerDeploymentConfig. If submission does not backfill deploymentOwners[requestID], the later update still reverts. This tests call ordering and whether acceptance of the request repairs ownership."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 11634,
+  "llm_s": 5.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D": -110000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D": -110000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 110000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 110000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8187264029984362
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Submit proof before update",
+   "entry": "submitProofOfDeployment",
+   "actor": "user",
+   "plan": "User creates a direct deployment request, submits proof via submitProofOfDeployment, then attempts to update the DeploymentConfig. If proof submission does not set deploymentOwners[requestID], the update reverts even after deployment proof exists. This tests post-proof lifecycle ordering."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23417,
+  "llm_s": 11.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Project upgrade before update",
+   "entry": "upgradeProject",
+   "actor": "user",
+   "plan": "User creates a direct deployment request, calls upgradeProject(projectId), then attempts updateWorkerDeploymentConfig for the original requestID. If project upgrade does not populate deploymentOwners[requestID], the update still fails. This tests whether project-level state migration backfills request ownership."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23417,
+  "llm_s": 13.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signed creation then signed update",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer and signer",
+   "plan": "Signer signs the deployment request digest and a relayer submits createProjectIDAndDeploymentRequestWithSig. The signer then signs and submits updateWorkerDeploymentConfigWithSig for the resulting requestID. If the signed creation path also omits deploymentOwners[requestID], the signed update reverts. This tests signature-based creation versus direct creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23444,
+  "llm_s": 12.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero token address update check ordering",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "user",
+   "plan": "User creates a direct deployment request and calls updateWorkerDeploymentConfig with tokenAddress set to address(0) and a non-empty updated config. This tests whether the missing deploymentOwners check reverts before or after token-address validation. The expected root-cause failure is the ownership check against zero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14237,
+  "llm_s": 4.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.789175702000648
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust top-up then update",
+   "entry": "userTopUp",
+   "actor": "user",
+   "plan": "User creates a direct deployment request, performs a dust userTopUp on an ERC20 token, then attempts updateWorkerDeploymentConfig using that token. If top-up does not write deploymentOwners[requestID], the update reverts despite payment activity. This tests value-regime and payment-ordering independence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15779,
+  "llm_s": 6.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001234": 890000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 999999999999999999999,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 999999999999999999999,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0601355470025737
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Later agent creation does not backfill original request",
+   "entry": "createAgentWithToken",
+   "actor": "user",
+   "plan": "User creates a direct deployment request, then calls createAgentWithToken for the same project, and finally tries to update the original requestID. If agent creation only assigns ownership to its new requestID, the original deploymentOwners[requestID] remains zero and the update reverts. This tests whether adjacent agent-creation paths accidentally repair the original request ownership."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15419,
+  "llm_s": 6.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X293_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9780240609979955
+   }
+  ]
+ }
+]

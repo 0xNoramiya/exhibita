@@ -1,0 +1,39 @@
+{
+ "report_id": "406",
+ "claimed_severity": "High",
+ "title": "The `paywitherc20` function is publicly exposed, allowing direct token theft",
+ "target_contracts": [
+  "BlueprintCore",
+  "Payment"
+ ],
+ "target_functions": [
+  "payWithERC20",
+  "userTopUp",
+  "createAgent",
+  "updateWorkerDeploymentConfigCommon"
+ ],
+ "preconditions": [
+  "A victim has granted an ERC20 token approval to the BlueprintCore contract allowing it to transfer tokens on the victim's behalf",
+  "The victim holds a nonzero balance of the approved ERC20 token"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary external caller",
+  "can call payWithERC20 directly with attacker-chosen parameters",
+  "can back-run the victim's approval transaction (front-running noted as harder on Base)"
+ ],
+ "attack_steps": [
+  "Victim approves the BlueprintCore contract to spend their ERC20 tokens",
+  "Attacker calls the public payWithERC20 function directly, passing the victim's token address, an amount up to the approved allowance/balance, fromAddress = victim, and toAddress = attacker's own address",
+  "The function executes safeTransferFrom(fromAddress, toAddress, amount), moving the victim's tokens to the attacker"
+ ],
+ "claimed_impact": "Theft of up to 100% of a victim's ERC20 token balance that they had approved to the BlueprintCore contract, and potentially tokens held by the contract itself, because payWithERC20 is publicly callable with arbitrary from/to addresses.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "payWithERC20",
+  "updateWorkerDeploymentConfigCommon",
+  "userTopUp"
+ ]
+}

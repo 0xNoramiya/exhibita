@@ -1,0 +1,76 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct re-initialization of the Blueprint proxy via BlueprintV5.initialize() reinitializer(5) to seize ownership",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged external caller (attacker EOA, no prior role)",
+   "plan": "Call initialize() directly on the proxy address with zero value and no arguments, first simulating via eth_call to observe whether it reverts with 'Initializable: contract is already initialized' or succeeds. If the proxy's storage _initialized counter is below 5 (e.g., the proxy was initialized only at version 1 by a Blueprint initializer, or was deployed uninitialized), the reinitializer(5) guard passes and the call writes attacker-chosen values into the OwnableUpgradeable owner slot and any BlueprintCore state set inside initialize(). Immediately after a successful call, verify control by invoking an onlyOwner function such as setFeeCollectionWalletAddress(attacker) or setNFTContractAddress(attacker) and then sweep fee/token flows; also test the variant where the proxy is a plain Blueprint (no V5 initialize) to confirm the claim's weakest assumption \u2014 that no initializer exists at all \u2014 is false and the real exposure is only the version-gap case."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 85517,
+  "llm_s": 26.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.155101857999398
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X230_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.2197137149996706
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X230_L00_r5.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.1408806559993536
+   }
+  ]
+ }
+]

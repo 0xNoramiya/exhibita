@@ -1,0 +1,150 @@
+{
+ "report_id": "212",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Core invariant broken, all currency cannot be refunded",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=2,000 (decimals=18); conditions: victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+  "exhibit_raw:victim_loss": 2000000000000000000000,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 2000000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_signature"
+ ],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.8333,
+ "nearest": [
+  "39",
+  0.8333
+ ],
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation does not verify that the previous participation still has non-zero amounts or that the new participation id is unused, allowing a signed update request to be replayed and double-charging the user.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3801939,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+   "exhibit_raw:victim_loss": 2000000000000000000000,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 2000000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "currency.approve",
+   "launch.participate",
+   "launch.updateParticipation",
+   "launch.updateParticipation",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L03",
+ "winning_round": 3,
+ "rounds_run": 3,
+ "attempts": 36,
+ "lanes": 18,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 3",
+ "wall_s": 250.8,
+ "tokens": 592545,
+ "llm": {
+  "calls": 40,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 36,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 421488,
+  "completion_tokens": 171057,
+  "median_tokens_per_s": 1315.2806217365685,
+  "p90_tokens_per_s": 1856.7595979994292,
+  "median_ttft_s": 1.8368402539999806,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3",
+   "glm-5p3-flash"
+  ],
+  "llm_wall_s_sum": 244.57
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays the same updateParticipation request to double-charge the participant, matching the claimed replay attack and broken refund accounting, and the fix blocks it by rejecting consumed previous participations and reused new participation IDs."
+ },
+ "finished_at": 1797590912.455009
+}

@@ -1,0 +1,30 @@
+{
+ "report_id": "607",
+ "claimed_severity": "Medium",
+ "title": "The admin is able to withdraw funds even if the Move Smart Contract is paused.",
+ "target_contracts": [
+  "rova_sale"
+ ],
+ "target_functions": [
+  "withdraw"
+ ],
+ "preconditions": [
+  "Contract is paused by the manager/admin (sale_config.paused == true)"
+ ],
+ "attacker_capabilities": [
+  "admin (only_admin caller of withdraw)"
+ ],
+ "attack_steps": [
+  "Manager/admin pauses the contract via set_pause(admin, true)",
+  "Admin calls withdraw(admin, amount) while the contract is paused",
+  "Funds are transferred to the configured withdrawal_address despite the paused state"
+ ],
+ "claimed_impact": "The admin can still withdraw funds from the contract while it is paused, even though pausing should block both funding and withdrawals.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "pause",
+  "withdraw"
+ ]
+}

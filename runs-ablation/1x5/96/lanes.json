@@ -1,0 +1,41 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted EOA creates agent via createAgentWithNFT first, then re-enters createAgentWithWhitelistUsers to confirm Status.Pickup was never set",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted EOA (whitelistUsers[msg.sender] == Status.Init) holding a valid NFT/tokenId",
+   "plan": "As a whitelisted EOA, first call createAgentWithNFT(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId) with the NFT tokenId and observe whether whitelistUsers[msg.sender] is left at Status.Init rather than being flipped to Status.Pickup. Immediately afterward call createAgentWithWhitelistUsers with the same or a second tokenId to test whether the one-agent-per-whitelist-user gate still passes, proving the restriction is only enforced on the whitelist entrypoint. Finally, repeat in the reverse order (createAgentWithWhitelistUsers first, then createAgentWithNFT) to determine whether the Pickup status blocks the NFT path at all, isolating the weakest assumption that createAgentWithNFT performs no whitelist-status check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16343,
+  "llm_s": 5.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X96_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3714889149996452
+   }
+  ]
+ }
+]

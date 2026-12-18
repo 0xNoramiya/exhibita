@@ -1,0 +1,145 @@
+{
+ "report_id": "213",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Attacker can call `submitDeploymentRequest()` and never deploy anything, DoSing users who have paid fees",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run"
+ ],
+ "duplicate_of": "108",
+ "duplicate_similarity": 0.6929,
+ "nearest": [
+  "108",
+  0.6929
+ ],
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "fix_root_cause": "submitDeploymentRequest lacks any worker authorization/whitelist check, allowing an arbitrary caller to claim a public deployment request and permanently lock it as Pickup.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 2394426,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createAgentWithToken",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createAgentWithToken",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "legitimate worker could not claim before attack",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 87.94,
+ "tokens": 235734,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 151015,
+  "completion_tokens": 84719,
+  "median_tokens_per_s": 983.2488987649622,
+  "p90_tokens_per_s": 1133.255603145694,
+  "median_ttft_s": 5.99002182699769,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 109.86
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported attack by having an unprivileged caller invoke submitDeploymentRequest to claim a paid deployment request as worker and lock it, and the fix confirms the same flaw\u2014missing worker authorization/whitelist in submitDeploymentRequest."
+ },
+ "finished_at": 1797579759.8834798
+}

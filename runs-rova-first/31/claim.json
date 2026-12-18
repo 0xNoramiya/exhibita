@@ -1,0 +1,29 @@
+{
+ "report_id": "31",
+ "claimed_severity": "High",
+ "title": "User will exploit stale token prices to buy undervalued tokens, affecting the protocol.",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "_validateCurrency"
+ ],
+ "preconditions": [
+  "tokenPriceBps for a payment currency (e.g. ETH) is set manually via _validateCurrency and is not updated when market prices change",
+  "Market price of the payment currency changes significantly (e.g. drops or rises 10-50%)"
+ ],
+ "attacker_capabilities": [
+  "any user able to participate in the launch and pay with the affected currency"
+ ],
+ "attack_steps": [
+  "ETH market price drops by 50% while tokenPriceBps remains unchanged",
+  "User participates in the launch, paying 1 ETH for 100 tokens that are now worth 2 ETH at the new market rate"
+ ],
+ "claimed_impact": "The protocol sells tokens below market value due to stale static tokenPriceBps, losing roughly 1 ETH per 100 tokens sold.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "_validateCurrency"
+ ]
+}

@@ -1,0 +1,351 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fresh-proxy initialize front-run",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "On a newly deployed proxy before any admin transaction, the attacker calls initialize() directly through the proxy with zero value. If reinitializer(5) has no prior initialization and no guard prevents the first caller, ownership becomes attacker-controlled. The attacker then calls setFeeCollectionWalletAddress(attacker) to confirm control."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 15381,
+  "llm_s": 5.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Second initialize after legitimate admin initialization",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "The admin first calls initialize() legitimately, then the attacker calls initialize() again through the proxy. This tests whether reinitializer(5) blocks replay and whether ownership or state can be reset. If it succeeds, the attacker immediately calls an onlyOwner setter to demonstrate takeover."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12664,
+  "llm_s": 2.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.0727072560002853
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Implementation-contract initialize isolation",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "The attacker calls initialize() on the implementation contract address directly rather than through the proxy. This tests the weakest assumption that the proxy is uninitialized and whether implementation initialization can influence proxy ownership or upgrade safety. The attacker then calls a proxy onlyOwner function to check whether the proxy remains unprotected."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13071,
+  "llm_s": 3.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize on implementation did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.076049259001593
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account initialize race",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker-controlled accounts A and B",
+   "plan": "Two attacker-controlled accounts submit initialize() through the proxy in the same block or adjacent transactions. One account attempts to initialize first while the second attempts to reinitialize or take over ownership afterward. This tests whether initialization state is per-proxy and whether ownership can be moved between attacker accounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 12757,
+  "llm_s": 2.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pre-initialization state creation then initialize reset",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "attacker EOA",
+   "plan": "Before any initialization, the attacker calls createProjectID() to write project state through the proxy. The attacker then calls initialize() to test whether initialization resets or overwrites existing project mappings while granting ownership. This checks whether pre-init state creation plus reinitialization can corrupt project accounting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13733,
+  "llm_s": 3.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.2452047830010997
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-first initialization then attacker retry",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "victim EOA then attacker EOA",
+   "plan": "A victim EOA initializes the proxy first, and the attacker later attempts initialize() from a different account. The attacker then tries setWhitelistAddresses([attacker]) to test whether the victim's initialization actually prevents takeover. This directly challenges the claim that any EOA can reinitialize after deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13170,
+  "llm_s": 3.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist bypass after ownership takeover",
+   "entry": "Blueprint.addWhitelistAddress(address)",
+   "actor": "attacker EOA",
+   "plan": "After a successful initialize takeover, the attacker calls addWhitelistAddress(attacker) and setWhitelistAddresses([attacker]) to become whitelisted. The attacker then calls createAgentWithWhitelistUsers with tokenId 0 or a dust tokenId to confirm access-control bypass. This tests downstream impact of ownership reset on whitelist-gated agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 12671,
+  "llm_s": 2.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious NFT contract swap after takeover",
+   "entry": "Blueprint.setNFTContractAddress(address)",
+   "actor": "attacker EOA",
+   "plan": "After initialize takeover, the attacker sets the NFT contract address to an attacker-controlled contract that returns true from checkNFTOwnership. The attacker then calls createAgentWithNFT with tokenId 1 to test whether fake NFT ownership enables agent creation. This tests whether ownership takeover can redirect NFT validation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 18938,
+  "llm_s": 7.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.069384133003041
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero or dust token cost manipulation",
+   "entry": "Blueprint.setCreateAgentTokenCost(address,uint256)",
+   "actor": "attacker EOA",
+   "plan": "After initialize takeover, the attacker sets createAgentTokenCost for a payment token to 0 or 1 wei and sets the fee collection wallet to the attacker. The attacker then calls createAgentWithToken with a normal proposal to test underpriced agent creation and fee redirection. This varies value regime between zero, dust, and normal payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16810,
+  "llm_s": 6.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "re-initialize takeover failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.767089302000386
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fee wallet redirection with normal payment and callback token",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "attacker EOA",
+   "plan": "After initialize takeover, the attacker sets the fee collection wallet to the attacker and calls userTopUp or payWithERC20 with a normal ERC20 amount. If the token supports transfer callbacks, the attacker uses that callback to test reentrancy into initialization or payment state. This checks whether payment redirection and state reset combine into fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17429,
+  "llm_s": 7.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer WithSig path after takeover",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(bytes32,string,string,bytes)",
+   "actor": "relayer/signer",
+   "plan": "After initialize takeover, the attacker acts as a relayer and submits a WithSig request using a victim signer's valid EIP712 signature. The attacker tests whether initialization state changes signer/domain validation or allows request replay after state reset. This varies the signature-based path versus direct initialization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14800,
+  "llm_s": 4.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.6708821899992472
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker key hijack after takeover",
+   "entry": "BlueprintCore.setWorkerPublicKey(bytes)",
+   "actor": "worker/attacker EOA",
+   "plan": "After initialize takeover, the attacker calls setWorkerPublicKey with an attacker-controlled public key and then calls updateWorkerDeploymentConfig for a victim project. This tests whether initialization reset allows worker identity or deployment configuration takeover. The attacker uses a normal project request to observe whether worker-controlled updates are accepted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12225,
+  "llm_s": 2.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X230_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

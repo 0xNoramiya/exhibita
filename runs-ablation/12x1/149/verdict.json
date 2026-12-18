@@ -1,0 +1,144 @@
+{
+ "report_id": "149",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Missing access control in `BlueprintCore::submitDeploymentRequest` will cause denial of service  for legitimate workers",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x4d6585D89F889F29f77fd7Dd71864269BA1B31df": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run"
+ ],
+ "duplicate_of": "108",
+ "duplicate_similarity": 0.8,
+ "nearest": [
+  "108",
+  0.8
+ ],
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "fix_root_cause": "submitDeploymentRequest allows any caller to claim an Issued deployment request without verifying that the caller is a registered worker.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1832557,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x4d6585D89F889F29f77fd7Dd71864269BA1B31df": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.setWorkerPublicKey",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.setWorkerPublicKey",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Worker is not registered",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 77.0,
+ "tokens": 212445,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 153706,
+  "completion_tokens": 58739,
+  "median_tokens_per_s": 1211.125509988112,
+  "p90_tokens_per_s": 1335.9640926493773,
+  "median_ttft_s": 4.525239539998438,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 73.89
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs a legitimate worker's submitDeploymentRequest with an unregistered caller to claim the Issued request, causing the legitimate claim to revert, exactly the missing worker-registration access control the report describes and the fix closes."
+ },
+ "finished_at": 1797579615.5182283
+}

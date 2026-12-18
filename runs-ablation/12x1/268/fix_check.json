@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(bytes32 => bool) private usedSignatures;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -680,4 +682,7 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, \"app.crestal.network\");\n \n+        require(!usedSignatures[digest], \"Signature already used\");\n+        usedSignatures[digest] = true;\n+\n         // get signer address\n         address signerAddr = getSignerAddress(digest, signature);\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "root_cause": "updateWorkerDeploymentConfigWithSig validates an EIP-712 signature without recording that the digest has been used, allowing the same signature to be replayed repeatedly to charge the signer's fee.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Signature already used",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays the same EIP-712 signature across repeated updateWorkerDeploymentConfigWithSig calls to charge the victim's fee repeatedly, exactly the signature-replay drain the report describes and the fix blocks by recording used digests."
+ }
+}

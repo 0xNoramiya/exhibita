@@ -1,0 +1,12 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -608,6 +608,7 @@
+         require(requestDeploymentStatus[requestID].status != Status.Init, "requestID does not exist");
+         require(
+-            requestDeploymentStatus[requestID].status != Status.Pickup,
+-            "requestID already picked by another worker, try a different requestID"
++            requestDeploymentStatus[requestID].status != Status.Pickup
++                || requestDeploymentStatus[requestID].deployWorkerAddr != msg.sender,
++            "requestID already picked by this worker"
+         );
+ 

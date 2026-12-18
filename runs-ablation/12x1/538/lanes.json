@@ -1,0 +1,448 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct unauthorized reset of a victim's project state",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker (unprivileged EOA)",
+   "plan": "Attacker enumerates projectIds from past createProjectID transactions/events and reads getLatestUserProjectID(victim) or getProjectInfo to confirm the victim's active projectId. Attacker then calls upgradeProject(victimProjectId) from their own address, relying on hasProject passing without any owner check. After the call, attacker re-reads getProjectInfo and getLatestProposalRequestID/getLatestDeploymentRequestID to confirm requestProposalID, requestDeploymentID, and proposedSolverAddr were zeroed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15496,
+  "llm_s": 5.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.320071050999104
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run the victim's own upgradeProject to steal the upgrade window",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker as front-runner in mempool",
+   "plan": "Victim submits a legitimate upgradeProject(tx) or a follow-up deployment call; attacker observes the pending tx, extracts projectId, and submits upgradeProject with higher gas price first. Because the function has no owner check, the attacker's call executes the same reset, and the victim's subsequent call either reverts or operates on already-cleared state. Attacker then checks whether the victim's next createProjectIDAndDeploymentRequest fails due to missing requestProposalID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13765,
+  "llm_s": 4.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8630418969987659
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset between proposal request and deployment request to break the workflow",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker monitoring victim's proposal tx",
+   "plan": "Attacker waits for victim to call createProjectIDAndProposalRequest (or the WithSig variant) so requestProposalID is set, then immediately calls upgradeProject(projectId) to clear requestProposalID. Victim's subsequent createProjectIDAndDeploymentRequest or submitDeploymentRequest then references a zeroed requestProposalID and reverts. Attacker measures the DoS by confirming the victim's workflow cannot advance until they re-issue a proposal."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23438,
+  "llm_s": 11.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Persistent griefing loop keeping project state permanently zeroed",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker bot / repeated caller",
+   "plan": "Attacker repeatedly calls upgradeProject(victimProjectId) after every legitimate state-setting call by the victim, effectively pinning requestProposalID, requestDeploymentID, and proposedSolverAddr to zero. Attacker uses a keeper/bot to watch for victim transactions and race them with upgradeProject. This tests whether the lack of ownership check enables sustained DoS rather than a one-time disruption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17977,
+  "llm_s": 9.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3054153740013135
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ProjectId prediction from attacker's own project creation",
+   "entry": "BlueprintCore.createProjectID then BlueprintCore.upgradeProject",
+   "actor": "attacker with two accounts (probe + attack)",
+   "plan": "Attacker first calls createProjectID from a probe account to learn the exact derivation of projectId (e.g., hash of msg.sender and nonce) and whether it is predictable from public data. Attacker then predicts the victim's next projectId from the victim's address and observed nonce, and calls upgradeProject on it before or right after the victim creates it. Success is confirmed if the victim's freshly created project already has zeroed requestProposalID/requestDeploymentID/proposedSolverAddr."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15820,
+  "llm_s": 6.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2678601869993145
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Invalidate a WithSig proposal request after signature is issued",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig then BlueprintCore.upgradeProject",
+   "actor": "attacker (relayer or third party)",
+   "plan": "Victim signs an EIP-712 proposal request and either submits it or hands it to a relayer; attacker observes the resulting requestProposalID on-chain. Attacker calls upgradeProject(projectId) to wipe requestProposalID, then any later deployment step that depends on that proposal request cannot find it. This tests whether the signature-based path is equally vulnerable to the post-hoc reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15154,
+  "llm_s": 6.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.947252791003848
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Solver hijack: reset proposedSolverAddr then re-set it to attacker",
+   "entry": "BlueprintCore.upgradeProject then BlueprintCore.createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker",
+   "plan": "Attacker calls upgradeProject(victimProjectId) to clear proposedSolverAddr, then immediately calls createProjectIDAndPrivateDeploymentRequest (or createAgentWithToken) on the same projectId with an attacker-controlled privateWorkerAddress. If the reset also removes any prior solver binding, the attacker's call may succeed and install the attacker as the project's solver. Attacker verifies via getProjectInfo and getLatestDeploymentRequestID that the project now routes to the attacker's worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14823,
+  "llm_s": 5.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.040208167003584
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value vs nonzero-value call regime to test payable/revert behavior",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker with two accounts",
+   "plan": "Attacker calls upgradeProject(victimProjectId) with msg.value = 0, then repeats with a dust value and with a normal value to see whether the function is nonpayable and reverts, or accepts value and still resets state. Attacker also tests calling from a contract vs EOA to confirm no msg.sender restriction exists. The goal is to map which call regimes still achieve the unauthorized reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14797,
+  "llm_s": 4.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: does upgradeProject actually clear state for non-owners?",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker comparing own vs victim project",
+   "plan": "Attacker creates their own project, records its requestProposalID/requestDeploymentID/proposedSolverAddr, and calls upgradeProject on it to observe the exact state delta. Attacker then performs the identical call on a victim projectId and compares getProjectInfo outputs. This tests the claim's core assumption that the function unconditionally resets those fields regardless of caller identity."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14725,
+  "llm_s": 4.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8256786370038753
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: projectId discoverability and enumeration feasibility",
+   "entry": "BlueprintCore.getProjectInfo / BlueprintCore.getLatestUserProjectID then BlueprintCore.upgradeProject",
+   "actor": "attacker doing reconnaissance",
+   "plan": "Attacker uses public view functions and event logs to enumerate candidate projectIds (including getLatestUserProjectID for known addresses and hasProjectNew checks via getProjectInfo). Attacker tests whether projectIds are low-entropy/predictable enough to enumerate or brute-force. If discoverable, attacker calls upgradeProject on every valid projectId found to maximize disruption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13483,
+  "llm_s": 4.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8184969230060233
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback/reentrancy interleaving during a token-mediated flow",
+   "entry": "BlueprintCore.userTopUp / Payment.payWithERC20 callback into BlueprintCore.upgradeProject",
+   "actor": "attacker deploying a malicious ERC20",
+   "plan": "Attacker deploys a malicious ERC20 whose transfer/transferFrom callback re-enters upgradeProject(victimProjectId) while the victim is mid-flow in userTopUp or a payment-gated createAgent call. The reentrant upgradeProject executes with the same hasProject-only guard and clears the victim's request IDs during the outer transaction. Attacker checks whether the outer call then commits with zeroed request state or reverts, and whether any partial state persists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23457,
+  "llm_s": 14.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-role abuse: reset a project where attacker is only a registered worker",
+   "entry": "BlueprintCore.setWorkerPublicKey then BlueprintCore.upgradeProject",
+   "actor": "attacker registered as worker",
+   "plan": "Attacker calls setWorkerPublicKey to register as a worker, then targets projectIds where the attacker appears as a worker or solver and calls upgradeProject. This tests whether hasProject or any implicit role check treats worker association as sufficient, and whether resetting proposedSolverAddr lets the attacker re-enter updateWorkerDeploymentConfig to overwrite deployment config. Attacker confirms the reset via getProjectInfo and getLatestDeploymentRequestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13247,
+  "llm_s": 3.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X538_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.870334011997329
+   }
+  ]
+ }
+]

@@ -1,0 +1,46 @@
+{
+ "report_id": "467",
+ "claimed_severity": "High",
+ "title": "Lack of access control in `setWorkerPublicKey()` in BlueprintCore.sol which results users to lose funds",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "setWorkerPublicKey",
+  "getWorkerAddresses",
+  "getWorkerPublicKey",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "createAgent",
+  "createAgentWithToken",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "setWorkerPublicKey is public and unrestricted in the deployed contract",
+  "users select Workers from workerAddressesMp or via getWorkerPublicKey for private deployments",
+  "createAgentWithToken is callable and requires ERC-20 payment via payWithERC20",
+  "no refund mechanism exists for tokens sent to feeCollectionWalletAddress"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary address on Base",
+  "no special role or permission required"
+ ],
+ "attack_steps": [
+  "Attacker calls setWorkerPublicKey with a fake public key, registering their address in workersPublicKey and appending it to workerAddressesMp[WORKER_ADDRESS_KEY]",
+  "User queries getWorkerAddresses or getWorkerPublicKey and picks the attacker's address as privateWorkerAddress",
+  "User pays ERC-20 tokens to create an agent, encrypting base64Proposal with the attacker's public key and submitting the deployment request",
+  "Attacker receives the request (status Pickup) but never deploys the agent, retaining the encrypted data and ignoring the request, so the deployment fails"
+ ],
+ "claimed_impact": "Users lose the ERC-20 tokens paid for agent creation because the malicious Worker never fulfills the deployment and the protocol has no refund path; the attacker gains no direct funds but may extract value from the encrypted base64Proposal data.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createAgentWithToken",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "getWorkerAddresses",
+  "getWorkerPublicKey",
+  "payWithERC20",
+  "setWorkerPublicKey"
+ ]
+}

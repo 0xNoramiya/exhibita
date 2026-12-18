@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -688,4 +688,6 @@\n     // set worker public key\n     function setWorkerPublicKey(bytes calldata publicKey) public {\n+        require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");\n+\n         if (workersPublicKey[msg.sender].length == 0) {\n             workerAddressesMp[WORKER_ADDRESS_KEY].push(msg.sender);\n",
+ "fix_locations": [
+  "BlueprintCore:setWorkerPublicKey"
+ ],
+ "root_cause": "setWorkerPublicKey lacks access control, allowing any address to register as a worker and be selected for private deployments, causing users to pay fees to a malicious worker that never fulfills.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_mistake": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit registers an attacker-controlled worker via the unrestricted setWorkerPublicKey, has the victim select it through getWorkerAddresses/getWorkerPublicKey, and pays tokens via createAgentWithToken for a deployment the malicious worker never fulfills, matching the report's claimed access-control flaw and fund-loss impact."
+ }
+}

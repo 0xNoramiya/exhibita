@@ -1,0 +1,153 @@
+{
+ "report_id": "467",
+ "verdict": "SEVERITY_MISMATCH",
+ "title": "Lack of access control in `setWorkerPublicKey()` in BlueprintCore.sol which results users to lose funds",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded; conditions: victim_mistake",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_mistake": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 900000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_mistake"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "108",
+  0.375
+ ],
+ "fix_locations": [
+  "BlueprintCore:setWorkerPublicKey"
+ ],
+ "fix_root_cause": "setWorkerPublicKey lacks access control, allowing any address to register as a worker and be selected for private deployments, causing users to pay fees to a malicious worker that never fulfills.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1793698,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_mistake": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 900000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.getWorkerAddresses",
+   "blueprint.setWorkerPublicKey",
+   "blueprint.getWorkerAddresses",
+   "blueprint.getWorkerPublicKey",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
+   "mockToken.balanceOf",
+   "blueprint.requestDeploymentStatus",
+   "blueprint.getDeploymentProof",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.setWorkerPublicKey",
+   "blueprint.createAgentWithToken",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_mistake": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 3,
+ "rounds_run": 3,
+ "attempts": 3,
+ "lanes": 1,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 3",
+ "wall_s": 77.7,
+ "tokens": 74459,
+ "llm": {
+  "calls": 7,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 3,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 52259,
+  "completion_tokens": 22200,
+  "median_tokens_per_s": 1028.3225615005676,
+  "p90_tokens_per_s": 1300.1678705852587,
+  "median_ttft_s": 2.0862690119975014,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 30.28
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit registers an attacker-controlled worker via the unrestricted setWorkerPublicKey, has the victim select it through getWorkerAddresses/getWorkerPublicKey, and pays tokens via createAgentWithToken for a deployment the malicious worker never fulfills, matching the report's claimed access-control flaw and fund-loss impact."
+ },
+ "finished_at": 1797593632.3947704
+}

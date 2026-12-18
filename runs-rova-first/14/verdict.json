@@ -1,0 +1,102 @@
+{
+ "report_id": "14",
+ "verdict": "UNCONFIRMED",
+ "title": "Withdrawal Role Management Vulnerability Prevents Emergency Access Control Recovery",
+ "claimed_severity": "Medium",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 5,
+ "attempts": 60,
+ "lanes": 24,
+ "closest": {
+  "lane": "L05",
+  "hypothesis": "Uninitialized contract front-run sets attacker as withdrawal address and admin",
+  "round": 3,
+  "file": "test/exhibit/X14_L05_r3.t.sol",
+  "status": "pass",
+  "score": 95.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_admin_action": 1,
+   "cond_front_run": 1,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.77629856600106,
+  "code_path": "runs-rova/14/lanes/L05/r3.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L05",
+   "round": 3,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L05",
+   "round": 4,
+   "verdict": "different_bug",
+   "detail": "The report claims manage_role's only_role(withdrawal_role) check blocks admin recovery of a lost withdrawal role, but the exploit front-runs the proxy's public initialize to seize roles, a different flaw.",
+   "fix_locations": [
+    "Launch:contract-level",
+    "Launch:initialize"
+   ]
+  },
+  {
+   "lane": "L08",
+   "round": 4,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  }
+ ],
+ "stop_reason": "all 5 rounds used",
+ "wall_s": 471.6,
+ "tokens": 1002875,
+ "llm": {
+  "calls": 65,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 60,
+   "fix": 2,
+   "match": 1
+  },
+  "prompt_tokens": 689459,
+  "completion_tokens": 313416,
+  "median_tokens_per_s": 982.5697220332247,
+  "p90_tokens_per_s": 1229.477992545866,
+  "median_ttft_s": 2.0231828289979603,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3",
+   "glm-5p3-flash"
+  ],
+  "llm_wall_s_sum": 467.39
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": null,
+ "finished_at": 1797590266.8851974
+}

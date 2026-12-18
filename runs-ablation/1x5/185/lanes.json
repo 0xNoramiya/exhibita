@@ -1,0 +1,78 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block double createAgentWithTokenWithSig overwrites requestDeploymentStatus and strands the first paid request",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker as fee-paying user holding two valid EIP-712 signatures (one per distinct base64Proposal/serverURL)",
+   "plan": "Pre-sign two different deployment payloads (different base64Proposal and/or serverURL) for the same projectId and tokenAddress, then submit both createAgentWithTokenWithSig calls back-to-back in the same block so block.timestamp is identical and the derived requestID collides. Verify via the returned requestID and getLatestDeploymentRequestID that both calls map to one ID while requestDeploymentStatus[requestID] is overwritten by the second call. Then attempt submitDeploymentRequest/submitProofOfDeployment for the first payload to confirm the backend cannot finalize it despite the ERC20 fee being charged twice. This directly tests the weakest assumption that requestID is a pure function of block.timestamp and omits serverURL/base64Proposal."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 105569,
+  "llm_s": 38.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X185_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.1918810110000777
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X185_L00_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.1355180370010203
+   },
+   {
+    "round": 5,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

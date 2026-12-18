@@ -639,7 +639,24 @@ def context_pack(c: contests.Contest, project: Path) -> ContextPack:
     for f in sorted((project / "test").glob("*.sol")):
         if not f.name.endswith(".t.sol") and "Mock" in f.name:
             mocks[str(f.relative_to(project))] = f.read_text()
-    return ContextPack(c.name, c.main_contract, bt, srcs, signatures(project, list(c.in_scope)), mocks, dict(c.prompt_notes))
+    notes = {"pragma": source_pragma(srcs), "imports": default_imports(c, bt), **c.prompt_notes}
+    return ContextPack(c.name, c.main_contract, bt, srcs, signatures(project, list(c.in_scope)), mocks, notes)
+
+
+def source_pragma(srcs: dict[str, str]) -> str:
+    """The in-scope code's own version requirement: the project's pinned solc satisfies it, while a
+    newer constant in the prompt would leave every lane file uncompilable."""
+    for src in srcs.values():
+        if m := re.search(r"^pragma solidity ([^;]+);", src, re.M):
+            return m.group(1).strip()
+    raise ValueError("no pragma solidity line in the in-scope sources")
+
+
+def default_imports(c: contests.Contest, bt: BaseTest) -> str:
+    """Lane files live in LANE_TEST_DIR, so spell out the relative paths instead of letting lanes guess."""
+    paths = [os.path.relpath(p, LANE_TEST_DIR) for p in c.in_scope]
+    return (", ".join(f'"{p}"' for p in paths) + f', the base test "{os.path.relpath(bt.path, LANE_TEST_DIR)}"'
+            ' and "forge-std/..." files')
 
 
 async def main(contest_name: str = "crestal") -> None:

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay Alice's updateWorkerDeploymentConfigWithSig signature to repeatedly charge the signer's fee token",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "Attacker (Bob) replaying a victim (Alice) signature observed in a prior public transaction; victim Alice is the EIP712 signer and fee payer",
+   "plan": "Bob extracts Alice's signature (and the exact tokenAddress, projectId, requestID, updatedBase64Config tuple) from a confirmed updateWorkerDeploymentConfigWithSig transaction, then re-submits the identical calldata multiple times from his own address, first with zero-value/dust fee-token balance on Bob to isolate whether Payment.payWithERC20 pulls the fee from the recovered signer (Alice) rather than msg.sender. He then repeats with a modified updatedBase64Config string that still hashes to the same EIP712 digest input to check whether the digest binds the config payload, and finally replays the original tuple at max fee-token approval to measure cumulative drain from Alice's balance. This directly tests the claim's weakest assumption: that no per-signer nonce/used-signature marker is set in updateWorkerDeploymentConfigCommon after the first execution and that fee collection is keyed on the recovered signer address instead of msg.sender."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16416,
+  "llm_s": 5.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X268_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.147011360997567
+   }
+  ]
+ }
+]

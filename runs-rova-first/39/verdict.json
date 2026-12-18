@@ -1,0 +1,131 @@
+{
+ "report_id": "39",
+ "verdict": "CONFIRMED",
+ "title": "Launch.sol :: updateParticipation() uses `refundCurrencyAmount` instead of `request.tokenAmount` to update the user's position, leading to incorrect accounting.",
+ "claimed_severity": "High",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "attacker_gain=250, protocol_loss=250 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 250000000000000000000,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -250000000000000000000,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 250000000000000000000,
+  "exhibit_raw:protocol_loss": 250000000000000000000,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 250000000000000000000,
+  "exhibit_measured:protocol_loss": 250000000000000000000,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation adjusts the user's token accounting using currency refund/additional amounts instead of the token amount delta, inflating or deflating recorded token positions.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3137091,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 250000000000000000000,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -250000000000000000000,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 250000000000000000000,
+   "exhibit_raw:protocol_loss": 250000000000000000000,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 250000000000000000000,
+   "exhibit_measured:protocol_loss": 250000000000000000000,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "launch.setLaunchGroupCurrency",
+   "launch.tokenDecimals",
+   "currency.approve",
+   "launch.participate",
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.tokenDecimals",
+   "launch.updateParticipation",
+   "launch.getUserTokensByLaunchGroup",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "token position not inflated: 500000000000000000000 != 750000000000000000000",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L03",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 21,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 4",
+ "wall_s": 404.82,
+ "tokens": 824161,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 568250,
+  "completion_tokens": 255911,
+  "median_tokens_per_s": 1019.3716523657881,
+  "p90_tokens_per_s": 1528.8224321275488,
+  "median_ttft_s": 2.2838871869971626,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 490.48
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported attack by calling participate() then updateParticipation() to exploit the contract's use of currency refund/additional amounts instead of token amount deltas when updating the user's launchpad token position, producing the claimed accounting gain."
+ },
+ "finished_at": 1797590267.343037
+}

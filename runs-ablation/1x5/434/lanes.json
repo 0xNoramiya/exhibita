@@ -1,0 +1,53 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Transferred NFT token ID remains permanently blocked for new owner after prior agent creation",
+   "entry": "createAgentWithNFT",
+   "actor": "Bob, new owner of a previously used ERC-721 token ID",
+   "plan": "Alice first calls createAgentWithNFT with tokenId 123, causing nftTokenIdMap[123] to become Status.Pickup. Alice then transfers NFT 123 to Bob. Bob calls createAgentWithNFT with the same tokenId 123 and a valid projectId; the contract sees the existing Pickup status and reverts with 'NFT token id already used'. Because resetAgentCreationStatus is onlyOwner, Bob cannot clear the status himself, so the transferred NFT remains unusable for agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 35777,
+  "llm_s": 13.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X434_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1183466910006246
+   }
+  ]
+ }
+]

@@ -1,0 +1,377 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Negative control: inherited contract getters are read-only against the live Blueprint deployment",
+   "entry": "whitelistUsers (auto-getter) / getPaymentAddresses()",
+   "actor": "attacker (deployer of an inheriting contract)",
+   "plan": "Deploy an attacker contract that inherits BlueprintCore and call the auto-generated getters for whitelistUsers, paymentAddressesMp, paymentAddressEnableMp, paymentOpCostMp and userTopUpMp. Record that these are view-only and that any write attempt via the inherited setters mutates only the attacker contract's own storage, not the deployed Blueprint instance. This directly tests the claim's weakest assumption that public visibility implies external mutability."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 17977,
+  "llm_s": 8.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Inherited contract calls onlyOwner setters on its own instance",
+   "entry": "addWhitelistAddress / deleteWhitelistAddress / removeWhitelistAddresses",
+   "actor": "attacker as owner of its own inherited instance",
+   "plan": "In the inheriting contract, have the attacker act as owner and call addWhitelistAddress, deleteWhitelistAddress and removeWhitelistAddresses to prove the writes land in the child contract's storage namespace. Then verify the live Blueprint's isWhitelistUser and createAgentWithWhitelistUsers paths are unaffected. Confirms there is no cross-contract storage aliasing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13049,
+  "llm_s": 3.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unpermissioned userTopUp writes userTopUpMp with dust amount",
+   "entry": "userTopUp(address tokenAddress, uint256 amount)",
+   "actor": "attacker EOA, dust value",
+   "plan": "userTopUp is the only function in the named set with no onlyOwner guard that writes userTopUpMp. Call it with amount = 1 wei of a registered payment token to observe whether the mapping entry is created or incremented without any whitelist or enablement check. Then read userTopUpMp via the public getter to confirm attacker-controlled mutation of protocol state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14459,
+  "llm_s": 3.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid, no free mutation: 0 != 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9983783780007798
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp with max/overflow amount distorts later createAgentWithToken cost accounting",
+   "entry": "userTopUp then createAgentWithToken",
+   "actor": "attacker funded by flash loan",
+   "plan": "Flash-borrow a large balance of a registered ERC20, call userTopUp with type(uint256).max or an amount near the balance, and immediately call createAgentWithToken using the same token. Check whether the inflated userTopUpMp entry lets the attacker bypass or underpay paymentOpCostMp, or causes an overflow/revert that bricks agent creation for that token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13472,
+  "llm_s": 3.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker bypassed createAgent cost via userTopUp: 200000000000000000000 != 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7601189189990691
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp with unregistered or disabled token bypasses paymentAddressEnableMp",
+   "entry": "userTopUp(address tokenAddress, uint256 amount)",
+   "actor": "attacker with arbitrary ERC20",
+   "plan": "Call userTopUp with a token that is absent from paymentAddressesMp, or present but disabled in paymentAddressEnableMp. Determine whether the function checks enablement before writing userTopUpMp and calling payWithERC20. If unchecked, the attacker can seed userTopUpMp with arbitrary token addresses that later surface through getPaymentAddresses or cost lookups."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12996,
+  "llm_s": 2.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUp with disabled token should have succeeded",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: Payment address is not valid",
+    "wall_s": 1.8096594580019882
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via malicious ERC20 callback during userTopUp to double-credit userTopUpMp",
+   "entry": "userTopUp -> Payment.payWithERC20",
+   "actor": "attacker deploying a malicious ERC20 with transferFrom hook",
+   "plan": "Register or reference an attacker-controlled token whose transferFrom reenters userTopUp (or createAgentWithToken) before the outer call updates userTopUpMp. Test whether the mapping is written before or after the external call, and whether reentrancy produces a doubled top-up credit or a stale cost read. This exercises the callback hook surface that the public-mapping claim ignores."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16286,
+  "llm_s": 5.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run BlueprintV5.initialize reinitializer(5) to seize owner and rewrite all named mappings",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA, zero value",
+   "plan": "Call initialize() on the live proxy (or implementation) before any legitimate reinitialization to version 5, attempting to become owner. If it succeeds, invoke setWhitelistAddresses, addPaymentAddress, setCreateAgentTokenCost and setUpdateCreateAgentTokenCost to rewrite whitelistUsers, paymentAddressesMp and paymentOpCostMp. This tests whether the onlyOwner guard actually protects the mappings the claim says are exposed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12872,
+  "llm_s": 2.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-path validation gap: setCreateAgentTokenCost for a token not in paymentAddressesMp",
+   "entry": "setCreateAgentTokenCost(address paymentAddress, uint256 cost)",
+   "actor": "owner (or compromised owner key)",
+   "plan": "Call setCreateAgentTokenCost and setUpdateCreateAgentTokenCost with a paymentAddress that was never added via addPaymentAddress, writing orphan entries into paymentOpCostMp. Then have a user call createAgentWithToken with that token to see whether cost lookup succeeds on an unregistered token. Tests whether even the privileged path validates membership in paymentAddressesMp."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13074,
+  "llm_s": 2.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "Payment Address is not added",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/Blueprint.sol:57: require(paymentAddressEnableMp[paymentAddress], \"Payment Address is not added\");",
+    "wall_s": 1.707424241998524
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Remove/re-add payment token leaves stale enablement and cost entries",
+   "entry": "removePaymentAddress then addPaymentAddress then createAgentWithTokenWithSig",
+   "actor": "owner + attacker user with signature",
+   "plan": "Remove a payment address, then re-add it, and inspect paymentAddressEnableMp and paymentOpCostMp for stale or default values. Have an attacker submit createAgentWithTokenWithSig using that token and a valid EIP-712 signature to see if the stale cost/enablement state allows underpayment. Probes ordering-dependent inconsistency between the parallel mappings."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15664,
+  "llm_s": 4.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8253107119999186
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature path bypasses whitelistUsers check via digest replay",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer submitting a reused signature",
+   "plan": "Obtain or replay a signature over getRequestDeploymentDigest for a whitelisted user, then submit createAgentWithWhitelistUsersWithSig from a non-whitelisted account or with a mismatched tokenId. Check whether the whitelistUsers mapping is consulted before or after signature recovery, and whether the digest binds the caller and tokenId. Tests whether public whitelist state can be sidestepped through the WithSig entry point."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18568,
+  "llm_s": 7.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5383359420011402
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker key overwrite then signed deployment-config mutation",
+   "entry": "setWorkerPublicKey then updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker posing as a worker, zero value",
+   "plan": "Call setWorkerPublicKey with an attacker-controlled key to register as a worker, then submit updateWorkerDeploymentConfigWithSig for another user's projectId/requestID. Verify whether worker identity is bound to msg.sender and whether the signature check prevents cross-user config mutation tied to payment mappings. This tests an unguarded write path adjacent to the claimed public-mapping exposure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14383,
+  "llm_s": 3.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID is not picked up by any worker",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:637: require(requestDeploymentStatus[requestID].status != Status.Issued, \"requestID is not picked up by any worker\");",
+    "wall_s": 1.5152592750018812
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Storage-slot collision test against the upgradeable Blueprint proxy",
+   "entry": "assembly sstore via inherited contract / fallback",
+   "actor": "attacker deploying an inheriting contract",
+   "plan": "Deploy a contract inheriting BlueprintCore and use inline assembly to write directly to the mapping slots corresponding to whitelistUsers, paymentAddressesMp, paymentAddressEnableMp, paymentOpCostMp and userTopUpMp. Then read the live Blueprint proxy state to confirm the writes are isolated to the attacker's own storage and that no diamond/proxy layout sharing exists. This is the strongest test of the claim's implicit assumption that inheriting the contract grants write access to the deployed protocol's mappings."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13849,
+  "llm_s": 3.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X256_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,7 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    // tracks signature digests already used to prevent replay\n+    mapping(bytes32 => bool) private usedSignatureDigests;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -680,4 +683,8 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, \"app.crestal.network\");\n \n+        // prevent signature replay\n+        require(!usedSignatureDigests[digest], \"Signature already used\");\n+        usedSignatureDigests[digest] = true;\n+\n         // get signer address\n         address signerAddr = getSignerAddress(digest, signature);\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "root_cause": "updateWorkerDeploymentConfigWithSig derives the signed digest only from projectId, config and a constant serverURL and never marks the digest as consumed, so any valid signature can be replayed repeatedly to charge the deployment owner again.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Signature already used",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays the same signed updateWorkerDeploymentConfigWithSig call repeatedly to charge the deployment owner multiple times, exactly the signature-replay fund-drain the report describes, and the fix blocks it by marking the digest as consumed."
+ }
+}

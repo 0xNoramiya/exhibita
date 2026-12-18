@@ -1,0 +1,137 @@
+{
+ "report_id": "293",
+ "verdict": "CONFIRMED",
+ "title": "If the user directly uses the createProjectIDAndDeploymentRequest() function to create a deployment request, it cannot be updated",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=110 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D": -110000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D": -110000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 110000000000000000000,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 110000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "108",
+  0.4275
+ ],
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "fix_root_cause": "createCommonProjectIDAndDeploymentRequest (used by createProjectIDAndDeploymentRequest and its private/sig variants) never records deploymentOwners[requestID], so the ownership check in updateWorkerDeploymentConfigCommon always reverts for those requests.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1936718,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D": -110000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6CA6d1e2D5347Bfab1d91e883F1915560e09129D": -110000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 110000000000000000000,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 110000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithToken",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.updateWorkerDeploymentConfig",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.updateWorkerDeploymentConfig",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "update unexpectedly succeeded: deploymentOwners was set/backfilled",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L05",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 81.15,
+ "tokens": 242669,
+ "llm": {
+  "calls": 17,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 2
+  },
+  "prompt_tokens": 151528,
+  "completion_tokens": 91141,
+  "median_tokens_per_s": 986.0619804962045,
+  "p90_tokens_per_s": 1251.1175854242629,
+  "median_ttft_s": 4.187170172001061,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 120.74
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls createProjectIDAndDeploymentRequest and then updateWorkerDeploymentConfig, which reverts because deploymentOwners[requestID] was never recorded, exactly the ownership-check DoS the report describes and the fix addresses."
+ },
+ "finished_at": 1797580186.9664264
+}

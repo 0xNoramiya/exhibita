@@ -1,0 +1,42 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Griefing worker locks project deployment slot by accepting request and never submitting proof",
+   "entry": "submitDeploymentRequest",
+   "actor": "malicious worker",
+   "plan": "Project owner creates an active deployment request via createProjectIDAndDeploymentRequest or deploymentRequest, setting projects[projectId].requestDeploymentID. Attacker worker calls submitDeploymentRequest(projectId, requestID), causing requestDeploymentStatus[requestID].status to become Pickup and deployWorkerAddr to be set to the attacker. The attacker never calls submitProofOfDeployment, leaving the request indefinitely in Pickup state; the owner's next deployment request should revert because requestDeploymentID is already non-zero. This also tests the weakest assumption that no alternate owner path such as createProjectIDAndDeploymentRequestWithSig can bypass the occupied request slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17530,
+  "llm_s": 7.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X509_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2722912300014286
+   }
+  ]
+ }
+]

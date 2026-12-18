@@ -1,0 +1,31 @@
+{
+ "report_id": "254",
+ "claimed_severity": "High",
+ "title": "Signature Replay Vulnerability: Cancel Request Can Be Used for Unauthorized Refunds.",
+ "target_contracts": [
+  "Types.sol",
+  "rova-contracts"
+ ],
+ "target_functions": [],
+ "preconditions": [
+  "CancelParticipationRequest and ClaimRefundRequest structs have identical fields",
+  "Contract verifies signatures via keccak256(abi.encode(request)) without a requestType discriminator",
+  "User has signed a CancelParticipationRequest",
+  "requestExpiresAt has not passed"
+ ],
+ "attacker_capabilities": [
+  "Any user who has obtained or signed a valid cancel participation signature",
+  "Ability to call the refund/cancel functions on-chain"
+ ],
+ "attack_steps": [
+  "A user signs a CancelParticipationRequest for 500 USDT.",
+  "The same user signs a ClaimRefundRequest for 500 USDT with identical field values.",
+  "Because both structs encode to the same hash, the cancel signature is accepted by the refund function.",
+  "The user receives 500 USDT refund without protocol approval for the refund."
+ ],
+ "claimed_impact": "A signature intended for canceling a participation can be replayed as a refund claim, letting users claim refunds without protocol approval and obtain unauthorized funds.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": []
+}

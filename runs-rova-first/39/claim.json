@@ -1,0 +1,45 @@
+{
+ "report_id": "39",
+ "claimed_severity": "High",
+ "title": "Launch.sol :: updateParticipation() uses `refundCurrencyAmount` instead of `request.tokenAmount` to update the user's position, leading to incorrect accounting.",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation",
+  "participate",
+  "_processRefund"
+ ],
+ "preconditions": [
+  "Launch group is ACTIVE and not paused",
+  "Launch group does not finalize at participation and the previous participation is not finalized",
+  "User already has an existing participation with a recorded currencyAmount and tokenAmount",
+  "Request is signed by the signer role and passes request validation",
+  "Payment currency is enabled for the launch group"
+ ],
+ "attacker_capabilities": [
+  "Any user with an existing participation (valid signed request) can call updateParticipation"
+ ],
+ "attack_steps": [
+  "User calls participate() to create a position, e.g. 2000 launchpad tokens for 1000 currency tokens",
+  "User calls updateParticipation() with a smaller request.tokenAmount, e.g. 1000 launchpad tokens",
+  "Contract computes newCurrencyAmount and refundCurrencyAmount in currency units",
+  "Contract subtracts refundCurrencyAmount (currency) from userTokenAmount (launchpad tokens) when checking minTokenAmountPerUser and when calling userTokens.set()",
+  "User receives the currency refund while their recorded launchpad token balance is reduced by the currency amount rather than the token amount, leaving an inflated token position",
+  "Symmetric error occurs in the newCurrencyAmount > prevInfo.currencyAmount branch, adding additionalCurrencyAmount to the token balance"
+ ],
+ "claimed_impact": "The user's launchpad token position is mis-accounted because currency amounts are added to or subtracted from token amounts, letting a user retain more launchpad tokens than paid for; the report also claims _processRefund() could underflow if userTokenAmount < info.tokenAmount, blocking refunds.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "_calculateCurrencyAmount",
+  "_processRefund",
+  "_validateCurrency",
+  "_validateRequest",
+  "_validateRequestSignature",
+  "_validateTimestamp",
+  "participate",
+  "updateParticipation"
+ ]
+}

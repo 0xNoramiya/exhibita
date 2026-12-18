@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -606,4 +606,5 @@\n     {\n         require(requestID.length > 0, \"requestID is empty\");\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n         require(\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest allows any caller to claim an Issued deployment request without verifying that the caller is a registered worker.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Worker is not registered",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Worker is not registered",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs a legitimate worker's submitDeploymentRequest with an unregistered caller to claim the Issued request, causing the legitimate claim to revert, exactly the missing worker-registration access control the report describes and the fix closes."
+ }
+}

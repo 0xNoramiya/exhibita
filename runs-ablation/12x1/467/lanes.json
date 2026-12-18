@@ -1,0 +1,450 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline worker-list poisoning then paid createAgentWithToken",
+   "entry": "setWorkerPublicKey -> createAgentWithToken",
+   "actor": "unprivileged attacker; victim user",
+   "plan": "Attacker calls setWorkerPublicKey with an arbitrary fake key so their EOA is appended to workerAddressesMp. Victim queries getWorkerAddresses/getWorkerPublicKey, selects attacker as privateWorkerAddress, and calls createAgentWithToken with normal ERC-20 payment. Attacker receives the Pickup request but never deploys, while payment is forwarded to feeCollectionWalletAddress with no refund."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14345,
+  "llm_s": 4.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2068918839941034
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run registration before victim worker selection",
+   "entry": "setWorkerPublicKey",
+   "actor": "attacker front-runner; victim",
+   "plan": "Attacker monitors a pending victim transaction that will query or select a private worker and submits setWorkerPublicKey first. The attacker address appears in getWorkerAddresses before the victim's selection, increasing the chance the victim chooses it. Victim then pays through createAgentWithToken and attacker ignores the deployment request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14646,
+  "llm_s": 4.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1280501920045936
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated setWorkerPublicKey calls inflate worker list",
+   "entry": "setWorkerPublicKey",
+   "actor": "single attacker EOA",
+   "plan": "Attacker calls setWorkerPublicKey repeatedly with different fake keys for the same address, testing whether workerAddressesMp appends duplicates without deduplication. This can dominate getWorkerAddresses and make attacker the likely selected worker. Victim then pays via createAgentWithToken and attacker never deploys."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16046,
+  "llm_s": 5.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.200526300999627
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sybil multi-account worker registration",
+   "entry": "setWorkerPublicKey",
+   "actor": "attacker-controlled multiple EOAs",
+   "plan": "Attacker registers several EOAs with fake public keys to fill workerAddressesMp. Victim selects any listed address as privateWorkerAddress and pays through createAgentWithToken. All listed workers are attacker-controlled and none deploy, causing claimed fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14986,
+  "llm_s": 5.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xD55b216D3730162045eF30d6E427441eB3a3c816": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x703F4C886e4683874E0b6084aE8B09224b64a12d": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.208074417001626
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct WithSig path with attacker worker",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "victim signer; attacker worker/relayer",
+   "plan": "Attacker registers a fake key, and victim signs a createAgentWithTokenWithSig request naming attacker as privateWorkerAddress. Attacker or a relayer submits the signature, payWithERC20 pulls victim tokens, and the request goes to attacker. Attacker leaves the request in Pickup and never deploys."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 19309,
+  "llm_s": 10.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature substitution if privateWorkerAddress not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker relayer; victim signer",
+   "plan": "Victim signs a WithSig deployment request intending a legitimate worker. Attacker registers a fake key and submits the same signature while substituting privateWorkerAddress=attacker, testing whether the EIP712 digest binds the worker address. If accepted, victim's ERC-20 payment funds a request only attacker can service, and attacker ignores it."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20052,
+  "llm_s": 10.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9979263959976379
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust payment regime tests fund-loss magnitude",
+   "entry": "createAgentWithToken",
+   "actor": "victim; attacker worker",
+   "plan": "Attacker registers as worker and victim selects it, but uses a payment address whose create-agent cost is zero or dust. Victim's createAgentWithToken succeeds and attacker ignores deployment. This tests the claim's weakest assumption that users actually lose meaningful ERC-20 value rather than only suffering a failed request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14702,
+  "llm_s": 4.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim lost no funds in zero-cost regime: 1000000000000000000000 >= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8865940179966856
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-cost payment forwarded to fee wallet with no refund",
+   "entry": "createAgentWithToken",
+   "actor": "victim; attacker worker; feeCollectionWalletAddress",
+   "plan": "Attacker registers a fake key and victim selects it for a private deployment using the maximum configured ERC-20 cost. createAgentWithToken calls payWithERC20 and forwards payment to feeCollectionWalletAddress. Attacker never deploys and victim has no refund path, maximizing claimed loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16908,
+  "llm_s": 7.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.071423331995902
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-step private request then paid agent creation",
+   "entry": "createProjectIDAndPrivateDeploymentRequest -> createAgentWithToken",
+   "actor": "victim; attacker worker",
+   "plan": "Victim first calls createProjectIDAndPrivateDeploymentRequest with attacker's listed address as privateWorkerAddress, creating a Pickup request. Victim then calls createAgentWithToken for the same project/worker and pays ERC-20 tokens. Attacker ignores both requests, testing whether call ordering changes refund or deployment status."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16146,
+  "llm_s": 7.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent path without ERC-20 payment",
+   "entry": "createAgentWithNFT",
+   "actor": "victim NFT holder; attacker worker",
+   "plan": "Attacker registers a fake key and victim selects attacker as privateWorkerAddress using createAgentWithNFT instead of createAgentWithToken. Attacker never deploys. This tests the claim's assumption that fund loss requires the ERC-20 payment path; if no ERC-20 is paid, only deployment failure occurs."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 21531,
+  "llm_s": 13.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.961327324002923
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist WithSig path with attacker worker",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted victim signer; attacker worker/relayer",
+   "plan": "Attacker registers a fake key, and a whitelisted victim signs a createAgentWithWhitelistUsersWithSig request naming attacker worker. A relayer submits it and attacker receives Pickup but does not deploy. This tests signature and whitelist roles while checking whether any ERC-20 payment or refund is involved."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23579,
+  "llm_s": 13.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner/privileged worker registration role test",
+   "entry": "setWorkerPublicKey",
+   "actor": "owner/admin; victim",
+   "plan": "Owner or compromised admin calls the public setWorkerPublicKey to register their own key as a worker, since no role restriction exists. Victim selects that privileged worker from getWorkerAddresses and pays via createAgentWithToken. Privileged worker ignores deployment, testing whether the flaw is limited to unprivileged attackers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 19733,
+  "llm_s": 10.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X467_L11_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9193567830006941
+   }
+  ]
+ }
+]

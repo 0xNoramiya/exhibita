@@ -1,0 +1,37 @@
+{
+ "report_id": "278",
+ "claimed_severity": "Medium",
+ "title": "Whitelist used for agent creation can be easily bypassed",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithWhitelistUsers",
+  "createAgentWithWhitelistUsersWithSig",
+  "createAgentWithNFT",
+  "createAgentWithSigWithNFT"
+ ],
+ "preconditions": [
+  "A whitelist mapping whitelistUsers exists in BlueprintCore intended to restrict agent creation to whitelisted addresses",
+  "createAgentWithNFT and createAgentWithSigWithNFT are callable and perform the same agent creation without checking or updating whitelistUsers"
+ ],
+ "attacker_capabilities": [
+  "any address / any EOA",
+  "no whitelist membership required"
+ ],
+ "attack_steps": [
+  "Call createAgentWithNFT (or createAgentWithSigWithNFT) instead of the whitelist-gated functions",
+  "Agent creation succeeds without any whitelist check or whitelist status update",
+  "Repeat to create multiple agents from any address"
+ ],
+ "claimed_impact": "The whitelist has no effect because agent creation can be performed through createAgentWithNFT and createAgentWithSigWithNFT without any whitelist check, so any address can create multiple agents, breaking the intended protocol behavior.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithNFT",
+  "createAgentWithSigWithNFT",
+  "createAgentWithWhitelistUsers",
+  "createAgentWithWhitelistUsersWithSig"
+ ]
+}

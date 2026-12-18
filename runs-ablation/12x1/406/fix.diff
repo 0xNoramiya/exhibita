@@ -1,0 +1,35 @@
+--- a/src/Payment.sol
++++ b/src/Payment.sol
+@@ -24,4 +24,9 @@
+     // slither-disable-next-line arbitrary-send-erc20
+     function payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) public {
++        require(msg.sender == address(this), "Only self-call allowed");
++        _payWithERC20(erc20TokenAddress, amount, fromAddress, toAddress);
++    }
++
++    function _payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress) internal {
+         // check from and to address
+         require(fromAddress != toAddress, "Cannot transfer to self address");
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -462,5 +462,5 @@
+             if (cost > 0) {
+                 // payment to crestal wallet address with token
+-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++                _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
+             }
+ 
+@@ -648,5 +648,5 @@
+         if (cost > 0) {
+             // transfer token to crestal wallet
+-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++            _payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
+         }
+ 
+@@ -754,5 +754,5 @@
+         require(paymentAddressEnableMp[tokenAddress], "Payment address is not valid");
+ 
+-        payWithERC20(tokenAddress, amount, msg.sender, feeCollectionWalletAddress);
++        _payWithERC20(tokenAddress, amount, msg.sender, feeCollectionWalletAddress);
+ 
+         // update user top up

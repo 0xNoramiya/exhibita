@@ -1,0 +1,410 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline: new owner blocked by stale Pickup status on direct path",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (Bob, new NFT owner)",
+   "plan": "Alice calls createAgentWithNFT with tokenId 123 on a fresh project, confirming nftTokenIdMap[123] is written to Status.Pickup. Alice transfers NFT 123 to Bob. Bob calls createAgentWithNFT with the same tokenId 123 and a valid projectId; record the exact revert string and whether the check fires before or after Payment.checkNFTOwnership. This establishes the claim's ground truth."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23508,
+  "llm_s": 13.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path parity: does the signed NFT path consult nftTokenIdMap at all",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "attacker (Bob, new NFT owner)",
+   "plan": "After the transfer, Bob signs the EIP-712 deployment digest (via getRequestDeploymentDigest / getSignerAddress) and submits createAgentWithSigWithNFT with tokenId 123. Compare the revert behavior with the direct path to see whether the signature branch skips the nftTokenIdMap check or performs it against a different key. Also try a signature produced by Alice (old owner) submitted by Bob to test whether ownership is checked against signer or msg.sender."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20242,
+  "llm_s": 8.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xfC888BD3C689851E38b641dDb895415EB9f7F7d5": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3872863190008502
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist path bypass: lock may not be global",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "attacker (Bob, whitelisted new owner)",
+   "plan": "Owner adds Bob to the whitelist. Bob calls createAgentWithWhitelistUsers with the previously used tokenId 123 and a valid projectId. If this path does not read nftTokenIdMap, the claim's 'permanent lock' assumption is false for whitelisted users and the impact is narrower than stated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23491,
+  "llm_s": 12.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist+WithSig bypass of the tokenId status gate",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker (Bob, whitelisted new owner, relayer submits)",
+   "plan": "Bob is whitelisted and signs the request; a separate relayer submits createAgentWithWhitelistUsersWithSig with tokenId 123. Check whether the whitelist branch plus signature branch together skip the nftTokenIdMap check, and whether the signature binds tokenId and projectId. This tests a second bypass surface for the claimed lock."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 20164,
+  "llm_s": 9.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "whitelist+sig bypass failed: tokenId still locked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: NFT token id already used",
+    "wall_s": 2.231159431001288
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin reset semantics: is the lock actually permanent",
+   "entry": "Blueprint.resetAgentCreationStatus",
+   "actor": "admin (owner) then attacker (Bob)",
+   "plan": "After Bob's createAgentWithNFT reverts, owner calls resetAgentCreationStatus(bob, 123) and Bob retries. Observe whether the reset clears the tokenId status and whether Bob can now create an agent, which directly falsifies the 'permanently locked' wording. Also probe whether reset requires the exact current owner address as the first argument."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15780,
+  "llm_s": 4.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0307598400031566
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset with stale owner address: mapping key is user+tokenId or tokenId alone",
+   "entry": "Blueprint.resetAgentCreationStatus",
+   "actor": "admin (owner) with wrong userAddress argument",
+   "plan": "After Alice transfers NFT 123 to Bob, owner calls resetAgentCreationStatus(alice, 123) using the original creator's address instead of Bob's. If Bob's subsequent createAgentWithNFT still reverts, the mapping is keyed by (user, tokenId) and the claim's 'tracks by token ID alone' precondition is wrong; if it succeeds, the key is tokenId-only as claimed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18335,
+  "llm_s": 9.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1540371400005824
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Griefing lock of an unowned tokenId: missing/weak ownership gate",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (does not own the NFT)",
+   "plan": "Attacker calls createAgentWithNFT with an arbitrary tokenId they do not own (e.g., a victim's NFT) and a valid projectId. If Payment.checkNFTOwnership is not enforced or is checked after the status write, the attacker can permanently poison any tokenId, escalating this from self-inflicted DoS to third-party griefing. Test with zero, dust, and normal tokenIds and with a non-contract nftTokenAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13406,
+  "llm_s": 3.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token not owned by user",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:442: require(checkNFTOwnership(nftContractAddress, tokenId, userAddress), \"NFT token not owned by user\");",
+    "wall_s": 2.1194417789993167
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run griefing: pre-locking a victim's tokenId before their mint/create",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (front-runner / mempool watcher)",
+   "plan": "Attacker observes a pending transaction where a victim will create an agent with a known tokenId and submits createAgentWithNFT with that tokenId first (higher gas) using a throwaway project. Then the victim's transaction reverts with 'NFT token id already used'. This tests whether the lock can be induced by a party other than the NFT owner and whether the status write happens before any ownership validation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14476,
+  "llm_s": 3.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "victim blocked from using NFT",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.1982490779992077
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-project scope: is the tokenId status global or per-project",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (Bob, new owner)",
+   "plan": "Alice creates an agent with tokenId 123 under project A. After transfer, Bob creates a brand-new project B via createProjectID and calls createAgentWithNFT(projectB, ..., 123). If it reverts, the lock is global across projects as the claim implies; if it succeeds, the lock is scoped and the impact is overstated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15366,
+  "llm_s": 5.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2597248450001644
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious NFT callback reentrancy around status write ordering",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (malicious NFT contract owner)",
+   "plan": "Deploy a malicious ERC-721 whose transferFrom/ownerOf or onERC721Received hook reenters createAgentWithNFT or resetAgentCreationStatus during Payment.checkNFTOwnership. Observe whether nftTokenIdMap is written before or after the external call, and whether a reentrant call can create two agents with the same tokenId or clear the status. This probes the ordering assumption behind the 'never reset' claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23509,
+  "llm_s": 13.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function contamination via createAgentWithToken ERC-20 path",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker (any user)",
+   "plan": "Call createAgentWithToken with tokenAddress set to the NFT contract address and a tokenId-sized amount, then have another account call createAgentWithNFT with that same numeric tokenId. If the ERC-20 path also writes nftTokenIdMap (or shares the status mapping), unrelated users' tokenIds can be locked without ever touching an NFT, widening the DoS beyond the claim's precondition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 15421,
+  "llm_s": 5.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "tokenId not locked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3332984739972744
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account atomic transfer-and-create in one transaction",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (helper contract controlling two EOAs)",
+   "plan": "In a single transaction, a helper contract has Alice create an agent with tokenId 123, transfers NFT 123 to Bob (via safeTransferFrom), and immediately has Bob call createAgentWithNFT with tokenId 123. This tests whether any transient state (e.g., status set to a non-Pickup value, or cleared on transfer) exists within the same block, and whether the revert is deterministic regardless of transfer timing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22909,
+  "llm_s": 11.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X434_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3910796970012598
+   }
+  ]
+ }
+]

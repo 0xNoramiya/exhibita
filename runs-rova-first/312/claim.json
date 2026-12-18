@@ -1,0 +1,33 @@
+{
+ "report_id": "312",
+ "claimed_severity": "High",
+ "title": "`userTokens` accounting in `Launch.sol::updateParticipation` is updated incorrectly and can lead to loss of user funds, DOS and a broken invariant",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation",
+  "cancelParticipation"
+ ],
+ "preconditions": [
+  "Token on sale has the same decimal precision as an accepted payment currency (e.g. ERC20 MOVE with 8 decimals)",
+  "User has an existing participation in a launch group",
+  "User reduces their requested token amount via updateParticipation"
+ ],
+ "attacker_capabilities": [
+  "any participating user (no special privileges required)"
+ ],
+ "attack_steps": [
+  "User creates a participation requesting the maximum allowed tokens (e.g. 10,000 tokens costing 15,000 MOVE at 1.5 MOVE per token)",
+  "User calls updateParticipation to reduce requested tokens by half (10,000e8 -> 5,000e8), producing a refund of 7,500 MOVE",
+  "Contract updates userTokens mapping as userTokenAmount - refundCurrencyAmount (10,000e8 - 7,500e8 = 2,500e8), understating the user's recorded token balance while newInfo.tokenAmount is set correctly",
+  "User later attempts to cancel participation or claim a refund, where userTokens.set(userId, userTokenAmount - info.tokenAmount) underflows because info.tokenAmount exceeds the stored userTokenAmount"
+ ],
+ "claimed_impact": "Incorrect userTokens accounting causes underflow in processRefund and cancel participation paths, locking user funds and repeatedly DOSing users attempting to cancel or claim refunds.",
+ "impact_type": "fund_lock",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

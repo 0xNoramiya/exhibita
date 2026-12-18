@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct payWithERC20 drain using victim's existing BlueprintCore allowance",
+   "entry": "Payment.payWithERC20",
+   "actor": "arbitrary external EOA",
+   "plan": "After a victim grants BlueprintCore an ERC20 allowance, the attacker observes the approval and directly calls Payment.payWithERC20 with erc20TokenAddress set to the victim's token, amount set to min(allowance, victim balance), fromAddress set to the victim, and toAddress set to the attacker. Because the function is publicly callable and executes safeTransferFrom(fromAddress, toAddress, amount), the attacker receives the victim's approved tokens without any victim interaction or callback."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12814,
+  "llm_s": 2.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X406_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1702135870000347
+   }
+  ]
+ }
+]

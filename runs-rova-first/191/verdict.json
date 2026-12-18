@@ -1,0 +1,116 @@
+{
+ "report_id": "191",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Incorrect check in `Launch::updateParticipation(...)` for min and max token amounts",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.85,
+ "nearest": [
+  "39",
+  0.85
+ ],
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation mixes currency amounts with token amounts when enforcing per-user min/max allocation limits and updating user token totals, allowing max allocation bypass and causing incorrect min checks.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3560241,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "CREATE",
+   "launch.createLaunchGroup",
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "0x40c10f19",
+   "ERC20.approve",
+   "launch.participate",
+   "launch.updateParticipation",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "0x40c10f19",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L06",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 21,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 4",
+ "wall_s": 330.9,
+ "tokens": 829650,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 575524,
+  "completion_tokens": 254126,
+  "median_tokens_per_s": 1196.9196490053298,
+  "p90_tokens_per_s": 2009.530381229021,
+  "median_ttft_s": 1.7835868460024358,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 309.68
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls updateParticipation to breach the per-user max allocation limit, which is exactly the mixed currency/token unit flaw the report describes and the fix corrects."
+ },
+ "finished_at": 1797590912.1984808
+}

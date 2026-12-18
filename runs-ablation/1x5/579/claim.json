@@ -1,0 +1,35 @@
+{
+ "report_id": "579",
+ "claimed_severity": "Medium",
+ "title": "Missing Access Control allows malicious resetting of project",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject",
+  "createProjectIDAndDeploymentRequest"
+ ],
+ "preconditions": [
+  "A valid projectId exists (hasProject modifier satisfied)",
+  "Project has an active pending proposal/deployment request"
+ ],
+ "attacker_capabilities": [
+  "any EOA / unprivileged user",
+  "ability to repeatedly call the function"
+ ],
+ "attack_steps": [
+  "Legitimate user creates a project and deployment request via createProjectIDAndDeploymentRequest(), leaving the project active and awaiting execution",
+  "Malicious user calls upgradeProject(projectId) with no authorization check",
+  "The call resets requestProposalID to 0, requestDeploymentID to 0, and proposedSolverAddr to dummyAddress",
+  "The pending deployment request is erased and the legitimate user must restart the process",
+  "Attacker repeats upgradeProject() calls to keep resetting state, preventing the project from reaching deployment"
+ ],
+ "claimed_impact": "Any unprivileged user can repeatedly reset a project's proposal and deployment request data, causing a temporary denial of service that blocks legitimate projects from reaching the deployment stage.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectIDAndDeploymentRequest",
+  "upgradeProject"
+ ]
+}

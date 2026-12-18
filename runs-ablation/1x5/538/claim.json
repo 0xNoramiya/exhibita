@@ -1,0 +1,32 @@
+{
+ "report_id": "538",
+ "claimed_severity": "Medium",
+ "title": "Security Vulnerability in upgradeProject Function Leading to Unauthorized Access and Operational Disruption",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "The project identified by projectId exists (hasProject modifier passes)",
+  "No ownership/authorization check exists on upgradeProject"
+ ],
+ "attacker_capabilities": [
+  "Any user with network access",
+  "Any EOA able to call the contract with a valid projectId"
+ ],
+ "attack_steps": [
+  "Identify or discover a valid projectId belonging to another user",
+  "Call upgradeProject(projectId) from the attacker's own address",
+  "Function resets critical project configuration fields such as requestProposalID, requestDeploymentID, and proposedSolverAddr",
+  "Legitimate project owner loses control of the project setup"
+ ],
+ "claimed_impact": "Any user can reset another project's proposal and deployment IDs and proposed solver address, erasing critical workflow data and causing total operational disruption or denial of service for project owners, potentially across all projects.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "upgradeProject"
+ ]
+}

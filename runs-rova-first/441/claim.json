@@ -1,0 +1,37 @@
+{
+ "report_id": "441",
+ "claimed_severity": "High",
+ "title": "[H-01] CEI Violation in cancelParticipation Function Leading to Potential Reentrancy Risk",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "cancelParticipation",
+  "participate"
+ ],
+ "preconditions": [
+  "Attacker holds a participation in a launch group and can request cancellation via cancelParticipation",
+  "The participation currency is a malicious ERC20 token with a custom safeTransfer implementation that executes a callback",
+  "The contract sends the refund via safeTransfer before clearing participation state (info.tokenAmount, info.currencyAmount)",
+  "The malicious ERC20 is registered as a valid currency for the launch group and the contract does not verify token behavior"
+ ],
+ "attacker_capabilities": [
+  "Attacker can deploy and register a malicious ERC20 token as the participation currency",
+  "Attacker can call participate and cancelParticipation with valid signed requests"
+ ],
+ "attack_steps": [
+  "Attacker participates in a launch using the malicious ERC20 token",
+  "Attacker calls cancelParticipation()",
+  "cancelParticipation calls safeTransfer, refunding tokens before resetting info.tokenAmount and info.currencyAmount",
+  "The malicious token's safeTransfer executes a callback that reenters the contract, e.g. calling participate()",
+  "Reentrant participate() runs while the original participation state is not yet cleared, allowing manipulation of participation status/allocation or double-spending"
+ ],
+ "claimed_impact": "A malicious ERC20 token can reenter during cancelParticipation's refund transfer before state is cleared, letting the attacker participate without proper funds, inflate allocations, or corrupt fund tracking.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "cancelParticipation",
+  "participate"
+ ]
+}

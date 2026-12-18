@@ -1,0 +1,119 @@
+{
+ "report_id": "201",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "createAgentWithWhitelistUsers can bypass using createAgentWithNFT",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "96",
+ "duplicate_similarity": 0.98,
+ "nearest": [
+  "96",
+  0.98
+ ],
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "fix_root_cause": "The NFT-based agent creation path in createAgent does not enforce whitelist membership, so non-whitelisted users can call createAgentWithNFT (or createAgentWithSigWithNFT) to create an agent without using the whitelist-gated entry point.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1009457,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "CREATE",
+   "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
+   "blueprint.isWhitelistUser",
+   "blueprint.createAgentWithNFT",
+   "blueprint.getLatestUserProjectID",
+   "blueprint.getLatestDeploymentRequestID",
+   "blueprint.isWhitelistUser",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 207.84,
+ "tokens": 223647,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 150580,
+  "completion_tokens": 73067,
+  "median_tokens_per_s": 1119.9438291591293,
+  "p90_tokens_per_s": 1537.0254907902179,
+  "median_ttft_s": 4.458907714000816,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 92.9
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls createAgentWithNFT as a non-whitelisted user to create an agent, matching the claimed whitelist bypass, and the fix closes exactly that missing whitelist check in the NFT creation path."
+ },
+ "finished_at": 1797579759.6468077
+}

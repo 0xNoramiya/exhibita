@@ -1,0 +1,44 @@
+{
+ "report_id": "391",
+ "claimed_severity": "High",
+ "title": "Signature Replay attack possible on `updateWorkerDeploymentConfigWithSig()` in Blueprintcore.sol which leads to users lose the funds",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "updateWorkerDeploymentConfigCommon",
+  "payWithERC20",
+  "getRequestDeploymentDigest",
+  "getSignerAddress"
+ ],
+ "preconditions": [
+  "updateWorkerDeploymentConfigWithSig remains public and unchanged in the deployed contract",
+  "The deployment owner has approved BlueprintCore to spend their ERC-20 tokens via approve on the token contract",
+  "The user has signed a valid message containing projectId, updatedBase64Config and the domain 'app.crestal.network' and submitted it to update a deployment configuration for a requestID whose status is not Init or Issued",
+  "paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP] returns a non-zero cost",
+  "The signed digest contains no nonce, timestamp, or chain ID, so the signature stays valid indefinitely"
+ ],
+ "attacker_capabilities": [
+  "Any malicious actor able to observe the on-chain transaction and copy the signature and parameters",
+  "Ability to submit repeated transactions paying gas"
+ ],
+ "attack_steps": [
+  "User (deployment owner) signs a message to update a deployment configuration and submits it via updateWorkerDeploymentConfigWithSig, paying tokens to feeCollectionWalletAddress through payWithERC20",
+  "The transaction succeeds, updating the configuration and emitting UpdateDeploymentConfig, with the signature recorded on-chain",
+  "A malicious actor captures the signature and replays the call to updateWorkerDeploymentConfigWithSig with the same tokenAddress, projectId, requestID, updatedBase64Config and signature",
+  "Each replay re-executes updateWorkerDeploymentConfigCommon, transferring another payment from the user to feeCollectionWalletAddress while funds/allowance remain, and resetting status to Pickup if it was GeneratedProof",
+  "The attacker repeats the replay until the user's funds are drained or the allowance is revoked"
+ ],
+ "claimed_impact": "The report claims a signature replay lets a malicious actor repeatedly charge the deployment owner the update fee, draining up to 100% of approved funds to the fee collection wallet, with no protocol mechanism to refund the user.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "getRequestDeploymentDigest",
+  "getSignerAddress",
+  "payWithERC20",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

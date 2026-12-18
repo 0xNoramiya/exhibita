@@ -1,0 +1,29 @@
+{
+ "report_id": "14",
+ "claimed_severity": "Medium",
+ "title": "Withdrawal Role Management Vulnerability Prevents Emergency Access Control Recovery",
+ "target_contracts": [
+  "Rova Sale",
+  "rova_sale"
+ ],
+ "target_functions": [],
+ "preconditions": [
+  "The withdrawal role is empty or all withdrawal role members are lost, unavailable, or compromised.",
+  "The admin is not a member of the withdrawal role.",
+  "The caller attempts to manage the withdrawal role through manage_role."
+ ],
+ "attacker_capabilities": [
+  "No special attacker capability is required; the issue arises if withdrawal role members become unavailable or compromised, or if the role is emptied."
+ ],
+ "attack_steps": [
+  "Withdrawal role members become unavailable, compromised, or are removed until the withdrawal role is empty.",
+  "The admin calls manage_role to add a new withdrawal role member.",
+  "manage_role_vector checks only_role(caller, roles.withdrawal_role), requiring the caller to already be a withdrawal role member.",
+  "The admin's call fails because the admin is not in the withdrawal role, leaving no recovery path."
+ ],
+ "claimed_impact": "The report claims that if withdrawal role members are lost or compromised, even the admin cannot add new withdrawal members, preventing emergency access control recovery and potentially leaving funds unprotected.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": []
+}

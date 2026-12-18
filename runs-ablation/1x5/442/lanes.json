@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unauthorized drain of victim's ERC20 allowance via payWithERC20",
+   "entry": "payWithERC20",
+   "actor": "attacker EOA (arbitrary caller, no role)",
+   "plan": "Victim first calls userTopUp(token, 1000) or otherwise approves the Payment contract for 1000 tokens, leaving a live allowance. Attacker then calls payWithERC20(token, 1000, victim, attacker) directly; since the function performs token.safeTransferFrom(from, to, amount) with no check that msg.sender == fromAddress, the full allowance is moved to the attacker. Repeat with amount = victim's remaining allowance and confirm partial (dust) amounts also succeed, and that a second call fails only when the allowance is exhausted, proving the only constraint is the ERC20 allowance itself."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15639,
+  "llm_s": 5.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X442_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3685443279973697
+   }
+  ]
+ }
+]

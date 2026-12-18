@@ -1,0 +1,440 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Single-transaction replay loop drains full ERC-20 allowance",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker-controlled helper contract (max-allowance regime)",
+   "plan": "Deploy a helper contract that, in one transaction, calls updateWorkerDeploymentConfigWithSig(tokenAddress, projectId, requestID, updatedBase64Config, signature) in a loop with the victim's captured signature until payWithERC20's safeTransferFrom reverts on insufficient allowance/balance. The helper swallows the revert and returns, so a single tx extracts as many update-cost payments as gas permits. Repeat across blocks until the victim's approval to BlueprintCore is exhausted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16228,
+  "llm_s": 7.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9197052819981764
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after GeneratedProof to reset deployment status to Pickup",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "any observer / competing worker",
+   "plan": "Wait until the worker has submitted proof and the request status is GeneratedProof, then replay the captured signature. If updateWorkerDeploymentConfigCommon unconditionally writes status = Pickup, the proof state is destroyed while another payment is pulled from the victim. This tests the claim's status-reset branch as an integrity/DoS vector independent of the token loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18577,
+  "llm_s": 8.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7396314129982784
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token substitution replay: drain a different approved token",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA), normal-cost regime on a high-value token",
+   "plan": "Because getRequestDeploymentDigest(projectId, updatedBase64Config, serverURL) does not appear to bind tokenAddress, replay the same signature while substituting tokenAddress with another ERC-20 the victim has approved to BlueprintCore (e.g., USDC instead of the original token). Verify that the recovered signer still matches the deployment owner and that payWithERC20 charges the substituted token's paymentOpCostMp entry. This tests the weakest assumption that the digest binds all payment-relevant parameters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11800,
+  "llm_s": 9.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -50000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 50000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.801074383998639
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "requestID substitution replay across the victim's other requests",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA), multi-request setup",
+   "plan": "If the digest omits requestID, take a signature the victim produced for request A and submit it against a different requestID B belonging to the same project/owner whose status is Pickup or GeneratedProof. Each such call re-runs updateWorkerDeploymentConfigCommon and charges the victim again while mutating request B's config. Enumerate the victim's requestIDs via getLatestDeploymentRequestID/getProjectInfo to find eligible targets."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23753,
+  "llm_s": 13.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function replay from create*WithSig signatures sharing the digest domain",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA) reusing a signature captured from createProjectIDAndDeploymentRequestWithSig / createAgentWithTokenWithSig",
+   "plan": "Collect a signature the victim supplied to a create-request WithSig function whose digest is produced by the same getRequestDeploymentDigest helper with the same projectId and base64 payload. Submit that signature to updateWorkerDeploymentConfigWithSig for a requestID owned by the victim. This tests whether the EIP-712 typehash/domain separates the two flows or whether the signature is interchangeable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16622,
+  "llm_s": 6.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-chain replay on a second deployment with identical EIP-712 domain",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker on another chain (e.g., testnet/fork deployment)",
+   "plan": "Since the digest contains no chainId, replay the Base signature against a BlueprintCore deployment on another chain that uses the same EIP712 name/version and contract address (or a CREATE2-identical deployment). Confirm the recovered signer and allowance state on that chain, then execute the replay there. This probes the claim's 'no chain ID' precondition directly."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 20430,
+  "llm_s": 9.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy through a callback-capable tokenAddress during payWithERC20",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker deploying a malicious ERC-20/ERC-777-style token",
+   "plan": "Substitute tokenAddress with an attacker-deployed token whose transferFrom invokes a hook back into BlueprintCore before returning. From the hook, re-enter updateWorkerDeploymentConfigWithSig with the same signature to trigger nested payWithERC20 calls in one transaction, then return true. Measure whether state (status/payment bookkeeping) is updated before or after the external call and how many nested payments succeed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23758,
+  "llm_s": 12.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost replay: free status reset / worker-flow DoS",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA), zero-cost regime",
+   "plan": "Target a tokenAddress whose paymentOpCostMp[token][UPDATE_AGENT_OP] is zero (or a freshly added payment address) so payWithERC20 transfers nothing. Replay the signature repeatedly to force status back to Pickup at no token cost, only gas. This isolates the status-mutation impact from the fund-loss impact and tests whether the contract short-circuits payment when cost is zero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 19002,
+  "llm_s": 9.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9294664909975836
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-cost spam replay to grief the worker and burn victim allowance slowly",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA), dust-cost regime",
+   "plan": "Use a token whose update cost is a minimal dust amount and replay the signature on every block after each worker proof submission, resetting status to Pickup each time. The victim loses only dust per call but the worker can never reach a terminal state, and the cumulative drain over many blocks is still unbounded. Verify whether any rate limit or per-request guard exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20828,
+  "llm_s": 10.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 899999999999999999994,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 5,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0245952069999475
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account parallel replay racing the victim's allowance revocation",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "several attacker EOAs plus a helper contract, relayer-style batching",
+   "plan": "Broadcast the same replay from multiple accounts with escalating gas prices so that whichever lands first succeeds and the victim's own revoke/approve-zero transaction is front-run. After the first replay confirms, immediately re-broadcast from the remaining accounts in the same block window to extract several payments before the allowance change takes effect. This tests whether the contract or token provides any per-signature consumption guard."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17619,
+  "llm_s": 6.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9039183280001453
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ECDSA malleability variant to bypass any signature-bytes replay guard",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA), signature-manipulation setup",
+   "plan": "Take the victim's (v, r, s) and produce the malleable twin (v', r, s') with s' = n - s, which recovers the same signer under getSignerAddress. Submit both variants to updateWorkerDeploymentConfigWithSig to confirm both are accepted and to check whether any mapping keyed on the raw signature bytes (or its hash) would be bypassed. This tests the claim's assertion that no nonce/consumption tracking exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 4.0,
+  "tokens": 20824,
+  "llm_s": 10.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Boundary test: replay in Init/Issued vs already-Pickup states",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA) probing state-machine edges",
+   "plan": "First submit the captured signature against a requestID whose status is Init or Issued to confirm the precondition that the call reverts (validating the claim's stated status gate). Then submit it against a requestID already in Pickup state to determine whether repeated updates in Pickup are also accepted and charged, which is the key repeatability assumption behind the drain. Log whether payment occurs before or after the status check in each case."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20012,
+  "llm_s": 9.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X391_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5394361979997484
+   }
+  ]
+ }
+]

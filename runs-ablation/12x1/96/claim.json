@@ -1,0 +1,36 @@
+{
+ "report_id": "96",
+ "claimed_severity": "High",
+ "title": "Whitelist user will choose `createAgentWithNFT` rather than `createAgentWithWhitelistUsers` to bypass restrictions",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithNFT",
+  "createAgentWithWhitelistUsers",
+  "createAgent"
+ ],
+ "preconditions": [
+  "Attacker address has been promoted by the owner to whitelist user (whitelistUsers[msg.sender] != Status.Init)",
+  "Attacker holds the required NFT/tokenId to satisfy createAgent's NFT requirement"
+ ],
+ "attacker_capabilities": [
+  "whitelisted user",
+  "any whitelisted EOA"
+ ],
+ "attack_steps": [
+  "Owner adds attacker to whitelistUsers",
+  "Instead of calling createAgentWithWhitelistUsers, attacker calls createAgentWithNFT with projectId, base64Proposal, privateWorkerAddress, serverURL and tokenId",
+  "createAgentWithNFT forwards to createAgent with no whitelist status check or one-agent-per-user limit",
+  "Attacker repeats the call to create multiple agents, bypassing the Status.Pickup restriction"
+ ],
+ "claimed_impact": "A whitelisted user can bypass the one-agent-per-whitelist-user restriction by creating agents through createAgentWithNFT instead of createAgentWithWhitelistUsers, rendering the whitelist design ineffective.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createAgentWithNFT",
+  "createAgentWithWhitelistUsers"
+ ]
+}

@@ -40,7 +40,7 @@ the budget and may truncate before the code is written.
 FILE RULES
 - Begin with:
     // SPDX-License-Identifier: UNLICENSED
-    pragma solidity ^0.8.26;
+    pragma solidity __PRAGMA__;
     import "./ExhibitHarness.sol";
   You may also import __IMPORTS__.
 - Declare one test contract `contract Exploit is ExhibitHarness` that implements
@@ -95,7 +95,6 @@ __CONTEXT__"""
 
 # Generic wording for contest-specific prompt lines; a contest overrides them in contests.prompt_notes.
 PROMPT_DEFAULTS = {
-    "imports": 'the base test\'s file and "forge-std/..." files',
     "tokens": "ERC20 tokens held by the base test are already registered",
     "bypass": '_bypass("<what should be forbidden>", address(<target>), data)',
     "amounts": "amounts the base test itself uses",
@@ -331,8 +330,8 @@ class Swarm:
         self.baseline_suite: tuple[int, int] | None = None
         vars_ = ", ".join(f"{t} {n}" for t, n in contract_vars(pack.base_test)) or "see below"
         system = LANE_SYSTEM.replace("__BASE_CONTRACT__", pack.base_test.contract).replace("__STATE_VARS__", vars_)
-        for key, default in PROMPT_DEFAULTS.items():
-            system = system.replace(f"__{key.upper()}__", pack.prompt_notes.get(key, default))
+        for key, note in {**PROMPT_DEFAULTS, **pack.prompt_notes}.items():
+            system = system.replace(f"__{key.upper()}__", note)
         self.system = system.replace("__CONTEXT__", pack.render())
 
     def tokens_used(self) -> int:

@@ -1,0 +1,461 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct front-run claim after paid NFT agent creation",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Victim calls createAgentWithNFT with privateWorkerAddress set to a dummy/zero worker and pays a normal fee. Attacker observes the returned projectId/requestID and calls submitDeploymentRequest with zero value before the intended worker. Attacker then performs no deployment, leaving the paid request assigned to an idle worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17167,
+  "llm_s": 8.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.028003647999867
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed WithSig creation then worker claim",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "relayer/attacker",
+   "plan": "Victim signs createAgentWithTokenWithSig using a dummy privateWorkerAddress and a dust fee; a relayer submits the signature. Attacker immediately calls submitDeploymentRequest for the resulting requestID. Attacker does nothing further, testing whether the signature-based creation path still leaves worker assignment open to any caller."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16154,
+  "llm_s": 6.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.7892875719990116
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account separation to bypass creator binding",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker EOA A and EOA B",
+   "plan": "EOA A creates a paid agent request with a dummy worker address. EOA B, which is not the creator, calls submitDeploymentRequest for that requestID. If accepted, EOA B becomes the assigned worker and stalls deployment, testing whether submitDeploymentRequest binds the caller to the creator."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16786,
+  "llm_s": 7.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9586695449979743
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-fee victim request claimed with zero-value call",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker against whitelisted signer",
+   "plan": "A whitelisted victim signs createAgentWithWhitelistUsersWithSig with a dummy worker and the maximum token cost; a relayer submits it. Attacker calls submitDeploymentRequest with zero value and no proof. Attacker idles afterward, testing whether fee size or whitelist status protects the request from worker hijacking."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18493,
+  "llm_s": 7.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8585781139991013
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "No-fee deployment request DoS probe",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig",
+   "actor": "signer/attacker",
+   "plan": "A signer creates a deployment request through the WithSig path with no agent fee and a dummy worker. Attacker calls submitDeploymentRequest for the requestID and then performs no deployment. This tests the claim's fee-paid precondition by checking whether a no-fee request can still be claimed and stalled."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15702,
+  "llm_s": 6.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9342092189981486
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment path with dummy private worker",
+   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker",
+   "plan": "A private deployment request is created with privateWorkerAddress set to a dummy/zero address and a serverURL. Attacker calls submitDeploymentRequest for the requestID and then does nothing. This tests whether the privateWorkerAddress field is actually enforced or whether arbitrary callers can still claim the worker role."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21150,
+  "llm_s": 11.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.009061692002433
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT WithSig path worker hijack",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "relayer/attacker",
+   "plan": "Victim signs createAgentWithSigWithNFT with a dummy worker and a normal fee; a relayer submits the signature. Attacker front-runs the intended worker by calling submitDeploymentRequest for the requestID. Attacker never deploys, testing the signature-based NFT creation path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18858,
+  "llm_s": 8.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8405820640000456
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC20 callback during fee payment claims worker",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker with malicious ERC20",
+   "plan": "Attacker deploys an ERC20 whose transferFrom performs a callback during Payment.payWithERC20. While a createAgentWithToken flow uses that token and a dummy worker, the callback reenters submitDeploymentRequest for an already-created requestID. Attacker then idles, testing whether a payment callback can be used to claim the worker role in the same transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23449,
+  "llm_s": 11.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Batch grief across many request IDs",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker monitors many paid createAgentWithNFT/createAgentWithToken requests that use dummy workers. For each requestID, attacker calls submitDeploymentRequest with zero value and claims the worker role. Attacker never deploys, testing whether the DoS scales across multiple victims and request IDs."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15609,
+  "llm_s": 6.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.38731340600134
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool race against intended worker",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker front-runner",
+   "plan": "Victim creates a request with a dummy worker and normal fee, and the intended worker also plans to call submitDeploymentRequest. Attacker submits a higher-priority transaction for the same projectId/requestID first. If first-caller-wins semantics apply, attacker becomes worker and stalls deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13848,
+  "llm_s": 3.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption acceptance probe",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "unprivileged attacker",
+   "plan": "Attacker calls submitDeploymentRequest on a request whose workerAddress is dummy, with zero value and no whitelist membership. The hypothesis is that isAccepted returns true and attacker becomes the assigned worker; if it reverts or returns false, the claim's core missing-whitelist assumption fails. This isolates the exact acceptance boundary."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14608,
+  "llm_s": 5.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-claim offchain liveness test",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker/worker",
+   "plan": "Attacker claims the worker role on a paid request and then submits no deployment proof or offchain work. Attacker observes whether the offchain system still fulfills the request via another worker or reassigns it. If fulfillment proceeds despite the claim, the claimed DoS impact relies on a weak offchain-liveness assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15624,
+  "llm_s": 5.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X213_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.174776968000515
+   }
+  ]
+ }
+]

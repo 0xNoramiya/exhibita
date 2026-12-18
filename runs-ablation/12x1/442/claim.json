@@ -1,0 +1,29 @@
+{
+ "report_id": "442",
+ "claimed_severity": "High",
+ "title": "{actor} will {impact} {affected party}",
+ "target_contracts": [
+  "Payment"
+ ],
+ "target_functions": [
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "A user has approved the Payment contract as an ERC20 spender for some token amount (e.g. 1000 tokens)"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary caller with no special role"
+ ],
+ "attack_steps": [
+  "Identify a user who has granted an ERC20 allowance to the Payment contract",
+  "Call payWithERC20 with erc20TokenAddress set to that token, amount up to the user's allowance, fromAddress set to the victim, and toAddress set to the attacker's own address",
+  "Contract executes safeTransferFrom and moves the victim's tokens to the attacker"
+ ],
+ "claimed_impact": "Because payWithERC20 performs no authorization check on msg.sender, anyone can use existing user approvals to transfer victims' ERC20 tokens to themselves and steal the funds.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "payWithERC20"
+ ]
+}

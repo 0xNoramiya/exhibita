@@ -1,0 +1,52 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct createAgentWithNFT bypasses whitelist gate during whitelist period",
+   "entry": "createAgentWithNFT",
+   "actor": "non-whitelisted attacker",
+   "plan": "Attacker first obtains/creates a projectId and confirms isWhitelistUser(attacker) is false. Attacker then calls createAgentWithNFT(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId) directly with a normal valid NFT tokenId, without using createAgentWithWhitelistUsers or any WithSig path. Success is demonstrated if a requestID is created despite the whitelist-only intent; compare against createAgentWithWhitelistUsers with the same parameters, which should revert for the same non-whitelisted caller."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 28306,
+  "llm_s": 7.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X576_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X576_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1308500459999777
+   }
+  ]
+ }
+]

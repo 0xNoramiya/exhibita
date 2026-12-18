@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -616,4 +616,6 @@\n         );\n \n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n+\n         // currently, do first come, first server, will do a better way in the future\n         requestDeploymentStatus[requestID].status = Status.Pickup;\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest allows any unregistered caller to claim an issued deployment request as the worker, so it must require the caller to be a registered worker.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs an issued deployment request by calling submitDeploymentRequest as an unregistered account, matching the claimed unauthorized pickup/DoS attack, and the fix confirms the flaw is the missing registered-worker check on that same call."
+ }
+}

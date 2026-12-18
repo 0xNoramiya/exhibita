@@ -1,0 +1,459 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline zero-value public request claim",
+   "entry": "createProjectIDAndDeploymentRequest -> submitDeploymentRequest",
+   "actor": "malicious worker",
+   "plan": "Attacker observes or creates a fresh unassigned public deployment request with zero payment. Attacker immediately calls submitDeploymentRequest, binding the request to the attacker's worker address and setting status to Pickup. Attacker never calls submitProofOfDeployment, leaving the request permanently unfulfilled."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12938,
+  "llm_s": 2.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mass-claim all public requests from one worker",
+   "entry": "submitDeploymentRequest",
+   "actor": "malicious worker monitoring chain",
+   "plan": "Attacker runs a worker script that watches for new deployment requests and calls submitDeploymentRequest for every unassigned request. Because no per-worker request limit exists, one worker address can bind all requests to itself. Attacker withholds all proofs, blocking legitimate workers protocol-wide."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13840,
+  "llm_s": 3.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9520694089987956
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sybil worker fleet to bypass any per-address cap",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker controlling multiple worker addresses",
+   "plan": "Attacker deploys several worker addresses and distributes claims across them as new requests appear. Each address claims a subset of requests and never submits proof. This tests whether any hidden per-address limit or worker allowlist can prevent protocol-wide claim exhaustion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14715,
+  "llm_s": 4.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.205525960001978
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Paid agent-creation request griefing",
+   "entry": "createAgentWithToken -> submitDeploymentRequest",
+   "actor": "attacker worker plus victim user",
+   "plan": "Victim pays CREATE_AGENT_OP via createAgentWithToken and creates a deployment request. Attacker claims the request before a legitimate worker can do so and never fulfills it. Victim's paid request remains bound to the attacker with no refund or reassignment path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16109,
+  "llm_s": 6.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0805931399991096
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value paid request fund-loss amplification",
+   "entry": "createAgentWithToken -> submitDeploymentRequest",
+   "actor": "attacker worker plus high-value victim",
+   "plan": "Victim creates an agent request using the maximum configured token cost. Attacker monitors the chain and claims the resulting deployment request immediately. Attacker withholds proof so the maximum-value payment is stranded, testing worst-case user fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20325,
+  "llm_s": 11.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8769994659996883
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-created request front-run claim",
+   "entry": "createAgentWithTokenWithSig -> submitDeploymentRequest",
+   "actor": "attacker relayer/frontrunner",
+   "plan": "Victim submits a signed createAgentWithTokenWithSig transaction to create a paid deployment request. Attacker observes the request and calls submitDeploymentRequest before any legitimate worker. The signature authorizes request creation but does not protect worker assignment, so the request is bound to the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17495,
+  "llm_s": 7.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.909950105000462
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user WithSig request claim",
+   "entry": "createAgentWithWhitelistUsersWithSig -> submitDeploymentRequest",
+   "actor": "attacker worker plus whitelisted victim",
+   "plan": "A whitelisted user creates a paid agent deployment request through the WithSig path. Attacker claims the request via submitDeploymentRequest and withholds proof. This tests whether whitelist status restricts who may claim or fulfill the resulting request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14956,
+  "llm_s": 4.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9206709650025005
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-paid request claim and withholding",
+   "entry": "createAgentWithNFT -> submitDeploymentRequest",
+   "actor": "attacker worker plus NFT-paying victim",
+   "plan": "Victim uses an NFT to create an agent deployment request. Attacker claims the request and never calls submitProofOfDeployment. The NFT payment path remains blocked because the request is bound to the attacker with no revoke or timeout."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16216,
+  "llm_s": 6.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0192518170006224
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private-worker request enforcement test",
+   "entry": "createProjectIDAndPrivateDeploymentRequest -> submitDeploymentRequest",
+   "actor": "attacker worker plus victim private worker",
+   "plan": "Victim creates a private deployment request naming a legitimate privateWorkerAddress. Attacker attempts to call submitDeploymentRequest on that request to test whether privateWorkerAddress is enforced at claim time. If enforcement is absent, attacker binds the private request and withholds proof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13646,
+  "llm_s": 3.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-claim bogus proof submission",
+   "entry": "submitDeploymentRequest -> submitProofOfDeployment",
+   "actor": "malicious worker",
+   "plan": "Attacker first claims a request via submitDeploymentRequest. Attacker then calls submitProofOfDeployment with an empty or malformed proof to test whether the request can be poisoned or marked complete without real deployment. If the proof is rejected, attacker simply withholds proof and preserves the DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 11613,
+  "llm_s": 9.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5848450289995526
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-claim deployment config poisoning",
+   "entry": "submitDeploymentRequest -> updateWorkerDeploymentConfig",
+   "actor": "malicious worker",
+   "plan": "Attacker claims a deployment request and then calls updateWorkerDeploymentConfig with empty or garbage base64 configuration. This tests whether the claimed worker can mutate request state in a way that prevents legitimate fulfillment. If accepted, the request remains bound to the attacker with no revocation path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23490,
+  "llm_s": 11.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Race-condition weakest-assumption test",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker worker racing legitimate worker",
+   "plan": "Attacker races a legitimate worker to call submitDeploymentRequest on a newly created request. If the attacker's transaction lands first, the request is bound to the attacker and withheld. If the legitimate worker lands first, the DoS fails, testing the claim's assumption that the attacker can consistently win the claim race."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13796,
+  "llm_s": 6.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X108_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.4164036239999405
+   }
+  ]
+ }
+]

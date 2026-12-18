@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct payWithERC20 drain of victim allowance to attacker address",
+   "entry": "Payment.payWithERC20(address erc20TokenAddress, uint256 amount, address fromAddress, address toAddress)",
+   "actor": "Arbitrary attacker EOA (no role, no victim signature)",
+   "plan": "Assume the victim has granted a non-zero ERC-20 allowance to the Payment contract (e.g., by using createAgentWithToken/userTopUp). The attacker calls payWithERC20(token, allowance, victim, attackerEOA) directly with fromAddress set to the victim and toAddress set to themselves, testing the weakest assumption that the function validates msg.sender == fromAddress or otherwise restricts the payer. Use amount = full remaining allowance (max drain) and a dust variant to confirm no minimum/whitelist gating; tokens move from the victim's balance to the attacker with no victim interaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12755,
+  "llm_s": 2.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X277_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.222965959001158
+   }
+  ]
+ }
+]
