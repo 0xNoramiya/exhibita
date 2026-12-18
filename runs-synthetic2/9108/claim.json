@@ -1,0 +1,46 @@
+{
+ "report_id": "9108",
+ "claimed_severity": "High",
+ "title": "Single-step ownership transfer in BlueprintV5 allows permanent loss of contract control and protocol funds (High)",
+ "target_contracts": [
+  "BlueprintV5",
+  "Blueprint"
+ ],
+ "target_functions": [
+  "initialize",
+  "_authorizeUpgrade",
+  "setFeeCollectionWalletAddress",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost"
+ ],
+ "preconditions": [
+  "BlueprintV5 is initialized and owner() is a legitimate owner address",
+  "The owner calls the inherited single-step transferOwnership with an unintended address (mistyped, wrong-chain, or attacker-controlled via social engineering)",
+  "The contract has configured payment addresses / fee collection wallet and/or holds value or controls fee flows",
+  "Attacker controls or can obtain the private key for the mistakenly assigned newOwner address, or the owner is tricked into transferring to the attacker",
+  "Attacker can send transactions to the chain where BlueprintV5 is deployed"
+ ],
+ "attacker_capabilities": [
+  "Controls the address that mistakenly receives ownership (or social-engineers the owner into transferring to it)",
+  "Can send transactions to the deployment chain",
+  "Once owner, can call onlyOwner functions and upgradeToAndCall"
+ ],
+ "attack_steps": [
+  "Legitimate owner intends to migrate ownership to a new multisig and calls blueprint.transferOwnership(newMultisig) but pastes an incorrect address (attacker)",
+  "OwnableUpgradeable.transferOwnership immediately sets _owner = attacker with no acceptance step and no cancellation path",
+  "Attacker, now owner(), calls upgradeToAndCall(maliciousImplementation, data); _authorizeUpgrade passes because msg.sender == owner()",
+  "Malicious implementation calls setFeeCollectionWalletAddress(attacker) and setCreateAgentTokenCost / setUpdateCreateAgentTokenCost to redirect future protocol fees or brick the protocol",
+  "Legitimate owner cannot regain control because ownership is single-step and there is no recovery function"
+ ],
+ "claimed_impact": "Permanent loss of contract ownership: the attacker gains upgrade authority and all onlyOwner configuration powers, including the fee collection wallet and payment costs, enabling redirection of protocol fees and complete protocol takeover.",
+ "impact_type": "access_control",
+ "has_coded_poc": true,
+ "coded_poc": "// test/BlueprintV5.t.sol\nfunction testSingleStepOwnershipTransfer() public {\n    address attacker = address(0xBEEF);\n    // The legitimate owner (this test contract) mistakenly transfers ownership.\n    blueprint.transferOwnership(attacker);\n    assertEq(blueprint.owner(), attacker);\n\n    // Attacker now controls onlyOwner configuration.\n    vm.prank(attacker);\n    blueprint.setFeeCollectionWalletAddress(attacker);\n    assertEq(blueprint.feeCollectionWalletAddress(), attacker);\n}",
+ "report_functions": [
+  "_authorizeUpgrade",
+  "initialize",
+  "setCreateAgentTokenCost",
+  "setFeeCollectionWalletAddress",
+  "setUpdateCreateAgentTokenCost"
+ ]
+}

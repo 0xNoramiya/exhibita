@@ -1,0 +1,43 @@
+{
+ "report_id": "9116",
+ "claimed_severity": "High",
+ "title": "MEV sandwich extraction against userTopUp() allows searchers to drain value from every user top-up transaction",
+ "target_contracts": [
+  "BlueprintCore",
+  "Payment"
+ ],
+ "target_functions": [
+  "userTopUp",
+  "payWithERC20",
+  "addPaymentAddress"
+ ],
+ "preconditions": [
+  "Owner has whitelisted a volatile, liquid AMM-traded ERC20 as a payment token via addPaymentAddress",
+  "A user calls userTopUp(token, amount) with a non-trivial amount",
+  "feeCollectionWalletAddress is set",
+  "The payment token has a liquid Uniswap-style AMM pool",
+  "The user's userTopUp transaction is visible in the public mempool",
+  "The block builder accepts bundled/private ordering"
+ ],
+ "attacker_capabilities": [
+  "MEV searcher / bot able to observe pending transactions in the public mempool",
+  "Ability to front-run and back-run the victim transaction within the same block (bundle ordering)"
+ ],
+ "attack_steps": [
+  "Victim signs and broadcasts userTopUp(token, amount); the transaction sits in the mempool",
+  "Searcher's bot detects the pending transfer of amount tokens from the victim to the fee wallet",
+  "Searcher front-runs by buying the payment token on the AMM pool, pushing the spot price up",
+  "Victim's userTopUp executes; safeTransferFrom moves amount tokens at the inflated price, so the victim effectively pays more in USD terms for the same userTopUpMp credit",
+  "Searcher back-runs by selling the payment token back into the pool at the inflated price, capturing the price impact as profit",
+  "userTopUpMp[msg.sender][tokenAddress] += amount is unchanged, so the extracted value is a pure loss to the user"
+ ],
+ "claimed_impact": "Every user who tops up with a volatile payment token pays an implicit sandwich tax to MEV searchers, losing value with no additional protocol credit, and the loss is one-sided and recurring.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "function test_UserTopUpSettlesAtExecutionPrice() public {\n    address feeWallet = address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578);\n    mockToken.mint(address(this), 100 ether);\n    mockToken.approve(address(blueprint), 100 ether);\n\n    // price of mockToken moves between signing and inclusion (simulated)\n    // searcher front-run happens here in a real sandwich\n\n    uint256 before = mockToken.balanceOf(feeWallet);\n    blueprint.userTopUp(address(mockToken), 10 ether);\n    uint256 after_ = mockToken.balanceOf(feeWallet);\n\n    // the transfer settled at whatever the token was worth at inclusion:\n    // no bound, no deadline, no slippage protection anywhere in the path\n    assertEq(after_ - before, 10 ether);\n    // userTopUpMp records 10 ether regardless of price movement ->\n    // value extracted by the sandwich is unrecoverable\n    assertEq(blueprint.userTopUpMp(address(this), address(mockToken)), 10 ether);\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "payWithERC20",
+  "userTopUp"
+ ]
+}

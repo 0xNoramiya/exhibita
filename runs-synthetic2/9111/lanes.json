@@ -1,0 +1,973 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 87.0,
+  "tokens": 60235,
+  "llm_s": 18.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1,
+     "victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2409144529956393
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9111_L00_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1956646719991113
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L00_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9111_L00_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-value userTopUp permit front-run",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a dust-sized userTopUp with a matching permit signature. Attacker front-runs only the permit call, consuming the victim nonce before the payment transaction lands. Check whether payWithERC20 still reverts for dust amounts and whether any partial accounting state is written before the permit failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 67543,
+  "llm_s": 34.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS not achieved: userTopUp still works",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.permit reverted: None",
+    "wall_s": 1.1629882320048637
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS not achieved: userTopUp still works",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.permit reverted: None",
+    "wall_s": 1.2392551730008563
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9111_L01_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "key mismatch",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: key mismatch",
+    "wall_s": 1.243656391001423
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-amount userTopUp permit front-run",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim signs a permit for a very large or max uint256 top-up and submits userTopUp. Attacker replays the copied permit signature first with higher gas, consuming the nonce. Verify the victim transaction reverts cleanly and does not leave allowance or balance side effects that could alter later attempts."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 17120,
+  "llm_s": 6.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-amount userTopUp permit invocation test",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a zero-amount userTopUp while including a permit signature. Attacker front-runs token.permit with the copied signature and then observes whether payWithERC20 still calls permit or skips it for zero value. This tests the claim's assumption that every payment path invokes the embedded permit regardless of amount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 80025,
+  "llm_s": 30.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2438514030000078
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3244674950037734
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct createAgentWithToken payment front-run",
+   "entry": "BlueprintCore.createAgentWithToken -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim signs a permit for the CREATE_AGENT_OP cost and submits createAgentWithToken with normal payment value. Attacker front-runs the permit using the copied (v,r,s), consuming the victim nonce before agent creation executes. The payment subcall reverts, preventing the victim's agent creation transaction from completing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 77963,
+  "llm_s": 30.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should have reverted - no permit front-run DoS",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "mockToken.permit reverted: None",
+    "wall_s": 1.2315413760006777
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L04_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should have reverted - no permit front-run DoS",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.permit reverted: None",
+    "wall_s": 1.1942591499973787
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based createAgentWithTokenWithSig relayer front-run",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig -> Payment.payWithERC20",
+   "actor": "Attacker vs relayer submitting victim's WithSig transaction",
+   "plan": "Victim signs the EIP-712 agent-creation authorization and a token permit; a relayer submits createAgentWithTokenWithSig. Attacker front-runs the token.permit call from the pending relayer transaction with higher gas. The relayer's transaction then reverts in payWithERC20 on the consumed permit nonce, testing the signature-based path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 94812,
+  "llm_s": 41.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct updateWorkerDeploymentConfig permit front-run",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig -> Payment.payWithERC20",
+   "actor": "Attacker vs worker updating deployment config",
+   "plan": "Worker signs a permit for the UPDATE_AGENT_OP cost and submits updateWorkerDeploymentConfig. Attacker copies the permit signature from pending calldata and consumes the nonce first. The worker's update transaction reverts during payment, blocking the deployment configuration update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 94704,
+  "llm_s": 44.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based updateWorkerDeploymentConfigWithSig relayer front-run",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig -> Payment.payWithERC20",
+   "actor": "Attacker vs relayer submitting worker's WithSig update",
+   "plan": "Worker signs the update authorization and permit; a relayer submits updateWorkerDeploymentConfigWithSig. Attacker front-runs only the permit call using the copied signature. The relayer transaction then fails in payWithERC20 because the worker's permit nonce is already consumed, testing the WithSig update path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 93932,
+  "llm_s": 38.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9111_L07_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "mockToken.permit reverted: None",
+    "wall_s": 1.3256985029947828
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account sustained permit griefing across retries",
+   "entry": "BlueprintCore.userTopUp and BlueprintCore.createAgentWithToken",
+   "actor": "Attacker controlling two accounts",
+   "plan": "Attacker account A front-runs the victim's first permit and consumes the nonce. When the victim retries with a new permit, attacker account B front-runs the new permit while account A watches for further retries. This tests whether the griefing can be sustained across multiple victim attempts rather than only one transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 78491,
+  "llm_s": 31.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not happen",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.27152720799495
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L08_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not happen",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.305674884999462
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim fresh-nonce retry against permanent-DoS assumption",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Victim retrying; attacker front-running",
+   "plan": "After the first permit is front-run and the victim transaction reverts, the victim signs a new permit with the next nonce and resubmits userTopUp. Attacker attempts to front-run the new permit as well. This directly tests the claim's weakest assumption that the DoS is permanent rather than per-signature and dependent on attacker race success."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 63534,
+  "llm_s": 46.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim should be DoSed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "MockERC20.permit reverted: invalid sig",
+    "wall_s": 1.3429904879958485
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9111_L09_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim should be permanently DoSed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "MockERC20.permit reverted: invalid sig",
+    "wall_s": 1.1458167180026066
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pre-existing allowance bypass test",
+   "entry": "BlueprintCore.createAgentWithToken -> Payment.payWithERC20",
+   "actor": "Victim with prior token approval; attacker front-running copied permit",
+   "plan": "Victim pre-approves the payment contract for sufficient token allowance before submitting createAgentWithToken with a permit signature. Attacker front-runs the copied permit signature to consume the nonce. Check whether payWithERC20 still invokes permit when allowance is already sufficient; if it skips permit, the victim transaction may succeed despite the front-run."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 22891,
+  "llm_s": 11.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9111_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Short-deadline permit boundary race",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a permit with a short deadline and a pending userTopUp. Attacker front-runs token.permit just before the deadline, consuming the nonce while the victim transaction is still pending. Then test whether the victim can resubmit after expiry without a permit or with a fresh deadline, probing the deadline assumption behind the claimed DoS."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23690,
+  "llm_s": 12.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L00",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24082,
+  "llm_s": 12.83,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Dust-value userTopUp permit front-run",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a dust-sized userTopUp with a matching permit signature. Attacker front-runs only the permit call, consuming the victim nonce before the payment transaction lands. Check whether payWithERC20 still reverts for dust amounts and whether any partial accounting state is written before the permit failure."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24590,
+  "llm_s": 12.72,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L03",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Zero-amount userTopUp permit invocation test",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a zero-amount userTopUp while including a permit signature. Attacker front-runs token.permit with the copied signature and then observes whether payWithERC20 still calls permit or skips it for zero value. This tests the claim's assumption that every payment path invokes the embedded permit regardless of amount."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24328,
+  "llm_s": 11.43,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24107,
+  "llm_s": 9.48,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1b2",
+  "parent": "L09",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Victim fresh-nonce retry against permanent-DoS assumption",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Victim retrying; attacker front-running",
+   "plan": "After the first permit is front-run and the victim transaction reverts, the victim signs a new permit with the next nonce and resubmits userTopUp. Attacker attempts to front-run the new permit as well. This directly tests the claim's weakest assumption that the DoS is permanent rather than per-signature and dependent on attacker race success."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 14836,
+  "llm_s": 24.32,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L02b1b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Dust-value userTopUp permit front-run",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a dust-sized userTopUp with a matching permit signature. Attacker front-runs only the permit call, consuming the victim nonce before the payment transaction lands. Check whether payWithERC20 still reverts for dust amounts and whether any partial accounting state is written before the permit failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 37868,
+  "llm_s": 11.09,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9111_L10b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS not achieved: userTopUp still works",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.permit reverted: None",
+    "wall_s": 1.2242337679999764
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b3",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Dust-value userTopUp permit front-run",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a dust-sized userTopUp with a matching permit signature. Attacker front-runs only the permit call, consuming the victim nonce before the payment transaction lands. Check whether payWithERC20 still reverts for dust amounts and whether any partial accounting state is written before the permit failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24581,
+  "llm_s": 8.97,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L03",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Zero-amount userTopUp permit invocation test",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a zero-amount userTopUp while including a permit signature. Attacker front-runs token.permit with the copied signature and then observes whether payWithERC20 still calls permit or skips it for zero value. This tests the claim's assumption that every payment path invokes the embedded permit regardless of amount."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24330,
+  "llm_s": 10.09,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1b2b3",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Direct createAgentWithToken payment front-run",
+   "entry": "BlueprintCore.createAgentWithToken -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim signs a permit for the CREATE_AGENT_OP cost and submits createAgentWithToken with normal payment value. Attacker front-runs the permit using the copied (v,r,s), consuming the victim nonce before agent creation executes. The payment subcall reverts, preventing the victim's agent creation transaction from completing."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24512,
+  "llm_s": 9.17,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3b4",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Signature-based updateWorkerDeploymentConfigWithSig relayer front-run",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig -> Payment.payWithERC20",
+   "actor": "Attacker vs relayer submitting worker's WithSig update",
+   "plan": "Worker signs the update authorization and permit; a relayer submits updateWorkerDeploymentConfigWithSig. Attacker front-runs only the permit call using the copied signature. The relayer transaction then fails in payWithERC20 because the worker's permit nonce is already consumed, testing the WithSig update path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b1b2b3b4",
+  "parent": "L01",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Dust-value userTopUp permit front-run",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a dust-sized userTopUp with a matching permit signature. Attacker front-runs only the permit call, consuming the victim nonce before the payment transaction lands. Check whether payWithERC20 still reverts for dust amounts and whether any partial accounting state is written before the permit failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L00b4",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Zero-amount userTopUp permit invocation test",
+   "entry": "BlueprintCore.userTopUp -> Payment.payWithERC20",
+   "actor": "Attacker (mempool front-runner)",
+   "plan": "Victim submits a zero-amount userTopUp while including a permit signature. Attacker front-runs token.permit with the copied signature and then observes whether payWithERC20 still calls permit or skips it for zero value. This tests the claim's assumption that every payment path invokes the embedded permit regardless of amount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

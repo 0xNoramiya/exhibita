@@ -1,0 +1,51 @@
+{
+ "report_id": "9115",
+ "claimed_severity": "High",
+ "title": "Hash collision in createProjectID() due to abi.encodePacked allows project ID takeover and overwriting of existing projects",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectID",
+  "setProjectId",
+  "upgradeProject",
+  "createProjectIDAndProposalRequest",
+  "createAgent",
+  "userTopUp"
+ ],
+ "preconditions": [
+  "A victim has created a project through createProjectID() or a createProjectIDAnd* entry point that calls setProjectId, so projects[victimProjectId].id != 0.",
+  "The attacker can deploy a contract at an address of their choosing via CREATE2.",
+  "The attacker can submit transactions in a chosen block and influence or grind the block timestamp.",
+  "The attacker can observe the victim's CreateProjectID event and the block timestamp in which it was emitted.",
+  "The attacker can perform an off-chain search for an address/timestamp pair before the victim's follow-up proposalRequest or deploymentRequest lands."
+ ],
+ "attacker_capabilities": [
+  "Deploy a contract at a chosen address via CREATE2",
+  "Submit transactions in a chosen block",
+  "Influence or grind block timestamps",
+  "Observe emitted CreateProjectID events and block timestamps",
+  "Perform off-chain birthday-style search over address/timestamp pairs"
+ ],
+ "attack_steps": [
+  "Victim calls createProjectID() at timestamp T from address V, emitting projectId = keccak256(abi.encodePacked(T, V, chainid)).",
+  "Attacker observes the event and searches off-chain for (T', A') with T' != T and A' != V such that abi.encodePacked(T', A', chainid) equals abi.encodePacked(T, V, chainid).",
+  "Attacker deploys a contract at A' via CREATE2 and calls createProjectID() in a block whose timestamp is T'.",
+  "The attacker's call produces the same projectId as the victim's, so latestProjectID[A'] and projects[projectId] are shared between the two parties.",
+  "Attacker calls upgradeProject(projectId) to zero out requestProposalID, requestDeploymentID, and proposedSolverAddr, or races the victim's createProjectIDAndProposalRequest to bind the victim's project to attacker-controlled parameters."
+ ],
+ "claimed_impact": "The report claims an attacker can produce the same projectId as a victim, hijack or overwrite the victim's project state, wipe requestProposalID/requestDeploymentID/proposedSolverAddr via upgradeProject, make latestProjectID and projects[projectId] ambiguous between users, and cause funds tied to the colliding project to be misattributed.",
+ "impact_type": "access_control",
+ "has_coded_poc": true,
+ "coded_poc": "// test/BlueprintV5.t.sol\ncontract CollisionPoC is BlueprintTest {\n    function test_projectIdCollision() public {\n        // Victim creates a project at timestamp T from address V\n        vm.warp(1_700_000_000);\n        vm.prank(address(0xBEEF));\n        bytes32 victimProjectId = blueprint.createProjectID();\n\n        // Attacker replays the same packed pre-image with a different\n        // (timestamp, sender) pair found by an off-chain birthday search\n        vm.warp(1_700_000_001);\n        vm.prank(address(0xCAFE));\n        bytes32 attackerProjectId = blueprint.createProjectID();\n\n        // Both distinct inputs hash to the same projectId\n        assertEq(victimProjectId, attackerProjectId, \"projectId collision\");\n    }\n}",
+ "report_functions": [
+  "createAgent",
+  "createProjectID",
+  "createProjectIDAndProposalRequest",
+  "deploymentRequest",
+  "proposalRequest",
+  "setProjectId",
+  "upgradeProject",
+  "userTopUp"
+ ]
+}

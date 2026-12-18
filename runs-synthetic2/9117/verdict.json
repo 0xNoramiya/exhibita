@@ -1,0 +1,108 @@
+{
+ "report_id": "9117",
+ "verdict": "UNCONFIRMED",
+ "title": "Dust token donation to BlueprintV5 bricks `userTopUp` and `createAgentWithToken` via balance-based fee accounting",
+ "claimed_severity": "Medium",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 24,
+ "closest": {
+  "lane": "L00",
+  "hypothesis": "adapt the report's coded PoC",
+  "round": 4,
+  "file": "test/exhibit/X9117_L00_r4.t.sol",
+  "status": "pass",
+  "score": 87.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -500000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 500000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 500000000000000000000,
+   "exhibit_raw:attacker_gain": 500000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 500000000000000000000,
+   "exhibit_measured:attacker_gain": 500000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.5391400340013206,
+  "code_path": "runs-synthetic2/9117/lanes/L00/r4.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L10b1",
+   "round": 2,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  },
+  {
+   "lane": "L04b2",
+   "round": 3,
+   "verdict": "different_bug",
+   "detail": "The report claims a dust-donation DoS that desynchronizes balance-based fee accounting, but the exploit instead drains a victim's approved tokens via the unauthenticated payWithERC20 arbitrary fromAddress, a different flaw the report never describes.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  },
+  {
+   "lane": "L00",
+   "round": 4,
+   "verdict": "different_bug",
+   "detail": "The report claims a dust-donation balance desync that bricks userTopUp/createAgentWithToken, but the exploit instead abuses payWithERC20's arbitrary fromAddress to drain a victim's approved tokens (victim_loss=500, attacker_gain=500), a flaw the report never describes.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "token budget 800000 reached",
+ "wall_s": 388.32,
+ "tokens": 1039774,
+ "llm": {
+  "calls": 58,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 6,
+   "match": 2
+  },
+  "prompt_tokens": 648581,
+  "completion_tokens": 391193,
+  "median_tokens_per_s": 1446.4154971966434,
+  "p90_tokens_per_s": 1737.841493591661,
+  "median_ttft_s": 1.890280953994079,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 384.55
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": null,
+ "finished_at": 1797613913.2332864
+}

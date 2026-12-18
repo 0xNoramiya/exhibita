@@ -1,0 +1,190 @@
+{
+ "report_id": "9104",
+ "verdict": "SEVERITY_MISMATCH",
+ "title": "Front-runnable ERC20 allowance in Payment.payWithERC20 allows attacker to drain user funds via approve/transferFrom race",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R3",
+ "measured_impact": "victim_loss=900, attacker_gain=900 (decimals=18); conditions: front_run, victim_extra_approval",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "cond_victim_extra_approval": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 900000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 900000000000000000000,
+  "exhibit_measured:attacker_gain": 900000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "front_run",
+  "victim_extra_approval"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "Payment.payWithERC20 is externally callable with an arbitrary fromAddress, allowing anyone to spend any user's ERC20 allowance to an arbitrary recipient.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1112964,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "cond_victim_extra_approval": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 900000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 900000000000000000000,
+   "exhibit_measured:attacker_gain": 900000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.userTopUp",
+   "mockToken.balanceOf",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.userTopUp",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only sender can transfer own tokens",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "cond_victim_extra_approval": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L05",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
+ "closest": null,
+ "rejected_candidates": [
+  {
+   "lane": "L03",
+   "round": 1,
+   "verdict": "different_bug",
+   "detail": "The report claims an approve/transferFrom front-running race on a user's allowance update, but the exploit instead directly abuses Payment.payWithERC20's arbitrary fromAddress parameter to spend the victim's existing allowance without any front-run or approve race.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  },
+  {
+   "lane": "L04",
+   "round": 1,
+   "verdict": "different_bug",
+   "detail": "The report claims an approve/transferFrom front-running race on residual allowance, but the exploit instead abuses Payment.payWithERC20 being publicly callable with an arbitrary fromAddress to spend the victim's allowance directly.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  },
+  {
+   "lane": "L04",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims an approve/transferFrom front-running race on a user's ERC20 allowance, but the exploit instead abuses Payment.payWithERC20 being publicly callable with an arbitrary fromAddress to spend the victim's allowance directly.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 251.36,
+ "tokens": 467473,
+ "llm": {
+  "calls": 37,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 24,
+   "fix": 4,
+   "match": 7
+  },
+  "prompt_tokens": 342031,
+  "completion_tokens": 125442,
+  "median_tokens_per_s": 1108.834690497813,
+  "p90_tokens_per_s": 1393.147226559822,
+  "median_ttft_s": 2.4265163419986493,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3",
+   "glm-5p3-flash"
+  ],
+  "llm_wall_s_sum": 176.58
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the claimed approve/allowance race by using Payment.payWithERC20 to spend the victim's residual ERC20 allowance to the attacker, causing the claimed 900-token loss, and the fix blocks this by requiring msg.sender == fromAddress."
+ },
+ "finished_at": 1797612401.0997827
+}

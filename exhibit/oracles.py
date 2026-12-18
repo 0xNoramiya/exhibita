@@ -105,7 +105,9 @@ def measure(res: runner.ExecResult) -> MeasuredImpact:
     im = res.impacts
     meas = {k.split(":", 1)[1]: v for k, v in im.items() if k.startswith("exhibit_measured:")}
     decimals = im.get("token_decimals", im.get("decimals", 18))
-    conds = sorted(set(k[5:] for k, v in im.items() if k.startswith("cond_") and v and k[5:] in CONDITIONS) | set(auto_conditions(res)))
+    # lanes are told to write "cond_<key>"; a bare "<key>" is the same declaration and must not be dropped
+    conds = sorted(set(k.removeprefix("cond_") for k, v in im.items() if v and k.removeprefix("cond_") in CONDITIONS)
+                   | set(auto_conditions(res)))
     victim_loss = meas.get("victim_loss", 0)
     attacker_gain = meas.get("attacker_gain", 0)
     protocol_loss = meas.get("protocol_loss", 0)

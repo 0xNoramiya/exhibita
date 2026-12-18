@@ -131,6 +131,14 @@ def test_self_declared_impact_is_not_trusted():
     assert oracles.measure(res).kind == "none"
 
 
+def test_declared_condition_counts_without_the_prefix():
+    """runs-synthetic2/9108: a lane wrote _impact("admin_action", 1) and the trusted-admin gate missed it."""
+    moved = {"exhibit_measured:victim_loss": 100, "exhibit_measured:attacker_gain": 100, "token_decimals": 18}
+    for key in ("cond_admin_action", "admin_action"):
+        m = oracles.measure(runner.ExecResult("L", "pass", impacts={**moved, key: 1}))
+        assert m.conditions == ["admin_action"] and oracles.severity_of(m) == ("Low/Info", "R1")
+
+
 def test_apply_edits_rejects_out_of_scope(base):
     _, err = oracles.apply_edits(base, [oracles.Edit(file="test/BlueprintV5.t.sol", search="a", replace="b")], IN_SCOPE)
     assert err and "non-in-scope" in err

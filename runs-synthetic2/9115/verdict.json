@@ -1,0 +1,129 @@
+{
+ "report_id": "9115",
+ "verdict": "UNCONFIRMED",
+ "title": "Hash collision in createProjectID() due to abi.encodePacked allows project ID takeover and overwriting of existing projects",
+ "claimed_severity": "High",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 3,
+ "attempts": 36,
+ "lanes": 21,
+ "closest": {
+  "lane": "L04",
+  "hypothesis": "Permissionless upgradeProject wipe via shared projectId",
+  "round": 1,
+  "file": "test/exhibit/X9115_L04_r1.t.sol",
+  "status": "pass",
+  "score": 95.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.5345409720030148,
+  "code_path": "runs-synthetic2/9115/lanes/L04/r1.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L04",
+   "round": 1,
+   "verdict": "different_bug",
+   "detail": "The report claims a projectId hash collision enables takeover, but the exploit succeeds through the unrelated missing ownership check in publicly callable upgradeProject, not through any colliding createProjectID path.",
+   "fix_locations": [
+    "BlueprintCore:contract-level",
+    "BlueprintCore:setProjectId",
+    "BlueprintCore:upgradeProject"
+   ]
+  },
+  {
+   "lane": "L05",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims a createProjectID hash-collision takeover, but the exploit succeeds through upgradeProject's missing ownership check, allowing direct reset of another user's project without any collision.",
+   "fix_locations": [
+    "BlueprintCore:contract-level",
+    "BlueprintCore:setProjectId",
+    "BlueprintCore:upgradeProject"
+   ]
+  },
+  {
+   "lane": "L10b1",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims a projectId hash collision enables takeover, but the exploit succeeds through the unrelated missing ownership check in upgradeProject that lets any caller reset another user's project state.",
+   "fix_locations": [
+    "BlueprintCore:upgradeProject"
+   ]
+  },
+  {
+   "lane": "L03b1",
+   "round": 3,
+   "verdict": "different_bug",
+   "detail": "The report claims a createProjectID abi.encodePacked hash collision enables project takeover, but the exploit succeeds through upgradeProject lacking an ownership check, a different flaw the report does not describe.",
+   "fix_locations": [
+    "BlueprintCore:contract-level",
+    "BlueprintCore:setProjectId",
+    "BlueprintCore:upgradeProject"
+   ]
+  },
+  {
+   "lane": "L00",
+   "round": 3,
+   "verdict": "different_bug",
+   "detail": "The report claims an abi.encodePacked hash collision enabling CREATE2-based project ID takeover, but the exploit instead front-runs the predictable project ID via createProjectIDAndProposalRequest, a different flaw.",
+   "fix_locations": [
+    "BlueprintCore:createProjectID"
+   ]
+  }
+ ],
+ "stop_reason": "token budget 800000 reached",
+ "wall_s": 471.84,
+ "tokens": 817746,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 36,
+   "fix": 8,
+   "match": 6
+  },
+  "prompt_tokens": 530772,
+  "completion_tokens": 286974,
+  "median_tokens_per_s": 1185.319002038912,
+  "p90_tokens_per_s": 1558.6786842784388,
+  "median_ttft_s": 2.9987530180005706,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 340.32
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": null,
+ "finished_at": 1797613694.3283808
+}

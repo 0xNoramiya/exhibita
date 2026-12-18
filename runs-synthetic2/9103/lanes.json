@@ -1,0 +1,1012 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 85779,
+  "llm_s": 31.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.218453359004343
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9103_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.2563512779961457
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust deposit + direct transfer + updateWorkerDeploymentConfig consumption",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Same setup as the baseline (1 wei first deposit, then direct transfer of X tokens to feeCollectionWalletAddress), but the extraction leg is updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) rather than createAgentWithToken. This tests whether the config-update path debits userTopUpMp with the same share-inflated math and whether it requires a prior requestID the attacker can cheaply create. Compare the amount debited against the attacker's true 1 wei contribution."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 74746,
+  "llm_s": 28.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no theft: userTopUpMp is plain per-user accounting, no share inflation",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.290668417001143
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9103_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no theft: userTopUpMp is plain per-user accounting, no share inflation",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2416662570030894
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: userTopUpMp may be amount-denominated, not share-denominated",
+   "entry": "userTopUp",
+   "actor": "attacker EOA + victim EOA",
+   "plan": "Test the claim's core premise by reading userTopUpMp[attacker][token] and userTopUpMp[victim][token] after the sequence 1 wei deposit, direct transfer of X, and victim deposit of V. If the mapping stores raw token amounts (1 and V) rather than shares of a pool, the attacker's claim is only 1 wei and the victim loses nothing, falsifying the claim. Also check whether any totalShares/totalBalance variable even exists in storage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 72628,
+  "llm_s": 23.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.4141316280001774
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.249519186996622
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L02_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2087515610037372
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: createAgentWithToken may pull via transferFrom, not userTopUpMp",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "After inflating the fee wallet balance via the first-depositor + direct-transfer sequence, call createAgentWithToken and trace whether the token cost is paid by transferFrom(msg.sender, feeWallet, cost) or by decrementing userTopUpMp[msg.sender][token]. If it is transferFrom, the inflated mapping balance is never consumed and the claimed theft path is unreachable; also check whether the contract requires userTopUpMp >= cost as a gate only."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 72631,
+  "llm_s": 34.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.2577519789992948
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L03_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no theft: createAgentWithToken pulls via transferFrom, userTopUpMp not share-based",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3086185479987762
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L03_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no theft: createAgentWithToken pulls via transferFrom, userTopUpMp not share-based",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2973568849993171
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-amount first deposit to seed the pool for free",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Call userTopUp(token, 0) as the first interaction to see whether a zero-value deposit still writes userTopUpMp[attacker][token] and/or initializes any totalShares variable. If it does, the attacker becomes 'first depositor' with zero cost, and a subsequent direct transfer plus victim deposit could produce a division-by-zero or free-share capture. Check whether amount==0 is rejected or whether the fee wallet transfer of 0 still succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 65313,
+  "llm_s": 21.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero-amount topUp rejected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: Amount must be greater than 0",
+    "wall_s": 1.2067611919992487
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L04_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.4406312049977714
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L04_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Amount must be greater than 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:752: require(amount > 0, \"Amount must be greater than 0\");",
+    "wall_s": 1.3026003839986515
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value deposit and overflow in userTopUpMp accumulation",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with large token balance",
+   "plan": "Use a large V (or a token with huge supply) after the 1 wei seed to test whether userTopUpMp[attacker][token] += amount or any share computation can overflow or wrap, and whether the direct-transfer inflation X is unbounded. Also test whether the victim's topUp reverts due to overflow, which would be a griefing variant rather than theft. Confirm whether SafeMath/0.8 checked arithmetic blocks this."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 76415,
+  "llm_s": 31.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L05_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overflow did not occur",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: Panic(0x11)",
+    "wall_s": 1.4981853869976476
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L05_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overflow did not occur",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: Panic(0x11)",
+    "wall_s": 1.3620386460024747
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path: createAgentWithTokenWithSig consuming inflated balance and cross-token signature replay",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker EOA (signer) + relayer",
+   "plan": "After inflating the pool, submit createAgentWithTokenWithSig with the attacker's own signature via a relayer to see whether the debit is applied to userTopUpMp[signer] or userTopUpMp[msg.sender]. Then test whether the same signature can be replayed against a different tokenAddress whose pool the attacker also inflated, allowing the inflated balance to be spent more than once. Check whether the EIP-712 digest binds tokenAddress."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 47436,
+  "llm_s": 20.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfigWithSig extraction with attacker signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA (signer) + relayer",
+   "plan": "Run the inflation sequence and extract via updateWorkerDeploymentConfigWithSig using the attacker's signature, comparing the debited account and amount against the direct updateWorkerDeploymentConfig path. Test whether the sig variant skips a balance check or debits a different mapping key. Also check whether a victim's signature over a config update can be replayed to debit the victim's userTopUpMp after the attacker inflates the pool."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12032,
+  "llm_s": 7.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account: second attacker account deposits after inflation to test per-user vs pooled accounting",
+   "entry": "userTopUp",
+   "actor": "attacker EOA A (first depositor) + attacker EOA B",
+   "plan": "Attacker A seeds with 1 wei and inflates via direct transfer; attacker B then calls userTopUp(token, B_amt) and attacker A tries to consume the pool via createAgentWithToken. If accounting is per-user amounts, B's deposit should not benefit A; if it is pooled shares, A captures B's deposit too. This distinguishes the claimed 'every subsequent depositor' impact from a per-user balance model."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 39133,
+  "llm_s": 17.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "A did not capture B's deposit - per-user accounting, not pooled shares: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.290405150000879
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via malicious ERC20 callback during userTopUp fee transfer",
+   "entry": "userTopUp",
+   "actor": "attacker-controlled ERC20 token contract",
+   "plan": "Deploy a token whose transfer() re-enters userTopUp or createAgentWithToken mid-call, so the attacker observes state between the fee-wallet transfer and the userTopUpMp write. Use this to test whether the mapping update happens after the external call and whether a reentrant call can double-credit or double-spend the inflated balance. Also test whether reentrancy lets the attacker re-seed the pool at 1 wei after a victim deposit."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23712,
+  "llm_s": 12.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin/owner state changes between inflation and victim deposit",
+   "entry": "addPaymentAddress",
+   "actor": "owner + attacker EOA",
+   "plan": "Test whether the owner toggling removePaymentAddress/addPaymentAddress or rotating setFeeCollectionWalletAddress between the attacker's direct transfer and the victim's topUp changes which wallet holds the inflated balance or resets totalShares. If the fee wallet is rotated, the attacker's direct transfer sits in the old wallet while new deposits go to the new one, which may break or enable the inflation. Also check whether paymentAddressEnableMp is consulted on every topUp or only at deposit time."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23704,
+  "llm_s": 11.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ordering race: attacker front-runs victim's first topUp with a 1 wei seed",
+   "entry": "userTopUp",
+   "actor": "attacker EOA (front-runner) + victim EOA",
+   "plan": "Assume the victim is about to make the first topUp for a token; the attacker front-runs with userTopUp(token, 1) plus a direct transfer to feeCollectionWalletAddress in the same block. Then the victim's topUp lands and the attacker extracts via createAgentWithToken in the following transaction. This tests whether the attack requires the attacker to be first and whether mempool ordering (or a private bundle) is sufficient, and whether a non-first attacker can still profit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 66570,
+  "llm_s": 85.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9103_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.4554920890004723
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L11_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.transfer reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.3249370750054368
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9103_L11_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not profit: 799999999999999999999 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.5310886670049513
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L11_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 799999999999999999999,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 799999999999999999999,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 799999999999999999999,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.554336537999916
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Zero-amount first deposit to seed the pool for free",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Call userTopUp(token, 0) as the first interaction to see whether a zero-value deposit still writes userTopUpMp[attacker][token] and/or initializes any totalShares variable. If it does, the attacker becomes 'first depositor' with zero cost, and a subsequent direct transfer plus victim deposit could produce a division-by-zero or free-share capture. Check whether amount==0 is rejected or whether the fee wallet transfer of 0 still succeeds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 51695,
+  "llm_s": 15.69,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L07b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.2916763890025322
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9103_L07b1_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not profit from victim top-up: 199999999999999999999 <= 299999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3612274839979364
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L00",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 50585,
+  "llm_s": 14.15,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9103_L09b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not profit from victim top-up: 99999999999999999999 <= 199999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3080350199961686
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L09b1_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not profit from victim top-up: 99999999999999999999 <= 199999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3731105420010863
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Dust deposit + direct transfer + updateWorkerDeploymentConfig consumption",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Same setup as the baseline (1 wei first deposit, then direct transfer of X tokens to feeCollectionWalletAddress), but the extraction leg is updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) rather than createAgentWithToken. This tests whether the config-update path debits userTopUpMp with the same share-inflated math and whether it requires a prior requestID the attacker can cheaply create. Compare the amount debited against the attacker's true 1 wei contribution."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24811,
+  "llm_s": 11.8,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: userTopUpMp may be amount-denominated, not share-denominated",
+   "entry": "userTopUp",
+   "actor": "attacker EOA + victim EOA",
+   "plan": "Test the claim's core premise by reading userTopUpMp[attacker][token] and userTopUpMp[victim][token] after the sequence 1 wei deposit, direct transfer of X, and victim deposit of V. If the mapping stores raw token amounts (1 and V) rather than shares of a pool, the attacker's claim is only 1 wei and the victim loses nothing, falsifying the claim. Also check whether any totalShares/totalBalance variable even exists in storage."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24870,
+  "llm_s": 9.44,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b2",
+  "parent": "L05",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Max-value deposit and overflow in userTopUpMp accumulation",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with large token balance",
+   "plan": "Use a large V (or a token with huge supply) after the 1 wei seed to test whether userTopUpMp[attacker][token] += amount or any share computation can overflow or wrap, and whether the direct-transfer inflation X is unbounded. Also test whether the victim's topUp reverts due to overflow, which would be a griefing variant rather than theft. Confirm whether SafeMath/0.8 checked arithmetic blocks this."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24277,
+  "llm_s": 11.0,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L03",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: createAgentWithToken may pull via transferFrom, not userTopUpMp",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "After inflating the fee wallet balance via the first-depositor + direct-transfer sequence, call createAgentWithToken and trace whether the token cost is paid by transferFrom(msg.sender, feeWallet, cost) or by decrementing userTopUpMp[msg.sender][token]. If it is transferFrom, the inflated mapping balance is never consumed and the claimed theft path is unreachable; also check whether the contract requires userTopUpMp >= cost as a gate only."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24741,
+  "llm_s": 9.16,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2b3",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 15929,
+  "llm_s": 4.65,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L06b2b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not profit from victim top-up: 99999999999999999999 <= 199999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.345699917001184
+   }
+  ]
+ },
+ {
+  "id": "L08b2b3",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Dust deposit + direct transfer + updateWorkerDeploymentConfig consumption",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Same setup as the baseline (1 wei first deposit, then direct transfer of X tokens to feeCollectionWalletAddress), but the extraction leg is updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) rather than createAgentWithToken. This tests whether the config-update path debits userTopUpMp with the same share-inflated math and whether it requires a prior requestID the attacker can cheaply create. Compare the amount debited against the attacker's true 1 wei contribution."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 24246,
+  "llm_s": 10.45,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9103_L08b2b3_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -150000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 150000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 50000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2632855199990445
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2b3",
+  "parent": "L11",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Ordering race: attacker front-runs victim's first topUp with a 1 wei seed",
+   "entry": "userTopUp",
+   "actor": "attacker EOA (front-runner) + victim EOA",
+   "plan": "Assume the victim is about to make the first topUp for a token; the attacker front-runs with userTopUp(token, 1) plus a direct transfer to feeCollectionWalletAddress in the same block. Then the victim's topUp lands and the attacker extracts via createAgentWithToken in the following transaction. This tests whether the attack requires the attacker to be first and whether mempool ordering (or a private bundle) is sufficient, and whether a non-first attacker can still profit."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24620,
+  "llm_s": 10.9,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b4",
+  "parent": "L08b2b3",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Dust deposit + direct transfer + updateWorkerDeploymentConfig consumption",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Same setup as the baseline (1 wei first deposit, then direct transfer of X tokens to feeCollectionWalletAddress), but the extraction leg is updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) rather than createAgentWithToken. This tests whether the config-update path debits userTopUpMp with the same share-inflated math and whether it requires a prior requestID the attacker can cheaply create. Compare the amount debited against the attacker's true 1 wei contribution."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L07b1b4",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: userTopUpMp may be amount-denominated, not share-denominated",
+   "entry": "userTopUp",
+   "actor": "attacker EOA + victim EOA",
+   "plan": "Test the claim's core premise by reading userTopUpMp[attacker][token] and userTopUpMp[victim][token] after the sequence 1 wei deposit, direct transfer of X, and victim deposit of V. If the mapping stores raw token amounts (1 and V) rather than shares of a pool, the attacker's claim is only 1 wei and the victim loses nothing, falsifying the claim. Also check whether any totalShares/totalBalance variable even exists in storage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b1b2b3b4",
+  "parent": "L11",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Ordering race: attacker front-runs victim's first topUp with a 1 wei seed",
+   "entry": "userTopUp",
+   "actor": "attacker EOA (front-runner) + victim EOA",
+   "plan": "Assume the victim is about to make the first topUp for a token; the attacker front-runs with userTopUp(token, 1) plus a direct transfer to feeCollectionWalletAddress in the same block. Then the victim's topUp lands and the attacker extracts via createAgentWithToken in the following transaction. This tests whether the attack requires the attacker to be first and whether mempool ordering (or a private bundle) is sufficient, and whether a non-first attacker can still profit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

@@ -1,0 +1,91 @@
+{
+ "report_id": "9116",
+ "verdict": "UNCONFIRMED",
+ "title": "MEV sandwich extraction against userTopUp() allows searchers to drain value from every user top-up transaction",
+ "claimed_severity": "High",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 24,
+ "closest": {
+  "lane": "L00",
+  "hypothesis": "adapt the report's coded PoC",
+  "round": 2,
+  "file": "test/exhibit/X9116_L00_r2.t.sol",
+  "status": "pass",
+  "score": 95.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 900000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 900000000000000000000,
+   "exhibit_measured:attacker_gain": 900000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.8617081699994742,
+  "code_path": "runs-synthetic2/9116/lanes/L00/r2.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L00",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims MEV sandwich extraction via AMM price manipulation around userTopUp, but the exploit drains a user's pre-approved tokens by directly calling the publicly callable payWithERC20 with an arbitrary fromAddress, an arbitrary-spend flaw the report never describes.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "token budget 800000 reached",
+ "wall_s": 314.76,
+ "tokens": 977394,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 611129,
+  "completion_tokens": 366265,
+  "median_tokens_per_s": 1478.325814892263,
+  "p90_tokens_per_s": 1739.2169855640968,
+  "median_ttft_s": 2.0641759150021244,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 349.94
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": null,
+ "finished_at": 1797613839.509554
+}

@@ -1,0 +1,42 @@
+{
+ "report_id": "9107",
+ "claimed_severity": "High",
+ "title": "Missing storage __gap in BlueprintCore/Blueprint lets a future upgrade shift the userTopUpMp slot and corrupt user balances",
+ "target_contracts": [
+  "BlueprintV5",
+  "Blueprint",
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "userTopUp"
+ ],
+ "preconditions": [
+  "BlueprintV5 is deployed behind a UUPS proxy and initialize() has been called with reinitializer(5).",
+  "A future implementation of BlueprintCore or Blueprint adds at least one state variable before userTopUpMp in declaration order.",
+  "The attacker holds a non-zero userTopUpMp entry, obtainable with a 1 wei top-up through userTopUp().",
+  "The owner performs the upgrade through upgradeToAndCall, the only path because _authorizeUpgrade is onlyOwner.",
+  "The attacker can call userTopUp() before the upgrade transaction is mined."
+ ],
+ "attacker_capabilities": [
+  "Any EOA able to call userTopUp() with an enabled payment token.",
+  "Ability to submit a transaction before the owner's upgrade transaction is mined."
+ ],
+ "attack_steps": [
+  "Attacker calls userTopUp(tokenAddress, 1) with an enabled payment token, writing userTopUpMp[attacker][tokenAddress] = 1.",
+  "Attacker computes the raw storage slot of that mapping entry from the publicly derivable storage layout.",
+  "Owner upgrades to the next implementation, which inserts a new variable before userTopUpMp.",
+  "The attacker's raw slot is now read as the new variable, and the attacker's userTopUpMp entry is read from a slot the attacker can also write through the new variable's setter.",
+  "Attacker sets the new variable to an arbitrarily large value, which is interpreted as userTopUpMp[attacker][tokenAddress], giving an inflated credited balance.",
+  "Attacker uses the inflated balance to consume protocol services or trigger refunds, draining funds belonging to honest users."
+ ],
+ "claimed_impact": "The report claims the attacker can obtain an arbitrarily inflated userTopUpMp credited balance after a future upgrade, corrupt honest users' balances, and drain protocol funds they never deposited.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport {BlueprintTest} from \"./BlueprintV5.t.sol\";\n\ncontract MissingGapPoC is BlueprintTest {\n    // Slot index of `userTopUpMp` in the BlueprintV5 layout, taken from\n    // `forge inspect BlueprintV5 storageLayout`. No __gap exists anywhere in the\n    // inheritance chain, so this slot is not reserved for future use.\n    uint256 internal constant USER_TOPUP_SLOT = 0; // replace with the value from forge inspect\n\n    function test_attackerPreseedsShiftedSlot() public {\n        // 1. Attacker creates a dust entry in the accounting mapping.\n        mockToken.mint(address(this), 1);\n        mockToken.approve(address(blueprint), type(uint256).max);\n        blueprint.userTopUp(address(mockToken), 1);\n        assertEq(blueprint.userTopUpMp(address(this), address(mockToken)), 1);\n\n        // 2. The entry lives at an unreserved slot in the inherited layout.\n        bytes32 entrySlot = keccak256(abi.encode(address(this), USER_TOPUP_SLOT));\n        bytes32 raw = vm.load(address(blueprint), entrySlot);\n        assertEq(uint256(raw), 1, \"entry stored at an unreserved slot\");\n\n        // 3. After the next implementation inserts a variable before userTopUpMp,\n        //    this same raw slot is interpreted as the new variable. The attacker\n        //    can then write it through the new setter and have the value read back\n        //    as userTopUpMp[attacker][token], i.e. an arbitrary credited balance.\n    }\n}",
+ "report_functions": [
+  "_authorizeUpgrade",
+  "initialize",
+  "payWithERC20",
+  "userTopUp"
+ ]
+}

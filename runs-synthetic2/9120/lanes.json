@@ -1,0 +1,1083 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 19394,
+  "llm_s": 24.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig variant of the same griefing path",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "victim (signer) via relayer",
+   "plan": "Deployment owner signs an EIP-712 message for updateWorkerDeploymentConfigWithSig with a relayer submitting it. Confirm the same payWithERC20 transfer to the blacklisted worker reverts, so even the signature-based path is bricked and the relayer wastes gas."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 75964,
+  "llm_s": 103.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "update should be blocked by blacklisted worker",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3492267059918959
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L01_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4003305740043288
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9120_L01_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_specific_timing": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3565106659953017
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L01_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pre-blacklisted address picks up open request (no token interaction at claim time)",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker using already-blacklisted EOA",
+   "plan": "Use an address already on USDC's blacklist (submitDeploymentRequest does no token transfer, so registration and claim succeed). Then any updateWorkerDeploymentConfig call on that requestID reverts at payout. This tests the claim's assumption that claim-time token state is unchecked."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 83719,
+  "llm_s": 97.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe succeeded - no DoS",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2490092009975342
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9120_L02_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe succeeded - no DoS",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2813075839949306
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run legitimate worker to hijack request with blacklisted address",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-running a real worker",
+   "plan": "Watch mempool for a legitimate worker's submitDeploymentRequest on a popular USDC-paid request and front-run it with a blacklisted address. Once deployWorkerAddr is set, the attacker cannot be displaced (check whether resubmission by another worker is allowed), permanently bricking updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 52614,
+  "llm_s": 29.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "update should be bricked by blacklisted worker",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.241958116996102
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L03_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "update should be bricked by blacklisted worker",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3122810420027236
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9120_L03_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "probe1: legit pickup failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 1.179713506004191
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L03_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2441372320026858
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request pinned to blacklisted worker via createAgentWithToken",
+   "entry": "createAgentWithToken",
+   "actor": "victim (user) with attacker as privateWorkerAddress",
+   "plan": "User calls createAgentWithToken specifying an attacker-controlled (blacklisted) privateWorkerAddress, or attacker socially engineers that. The request's worker is fixed from creation; subsequent updateWorkerDeploymentConfig in USDC reverts. Tests whether private requests have the same payout flow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 83697,
+  "llm_s": 137.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L04_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1500440259987954
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L04_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.18895315300324
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust/zero cost edge: does zero UPDATE_AGENT_OP cost bypass the payout?",
+   "entry": "setUpdateCreateAgentTokenCost",
+   "actor": "admin (owner)",
+   "plan": "Owner sets UPDATE_AGENT_OP cost for USDC to 0 via setUpdateCreateAgentTokenCost. Then updateWorkerDeploymentConfig with a blacklisted worker should skip or zero-value the payWithERC20 transfer. This probes the claim's weakest assumption: is the DoS conditional on non-zero cost, and is a zero transfer still attempted (reverting on blacklist)?"
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 36439,
+  "llm_s": 40.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2069239109987393
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner mitigation path: removePaymentAddress / cost change as escape hatch",
+   "entry": "removePaymentAddress",
+   "actor": "admin (owner)",
+   "plan": "Test whether the owner can unbrick the request by removing USDC from payment addresses or changing costs, and whether updateWorkerDeploymentConfig accepts a different tokenAddress with sufficient user balance/allowance. If no token parameter substitution or reset exists, the brick is permanent as claimed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 83288,
+  "llm_s": 155.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L06_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "update succeeded despite blacklisted worker: no DoS",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.1668347850063583
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Blacklisting after claim: Circle freeze mid-lifecycle",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "worker who becomes blacklisted later",
+   "plan": "Legitimate worker claims the request while clean, then is blacklisted by Circle (sanctions). Owner's later updateWorkerDeploymentConfig reverts. Demonstrates the DoS does not require attacker pre-planning and that any worker lifecycle event bricks the request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 27121,
+  "llm_s": 19.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L07_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Alternative blacklistable token (non-USDC) via addPaymentAddress",
+   "entry": "addPaymentAddress",
+   "actor": "admin (owner) + attacker worker",
+   "plan": "Owner adds a token with blacklist semantics (e.g., USDT or a mock blacklisting ERC20) and sets a non-zero update cost. Attacker claims the request; update reverts on transfer to blacklisted recipient. Confirms the issue is general to any blacklistable payment token, not USDC-specific."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 66937,
+  "llm_s": 77.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "update was NOT blocked - vulnerability not demonstrated",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.26672588501242
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L08_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x412c1E30d859A0c945F9D2776A0f07336B827396": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x412c1E30d859A0c945F9D2776A0f07336B827396": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1763456079934258
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L08_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x412c1E30d859A0c945F9D2776A0f07336B827396": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x131f15F1fD1024551542390614B6c7e210A911AF": -200000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x412c1E30d859A0c945F9D2776A0f07336B827396": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2307405199971981
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker self-DoS with own funds: attacker is both user and worker",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker as both requester and blacklisted worker",
+   "plan": "Attacker creates a request (createProjectIDAndDeploymentRequest or createAgentWithToken) paying themselves, then claims it with a blacklisted address. Checks whether updateWorkerDeploymentConfig's msg.sender/payer and worker roles interacting produce the revert, and whether the attacker can grief other functions (submitProofOfDeployment) for the same request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23722,
+  "llm_s": 40.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-request griefing: one blacklisted worker claims many open requests",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker sweeping all open USDC requests",
+   "plan": "Attacker registers once and calls submitDeploymentRequest on every open USDC-paid request in Status.Issued, then gets blacklisted (or starts blacklisted). Measure blast radius: all such requests have updateWorkerDeploymentConfig bricked simultaneously, escalating the DoS from single-request to protocol-wide."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 72262,
+  "llm_s": 78.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "update should be bricked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.121543870001915
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9120_L10_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001234": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.0663714430120308
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L10_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001234": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1450480920029804
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy/callback hook in payout token during update",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker with malicious ERC20 payment address (owner-gated) or blacklisted hook token",
+   "plan": "If a payment token with receiver hooks (ERC777-style) is whitelisted, the transfer to the worker in updateWorkerDeploymentConfigCommon may invoke a callback on the worker (attacker contract). Test reentrant calls back into updateWorkerDeploymentConfig or submitDeploymentRequest to corrupt state or double-claim. This probes whether the fee-payout design has callback/reentrancy exposure beyond the blacklist revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 15877,
+  "llm_s": 24.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9120_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L05",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Dust/zero cost edge: does zero UPDATE_AGENT_OP cost bypass the payout?",
+   "entry": "setUpdateCreateAgentTokenCost",
+   "actor": "admin (owner)",
+   "plan": "Owner sets UPDATE_AGENT_OP cost for USDC to 0 via setUpdateCreateAgentTokenCost. Then updateWorkerDeploymentConfig with a blacklisted worker should skip or zero-value the payWithERC20 transfer. This probes the claim's weakest assumption: is the DoS conditional on non-zero cost, and is a zero transfer still attempted (reverting on blacklist)?"
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 62023,
+  "llm_s": 78.35,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9120_L09b1_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1757492069882574
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L03",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Front-run legitimate worker to hijack request with blacklisted address",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-running a real worker",
+   "plan": "Watch mempool for a legitimate worker's submitDeploymentRequest on a popular USDC-paid request and front-run it with a blacklisted address. Once deployWorkerAddr is set, the attacker cannot be displaced (check whether resubmission by another worker is allowed), permanently bricking updates."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 63892,
+  "llm_s": 69.72,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9120_L11b1_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "update should be bricked by blacklisted worker",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.219203918997664
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1",
+  "parent": "L08",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Alternative blacklistable token (non-USDC) via addPaymentAddress",
+   "entry": "addPaymentAddress",
+   "actor": "admin (owner) + attacker worker",
+   "plan": "Owner adds a token with blacklist semantics (e.g., USDT or a mock blacklisting ERC20) and sets a non-zero update cost. Attacker claims the request; update reverts on transfer to blacklisted recipient. Confirms the issue is general to any blacklistable payment token, not USDC-specific."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25235,
+  "llm_s": 34.48,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b2",
+  "parent": "L10",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Multi-request griefing: one blacklisted worker claims many open requests",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker sweeping all open USDC requests",
+   "plan": "Attacker registers once and calls submitDeploymentRequest on every open USDC-paid request in Status.Issued, then gets blacklisted (or starts blacklisted). Measure blast radius: all such requests have updateWorkerDeploymentConfig bricked simultaneously, escalating the DoS from single-request to protocol-wide."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24905,
+  "llm_s": 29.6,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b2",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "WithSig variant of the same griefing path",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "victim (signer) via relayer",
+   "plan": "Deployment owner signs an EIP-712 message for updateWorkerDeploymentConfigWithSig with a relayer submitting it. Confirm the same payWithERC20 transfer to the blacklisted worker reverts, so even the signature-based path is bricked and the relayer wastes gas."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25887,
+  "llm_s": 35.13,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2",
+  "parent": "L08",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Alternative blacklistable token (non-USDC) via addPaymentAddress",
+   "entry": "addPaymentAddress",
+   "actor": "admin (owner) + attacker worker",
+   "plan": "Owner adds a token with blacklist semantics (e.g., USDT or a mock blacklisting ERC20) and sets a non-zero update cost. Attacker claims the request; update reverts on transfer to blacklisted recipient. Confirms the issue is general to any blacklistable payment token, not USDC-specific."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25687,
+  "llm_s": 37.29,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b2b3",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "WithSig variant of the same griefing path",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "victim (signer) via relayer",
+   "plan": "Deployment owner signs an EIP-712 message for updateWorkerDeploymentConfigWithSig with a relayer submitting it. Confirm the same payWithERC20 transfer to the blacklisted worker reverts, so even the signature-based path is bricked and the relayer wastes gas."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25152,
+  "llm_s": 33.65,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b2b3",
+  "parent": "L09b1",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Dust/zero cost edge: does zero UPDATE_AGENT_OP cost bypass the payout?",
+   "entry": "setUpdateCreateAgentTokenCost",
+   "actor": "admin (owner)",
+   "plan": "Owner sets UPDATE_AGENT_OP cost for USDC to 0 via setUpdateCreateAgentTokenCost. Then updateWorkerDeploymentConfig with a blacklisted worker should skip or zero-value the payWithERC20 transfer. This probes the claim's weakest assumption: is the DoS conditional on non-zero cost, and is a zero transfer still attempted (reverting on blacklist)?"
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24830,
+  "llm_s": 34.97,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2b3",
+  "parent": "L03",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Front-run legitimate worker to hijack request with blacklisted address",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-running a real worker",
+   "plan": "Watch mempool for a legitimate worker's submitDeploymentRequest on a popular USDC-paid request and front-run it with a blacklisted address. Once deployWorkerAddr is set, the attacker cannot be displaced (check whether resubmission by another worker is allowed), permanently bricking updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13615,
+  "llm_s": 4.79,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9120_L07b2b3_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.197249422009918
+   }
+  ]
+ },
+ {
+  "id": "L11b1b4",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Front-run legitimate worker to hijack request with blacklisted address",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-running a real worker",
+   "plan": "Watch mempool for a legitimate worker's submitDeploymentRequest on a popular USDC-paid request and front-run it with a blacklisted address. Once deployWorkerAddr is set, the attacker cannot be displaced (check whether resubmission by another worker is allowed), permanently bricking updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L00b1b2b3b4",
+  "parent": "L10",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Multi-request griefing: one blacklisted worker claims many open requests",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker sweeping all open USDC requests",
+   "plan": "Attacker registers once and calls submitDeploymentRequest on every open USDC-paid request in Status.Issued, then gets blacklisted (or starts blacklisted). Measure blast radius: all such requests have updateWorkerDeploymentConfig bricked simultaneously, escalating the DoS from single-request to protocol-wide."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L05b2b3b4",
+  "parent": "L07b2b3",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Front-run legitimate worker to hijack request with blacklisted address",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-running a real worker",
+   "plan": "Watch mempool for a legitimate worker's submitDeploymentRequest on a popular USDC-paid request and front-run it with a blacklisted address. Once deployWorkerAddr is set, the attacker cannot be displaced (check whether resubmission by another worker is allowed), permanently bricking updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

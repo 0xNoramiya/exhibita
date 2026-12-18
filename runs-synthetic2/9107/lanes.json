@@ -1,0 +1,1045 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 82758,
+  "llm_s": 32.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp balance not inflated: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4171913969985326
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp balance not inflated: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.482291239000915
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-token dust seeding to maximize collision surface",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with multiple transactions",
+   "plan": "Attacker tops up 1 wei for every enabled payment address returned by getPaymentAddresses(), occupying many mapping slots in the pre-upgrade layout. After the upgrade shifts userTopUpMp, the attacker identifies which token's slot collides with the new variable and inflates only that entry via the new setter. This tests whether the exploit generalizes across all payment tokens rather than a single chosen token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 68477,
+  "llm_s": 23.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no inflated balance: storage shift not demonstrated: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3217979850014672
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9107_L01_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no inflated balance: storage shift not demonstrated: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1857644579940825
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9107_L01_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no inflated balance: storage shift not demonstrated: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.27757008500339
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value top-up so the new variable inherits a huge initial value",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls userTopUp(tokenAddress, type(uint256).max) or the largest accepted amount before the upgrade, so the raw slot that later becomes the new variable holds a huge value. After the upgrade, any logic reading the new variable (e.g., cost, fee, or limit) sees the attacker-controlled huge value without needing a setter call. This tests the inverse direction of the claim: corruption of the new variable rather than corruption of userTopUpMp."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 44325,
+  "llm_s": 25.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9107_L02_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-slot corruption via attacker-written new variable",
+   "entry": "userTopUp",
+   "actor": "attacker targeting a victim account",
+   "plan": "Attacker observes that an honest victim has a non-zero userTopUpMp[victim][token] entry and predicts which slot it will occupy post-upgrade. After the upgrade, attacker calls the new variable's setter to write into that colliding slot, overwriting or inflating the victim's credited balance. This tests whether the claim's 'corrupt honest users' balances' impact is reachable by an attacker who never topped up themselves."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 77208,
+  "llm_s": 28.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim balance not corrupted: 500000000000000000000 <= 500000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3236013200003072
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim balance not corrupted: 500000000000000000000 <= 500000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4010120660022949
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig consumption of inflated balance",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker as signer plus relayer",
+   "plan": "After inflating userTopUpMp[attacker][token] via the slot shift, attacker signs an EIP-712 payload for createAgentWithTokenWithSig and has a relayer submit it. The signature path consumes the inflated credited balance without requiring the attacker to be msg.sender, testing whether the WithSig flow reads the corrupted mapping identically to the direct path. This also tests whether a relayer can be used to obscure the attacker's transaction ordering relative to the upgrade."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23695,
+  "llm_s": 10.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer/multi-account split between seeding and setter call",
+   "entry": "userTopUp",
+   "actor": "attacker controlling two accounts (seeder and setter-caller)",
+   "plan": "Account A performs the 1 wei userTopUp before the upgrade to seed the slot; account B, which may satisfy any role or whitelist checks on the new variable's setter, writes the inflated value after the upgrade. The inflated balance is then attributed to account A or B depending on which slot collides. This tests whether the claim holds when the seeding actor and the setter actor are different addresses."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74825,
+  "llm_s": 28.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "inflated balance not achieved: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2826140959950862
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "inflated balance not achieved: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2662200869963272
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback/reentrancy during top-up to write multiple colliding slots",
+   "entry": "userTopUp",
+   "actor": "attacker contract using a malicious ERC777-style payment token",
+   "plan": "Attacker deploys or selects a payment token with a transfer callback and calls userTopUp with it, reentering userTopUp from the callback to write several mapping entries in one transaction. The multiple seeded slots increase the chance that at least one collides with the new variable after the upgrade. This tests whether reentrancy during userTopUp changes the exploit's reliability or lets the attacker pre-position values across candidate slots."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 16363,
+  "llm_s": 6.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: attacker cannot call the new variable's setter",
+   "entry": "userTopUp",
+   "actor": "attacker EOA without owner privileges",
+   "plan": "Attacker seeds userTopUpMp with 1 wei before the upgrade but, after the upgrade, the new variable's setter is onlyOwner or otherwise inaccessible. Attacker instead looks for any public function in BlueprintCore/Blueprint that writes the colliding slot (e.g., a cost or config setter) and attempts to invoke it. This directly tests the claim's weakest step: whether an unprivileged attacker can actually write the new variable's slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 77571,
+  "llm_s": 31.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2567478269993444
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L07_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4587509900011355
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: verify the upgrade really inserts before userTopUpMp",
+   "entry": "userTopUp",
+   "actor": "attacker EOA performing post-upgrade read probing",
+   "plan": "Attacker seeds a distinctive value via userTopUp, waits for the upgrade, and then probes view functions such as getProjectInfo and getLatestUserProjectID to detect whether the seeded slot is now interpreted as a different variable. If the new implementation appended the variable after userTopUpMp or used a __gap, no collision occurs and the claim fails. This tests the claim's core precondition that the future implementation actually inserts a state variable before userTopUpMp."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 15954,
+  "llm_s": 6.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run the upgradeToAndCall initializer write",
+   "entry": "userTopUp",
+   "actor": "attacker EOA front-running owner's upgrade transaction",
+   "plan": "Attacker seeds the slot immediately before the owner's upgradeToAndCall, so the upgrade's initializer (reinitializer(5) or a new initializer writing the new variable) either overwrites the attacker's slot or is itself overwritten depending on ordering. Attacker then calls the new variable's setter to re-inflate the colliding entry. This tests the claim's timing assumption that the attacker can reliably land userTopUp before the upgrade transaction is mined."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 78565,
+  "llm_s": 32.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp inflated without future upgrade: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2778066030004993
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L09_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp inflated without future upgrade: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3967731650045607
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Drain via refund path using inflated credited balance",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "After inflating userTopUpMp[attacker][token], attacker creates a project and deployment request and calls submitDeploymentRequest to trigger acceptance/refund logic that reads the inflated balance. The protocol releases funds or credits the attacker based on the corrupted mapping value. This tests whether the inflated balance can be converted into an actual fund drain through the deployment-request lifecycle rather than only through agent creation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 74712,
+  "llm_s": 28.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no drain occurred via deployment lifecycle: 999999999999999999999 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2610044480024953
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L10_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no drain occurred via deployment lifecycle: 999999999999999999999 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2536155179986963
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Bypass agent creation cost using inflated balance",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Attacker inflates userTopUpMp[attacker][token] via the post-upgrade slot collision and then calls createAgentWithToken, whose payment check compares the required cost set by setCreateAgentTokenCost against the credited balance. The inflated balance satisfies the check without a real deposit, letting the attacker mint agents for free. This tests whether the corrupted mapping directly translates into value extraction through the agent-creation flow."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 39354,
+  "llm_s": 16.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9107_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker could not create agent for free",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.289292932000535
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L07",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Weak-assumption test: attacker cannot call the new variable's setter",
+   "entry": "userTopUp",
+   "actor": "attacker EOA without owner privileges",
+   "plan": "Attacker seeds userTopUpMp with 1 wei before the upgrade but, after the upgrade, the new variable's setter is onlyOwner or otherwise inaccessible. Attacker instead looks for any public function in BlueprintCore/Blueprint that writes the colliding slot (e.g., a cost or config setter) and attempts to invoke it. This directly tests the claim's weakest step: whether an unprivileged attacker can actually write the new variable's slot."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24152,
+  "llm_s": 12.01,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 41377,
+  "llm_s": 9.88,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9107_L06b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp balance not inflated: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3355933979983092
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9107_L06b1_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp balance not inflated: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2230671459983569
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9107_L06b1_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp balance not inflated: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2982223220024025
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Multi-token dust seeding to maximize collision surface",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with multiple transactions",
+   "plan": "Attacker tops up 1 wei for every enabled payment address returned by getPaymentAddresses(), occupying many mapping slots in the pre-upgrade layout. After the upgrade shifts userTopUpMp, the attacker identifies which token's slot collides with the new variable and inflates only that entry via the new setter. This tests whether the exploit generalizes across all payment tokens rather than a single chosen token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 60231,
+  "llm_s": 25.11,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9107_L08b1_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2150080080027692
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9107_L08b1_r4.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.258102701001917
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L08b1",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Multi-token dust seeding to maximize collision surface",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with multiple transactions",
+   "plan": "Attacker tops up 1 wei for every enabled payment address returned by getPaymentAddresses(), occupying many mapping slots in the pre-upgrade layout. After the upgrade shifts userTopUpMp, the attacker identifies which token's slot collides with the new variable and inflates only that entry via the new setter. This tests whether the exploit generalizes across all payment tokens rather than a single chosen token."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24187,
+  "llm_s": 9.79,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2",
+  "parent": "L01",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Multi-token dust seeding to maximize collision surface",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with multiple transactions",
+   "plan": "Attacker tops up 1 wei for every enabled payment address returned by getPaymentAddresses(), occupying many mapping slots in the pre-upgrade layout. After the upgrade shifts userTopUpMp, the attacker identifies which token's slot collides with the new variable and inflates only that entry via the new setter. This tests whether the exploit generalizes across all payment tokens rather than a single chosen token."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24455,
+  "llm_s": 8.8,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b2",
+  "parent": "L06b1",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24205,
+  "llm_s": 10.03,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b2b3",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Weak-assumption test: attacker cannot call the new variable's setter",
+   "entry": "userTopUp",
+   "actor": "attacker EOA without owner privileges",
+   "plan": "Attacker seeds userTopUpMp with 1 wei before the upgrade but, after the upgrade, the new variable's setter is onlyOwner or otherwise inaccessible. Attacker instead looks for any public function in BlueprintCore/Blueprint that writes the colliding slot (e.g., a cost or config setter) and attempts to invoke it. This directly tests the claim's weakest step: whether an unprivileged attacker can actually write the new variable's slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16385,
+  "llm_s": 5.5,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9107_L11b2b3_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2901964650009177
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2b3",
+  "parent": "L00",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24179,
+  "llm_s": 11.25,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b2b3",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Victim-slot corruption via attacker-written new variable",
+   "entry": "userTopUp",
+   "actor": "attacker targeting a victim account",
+   "plan": "Attacker observes that an honest victim has a non-zero userTopUpMp[victim][token] entry and predicts which slot it will occupy post-upgrade. After the upgrade, attacker calls the new variable's setter to write into that colliding slot, overwriting or inflating the victim's credited balance. This tests whether the claim's 'corrupt honest users' balances' impact is reachable by an attacker who never topped up themselves."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24413,
+  "llm_s": 9.78,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b4",
+  "parent": "L08b1",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Multi-token dust seeding to maximize collision surface",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with multiple transactions",
+   "plan": "Attacker tops up 1 wei for every enabled payment address returned by getPaymentAddresses(), occupying many mapping slots in the pre-upgrade layout. After the upgrade shifts userTopUpMp, the attacker identifies which token's slot collides with the new variable and inflates only that entry via the new setter. This tests whether the exploit generalizes across all payment tokens rather than a single chosen token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b1b2b3b4",
+  "parent": "L11b2b3",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Weak-assumption test: attacker cannot call the new variable's setter",
+   "entry": "userTopUp",
+   "actor": "attacker EOA without owner privileges",
+   "plan": "Attacker seeds userTopUpMp with 1 wei before the upgrade but, after the upgrade, the new variable's setter is onlyOwner or otherwise inaccessible. Attacker instead looks for any public function in BlueprintCore/Blueprint that writes the colliding slot (e.g., a cost or config setter) and attempts to invoke it. This directly tests the claim's weakest step: whether an unprivileged attacker can actually write the new variable's slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b2b3b4",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Multi-token dust seeding to maximize collision surface",
+   "entry": "userTopUp",
+   "actor": "attacker EOA with multiple transactions",
+   "plan": "Attacker tops up 1 wei for every enabled payment address returned by getPaymentAddresses(), occupying many mapping slots in the pre-upgrade layout. After the upgrade shifts userTopUpMp, the attacker identifies which token's slot collides with the new variable and inflates only that entry via the new setter. This tests whether the exploit generalizes across all payment tokens rather than a single chosen token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

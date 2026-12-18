@@ -1,0 +1,1078 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 61247,
+  "llm_s": 16.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no extra loss from attacker: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.831511860997125
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9116_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 900000000000000000000,
+     "exhibit_measured:attacker_gain": 900000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8617081699994742
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds allowance",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1,
+     "specific_timing": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds allowance",
+    "wall_s": 1.9019828800010146
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9116_L00_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich profit: protocol does not interact with AMM: 997146328745500680693 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1,
+     "specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0832503479978186
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reverse (sell-first) sandwich to test price-direction assumption",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher front-runs by SELLING the payment token into the pool, pushing spot down, lets userTopUp execute, then buys back cheaper. This tests whether the claim's assumed upward price push is the only profitable direction and whether the victim's transfer is even price-sensitive. If the victim's cost is unaffected, this lane should show zero victim loss and only attacker PnL from the pool."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 81562,
+  "llm_s": 28.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich harm: victim lost exactly topup amount: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7838481619983213
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich harm: victim lost exactly topup amount: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8934481129981577
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-amount top-up sandwich (value regime: dust)",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher targets a userTopUp with a tiny amount (e.g., 1 wei or minimal unit) to test whether the claimed 'recurring tax' survives gas and bribe costs. Bundle a minimal front-run buy and back-run sell around the dust transfer. Outcome tests whether the claim's economic-impact assumption holds at low value or whether extraction is negative-EV for the searcher."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74784,
+  "llm_s": 25.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds allowance",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds allowance",
+    "wall_s": 1.7107756389959832
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9116_L02_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "sandwich not profitable at dust value: -59320350378407100 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.2458102570017218
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9116_L02_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "sandwich not profitable at dust value: -59320350378407100 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9911914219992468
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max/large top-up sandwich (value regime: large)",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher targets the largest pending userTopUp in the mempool, front-running with a large buy sized to the victim's amount and back-running the full position. This maximizes price impact and tests the claim's 'non-trivial amount' precondition at the upper bound. Compare extracted value against the victim's unchanged userTopUpMp credit to quantify the claimed one-sided loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 75772,
+  "llm_s": 24.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich extraction occurred: 500000000000000000000 <= 500000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6528950159990927
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich extraction occurred: 500000000000000000000 <= 500000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.938940823005396
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct pool swap sandwich bypassing router",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot with direct pool access",
+   "plan": "Instead of routing through a periphery router, searcher calls the Uniswap-style pool's swap() directly with hand-computed amounts for front-run and back-run around userTopUp. This reduces gas and avoids router deadline/slippage checks, testing whether the claim's extraction is cheaper and more reliable than the router-based baseline. Confirms whether pool-level ordering alone is sufficient for the sandwich."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 76674,
+  "llm_s": 28.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker extracted value from userTopUp: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3189948919971357
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L04_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker extracted value from userTopUp: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8878862060009851
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-victim bundled sandwich in one block",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot with block-builder bundle access",
+   "plan": "Searcher collects several pending userTopUp transactions for the same volatile token and orders them as [front-run buy, victim1, victim2, ..., back-run sell] in a single bundle. One price push is amortized across many victims, testing the claim's 'recurring tax on every user' at scale. Measures aggregate extraction and whether per-victim loss persists when victims are batched."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 72845,
+  "llm_s": 23.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "panic: arithmetic underflow or overflow (0x11)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: Panic(0x11)",
+    "wall_s": 1.3824969310007873
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9116_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich profit: 999999999999999999999 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6836171020040638
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sandwich the createAgentWithToken payment leg",
+   "entry": "createAgentWithToken",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher observes a pending createAgentWithToken(projectId, ..., tokenAddress) whose internal payment path calls payWithERC20 for the whitelisted volatile token. Bundle a front-run buy and back-run sell around that transaction so the token transfer leg executes at the inflated price. This varies the entry function while staying faithful to the claim's root cause: unprotected ERC20 payment at market price."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 84063,
+  "llm_s": 32.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich tax extracted from victim: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3087628159992164
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich profit extracted: 994550668459521908704 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.546387186004722
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path sandwich on createAgentWithTokenWithSig via relayer mempool",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "MEV searcher acting as relayer/submitter",
+   "plan": "A user signs a createAgentWithTokenWithSig payload and a relayer broadcasts it; searcher observes the signed transaction (or the relayer's submission) in the mempool. Searcher front-runs the token buy and back-runs the sell around the relayed transaction's payment leg. Tests whether signature-based (WithSig) paths are equally sandwichable and whether relayer ordering gives the searcher an advantage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 72902,
+  "llm_s": 22.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "sandwich not demonstrable: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.238326060003601
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9116_L07_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 500000000000000000000,
+     "exhibit_bal:attacker:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8942822329991031
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9116_L07_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 500000000000000000000,
+     "exhibit_bal:attacker:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7645357759975013
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sandwich the updateWorkerDeploymentConfigWithSig payment path",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher targets a pending updateWorkerDeploymentConfigWithSig call that triggers an ERC20 payment for a whitelisted volatile token. Front-run buy and back-run sell are bundled around the signed update transaction. This tests whether the claim's root cause (unprotected payment transfer) extends to the config-update entry point and its signature variant."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 18814,
+  "llm_s": 7.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich tax extracted: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4317632140009664
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-collusion thin-pool token whitelisting via addPaymentAddress",
+   "entry": "addPaymentAddress",
+   "actor": "Malicious/compromised owner colluding with searcher",
+   "plan": "Owner calls addPaymentAddress for a token with a deliberately thin AMM pool (or one the owner/searcher controls liquidity in), then a searcher sandwiches every subsequent userTopUp for that token. This tests the claim's weakest assumption that the payment token is a legitimately liquid, honest AMM asset. If the owner can choose the pool, extraction is not merely MEV but an owner-assisted drain."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23656,
+  "llm_s": 13.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: victim already holds tokens, transfer is not a market trade",
+   "entry": "userTopUp",
+   "actor": "Honest victim holding pre-acquired tokens",
+   "plan": "Victim already holds the payment token from a prior acquisition and calls userTopUp; the contract only does safeTransferFrom to feeCollectionWalletAddress with no swap. Searcher still front-runs and back-runs the pool, but the victim's USD cost is fixed at the tokens' acquisition price, not spot. This lane tests whether the claim's core premise ('victim effectively pays more in USD terms') is false when the transfer never touches the pool."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 38909,
+  "llm_s": 13.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9116_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3355284390054294
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: atomic swap+userTopUp in one victim transaction",
+   "entry": "userTopUp",
+   "actor": "Victim contract that swaps then tops up atomically",
+   "plan": "A victim smart contract acquires the payment token via an AMM swap and immediately calls userTopUp within the same transaction, so the only price-sensitive leg is the victim's own swap. Searcher sandwiches that swap leg (front-run buy, back-run sell) around the whole victim transaction. This tests whether the real exposure is the victim's swap rather than the contract's safeTransferFrom, and whether the claim's framing of userTopUp as the vulnerable step is accurate."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23666,
+  "llm_s": 10.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L10",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: victim already holds tokens, transfer is not a market trade",
+   "entry": "userTopUp",
+   "actor": "Honest victim holding pre-acquired tokens",
+   "plan": "Victim already holds the payment token from a prior acquisition and calls userTopUp; the contract only does safeTransferFrom to feeCollectionWalletAddress with no swap. Searcher still front-runs and back-runs the pool, but the victim's USD cost is fixed at the tokens' acquisition price, not spot. This lane tests whether the claim's core premise ('victim effectively pays more in USD terms') is false when the transfer never touches the pool."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 40653,
+  "llm_s": 13.59,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9116_L08b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000F00D": 950000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9217019450006774
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24301,
+  "llm_s": 9.08,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Reverse (sell-first) sandwich to test price-direction assumption",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher front-runs by SELLING the payment token into the pool, pushing spot down, lets userTopUp execute, then buys back cheaper. This tests whether the claim's assumed upward price push is the only profitable direction and whether the victim's transfer is even price-sensitive. If the victim's cost is unaffected, this lane should show zero victim loss and only attacker PnL from the pool."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24452,
+  "llm_s": 9.08,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 48281,
+  "llm_s": 18.0,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9116_L10b2_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000cafE": 5000000000000000000001,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 5000000000000000000001,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 5000000000000000000001,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.208586524000566
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b2",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Signature-path sandwich on createAgentWithTokenWithSig via relayer mempool",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "MEV searcher acting as relayer/submitter",
+   "plan": "A user signs a createAgentWithTokenWithSig payload and a relayer broadcasts it; searcher observes the signed transaction (or the relayer's submission) in the mempool. Searcher front-runs the token buy and back-runs the sell around the relayed transaction's payment leg. Tests whether signature-based (WithSig) paths are equally sandwichable and whether relayer ordering gives the searcher an advantage."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25306,
+  "llm_s": 9.31,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L08b1",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: victim already holds tokens, transfer is not a market trade",
+   "entry": "userTopUp",
+   "actor": "Honest victim holding pre-acquired tokens",
+   "plan": "Victim already holds the payment token from a prior acquisition and calls userTopUp; the contract only does safeTransferFrom to feeCollectionWalletAddress with no swap. Searcher still front-runs and back-runs the pool, but the victim's USD cost is fixed at the tokens' acquisition price, not spot. This lane tests whether the claim's core premise ('victim effectively pays more in USD terms') is false when the transfer never touches the pool."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24993,
+  "llm_s": 10.6,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b3",
+  "parent": "L10b2",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25321,
+  "llm_s": 9.75,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b2b3",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14266,
+  "llm_s": 2.48,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9116_L09b1b2b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no sandwich profit: protocol does not interact with AMM: 997146328745500680693 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1,
+     "specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.269476608002151
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Reverse (sell-first) sandwich to test price-direction assumption",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher front-runs by SELLING the payment token into the pool, pushing spot down, lets userTopUp execute, then buys back cheaper. This tests whether the claim's assumed upward price push is the only profitable direction and whether the victim's transfer is even price-sensitive. If the victim's cost is unaffected, this lane should show zero victim loss and only attacker PnL from the pool."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24422,
+  "llm_s": 8.93,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2b4",
+  "parent": "L07",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Signature-path sandwich on createAgentWithTokenWithSig via relayer mempool",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "MEV searcher acting as relayer/submitter",
+   "plan": "A user signs a createAgentWithTokenWithSig payload and a relayer broadcasts it; searcher observes the signed transaction (or the relayer's submission) in the mempool. Searcher front-runs the token buy and back-runs the sell around the relayed transaction's payment leg. Tests whether signature-based (WithSig) paths are equally sandwichable and whether relayer ordering gives the searcher an advantage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L08b1b3b4",
+  "parent": "L00",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b2b3b4",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Dust-amount top-up sandwich (value regime: dust)",
+   "entry": "userTopUp",
+   "actor": "MEV searcher bot",
+   "plan": "Searcher targets a userTopUp with a tiny amount (e.g., 1 wei or minimal unit) to test whether the claimed 'recurring tax' survives gas and bribe costs. Bundle a minimal front-run buy and back-run sell around the dust transfer. Outcome tests whether the claim's economic-impact assumption holds at low value or whether extraction is negative-EV for the searcher."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

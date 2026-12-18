@@ -1,0 +1,47 @@
+{
+ "report_id": "9118",
+ "claimed_severity": "Medium",
+ "title": "Division-before-multiplication in BlueprintCore.createAgent cost normalization truncates ERC20 fees and undercharges the protocol",
+ "target_contracts": [
+  "BlueprintCore",
+  "Blueprint",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "createAgent",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfigCommon",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "Owner has added a payment token via Blueprint.addPaymentAddress and enabled it in paymentAddressEnableMp",
+  "Owner has set a non-zero CREATE_AGENT_OP cost via Blueprint.setCreateAgentTokenCost",
+  "Configured cost is not an exact multiple of the divisor used in normalization (e.g. 150)",
+  "User has approved BlueprintV5 to spend the ERC20 token",
+  "Token follows standard ERC20 behavior and is not blacklisted or paused"
+ ],
+ "attacker_capabilities": [
+  "any user/EOA able to call createAgentWithToken with an approved ERC20 token",
+  "ability to repeat the call across many projects"
+ ],
+ "attack_steps": [
+  "Owner configures paymentOpCostMp[token][CREATE_AGENT_OP] = 150",
+  "Attacker calls createAgentWithToken(projectId, base64Proposal, privateWorkerAddress, serverURL, token)",
+  "createAgent computes the normalized cost, truncating 150 to 100",
+  "payWithERC20 transfers only 100 to feeCollectionWalletAddress",
+  "Attacker repeats the call across many projects, accumulating underpayment while still receiving valid agent creation"
+ ],
+ "claimed_impact": "The protocol systematically undercollects ERC20 agent-creation fees, losing up to (divisor - 1) units per call, amplified by repeated calls; the same pattern affects UPDATE_AGENT_OP in updateWorkerDeploymentConfigCommon.",
+ "impact_type": "accounting",
+ "has_coded_poc": true,
+ "coded_poc": "// test/BlueprintV5.t.sol\nfunction testDivisionBeforeMultiplicationTruncatesCreateAgentCost() public {\n    address feeWallet = address(0xFEE);\n    blueprint.setFeeCollectionWalletAddress(feeWallet);\n    blueprint.addPaymentAddress(address(mockToken));\n    blueprint.setCreateAgentTokenCost(address(mockToken), 150);\n\n    mockToken.mint(address(this), 1_000);\n    mockToken.approve(address(blueprint), 1_000);\n\n    bytes32 pid = keccak256(\"poc-project\");\n    blueprint.createAgentWithToken(pid, \"base64Proposal\", address(0), \"https://server\", address(mockToken));\n\n    // Bug: expected 150, but division-before-multiplication truncates the charge to 100\n    assertEq(mockToken.balanceOf(feeWallet), 100);\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "payWithERC20",
+  "setCreateAgentTokenCost",
+  "setFeeCollectionWalletAddress",
+  "updateWorkerDeploymentConfigCommon"
+ ]
+}

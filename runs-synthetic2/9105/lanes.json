@@ -1,0 +1,974 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 85449,
+  "llm_s": 33.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4199946880034986
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9105_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4009190569995553
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist entry variant: poison via createAgentWithWhitelistUsers to block victim's whitelisted creation",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker account",
+   "plan": "Attacker first gets whitelisted (or is already on the whitelist) and calls createAgentWithWhitelistUsers(projectId1, base64Proposal, privateWorkerAddress, serverURL, X) to set the colliding slot to Pickup. Victim then calls the same whitelist entry with X+256 and reverts on the shared map check. This tests whether the downcast bug is reachable through the whitelist path and whether the whitelist gate changes the key derivation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 75891,
+  "llm_s": 31.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "victim was blocked (vulnerability exists)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3039948289952008
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9105_L01_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "victim was blocked (vulnerability exists)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4754628340015188
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature path griefing: attacker's own WithSig call front-runs victim's signed whitelist tx",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker signer (own key) vs victim signer",
+   "plan": "Attacker signs their own payload for tokenId X and submits createAgentWithWhitelistUsersWithSig(projectId1, base64Proposal, privateWorkerAddress, serverURL, X, sig) into the mempool ahead of the victim. Victim's pre-signed createAgentWithWhitelistUsersWithSig(..., X+256, victimSig) then reverts because the slot is already Pickup. This lane isolates the signature-based path from the direct path and checks whether EIP-712 digest/domain handling changes which tokenId is stored."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 83418,
+  "llm_s": 35.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9105_L02_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "victim2 not blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3035526300009224
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9105_L02_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "victim2 not blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3682744519974221
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT WithSig path: attacker-signed createAgentWithSigWithNFT poisons slot before victim's signed tx",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker signer",
+   "plan": "Attacker produces a valid signature over their own request with tokenId X and submits createAgentWithSigWithNFT(projectId1, base64Proposal, privateWorkerAddress, serverURL, sig, X). The victim's separately signed createAgentWithSigWithNFT(..., X+256, victimSig) is ordered after and reverts on the shared slot. Test both orderings (attacker before victim, and attacker re-submitting after victim's revert to confirm persistent griefing) and confirm the signature verification does not bind a distinct map key."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 69532,
+  "llm_s": 33.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9105_L03_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Boundary value regime: tokenId 0 and tokenId 255 to probe zero-default and max-uint8 truncation",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker holding NFT with tokenId 0 or 255",
+   "plan": "Attacker calls createAgentWithNFT with tokenId 0 (dust/zero-value edge) and separately with tokenId 255 (max uint8) to see whether Status default zero-value interacts with the Pickup check and whether truncation maps 0->0, 256->0 and 255->255, 511->255. Then have the victim call with 256 and 511 respectively. This lane tests whether tokenId 0 is special-cased (e.g., skipped or treated as unset) and whether the collision holds at both ends of the uint8 range."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 20646,
+  "llm_s": 9.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Scale griefing: 256 low-ID NFTs across accounts to block every tokenId >= 256",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker controlling multiple accounts/NFTs with IDs 0..255",
+   "plan": "Attacker registers agents for tokenIds 0 through 255 across multiple accounts, filling all 256 uint8 slots with Pickup. Any victim holding a tokenId >= 256 then collides with one of those slots regardless of which high ID they use, turning a single-slot grief into a collection-wide DoS. Measure gas cost per slot and confirm whether the attacker can also re-fill slots after any owner-side reset."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 18939,
+  "llm_s": 6.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: verify whether a uint8 downcast actually exists at all",
+   "entry": "createAgentWithNFT",
+   "actor": "single attacker account (differential tester)",
+   "plan": "From one account, call createAgentWithNFT with tokenId X, then attempt a second call with tokenId X+256 and a third with X+512, and inspect events/state (and getProjectInfo/getLatestDeploymentRequestID) to see which key was actually written. If X+256 succeeds, the mapping is uint256-keyed and the claim's root cause is false; if it reverts, the downcast is confirmed. Also test resetAgentCreationStatus(user, X+256) and observe whether it clears slot X or slot X+256 to pin down the exact truncation site."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 66363,
+  "llm_s": 23.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "slot 1 not Pickup: 2 != 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3732543599981
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9105_L06_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3390548800016404
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9105_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no downcast: victim succeeded, claim false",
+    "impacts": {
+     "token_decimals": 18,
+     "dos_blocked": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4565930600001593
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can an attacker poison a slot without owning the NFT (ownership-check bypass)",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker with no NFT, or with a tokenId they do not own",
+   "plan": "Call createAgentWithNFT with a tokenId the attacker does not own (e.g., a low X owned by someone else, or a non-existent tokenId) and observe whether Payment.checkNFTOwnership is enforced on this path. If ownership is not enforced or checkNFTOwnership returns true for non-existent/zero IDs, the attacker can poison arbitrary slots without holding any NFT, which would raise severity above the claimed precondition. Also test whether ownerOf reverting for a non-existent ID causes a different failure mode than the Pickup check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 69209,
+  "llm_s": 25.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ownership bypass: attacker poisoned slot without owning NFT",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.3112412599948584
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9105_L07_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ownership bypass: attacker poisoned slot without owning NFT",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.1889567690013791
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9105_L07_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim not blocked - no uint8 downcast collision",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.328990137000801
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Rescue-path analysis: owner resetAgentCreationStatus and attacker re-poison loop",
+   "entry": "resetAgentCreationStatus",
+   "actor": "owner (rescuer) and attacker (re-poisoner)",
+   "plan": "After the attacker poisons slot X, have the owner call resetAgentCreationStatus(victim, X+256) and check whether the downcast in reset clears slot X (accidentally unblocking) or slot X+256 (leaving the victim blocked). Then have the attacker immediately re-call createAgentWithNFT with tokenId X to re-poison the slot, testing whether the griefing is permanent and whether the only mitigation is an owner-only, gas-costly, easily-repeated reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 90806,
+  "llm_s": 43.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9105_L08_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim2 should be blocked by collision",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3939604320039507
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via attacker-controlled ERC721 ownerOf during checkNFTOwnership to poison multiple slots atomically",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker deploying a malicious ERC721 (or controlling the configured nftContractAddress in a test setup)",
+   "plan": "Deploy an ERC721 whose ownerOf (or a hook invoked during the ownership check) re-enters createAgentWithNFT with a second tokenId before the first call finishes writing state. If there is no reentrancy guard and the map write happens after the external call, the attacker can fill multiple uint8 slots in one transaction and observe intermediate state. This lane tests whether the downcast bug can be amplified by callback ordering and whether checks-effects-interactions is violated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 66959,
+  "llm_s": 47.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9105_L09_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9105_L09_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-entry and cross-project collision: projectId/worker/serverURL are not part of the map key",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker vs victim switching projectId, worker, or entry function",
+   "plan": "After poisoning slot X, have the victim retry with a fresh projectId, a different privateWorkerAddress, a different serverURL, and then via createAgentWithToken / createAgentWithWhitelistUsers. If the map key is only the (downcast) tokenId, every retry still reverts, proving the DoS is project- and parameter-independent. Also test whether createAgentWithToken with tokenAddress writes the same nftTokenIdMap at tokenId 0, potentially blocking tokenId 0/256 users through a different entry."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 20604,
+  "llm_s": 8.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9105_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Collection-swap persistence: does setNFTContractAddress change the map key space?",
+   "entry": "setNFTContractAddress",
+   "actor": "owner (swapping collection) and attacker (old-collection holder)",
+   "plan": "Have the owner point nftContractAddress at a new ERC721 collection, then check whether the previously poisoned slot X still blocks a victim holding tokenId X+256 in the new collection. If nftContractAddress is not part of the map key, the griefing survives collection migration and even a fresh collection is pre-poisoned by the attacker's old low-ID NFT. Also test the reverse: attacker mints/uses a low-ID NFT in the new collection to re-poison immediately after the swap."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 47290,
+  "llm_s": 21.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L07",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can an attacker poison a slot without owning the NFT (ownership-check bypass)",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker with no NFT, or with a tokenId they do not own",
+   "plan": "Call createAgentWithNFT with a tokenId the attacker does not own (e.g., a low X owned by someone else, or a non-existent tokenId) and observe whether Payment.checkNFTOwnership is enforced on this path. If ownership is not enforced or checkNFTOwnership returns true for non-existent/zero IDs, the attacker can poison arbitrary slots without holding any NFT, which would raise severity above the claimed precondition. Also test whether ownerOf reverting for a non-existent ID causes a different failure mode than the Pickup check."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24120,
+  "llm_s": 9.86,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24333,
+  "llm_s": 9.71,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L06",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: verify whether a uint8 downcast actually exists at all",
+   "entry": "createAgentWithNFT",
+   "actor": "single attacker account (differential tester)",
+   "plan": "From one account, call createAgentWithNFT with tokenId X, then attempt a second call with tokenId X+256 and a third with X+512, and inspect events/state (and getProjectInfo/getLatestDeploymentRequestID) to see which key was actually written. If X+256 succeeds, the mapping is uint256-keyed and the claim's root cause is false; if it reverts, the downcast is confirmed. Also test resetAgentCreationStatus(user, X+256) and observe whether it clears slot X or slot X+256 to pin down the exact truncation site."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 50717,
+  "llm_s": 16.47,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9105_L10b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no downcast: X+256 succeeded",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2603510810004082
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9105_L10b1_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no downcast: X+256 succeeded",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3117660409989185
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L06",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: verify whether a uint8 downcast actually exists at all",
+   "entry": "createAgentWithNFT",
+   "actor": "single attacker account (differential tester)",
+   "plan": "From one account, call createAgentWithNFT with tokenId X, then attempt a second call with tokenId X+256 and a third with X+512, and inspect events/state (and getProjectInfo/getLatestDeploymentRequestID) to see which key was actually written. If X+256 succeeds, the mapping is uint256-keyed and the claim's root cause is false; if it reverts, the downcast is confirmed. Also test resetAgentCreationStatus(user, X+256) and observe whether it clears slot X or slot X+256 to pin down the exact truncation site."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 37322,
+  "llm_s": 11.65,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9105_L11b2_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2932767780002905
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2",
+  "parent": "L10b1",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: verify whether a uint8 downcast actually exists at all",
+   "entry": "createAgentWithNFT",
+   "actor": "single attacker account (differential tester)",
+   "plan": "From one account, call createAgentWithNFT with tokenId X, then attempt a second call with tokenId X+256 and a third with X+512, and inspect events/state (and getProjectInfo/getLatestDeploymentRequestID) to see which key was actually written. If X+256 succeeds, the mapping is uint256-keyed and the claim's root cause is false; if it reverts, the downcast is confirmed. Also test resetAgentCreationStatus(user, X+256) and observe whether it clears slot X or slot X+256 to pin down the exact truncation site."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24342,
+  "llm_s": 9.27,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Signature path griefing: attacker's own WithSig call front-runs victim's signed whitelist tx",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker signer (own key) vs victim signer",
+   "plan": "Attacker signs their own payload for tokenId X and submits createAgentWithWhitelistUsersWithSig(projectId1, base64Proposal, privateWorkerAddress, serverURL, X, sig) into the mempool ahead of the victim. Victim's pre-signed createAgentWithWhitelistUsersWithSig(..., X+256, victimSig) then reverts because the slot is already Pickup. This lane isolates the signature-based path from the direct path and checks whether EIP-712 digest/domain handling changes which tokenId is stored."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24772,
+  "llm_s": 9.69,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2b3",
+  "parent": "L07",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can an attacker poison a slot without owning the NFT (ownership-check bypass)",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker with no NFT, or with a tokenId they do not own",
+   "plan": "Call createAgentWithNFT with a tokenId the attacker does not own (e.g., a low X owned by someone else, or a non-existent tokenId) and observe whether Payment.checkNFTOwnership is enforced on this path. If ownership is not enforced or checkNFTOwnership returns true for non-existent/zero IDs, the attacker can poison arbitrary slots without holding any NFT, which would raise severity above the claimed precondition. Also test whether ownerOf reverting for a non-existent ID causes a different failure mode than the Pickup check."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24119,
+  "llm_s": 9.89,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2b3",
+  "parent": "L00",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24333,
+  "llm_s": 9.74,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b3",
+  "parent": "L06",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: verify whether a uint8 downcast actually exists at all",
+   "entry": "createAgentWithNFT",
+   "actor": "single attacker account (differential tester)",
+   "plan": "From one account, call createAgentWithNFT with tokenId X, then attempt a second call with tokenId X+256 and a third with X+512, and inspect events/state (and getProjectInfo/getLatestDeploymentRequestID) to see which key was actually written. If X+256 succeeds, the mapping is uint256-keyed and the claim's root cause is false; if it reverts, the downcast is confirmed. Also test resetAgentCreationStatus(user, X+256) and observe whether it clears slot X or slot X+256 to pin down the exact truncation site."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24264,
+  "llm_s": 12.38,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2b3b4",
+  "parent": "L11b2",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: verify whether a uint8 downcast actually exists at all",
+   "entry": "createAgentWithNFT",
+   "actor": "single attacker account (differential tester)",
+   "plan": "From one account, call createAgentWithNFT with tokenId X, then attempt a second call with tokenId X+256 and a third with X+512, and inspect events/state (and getProjectInfo/getLatestDeploymentRequestID) to see which key was actually written. If X+256 succeeds, the mapping is uint256-keyed and the claim's root cause is false; if it reverts, the downcast is confirmed. Also test resetAgentCreationStatus(user, X+256) and observe whether it clears slot X or slot X+256 to pin down the exact truncation site."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L05b1b2b3b4",
+  "parent": "L07",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can an attacker poison a slot without owning the NFT (ownership-check bypass)",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker with no NFT, or with a tokenId they do not own",
+   "plan": "Call createAgentWithNFT with a tokenId the attacker does not own (e.g., a low X owned by someone else, or a non-existent tokenId) and observe whether Payment.checkNFTOwnership is enforced on this path. If ownership is not enforced or checkNFTOwnership returns true for non-existent/zero IDs, the attacker can poison arbitrary slots without holding any NFT, which would raise severity above the claimed precondition. Also test whether ownerOf reverting for a non-existent ID causes a different failure mode than the Pickup check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L03b3b4",
+  "parent": "L08",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Rescue-path analysis: owner resetAgentCreationStatus and attacker re-poison loop",
+   "entry": "resetAgentCreationStatus",
+   "actor": "owner (rescuer) and attacker (re-poisoner)",
+   "plan": "After the attacker poisons slot X, have the owner call resetAgentCreationStatus(victim, X+256) and check whether the downcast in reset clears slot X (accidentally unblocking) or slot X+256 (leaving the victim blocked). Then have the attacker immediately re-call createAgentWithNFT with tokenId X to re-poison the slot, testing whether the griefing is permanent and whether the only mitigation is an owner-only, gas-costly, easily-repeated reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

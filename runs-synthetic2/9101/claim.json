@@ -1,0 +1,49 @@
+{
+ "report_id": "9101",
+ "claimed_severity": "High",
+ "title": "Stale fee price in BlueprintCore.createAgent allows underpayment of agent creation fees due to missing oracle freshness check",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgent",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfigCommon",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost",
+  "addPaymentAddress",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "Owner has called addPaymentAddress(tokenAddress) and setCreateAgentTokenCost(tokenAddress, cost) with a non-zero cost",
+  "feeCollectionWalletAddress is set",
+  "User has approved BlueprintV5 to spend cost of tokenAddress",
+  "Payment token is volatile or can be acquired cheaply on an external market",
+  "Token's market price has moved since the owner last called setCreateAgentTokenCost"
+ ],
+ "attacker_capabilities": [
+  "any EOA / token holder able to acquire the payment token on an external market",
+  "ability to approve the contract to spend the payment token",
+  "ability to call createAgentWithToken with fresh project IDs"
+ ],
+ "attack_steps": [
+  "Owner sets paymentOpCostMp[token][CREATE_AGENT_OP] = 100e18 when the token is worth $1",
+  "Token's market price drops to $0.10",
+  "Attacker acquires 100e18 tokens for $10 and calls createAgentWithToken(projectId, base64Proposal, privateWorkerAddress, serverURL, token)",
+  "createAgent reads the stale 100e18 cost and calls payWithERC20, transferring only $10 of value to feeCollectionWalletAddress for a fee intended to be $100",
+  "Attacker repeats with fresh project IDs, minting agents at a 90% discount"
+ ],
+ "claimed_impact": "The protocol's fee collection wallet receives far less value than intended for every agent creation and config update while the payment token is depressed, letting an attacker mint agents and update deployment configs at a fraction of the intended cost and draining fee revenue.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport {BlueprintTest} from \"./BlueprintV5.t.sol\";\n\ncontract StalePricePoC is BlueprintTest {\n    function testStalePriceUnderpayment() public {\n        // 1. Owner configures a payment token and a flat fee of 100 tokens.\n        blueprint.addPaymentAddress(address(mockToken));\n        blueprint.setCreateAgentTokenCost(address(mockToken), 100e18);\n\n        // 2. Simulate the token losing 90% of its value off-chain.\n        //    The contract has no oracle, so the stored \"price\" is unchanged.\n        vm.warp(block.timestamp + 30 days);\n\n        uint256 storedCost = blueprint.paymentOpCostMp(address(mockToken), blueprint.CREATE_AGENT_OP());\n        assertEq(storedCost, 100e18, \"stale cost still charged\");\n\n        // 3. A user can now pay the stale 100e18 tokens for an agent.\n        mockToken.mint(address(this), 100e18);\n        mockToken.approve(address(blueprint), 100e18);\n        blueprint.createAgentWithToken(\n            projectId,\n            \"base64Proposal\",\n            address(0),\n            \"serverURL\",\n            address(mockToken)\n        );\n    }\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "payWithERC20",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost",
+  "updateWorkerDeploymentConfigCommon"
+ ]
+}

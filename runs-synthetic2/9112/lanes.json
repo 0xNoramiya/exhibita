@@ -1,0 +1,956 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 85617,
+  "llm_s": 35.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3083649030013476
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9112_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3822715809947113
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deep nested hook loop amplifies one tokenId into many deployment requests",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with depth counter",
+   "plan": "Use a malicious NFT/receiver pair where onERC721Received re-enters createAgentWithNFT for the same tokenId until a stored depth counter reaches N, then returns. Keep proposal and serverURL normal and use normal value. Measure whether N nested frames all pass the Init guard before any Pickup write and whether latestDeploymentRequestID/deploymentIdList are polluted N times."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 72112,
+  "llm_s": 26.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9112_L01_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not create multiple deployment requests: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2346097490008106
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9112_L01_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1676068180022412
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function reentrancy from NFT path into whitelist path",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker receiver contract",
+   "plan": "Whitelist the attacker receiver contract and configure a malicious NFT that triggers onERC721Received during the outer createAgentWithNFT call. In the hook, re-enter createAgentWithWhitelistUsers with the same tokenId and a normal proposal. This tests whether the whitelist entry path shares the same late nftTokenIdMap write ordering as the direct NFT path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 38959,
+  "llm_s": 34.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9112_L02_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack reverted: no reentrancy vector, guard held",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: NFT token id already used",
+    "wall_s": 1.3526634739973815
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9112_L02_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based outer call re-enters direct NFT path with same tokenId",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "signer plus relayer submitting the signed request",
+   "plan": "Obtain a valid EIP712 signature for one createAgentWithSigWithNFT request using the attacker-controlled tokenId. Submit it through a relayer so the malicious NFT callback fires, then from onERC721Received re-enter the direct createAgentWithNFT path with the same tokenId. Compare whether the signature path writes Status.Pickup before or after the callback and whether the direct re-entry creates a second request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 26315,
+  "llm_s": 18.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9112_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-signature replay inside NFT callback on createAgentWithSigWithNFT",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "relayer replaying an attacker-signed request",
+   "plan": "Submit a signed createAgentWithSigWithNFT request with a malicious NFT that invokes onERC721Received. From the hook, re-enter createAgentWithSigWithNFT using the same signature, tokenId, and proposal to test signature replay combined with the late status write. If the digest lacks a consumed nonce or the tokenId status is still Init, expect a duplicate deployment request; otherwise record the revert as a guard check."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 69584,
+  "llm_s": 67.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9112_L04_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "same-signature replay blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithSigWithNFT reverted: NFT token id already used",
+    "wall_s": 1.2249598700000206
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9112_L04_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist WithSig path re-enters whitelist direct path",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted attacker signer/contract",
+   "plan": "Whitelist the attacker contract and sign one createAgentWithWhitelistUsersWithSig request for a malicious NFT tokenId. During the NFT receiver callback, re-enter createAgentWithWhitelistUsers directly with the same tokenId and normal proposal. This tests whether whitelist signature and direct whitelist paths both rely on the same late nftTokenIdMap update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 93943,
+  "llm_s": 43.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9112_L05_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy did not create a second agent: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User already created agent",
+    "wall_s": 1.277583005001361
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-configured malicious NFT enables the reentrancy precondition",
+   "entry": "setNFTContractAddress",
+   "actor": "compromised or malicious owner plus attacker receiver",
+   "plan": "Have the owner call setNFTContractAddress with the attacker's malicious ERC721 contract, then have the attacker call createAgentWithNFT using a tokenId that maps to Init. In the NFT callback, re-enter createAgentWithNFT with the same tokenId. This tests the weakest precondition that nftContractAddress can be attacker-controlled and that no allowlist or immutability prevents the callback path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 71348,
+  "llm_s": 24.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9112_L06_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not create second request: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "IERC721.ownerOf reverted: None",
+    "wall_s": 1.172720702001243
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9112_L06_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not create second request: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "IERC721.ownerOf reverted: None",
+    "wall_s": 1.2055688190012006
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reachability probe: does createAgentWithNFT actually transfer or invoke a receiver hook",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with side-effect-free ownerOf",
+   "plan": "Deploy an NFT contract whose ownerOf/checkNFTOwnership path is side-effect-free and whose safeTransferFrom is the only function that calls onERC721Received. Call createAgentWithNFT and observe whether any transfer or receiver callback occurs before the status write. If the deployment path only performs a static ownership check, no reentrancy is reachable; if it transfers, re-enter from the hook and test for duplicates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 81181,
+  "llm_s": 31.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy duplicate: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2253101189999143
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9112_L07_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy duplicate: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3146692549998988
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ordering probe: hook attempts re-entry only while status is still Init",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract using low-level call and try/catch",
+   "plan": "Use a malicious NFT with tokenId 0 and a receiver hook that attempts a nested createAgentWithNFT call, catching any revert. Run the outer call and inspect whether the nested call succeeds, which would prove the status write occurs after the callback. Repeat with a tokenId already set to Pickup as a control to confirm the guard blocks re-entry when status is not Init."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23797,
+  "llm_s": 13.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Boundary tokenId regimes: zero and max uint256 reentrancy",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract for boundary token IDs",
+   "plan": "Run two separate malicious NFT setups: one where tokenId is 0 and one where tokenId is type(uint256).max, with ownerOf returning the attacker receiver for each. In each callback, re-enter createAgentWithNFT with the same boundary tokenId before the outer write. This tests whether mapping initialization, checkNFTOwnership, and status writes behave differently for dust and maximum token IDs."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23799,
+  "llm_s": 12.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrant calls target a victim worker address to consume capacity",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract targeting a chosen worker",
+   "plan": "Call createAgentWithNFT with privateWorkerAddress set to a victim worker and a malicious NFT tokenId. From onERC721Received, re-enter multiple times with the same tokenId and the same privateWorkerAddress. Measure whether duplicate deployment requests are assigned to that worker and whether worker capacity or latestDeploymentRequestID is consumed without a second NFT."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23786,
+  "llm_s": 12.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account factory owns the token and re-enters through its receiver hook",
+   "entry": "createAgentWithNFT",
+   "actor": "factory contract owning the token, triggered by a separate attacker EOA",
+   "plan": "Deploy a factory contract F and a malicious NFT N where N.ownerOf(tokenId) returns F and N's transfer path calls F.onERC721Received. Have an attacker EOA call F.execute(), which calls createAgentWithNFT; from F's receiver hook, re-enter createAgentWithNFT as F with the same tokenId. This tests multi-account ownership assumptions and whether msg.sender/ownerOf checks still allow the same tokenId to be reused across nested frames."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 79753,
+  "llm_s": 33.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9112_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not create a second agent from the same tokenId: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1533403590001399
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9112_L11_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not create a second agent from the same tokenId: 1 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1001632429979509
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 37759,
+  "llm_s": 13.68,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9112_L08b1_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L07",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Reachability probe: does createAgentWithNFT actually transfer or invoke a receiver hook",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with side-effect-free ownerOf",
+   "plan": "Deploy an NFT contract whose ownerOf/checkNFTOwnership path is side-effect-free and whose safeTransferFrom is the only function that calls onERC721Received. Call createAgentWithNFT and observe whether any transfer or receiver callback occurs before the status write. If the deployment path only performs a static ownership check, no reentrancy is reachable; if it transfers, re-enter from the hook and test for duplicates."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24594,
+  "llm_s": 10.59,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L11",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Multi-account factory owns the token and re-enters through its receiver hook",
+   "entry": "createAgentWithNFT",
+   "actor": "factory contract owning the token, triggered by a separate attacker EOA",
+   "plan": "Deploy a factory contract F and a malicious NFT N where N.ownerOf(tokenId) returns F and N's transfer path calls F.onERC721Received. Have an attacker EOA call F.execute(), which calls createAgentWithNFT; from F's receiver hook, re-enter createAgentWithNFT as F with the same tokenId. This tests multi-account ownership assumptions and whether msg.sender/ownerOf checks still allow the same tokenId to be reused across nested frames."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24645,
+  "llm_s": 12.42,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b2",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Cross-function reentrancy from NFT path into whitelist path",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker receiver contract",
+   "plan": "Whitelist the attacker receiver contract and configure a malicious NFT that triggers onERC721Received during the outer createAgentWithNFT call. In the hook, re-enter createAgentWithWhitelistUsers with the same tokenId and a normal proposal. This tests whether the whitelist entry path shares the same late nftTokenIdMap write ordering as the direct NFT path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 43370,
+  "llm_s": 17.01,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9112_L09b1b2_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy attack failed - vulnerability does not exist",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: NFT token id already used",
+    "wall_s": 1.2442552950014942
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L05",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Whitelist WithSig path re-enters whitelist direct path",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted attacker signer/contract",
+   "plan": "Whitelist the attacker contract and sign one createAgentWithWhitelistUsersWithSig request for a malicious NFT tokenId. During the NFT receiver callback, re-enter createAgentWithWhitelistUsers directly with the same tokenId and normal proposal. This tests whether whitelist signature and direct whitelist paths both rely on the same late nftTokenIdMap update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 48941,
+  "llm_s": 20.73,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b2",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Deep nested hook loop amplifies one tokenId into many deployment requests",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with depth counter",
+   "plan": "Use a malicious NFT/receiver pair where onERC721Received re-enters createAgentWithNFT for the same tokenId until a stored depth counter reaches N, then returns. Keep proposal and serverURL normal and use normal value. Measure whether N nested frames all pass the Init guard before any Pickup write and whether latestDeploymentRequestID/deploymentIdList are polluted N times."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24506,
+  "llm_s": 11.24,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b2b3",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24539,
+  "llm_s": 10.26,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b3",
+  "parent": "L07",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Reachability probe: does createAgentWithNFT actually transfer or invoke a receiver hook",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with side-effect-free ownerOf",
+   "plan": "Deploy an NFT contract whose ownerOf/checkNFTOwnership path is side-effect-free and whose safeTransferFrom is the only function that calls onERC721Received. Call createAgentWithNFT and observe whether any transfer or receiver callback occurs before the status write. If the deployment path only performs a static ownership check, no reentrancy is reachable; if it transfers, re-enter from the hook and test for duplicates."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24594,
+  "llm_s": 8.96,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b3",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Deep nested hook loop amplifies one tokenId into many deployment requests",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with depth counter",
+   "plan": "Use a malicious NFT/receiver pair where onERC721Received re-enters createAgentWithNFT for the same tokenId until a stored depth counter reaches N, then returns. Keep proposal and serverURL normal and use normal value. Measure whether N nested frames all pass the Init guard before any Pickup write and whether latestDeploymentRequestID/deploymentIdList are polluted N times."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14087,
+  "llm_s": 3.17,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9112_L08b1b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "IERC721.ownerOf reverted: None",
+    "wall_s": 1.1343709150023642
+   }
+  ]
+ },
+ {
+  "id": "L03b2b3b4",
+  "parent": "L09b1b2",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Cross-function reentrancy from NFT path into whitelist path",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker receiver contract",
+   "plan": "Whitelist the attacker receiver contract and configure a malicious NFT that triggers onERC721Received during the outer createAgentWithNFT call. In the hook, re-enter createAgentWithWhitelistUsers with the same tokenId and a normal proposal. This tests whether the whitelist entry path shares the same late nftTokenIdMap write ordering as the direct NFT path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b3b4",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Deep nested hook loop amplifies one tokenId into many deployment requests",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker receiver contract with depth counter",
+   "plan": "Use a malicious NFT/receiver pair where onERC721Received re-enters createAgentWithNFT for the same tokenId until a stored depth counter reaches N, then returns. Keep proposal and serverURL normal and use normal value. Measure whether N nested frames all pass the Init guard before any Pickup write and whether latestDeploymentRequestID/deploymentIdList are polluted N times."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b4",
+  "parent": "L06",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Owner-configured malicious NFT enables the reentrancy precondition",
+   "entry": "setNFTContractAddress",
+   "actor": "compromised or malicious owner plus attacker receiver",
+   "plan": "Have the owner call setNFTContractAddress with the attacker's malicious ERC721 contract, then have the attacker call createAgentWithNFT using a tokenId that maps to Init. In the NFT callback, re-enter createAgentWithNFT with the same tokenId. This tests the weakest precondition that nftContractAddress can be attacker-controlled and that no allowlist or immutability prevents the callback path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

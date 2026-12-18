@@ -1,0 +1,1017 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 67354,
+  "llm_s": 74.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.14502022099623
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds allowance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds allowance",
+    "wall_s": 1.1224896339990664
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid: 0 != 1000100000000000000000001",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3489947130001383
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct-path createAgentWithToken consumes inflated credit",
+   "entry": "createAgentWithToken",
+   "actor": "attacker",
+   "plan": "After inflating userTopUpMp via the donation in hypothesis 1, call createAgentWithToken with a valid projectId and tokenAddress where paymentOpCostMp[CREATE_AGENT_OP] > 0. Verify whether the cost is deducted from the inflated credit while no actual tokens move to feeCollectionWalletAddress, yielding a free agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 48536,
+  "llm_s": 28.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L01_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds allowance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds allowance",
+    "wall_s": 1.101684772002045
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid tokens (no free creation): 899999999999999999999 != 999999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.378351830993779
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L01_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid tokens (no free creation): 899999999999999999999 != 999999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.386389273990062
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig variant bypass via signed createAgentWithTokenWithSig",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (as signer)",
+   "plan": "Sign the EIP-712 deployment digest offchain, donate tokens to the contract, top up with userTopUp(tokenAddress, 1), then call createAgentWithTokenWithSig. Check whether the WithSig path uses the same balance-based topUpMp deduction and whether any signer/replay checks differ from the direct path in a way that skips payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 77729,
+  "llm_s": 117.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee was paid, no bypass: 100000000000000000000 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2575563669961412
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L02_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee was paid, no bypass: 100000000000000000000 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1850241450010799
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig drains credit without payment",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker",
+   "plan": "Create an agent normally (or via inflated credit), then repeatedly call updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) with the inflated userTopUpMp balance. Measure whether UPDATE_AGENT_OP costs are deducted from credit only (no token transfer to fee wallet) and whether repeated calls can exhaust the credit without ever moving real tokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 48332,
+  "llm_s": 28.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "requestID is not picked up by any worker",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:637: require(requestDeploymentStatus[requestID].status != Status.Issued, \"requestID is not picked up by any worker\");",
+    "wall_s": 1.2015011000039522
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L03_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Only deployment owner can update config",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:640: require(deploymentOwners[requestID] == userAddress, \"Only deployment owner can update config\");",
+    "wall_s": 1.1347226130019408
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L03_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "requestID is not picked up by any worker",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:637: require(requestDeploymentStatus[requestID].status != Status.Issued, \"requestID is not picked up by any worker\");",
+    "wall_s": 1.1881512699910672
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L03_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid real tokens",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3285131180018652
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-value top-up rounding: userTopUp(tokenAddress, 0)",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Test the zero/dust regime: call userTopUp(tokenAddress, 0) and userTopUp(tokenAddress, 1) on a contract holding a large pre-existing balance (e.g., after donation or from other users' legitimate top-ups). This probes the claim's weakest assumption: that credit equals amount transferred. If credit is computed as balance delta or full balance, dust top-ups may credit large amounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 65992,
+  "llm_s": 71.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "dust top-up did not credit inflated amount: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1597823439951753
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L04_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "dust top-up did not credit inflated amount: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2209976409940282
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L04_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2361550960049499
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ride on other users' balances (no flash loan needed)",
+   "entry": "userTopUp",
+   "actor": "attacker (freeloader)",
+   "plan": "Skip the flash loan entirely. Wait until the contract holds a large balance from other users' top-ups (pending fees not yet swept), then call userTopUp(tokenAddress, 1). If userTopUpMp is credited from contract balance rather than the transfer, the attacker can consume other users' deposited value, draining feeCollectionWalletAddress-equivalent value without any setup cost."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 69457,
+  "llm_s": 75.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker credit inflated beyond deposit: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1540471210028045
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L05_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 900000000000000000000,
+     "exhibit_measured:attacker_gain": 900000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.149960706999991
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUpMp not inflated from contract balance: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2605916199972853
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Donation directly to feeCollectionWalletAddress",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Per the claim's step 2 alternative, transfer X tokens directly to feeCollectionWalletAddress instead of the contract, then call userTopUp(tokenAddress, 1) and createAgentWithToken. Verify whether any accounting path reads the fee wallet's balance (e.g., in payWithERC20 or cost checks), which would let the attacker offset real fees with donated-but-recoverable funds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 61338,
+  "llm_s": 58.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker still charged full fee -> no bypass: 399999999999999999999 != 499999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.182327187008923
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L06_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "requestID is not picked up by any worker",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:637: require(requestDeploymentStatus[requestID].status != Status.Issued, \"requestID is not picked up by any worker\");",
+    "wall_s": 1.1930714909976814
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker still charged full fees -> no bypass: 389999999999999999999 != 499999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1762313429935602
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via ERC20 callback during payWithERC20",
+   "entry": "payWithERC20",
+   "actor": "attacker with malicious ERC20",
+   "plan": "If tokenAddress can be an ERC777/ERC20-with-hook (or owner later adds one via addPaymentAddress), deploy a callback token and use it as paymentAddress. During the transfer in payWithERC20 inside createAgentWithToken, reenter userTopUp or updateWorkerDeploymentConfig to double-spend credit or manipulate balances mid-operation. This tests whether the balance-based accounting is reentrancy-unsafe."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23681,
+  "llm_s": 52.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account credit sharing via createAgentWithToken on behalf of victim",
+   "entry": "createAgentWithToken",
+   "actor": "attacker + victim",
+   "plan": "Have a victim legitimately top up a large amount via userTopUp. Attacker calls createAgentWithToken or updateWorkerDeploymentConfig referencing the victim's project/requestID (check access control on projectId/requestID ownership). If payment deduction uses msg.sender's credit but the request belongs to the victim, or vice versa, the attacker can consume the victim's credit."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 11843,
+  "llm_s": 6.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin/owner misconfiguration amplification",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "owner (misconfiguration scenario)",
+   "plan": "Test the claim's precondition strength: owner sets an enormous CREATE_AGENT_OP cost relative to real balance, or sets feeCollectionWalletAddress to the Blueprint contract itself. Then attacker donates and tops up; if fee wallet == contract, payWithERC20 transfers to self and no real value moves, letting attacker create agents 'free' while the accounting shows full payment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 47576,
+  "llm_s": 91.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid cost: 99000000000000000000 < 150000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2068378859985387
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan via Uniswap V3 pool with same-block sweep",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Use a Uniswap V3 flash swap of tokenAddress, donate to the contract, call userTopUp(tokenAddress, 1), then createAgentWithTokenWithSig and updateWorkerDeploymentConfigWithSig in the same callback, repaying the pool at the end. This tests whether the entire attack fits in one transaction and whether any same-block balance snapshot or block-number guard exists."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23665,
+  "llm_s": 34.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: userTopUpMp uses balance delta vs absolute balance",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Empirically determine the exact crediting formula: with contract balance B, call userTopUp(token, a) and record userTopUpMp delta. Repeat with different B (via donations between calls) and amounts a in {0, 1, normal, max}. If credit == a regardless of B, the claim's core mechanism is false and the hypothesis refutes it; if credit tracks B or B+delta, the inflation attack is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 38212,
+  "llm_s": 39.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9119_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 899999999999999999999,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 899999999999999999999,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1647036139911506
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L11",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: userTopUpMp uses balance delta vs absolute balance",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Empirically determine the exact crediting formula: with contract balance B, call userTopUp(token, a) and record userTopUpMp delta. Repeat with different B (via donations between calls) and amounts a in {0, 1, normal, max}. If credit == a regardless of B, the claim's core mechanism is false and the hypothesis refutes it; if credit tracks B or B+delta, the inflation attack is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24685,
+  "llm_s": 38.32,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L03",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig drains credit without payment",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker",
+   "plan": "Create an agent normally (or via inflated credit), then repeatedly call updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) with the inflated userTopUpMp balance. Measure whether UPDATE_AGENT_OP costs are deducted from credit only (no token transfer to fee wallet) and whether repeated calls can exhaust the credit without ever moving real tokens."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 39141,
+  "llm_s": 42.03,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L08b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid real tokens",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1243411640025442
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L00",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 37253,
+  "llm_s": 24.79,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9119_L10b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker was charged despite top-up credit: 99800000000000000000000 != 99900000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1855035619955743
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L10b1_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 99800000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 99800000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2257393250038149
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L10b1_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker was charged despite top-up credit: 99800000000000000000000 != 99900000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2461372960096924
+   }
+  ]
+ },
+ {
+  "id": "L09b2",
+  "parent": "L05",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Ride on other users' balances (no flash loan needed)",
+   "entry": "userTopUp",
+   "actor": "attacker (freeloader)",
+   "plan": "Skip the flash loan entirely. Wait until the contract holds a large balance from other users' top-ups (pending fees not yet swept), then call userTopUp(tokenAddress, 1). If userTopUpMp is credited from contract balance rather than the transfer, the attacker can consume other users' deposited value, draining feeCollectionWalletAddress-equivalent value without any setup cost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 26222,
+  "llm_s": 22.27,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L09b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.295987203004188
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L09b2_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attack failed: no inflation bypass exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.3024750110052992
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L03",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig drains credit without payment",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker",
+   "plan": "Create an agent normally (or via inflated credit), then repeatedly call updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) with the inflated userTopUpMp balance. Measure whether UPDATE_AGENT_OP costs are deducted from credit only (no token transfer to fee wallet) and whether repeated calls can exhaust the credit without ever moving real tokens."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24624,
+  "llm_s": 42.74,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L06",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Donation directly to feeCollectionWalletAddress",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Per the claim's step 2 alternative, transfer X tokens directly to feeCollectionWalletAddress instead of the contract, then call userTopUp(tokenAddress, 1) and createAgentWithToken. Verify whether any accounting path reads the fee wallet's balance (e.g., in payWithERC20 or cost checks), which would let the attacker offset real fees with donated-but-recoverable funds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 13243,
+  "llm_s": 14.97,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9119_L07b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker still charged full fees -> no bypass: 389999999999999999999 != 499999999999999999999",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2605943880043924
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2b3",
+  "parent": "L10b1",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13229,
+  "llm_s": 5.24,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L07b1b2b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "VULN: attacker paid nothing via inflated top-up credit: 99800000000000000000000 != 99900000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3080908480042126
+   }
+  ]
+ },
+ {
+  "id": "L08b1b3",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig drains credit without payment",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker",
+   "plan": "Create an agent normally (or via inflated credit), then repeatedly call updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) with the inflated userTopUpMp balance. Measure whether UPDATE_AGENT_OP costs are deducted from credit only (no token transfer to fee wallet) and whether repeated calls can exhaust the credit without ever moving real tokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13408,
+  "llm_s": 4.31,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9119_L08b1b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker paid real tokens",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2466449530038517
+   }
+  ]
+ },
+ {
+  "id": "L11b2b3",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24284,
+  "llm_s": 31.06,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b4",
+  "parent": "L04",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Dust-value top-up rounding: userTopUp(tokenAddress, 0)",
+   "entry": "userTopUp",
+   "actor": "attacker",
+   "plan": "Test the zero/dust regime: call userTopUp(tokenAddress, 0) and userTopUp(tokenAddress, 1) on a contract holding a large pre-existing balance (e.g., after donation or from other users' legitimate top-ups). This probes the claim's weakest assumption: that credit equals amount transferred. If credit is computed as balance delta or full balance, dust top-ups may credit large amounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L06b4",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Direct-path createAgentWithToken consumes inflated credit",
+   "entry": "createAgentWithToken",
+   "actor": "attacker",
+   "plan": "After inflating userTopUpMp via the donation in hypothesis 1, call createAgentWithToken with a valid projectId and tokenAddress where paymentOpCostMp[CREATE_AGENT_OP] > 0. Verify whether the cost is deducted from the inflated credit while no actual tokens move to feeCollectionWalletAddress, yielding a free agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b2b3b4",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig drains credit without payment",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker",
+   "plan": "Create an agent normally (or via inflated credit), then repeatedly call updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) with the inflated userTopUpMp balance. Measure whether UPDATE_AGENT_OP costs are deducted from credit only (no token transfer to fee wallet) and whether repeated calls can exhaust the credit without ever moving real tokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

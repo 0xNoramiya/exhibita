@@ -1,0 +1,117 @@
+{
+ "report_id": "9110",
+ "verdict": "UNCONFIRMED",
+ "title": "Return-data bomb in `Payment.payWithERC20` lets a malicious ERC20 grief `createAgentWithToken` and DoS the paid agent-creation flow",
+ "claimed_severity": "High",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 3,
+ "attempts": 36,
+ "lanes": 21,
+ "closest": {
+  "lane": "L05",
+  "hypothesis": "updateWorkerDeploymentConfigWithSig relayer griefing and digest binding",
+  "round": 1,
+  "file": "test/exhibit/X9110_L05_r1.t.sol",
+  "status": "pass",
+  "score": 87.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_victim_extra_approval": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+   "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.408482847000414,
+  "code_path": "runs-synthetic2/9110/lanes/L05/r1.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L05",
+   "round": 1,
+   "verdict": "different_bug",
+   "detail": "The report claims a malicious ERC20 return-data bomb causes out-of-gas DoS in payWithERC20, but the exploit instead abuses updateWorkerDeploymentConfigWithSig's failure to bind tokenAddress in the signed payload to substitute a costlier token and charge the signer.",
+   "fix_locations": [
+    "BlueprintCore:contract-level",
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+   ]
+  },
+  {
+   "lane": "L06",
+   "round": 1,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  },
+  {
+   "lane": "L05",
+   "round": 3,
+   "verdict": "different_bug",
+   "detail": "The report claims a return-data bomb DoS where a malicious ERC20's transferFrom returndata exhausts gas in payWithERC20, but the exploit instead uses an unbound EIP712 digest in updateWorkerDeploymentConfigWithSig to substitute a payment token and charge a signing victim 1,000 tokens, a signature-substitution theft rather than an out-of-gas griefing attack.",
+   "fix_locations": [
+    "BlueprintCore:contract-level",
+    "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+   ]
+  },
+  {
+   "lane": "L06",
+   "round": 3,
+   "verdict": "regression",
+   "detail": "fix breaks the project's own tests (9/10 pass, was 10/10)"
+  }
+ ],
+ "stop_reason": "token budget 800000 reached",
+ "wall_s": 543.8,
+ "tokens": 1022287,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 36,
+   "fix": 12,
+   "match": 2
+  },
+  "prompt_tokens": 576920,
+  "completion_tokens": 445367,
+  "median_tokens_per_s": 1164.383599034027,
+  "p90_tokens_per_s": 1529.5625997329096,
+  "median_ttft_s": 1.817261543998029,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 649.54
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": null,
+ "finished_at": 1797613221.5780091
+}

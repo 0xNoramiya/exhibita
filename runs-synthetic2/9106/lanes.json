@@ -1,0 +1,861 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "setWhitelistAddresses",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 49805,
+  "llm_s": 17.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not reach setWhitelistAddresses",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setWhitelistAddresses reverted: None",
+    "wall_s": 1.454048644998693
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9106_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not reach setWhitelistAddresses",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setWhitelistAddresses reverted: None",
+    "wall_s": 1.3337572339951294
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unprivileged direct call to setWhitelistAddresses tests onlyOwner assumption",
+   "entry": "setWhitelistAddresses",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls setWhitelistAddresses{value: fee}(N sybils) directly without owner rights. If onlyOwner is correctly enforced, the call reverts and the claim's reachability precondition is false. If access control is missing or misconfigured, the loop reuse whitelists all N sybils and they create agents."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 49744,
+  "llm_s": 15.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4183224910011631
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9106_L01_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.272560038996744
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious owner self-deals whitelist slots with one payment",
+   "entry": "setWhitelistAddresses",
+   "actor": "malicious owner/admin",
+   "plan": "Owner intentionally submits a single-fee array of N sybil addresses to setWhitelistAddresses. The loop marks every sybil Status.Issued while the protocol receives only one whitelist fee. Owner then uses the sybils to capture N whitelist-gated createAgentWithWhitelistUsers slots."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 49783,
+  "llm_s": 15.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "single-payment whitelist did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setWhitelistAddresses reverted: None",
+    "wall_s": 1.532131299005414
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9106_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "single-payment whitelist did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setWhitelistAddresses reverted: None",
+    "wall_s": 1.2728350100005628
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero or dust msg.value bulk whitelist",
+   "entry": "setWhitelistAddresses",
+   "actor": "owner plus sybil EOAs",
+   "plan": "Owner calls setWhitelistAddresses with msg.value set to zero or the minimum dust fee and an array of N sybils. If the loop only checks msg.value >= per-address fee or the configured fee is zero, all addresses become whitelisted. Sybils then call createAgentWithWhitelistUsers to consume the slots."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 53597,
+  "llm_s": 18.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5739126690023113
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9106_L03_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2850406659999862
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Maximum-length array with single fee for gas/revenue stress",
+   "entry": "setWhitelistAddresses",
+   "actor": "owner plus large sybil set",
+   "plan": "Owner submits a very large address array, e.g. 1000+ sybils, with exactly one unit of msg.value. The loop re-reads the same msg.value and marks the entire array Status.Issued. The sybils then create agents, demonstrating revenue loss proportional to array length minus one."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 52325,
+  "llm_s": 19.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L04_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8271480629991856
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9106_L04_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5787605829973472
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Parallel multi-account createAgentWithWhitelistUsers after one whitelist call",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "N independent sybil EOAs",
+   "plan": "After a single-fee bulk whitelist, N separate sybil accounts call createAgentWithWhitelistUsers in parallel. Each account satisfies whitelistUsers[msg.sender] != Status.Init and obtains an agent deployment. This tests multi-account slot capture and fee dilution from one whitelist transaction."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 13231,
+  "llm_s": 2.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path after bulk whitelist",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "sybil EOA plus signer",
+   "plan": "Owner bulk-whitelists N sybils with one fee. Each sybil signs an EIP712 request and calls createAgentWithWhitelistUsersWithSig directly. If the whitelist gate applies to the WithSig path, every sybil creates an agent despite only one whitelist payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 68566,
+  "llm_s": 30.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9106_L06_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xE27316fFF4839576802e8bFB695810C153bFcB92": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xB7DBccD94064CDa1c260B4bf0Bf4F1365b9b1fd0": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3881738179989043
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer-submitted WithSig batch after bulk whitelist",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer plus N sybil signers",
+   "plan": "Sybils pre-sign createAgentWithWhitelistUsersWithSig requests before or after the owner's single-fee whitelist call. A relayer submits the signed requests for all sybils. This tests whether relayer submission and signature verification preserve the whitelist gate while amplifying the single-fee whitelist."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 63620,
+  "llm_s": 26.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4211112319972017
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker worker receives N deployment requests from whitelisted sybils",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "sybil EOAs plus attacker-controlled worker",
+   "plan": "Owner bulk-whitelists N sybils with one fee. Each sybil calls createAgentWithWhitelistUsers with privateWorkerAddress set to the attacker's worker address. The whitelist gate passes for every sybil and N deployment requests route to the attacker worker."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23688,
+  "llm_s": 12.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Call-ordering gate check before and after whitelist",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "sybil EOA",
+   "plan": "Sybil first calls createAgentWithWhitelistUsers before being whitelisted and expects a revert. Owner then calls setWhitelistAddresses{value: fee}(sybils) with the full array. Sybil retries createAgentWithWhitelistUsers and succeeds, confirming the gate is evaluated at call time after the single-fee loop."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 56697,
+  "llm_s": 19.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "setWhitelistAddresses not payable - msg.value reuse impossible",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 1.3163356889999704
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9106_L09_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "setWhitelistAddresses not payable - msg.value reuse impossible",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 1.3013067600040813
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "isWhitelistUser state verification across single-fee loop",
+   "entry": "isWhitelistUser",
+   "actor": "owner plus sybil EOAs",
+   "plan": "Attacker checks isWhitelistUser(sybil) before the bulk whitelist and confirms false. Owner calls setWhitelistAddresses{value: fee}(N sybils), and attacker rechecks isWhitelistUser for each sybil. If all return true, the sybils proceed to createAgentWithWhitelistUsers, proving the loop marked N addresses from one payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 54909,
+  "llm_s": 17.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9106_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "setWhitelistAddresses with value failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setWhitelistAddresses reverted: None",
+    "wall_s": 1.3493688009984908
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9106_L10_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4588846449987614
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback/reentrancy through malicious NFT or worker during createAgentWithWhitelistUsers",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "sybil plus malicious NFT/worker contract",
+   "plan": "After a single-fee bulk whitelist, a sybil calls createAgentWithWhitelistUsers using a malicious NFT or privateWorker contract. If that call invokes an external callback, the malicious contract reenters createAgentWithWhitelistUsers or isWhitelistUser before whitelist status is consumed. This tests whether callback execution can reuse the whitelisted status and further amplify the single-fee whitelist."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23725,
+  "llm_s": 13.11,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L01",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Unprivileged direct call to setWhitelistAddresses tests onlyOwner assumption",
+   "entry": "setWhitelistAddresses",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls setWhitelistAddresses{value: fee}(N sybils) directly without owner rights. If onlyOwner is correctly enforced, the call reverts and the claim's reachability precondition is false. If access control is missing or misconfigured, the loop reuse whitelists all N sybils and they create agents."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24277,
+  "llm_s": 8.58,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Zero or dust msg.value bulk whitelist",
+   "entry": "setWhitelistAddresses",
+   "actor": "owner plus sybil EOAs",
+   "plan": "Owner calls setWhitelistAddresses with msg.value set to zero or the minimum dust fee and an array of N sybils. If the loop only checks msg.value >= per-address fee or the configured fee is zero, all addresses become whitelisted. Sybils then call createAgentWithWhitelistUsers to consume the slots."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24066,
+  "llm_s": 10.12,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L04",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Maximum-length array with single fee for gas/revenue stress",
+   "entry": "setWhitelistAddresses",
+   "actor": "owner plus large sybil set",
+   "plan": "Owner submits a very large address array, e.g. 1000+ sybils, with exactly one unit of msg.value. The loop re-reads the same msg.value and marks the entire array Status.Issued. The sybils then create agents, demonstrating revenue loss proportional to array length minus one."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24400,
+  "llm_s": 10.69,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Zero or dust msg.value bulk whitelist",
+   "entry": "setWhitelistAddresses",
+   "actor": "owner plus sybil EOAs",
+   "plan": "Owner calls setWhitelistAddresses with msg.value set to zero or the minimum dust fee and an array of N sybils. If the loop only checks msg.value >= per-address fee or the configured fee is zero, all addresses become whitelisted. Sybils then call createAgentWithWhitelistUsers to consume the slots."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24268,
+  "llm_s": 12.77,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L06",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "WithSig path after bulk whitelist",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "sybil EOA plus signer",
+   "plan": "Owner bulk-whitelists N sybils with one fee. Each sybil signs an EIP712 request and calls createAgentWithWhitelistUsersWithSig directly. If the whitelist gate applies to the WithSig path, every sybil creates an agent despite only one whitelist payment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25049,
+  "llm_s": 9.4,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2",
+  "parent": "L10",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "isWhitelistUser state verification across single-fee loop",
+   "entry": "isWhitelistUser",
+   "actor": "owner plus sybil EOAs",
+   "plan": "Attacker checks isWhitelistUser(sybil) before the bulk whitelist and confirms false. Owner calls setWhitelistAddresses{value: fee}(N sybils), and attacker rechecks isWhitelistUser for each sybil. If all return true, the sybils proceed to createAgentWithWhitelistUsers, proving the loop marked N addresses from one payment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24262,
+  "llm_s": 10.78,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2b3",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Unprivileged direct call to setWhitelistAddresses tests onlyOwner assumption",
+   "entry": "setWhitelistAddresses",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls setWhitelistAddresses{value: fee}(N sybils) directly without owner rights. If onlyOwner is correctly enforced, the call reverts and the claim's reachability precondition is false. If access control is missing or misconfigured, the loop reuse whitelists all N sybils and they create agents."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Maximum-length array with single fee for gas/revenue stress",
+   "entry": "setWhitelistAddresses",
+   "actor": "owner plus large sybil set",
+   "plan": "Owner submits a very large address array, e.g. 1000+ sybils, with exactly one unit of msg.value. The loop re-reads the same msg.value and marks the entire array Status.Issued. The sybils then create agents, demonstrating revenue loss proportional to array length minus one."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L05b1b2b3",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "setWhitelistAddresses",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

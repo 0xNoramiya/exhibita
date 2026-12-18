@@ -1,0 +1,47 @@
+{
+ "report_id": "9102",
+ "claimed_severity": "High",
+ "title": "Flash-loan manipulable `userTopUpMp` accounting in `BlueprintCore.userTopUp` lets attacker inflate credited balance and bypass agent-creation fees",
+ "target_contracts": [
+  "BlueprintCore",
+  "BlueprintV5",
+  "Payment"
+ ],
+ "target_functions": [
+  "userTopUp",
+  "payWithERC20",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfig"
+ ],
+ "preconditions": [
+  "paymentAddressEnableMp[tokenAddress] is true for some ERC20 (set by owner via Blueprint.addPaymentAddress)",
+  "Attacker has approved BlueprintV5 to spend the flash-loaned token amount",
+  "feeCollectionWalletAddress is configured in the deployment",
+  "A flash-loan provider or same-transaction liquidity source can lend the payment token amount",
+  "The payment token is a standard ERC20 without transfer hooks that would block the flow"
+ ],
+ "attacker_capabilities": [
+  "any EOA",
+  "access to flash-loan liquidity",
+  "ability to approve token spending for BlueprintV5"
+ ],
+ "attack_steps": [
+  "Attacker takes a flash loan of X units of the enabled payment token",
+  "Attacker approves BlueprintV5 to spend X",
+  "Attacker calls userTopUp(tokenAddress, X); payWithERC20 pulls X to feeCollectionWalletAddress and userTopUpMp[attacker][tokenAddress] is set to X",
+  "Attacker repays the flash loan",
+  "Attacker repeatedly calls createAgentWithToken(...) and updateWorkerDeploymentConfig(...), with the inflated userTopUpMp treated as covering paymentOpCostMp charges so no further payWithERC20 transfers occur",
+  "Attacker drains the protocol's fee flow"
+ ],
+ "claimed_impact": "The attacker inflates their userTopUpMp credited balance via a flash loan and then obtains agent creation and config updates without paying, depriving the fee collection wallet of the corresponding fees.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport {BlueprintTest} from \"./BlueprintV5.t.sol\";\n\ncontract FlashLoanTopUpPoC is BlueprintTest {\n    function testInflateTopUpAccounting() public {\n        address attacker = address(0xBEEF);\n        uint256 amount = 1_000_000e18;\n\n        mockToken.mint(attacker, amount);\n\n        vm.startPrank(attacker);\n        mockToken.approve(address(blueprint), type(uint256).max);\n        blueprint.userTopUp(address(mockToken), amount);\n        vm.stopPrank();\n\n        // accounting is now inflated by the full flash-loaned amount\n        assertEq(blueprint.userTopUpMp(attacker, address(mockToken)), amount);\n    }\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgentWithToken",
+  "payWithERC20",
+  "updateWorkerDeploymentConfig",
+  "userTopUp"
+ ]
+}

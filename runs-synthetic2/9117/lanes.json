@@ -1,0 +1,983 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 66181,
+  "llm_s": 18.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "dust did not brick userTopUp",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8890785580006195
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "dust did not brick userTopUp",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.911975861999963
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9117_L00_r4.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 500000000000000000000,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5391400340013206
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust donation before exact-cost createAgentWithToken",
+   "entry": "createAgentWithToken",
+   "actor": "attacker then victim",
+   "plan": "Attacker donates 1 wei of the payment token to BlueprintV5. Victim calls createAgentWithToken with tokenAddress and amount equal to the configured cost. payWithERC20's balance check may see a nonzero pre-existing contract balance and revert or mis-account. Test the direct non-signature path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74963,
+  "llm_s": 24.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after should revert (DoS)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0106084930012003
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after should revert (DoS)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9608540139961406
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value userTopUp after dust credits or corrupts dust",
+   "entry": "userTopUp",
+   "actor": "attacker using a second account",
+   "plan": "Attacker donates 1 wei to BlueprintV5, then a second attacker account calls userTopUp(token,0). If zero-value top-up credits the current balance or balance delta, the dust may be assigned to the caller or corrupt accounting. Check whether zero amount is accepted and whether it bricks subsequent top-ups."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 74424,
+  "llm_s": 27.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Amount must be greater than 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:752: require(amount > 0, \"Amount must be greater than 0\");",
+    "wall_s": 1.8922719459951622
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9117_L02_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "dust not credited to caller: 100000000000000000000 <= 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.702239781996468
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value userTopUp after dust underflows balance accounting",
+   "entry": "userTopUp",
+   "actor": "attacker then victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5. Victim calls userTopUp with type(uint256).max or another maximum-sized amount. Balance-based fee math may overflow or underflow when dust is combined with the maximum amount. Observe revert behavior and any state corruption."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 28397,
+  "llm_s": 7.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9117_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run signed createAgentWithTokenWithSig with dust",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker, victim signer, relayer",
+   "plan": "Victim signs createAgentWithTokenWithSig for a whitelisted token. Attacker front-runs the relayer submission by transferring 1 wei directly to BlueprintV5. Relayer then submits the signature; payWithERC20's balance check may revert because of the dust, causing signature-path DoS or nonce consumption. Tests signature-based versus direct ordering."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 36603,
+  "llm_s": 14.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9117_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated multi-account dust accumulation before createAgentWithToken",
+   "entry": "createAgentWithToken",
+   "actor": "two attacker accounts then victim",
+   "plan": "Two attacker accounts each send 1 wei of the payment token to BlueprintV5 at different times. Victim then calls createAgentWithToken with the normal configured cost. Test whether cumulative dust changes balance-based accounting differently from a single donation and whether repeated donations lock the protocol."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 64231,
+  "llm_s": 18.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no DoS: createAgentWithToken still succeeds despite dust",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9646008880008594
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9117_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no DoS: createAgentWithToken still succeeds despite dust",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0480390450029518
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin cost update while dust is present",
+   "entry": "setCreateAgentTokenCost then createAgentWithToken",
+   "actor": "admin, attacker, victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5. Owner then calls setCreateAgentTokenCost for the token to a new cost. Victim calls createAgentWithToken at the new cost. Test whether admin reconfiguration clears or compounds the balance desynchronization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 63613,
+  "llm_s": 16.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9117_L06_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert (DoS)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.87852330700116
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9117_L06_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert (DoS)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.510984827997163
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust survives initialize/reinitializer",
+   "entry": "initialize then userTopUp",
+   "actor": "attacker, admin, victim",
+   "plan": "Attacker transfers 1 wei to BlueprintV5 before initialize/reinitializer(5). Owner calls initialize to set feeCollectionWalletAddress. The first victim then calls userTopUp or createAgentWithToken. Tests the weakest assumption that the contract balance is zero at initialization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 75475,
+  "llm_s": 24.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9734132520025014
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L07_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8798525579986745
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self fee wallet makes dust count as fee balance",
+   "entry": "setFeeCollectionWalletAddress then userTopUp",
+   "actor": "admin, attacker, victim",
+   "plan": "Owner sets feeCollectionWalletAddress to the BlueprintV5 contract itself. Attacker donates 1 wei to BlueprintV5. Victim calls userTopUp. If fee accounting compares contract balance to expected fee-wallet balance, self-transfer dust may desync or block payments. Tests admin misconfiguration combined with the zero-balance assumption."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 16444,
+  "llm_s": 5.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Remove and re-add payment token after dust does not reset accounting",
+   "entry": "removePaymentAddress/addPaymentAddress then createAgentWithToken",
+   "actor": "admin, attacker, victim",
+   "plan": "Attacker donates 1 wei of a whitelisted token to BlueprintV5. Owner removes the payment address and re-adds it with the same cost. Victim calls createAgentWithToken. Tests the weakest assumption that admin reconfiguration can recover from dust and that the bricking is permanent."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 80546,
+  "llm_s": 28.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9117_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert if bricked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9326245599950198
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L09_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert if bricked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8668113020030432
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct payWithERC20 consumes or checks dust before victim top-up",
+   "entry": "payWithERC20",
+   "actor": "attacker then victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5, then directly calls Payment.payWithERC20(token,1,address(BlueprintV5),feeWallet). If public payWithERC20 uses contract balance or allowance, it may consume the dust or revert. Victim then calls userTopUp/createAgentWithToken to observe residual desync."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23632,
+  "llm_s": 10.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback token donates dust during payWithERC20",
+   "entry": "createAgentWithToken/payWithERC20",
+   "actor": "attacker via whitelisted callback token",
+   "plan": "Assume a whitelisted payment token exposes a transfer hook or callback. Attacker triggers createAgentWithToken so payWithERC20's transferFrom invokes a callback that sends 1 wei back to BlueprintV5 mid-payment. The balance check sees a changed balance and reverts or mis-credits. Tests callback/reentrancy ordering against balance-based accounting."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23643,
+  "llm_s": 10.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Zero-value userTopUp after dust credits or corrupts dust",
+   "entry": "userTopUp",
+   "actor": "attacker using a second account",
+   "plan": "Attacker donates 1 wei to BlueprintV5, then a second attacker account calls userTopUp(token,0). If zero-value top-up credits the current balance or balance delta, the dust may be assigned to the caller or corrupt accounting. Check whether zero amount is accepted and whether it bricks subsequent top-ups."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 87.0,
+  "tokens": 42093,
+  "llm_s": 16.76,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9117_L10b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0056197169978986
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 61822,
+  "llm_s": 20.89,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L11b1_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "dust did not brick userTopUp",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9405968069986557
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Dust donation before exact-cost createAgentWithToken",
+   "entry": "createAgentWithToken",
+   "actor": "attacker then victim",
+   "plan": "Attacker donates 1 wei of the payment token to BlueprintV5. Victim calls createAgentWithToken with tokenAddress and amount equal to the configured cost. payWithERC20's balance check may see a nonzero pre-existing contract balance and revert or mis-account. Test the direct non-signature path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24341,
+  "llm_s": 9.23,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2",
+  "parent": "L10b1",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Zero-value userTopUp after dust credits or corrupts dust",
+   "entry": "userTopUp",
+   "actor": "attacker using a second account",
+   "plan": "Attacker donates 1 wei to BlueprintV5, then a second attacker account calls userTopUp(token,0). If zero-value top-up credits the current balance or balance delta, the dust may be assigned to the caller or corrupt accounting. Check whether zero amount is accepted and whether it bricks subsequent top-ups."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24566,
+  "llm_s": 9.16,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b2",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Zero-value userTopUp after dust credits or corrupts dust",
+   "entry": "userTopUp",
+   "actor": "attacker using a second account",
+   "plan": "Attacker donates 1 wei to BlueprintV5, then a second attacker account calls userTopUp(token,0). If zero-value top-up credits the current balance or balance delta, the dust may be assigned to the caller or corrupt accounting. Check whether zero amount is accepted and whether it bricks subsequent top-ups."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24227,
+  "llm_s": 10.83,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b2",
+  "parent": "L06",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Admin cost update while dust is present",
+   "entry": "setCreateAgentTokenCost then createAgentWithToken",
+   "actor": "admin, attacker, victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5. Owner then calls setCreateAgentTokenCost for the token to a new cost. Victim calls createAgentWithToken at the new cost. Test whether admin reconfiguration clears or compounds the balance desynchronization."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 87.0,
+  "tokens": 45284,
+  "llm_s": 18.55,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9117_L04b2_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 900000000000000000000,
+     "exhibit_measured:attacker_gain": 900000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.949688000997412
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b3",
+  "parent": "L04b2",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Admin cost update while dust is present",
+   "entry": "setCreateAgentTokenCost then createAgentWithToken",
+   "actor": "admin, attacker, victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5. Owner then calls setCreateAgentTokenCost for the token to a new cost. Victim calls createAgentWithToken at the new cost. Test whether admin reconfiguration clears or compounds the balance desynchronization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 19763,
+  "llm_s": 6.62,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9117_L10b1b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after probe should revert (DoS)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6029056859988486
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2b3",
+  "parent": "L00",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24256,
+  "llm_s": 10.02,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b2b3",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Dust donation before exact-cost createAgentWithToken",
+   "entry": "createAgentWithToken",
+   "actor": "attacker then victim",
+   "plan": "Attacker donates 1 wei of the payment token to BlueprintV5. Victim calls createAgentWithToken with tokenAddress and amount equal to the configured cost. payWithERC20's balance check may see a nonzero pre-existing contract balance and revert or mis-account. Test the direct non-signature path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24342,
+  "llm_s": 8.82,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b2b4",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L08b1b2b3b4",
+  "parent": "L06",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Admin cost update while dust is present",
+   "entry": "setCreateAgentTokenCost then createAgentWithToken",
+   "actor": "admin, attacker, victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5. Owner then calls setCreateAgentTokenCost for the token to a new cost. Victim calls createAgentWithToken at the new cost. Test whether admin reconfiguration clears or compounds the balance desynchronization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L03b2b3b4",
+  "parent": "L10b1b3",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Admin cost update while dust is present",
+   "entry": "setCreateAgentTokenCost then createAgentWithToken",
+   "actor": "admin, attacker, victim",
+   "plan": "Attacker donates 1 wei to BlueprintV5. Owner then calls setCreateAgentTokenCost for the token to a new cost. Victim calls createAgentWithToken at the new cost. Test whether admin reconfiguration clears or compounds the balance desynchronization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

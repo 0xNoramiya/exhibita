@@ -1,0 +1,44 @@
+{
+ "report_id": "9109",
+ "claimed_severity": "Medium",
+ "title": "Missing slippage and deadline protection in createAgentWithToken() lets users be charged an arbitrary cost",
+ "target_contracts": [
+  "BlueprintCore",
+  "Payment"
+ ],
+ "target_functions": [
+  "createAgentWithToken",
+  "createAgent",
+  "createAgentWithTokenWithSig",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "paymentAddressEnableMp[tokenAddress] == true for the payment token, set by the owner via Blueprint.addPaymentAddress()",
+  "paymentOpCostMp[tokenAddress][CREATE_AGENT_OP] > 0, set via Blueprint.setCreateAgentTokenCost()",
+  "The user has approved the BlueprintV5 contract for at least the possibly increased cost (commonly an unlimited approval)",
+  "The user broadcasts createAgentWithToken() while the configured cost is X, and the cost is raised to Y > X before the transaction is included"
+ ],
+ "attacker_capabilities": [
+  "Ability to change paymentOpCostMp[tokenAddress][CREATE_AGENT_OP] (owner/privileged cost setter) before the user's pending transaction is included",
+  "Ability to observe and act on a pending user transaction in the mempool"
+ ],
+ "attack_steps": [
+  "User observes paymentOpCostMp[token][CREATE_AGENT_OP] == 100e18 and submits createAgentWithToken(projectId, base64Proposal, privateWorkerAddress, serverURL, token) with a max approval",
+  "The transaction sits in the mempool",
+  "The cost is raised to 400e18 before the user's transaction is included",
+  "The user's transaction executes; createAgent() reads 400e18 from storage and payWithERC20() transfers 400e18 from the user to feeCollectionWalletAddress",
+  "The user cannot revert or bound the payment because neither a minAmount/maxCost nor a deadline was supplied with the call"
+ ],
+ "claimed_impact": "The user is charged more than the amount they agreed to when forming the transaction, because the fee is read from storage at execution time with no caller-supplied max cost or deadline; the excess is not recoverable through the protocol.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport {BlueprintTest} from \"./BlueprintV5.t.sol\";\n\ncontract MissingSlippageTest is BlueprintTest {\n    address internal constant USER = address(0xBEEF);\n    address internal constant FEE_WALLET = address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578);\n\n    function test_createAgentWithToken_hasNoSlippageOrDeadline() public {\n        mockToken.mint(USER, 1_000e18);\n\n        blueprint.addPaymentAddress(address(mockToken));\n        blueprint.setCreateAgentTokenCost(address(mockToken), 100e18);\n\n        vm.prank(USER);\n        mockToken.approve(address(blueprint), type(uint256).max);\n\n        // Cost changes after the user formed the intent to pay 100e18.\n        blueprint.setCreateAgentTokenCost(address(mockToken), 400e18);\n\n        vm.prank(USER);\n        blueprint.createAgentWithToken(\n            projectId,\n            \"base64Proposal\",\n            address(0),\n            \"https://server\",\n            address(mockToken)\n        );\n\n        // User is charged 400e18 with no way to bound the payment.\n        assertEq(mockToken.balanceOf(FEE_WALLET), 400e18);\n    }\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "createAgentWithTokenWithSig",
+  "payWithERC20",
+  "setCreateAgentTokenCost"
+ ]
+}

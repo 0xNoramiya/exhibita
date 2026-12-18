@@ -1,0 +1,34 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintV5.sol\n+++ b/src/BlueprintV5.sol\n@@ -13,4 +13,17 @@\n     address public constant NFT_CONTRACT_ADDRESS = address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578);\n \n+    address private pendingOwner;\n+\n+    function transferOwnership(address newOwner) public override {\n+        if (pendingOwner != address(0) && msg.sender == pendingOwner && newOwner == pendingOwner) {\n+            _transferOwnership(newOwner);\n+            pendingOwner = address(0);\n+        } else {\n+            require(msg.sender == owner(), \"Ownable: caller is not the owner\");\n+            require(newOwner != address(0), \"Ownable: new owner is the zero address\");\n+            pendingOwner = newOwner;\n+        }\n+    }\n+\n     function initialize() public reinitializer(5) {\n         __Ownable_init(msg.sender);\n",
+ "fix_locations": [
+  "BlueprintV5:initialize"
+ ],
+ "root_cause": "BlueprintV5 inherits OwnableUpgradeable's single-step transferOwnership, so a mistaken ownership transfer immediately grants upgrade and onlyOwner authority without recipient acceptance.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "OwnableUnauthorizedAccount(0x000000000000000000000000000000000000bEEF)",
+  "impacts": {
+   "token_decimals": 18,
+   "victim_mistake": 1,
+   "admin_action": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: OwnableUnauthorizedAccount(0x000000000000000000000000000000000000bEEF)",
+ "files": {
+  "src/BlueprintV5.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport \"@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol\";\nimport \"@openzeppelin/contracts-upgradeable/utils/cryptography/EIP712Upgradeable.sol\";\nimport \"./Blueprint.sol\";\n\ncontract BlueprintV5 is Initializable, UUPSUpgradeable, OwnableUpgradeable, Blueprint {\n    string public constant SIGNING_DOMAIN = \"app.crestal.network\";\n    // no hand nation pass NFT contract address\n    address public constant NFT_CONTRACT_ADDRESS = address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578);\n\n    address private pendingOwner;\n\n    function transferOwnership(address newOwner) public override {\n        if (pendingOwner != address(0) && msg.sender == pendingOwner && newOwner == pendingOwner) {\n            _transferOwnership(newOwner);\n            pendingOwner = address(0);\n        } else {\n            require(msg.sender == owner(), \"Ownable: caller is not the owner\");\n            require(newOwner != address(0), \"Ownable: new owner is the zero address\");\n            pendingOwner = newOwner;\n        }\n    }\n\n    function initialize() public reinitializer(5) {\n        __Ownable_init(msg.sender);\n        VERSION = \"5.0.0\";\n        __EIP712_init(SIGNING_DOMAIN, VERSION);\n        __UUPSUpgradeable_init();\n    }\n\n    // The _authorizeUpgrade function is required by the UUPSUpgradeable contract\n\n    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}\n}\n"
+ },
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the claimed mistaken single-step ownership transfer to the attacker and then uses the resulting owner authority to redirect fees via setFeeCollectionWalletAddress, matching the report's takeover/fee-redirection attack and the fixed single-step transferOwnership flaw."
+ }
+}

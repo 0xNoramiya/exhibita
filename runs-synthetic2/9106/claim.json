@@ -1,0 +1,42 @@
+{
+ "report_id": "9106",
+ "claimed_severity": "High",
+ "title": "msg.value Reuse Inside Loop in setWhitelistAddresses Lets a Single Payment Whitelist Unlimited Addresses",
+ "target_contracts": [
+  "Blueprint",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "setWhitelistAddresses",
+  "createAgentWithWhitelistUsers",
+  "isWhitelistUser"
+ ],
+ "preconditions": [
+  "BlueprintV5 is initialized and whitelistUsers is the gate used by createAgentWithWhitelistUsers()",
+  "The attacker controls a caller account that can reach setWhitelistAddresses()",
+  "The attacker has prepared an array of N sybil addresses to be whitelisted in a single transaction",
+  "The attacker holds enough balance to cover only a single unit of msg.value (one per-address fee), not N units",
+  "The attacker has N fresh EOAs available to receive the Status.Issued flag"
+ ],
+ "attacker_capabilities": [
+  "Caller able to invoke setWhitelistAddresses (report's snippet marks it onlyOwner, yet the report assumes the attacker can reach it)",
+  "Control of N fresh sybil EOAs",
+  "Ability to send a single msg.value payment with a large calldata array"
+ ],
+ "attack_steps": [
+  "Attacker computes fee = 1 wei (or the minimum accepted value) and builds address[] addrs of length N = 1000 containing sybil addresses",
+  "Attacker calls blueprint.setWhitelistAddresses{value: fee}(addrs)",
+  "On each loop iteration the contract re-reads the same msg.value == fee, so all N addresses are marked Status.Issued for the price of one",
+  "Attacker calls createAgentWithWhitelistUsers() from each sybil address; the check require(whitelistUsers[msg.sender] != Status.Init) passes for every one",
+  "Attacker obtains N agent deployments while paying a single whitelist fee, diluting the whitelist restriction and capturing whitelist-gated deployment slots"
+ ],
+ "claimed_impact": "A single msg.value payment whitelists an arbitrarily large array of addresses, letting the attacker mint unlimited Status.Issued slots, create sybil agents via createAgentWithWhitelistUsers(), and deprive the protocol of fee revenue proportional to N - 1 slots per transaction.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "function test_msgValueReuseInWhitelistLoop() public {\n    address[] memory addrs = new address[](100);\n    for (uint256 i = 0; i < 100; i++) {\n        addrs[i] = address(uint160(0x1000 + i));\n    }\n\n    // Pay for exactly one address, whitelist 100\n    blueprint.setWhitelistAddresses{value: 1 wei}(addrs);\n\n    for (uint256 i = 0; i < 100; i++) {\n        assertTrue(blueprint.isWhitelistUser(addrs[i]));\n    }\n}",
+ "report_functions": [
+  "createAgentWithWhitelistUsers",
+  "isWhitelistUser",
+  "setWhitelistAddresses"
+ ]
+}

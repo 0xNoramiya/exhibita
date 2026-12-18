@@ -1,23 +1,23 @@
 # Exhibit A evaluation: crestal
 
-Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 1, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797592687.1197214, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 1061.6}`
+Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 1, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797592687.1197214, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 1061.6, "rescored": true}`
 
-31 reports (23 valid: canonicals + duplicates, 8 judged invalid/low). Verdicts: CONFIRMED 3, DUPLICATE_BY_TRACE 19, SEVERITY_MISMATCH 3, UNCONFIRMED 6.
+31 reports (23 valid: canonicals + duplicates, 8 judged invalid/low). Verdicts: CONFIRMED 3, DUPLICATE_BY_TRACE 18, SEVERITY_MISMATCH 3, UNCONFIRMED 7.
 
 ## Headline
 
 | Metric | Value |
 |---|---|
-| Valid reports with a fix-fail-verified exploit | 91% (21/23) |
-| ...of which first in their trace cluster (CONFIRMED or SEVERITY_MISMATCH) | 5; the other 16 are DUPLICATE_BY_TRACE |
+| Valid reports with a fix-fail-verified exploit | 87% (20/23) |
+| ...of which first in their trace cluster (CONFIRMED or SEVERITY_MISMATCH) | 5; the other 15 are DUPLICATE_BY_TRACE |
 | Judged-invalid reports flagged for review (verified exploit) | 4/8: #580 (most likely a judging miss), #538, #579, #434 (see Flagged for review) |
-| Severity agreement with final judging (verified exploits) | 100% (21/21) |
+| Severity agreement with final judging (verified exploits) | 100% (20/20) |
 | Baseline: submitter-claimed severity vs final judging | 12/23 |
-| Duplicate clustering, trace-based (pairwise P / R, ARI) | 1.00 / 1.00, ARI 1.00 (n=21) |
-| Duplicate clustering, text TF-IDF on the same reports | 1.00 / 0.30, ARI 0.41 |
+| Duplicate clustering, trace-based (pairwise P / R, ARI) | 1.00 / 1.00, ARI 1.00 (n=20) |
+| Duplicate clustering, text TF-IDF on the same reports | 1.00 / 0.33, ARI 0.45 |
 | Text TF-IDF over all reports (invalid ones as singletons) | 0.92 / 0.30, ARI 0.43 |
 | Median wall time to verdict per report | 58.7 s |
-| Median wall time to a verified exploit | 56.1 s |
+| Median wall time to a verified exploit | 56.6 s |
 | Decode speed tokens/s (p10 / p50 / p90 / max) | 648 / 1096 / 1489 / 89000 |
 | Total tokens (prompt + completion) | 1,307,473 + 640,406 in 192 calls |
 | Provider-reported cost (calls that reported it) | $1.10 (192/192 calls) |
@@ -54,11 +54,11 @@ Judged-invalid reports with a verified exploit. Exhibit A never marks a report i
 | Round | Verified exploits |
 |---|---|
 | 1 | 18 |
-| 2 | 4 |
+| 2 | 3 |
 | 3 | 1 |
 | 4 | 2 |
 
-Winning lane: L00 25. L00 carries the planner's first hypothesis.
+Winning lane: L00 24. L00 carries the planner's first hypothesis.
 
 ## Per valid issue family
 
@@ -70,7 +70,7 @@ Winning lane: L00 25. L00 carries the planner's first hypothesis.
 | M-3 | 5 | 5 | #112 CONFIRMED, #268 DUPLICATE_BY_TRACE, #391 DUPLICATE_BY_TRACE, #420 DUPLICATE_BY_TRACE, #456 DUPLICATE_BY_TRACE |
 | M-4 | 1 | 1 | #467 SEVERITY_MISMATCH |
 | M-5 | 5 | 5 | #108 SEVERITY_MISMATCH, #149 DUPLICATE_BY_TRACE, #213 DUPLICATE_BY_TRACE, #446 DUPLICATE_BY_TRACE, #509 DUPLICATE_BY_TRACE |
-| M-6 | 5 | 5 | #96 SEVERITY_MISMATCH, #201 DUPLICATE_BY_TRACE, #278 DUPLICATE_BY_TRACE, #485 DUPLICATE_BY_TRACE, #576 DUPLICATE_BY_TRACE |
+| M-6 | 5 | 4 | #96 SEVERITY_MISMATCH, #201 DUPLICATE_BY_TRACE, #278 DUPLICATE_BY_TRACE, #485 UNCONFIRMED, #576 DUPLICATE_BY_TRACE |
 
 ## Every report
 
@@ -100,7 +100,7 @@ Winning lane: L00 25. L00 carries the planner's first hypothesis.
 | 446 | duplicate (verified) | M-5 | Medium | High | DUPLICATE_BY_TRACE | Medium | 108 | 1 | 1 | 53.53 | 34861 |  |
 | 456 | duplicate (verified) | M-3 | Medium | High | DUPLICATE_BY_TRACE | Medium | 112 | 1 | 1 | 53.34 | 40346 |  |
 | 467 | canonical (gold) | M-4 | Medium | High | SEVERITY_MISMATCH | Medium |  | 3 | 3 | 77.7 | 74459 |  |
-| 485 | duplicate (verified) | M-6 | Medium | Medium | DUPLICATE_BY_TRACE | Medium | 96 | 2 | 2 | 55.79 | 48148 |  |
+| 485 | duplicate (verified) | M-6 | Medium | Medium | UNCONFIRMED | Low/Info |  | 2 | 2 | 55.79 | 48148 | oracle: exploit depends on a trusted admin action |
 | 509 | canonical (gold) | M-5 | Medium | Medium | DUPLICATE_BY_TRACE | Medium | 108 | 1 | 1 | 96.18 | 62754 |  |
 | 526 | duplicate (verified) | H-1 | High | High | DUPLICATE_BY_TRACE | High | 260 | 1 | 1 | 58.69 | 28517 |  |
 | 538 | invalid (verified) |  | Invalid | Medium | CONFIRMED | Medium |  | 1 | 1 | 53.26 | 36448 |  |
@@ -124,7 +124,7 @@ Speed on the critical path (per report, median): each round is bounded by its sl
 |---|---|---|
 | LLM critical path per report | 23 s | 166 s |
 | Wall time to verdict per report | 59 s | 202 s |
-| Wall time to a verified exploit | 56 s | 168 s |
+| Wall time to a verified exploit | 57 s | 176 s |
 
 Sum over all calls (they overlap): 900.7 s recorded vs 6,404.1 s of completion at 100 tok/s.
 
@@ -132,7 +132,7 @@ Sum over all calls (they overlap): 900.7 s recorded vs 6,404.1 s of completion a
 
 Trace-based (canonical: members):
 
-- 96: 96, 201, 278, 434, 485, 576
+- 96: 96, 201, 278, 434, 576
 - 108: 108, 149, 213, 446, 509
 - 112: 112, 268, 391, 420, 456
 - 260: 260, 277, 406, 442, 526, 580

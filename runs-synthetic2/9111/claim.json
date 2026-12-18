@@ -1,0 +1,48 @@
+{
+ "report_id": "9111",
+ "claimed_severity": "Medium",
+ "title": "Front-running of EIP-2612 permit() in Payment.payWithERC20 causes permanent DoS of userTopUp and agent creation",
+ "target_contracts": [
+  "Payment",
+  "BlueprintCore",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "payWithERC20",
+  "userTopUp",
+  "createAgent",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfig"
+ ],
+ "preconditions": [
+  "paymentAddressEnableMp[tokenAddress] == true",
+  "paymentOpCostMp[tokenAddress][CREATE_AGENT_OP] > 0 (or UPDATE_AGENT_OP > 0 for updateWorkerDeploymentConfigCommon)",
+  "Victim has signed an EIP-2612 permit() for the BlueprintV5 contract and submitted a payment transaction",
+  "The payment token implements EIP-2612 permit()",
+  "The attacker can observe the victim's pending transaction in the public mempool"
+ ],
+ "attacker_capabilities": [
+  "Any user who can observe the public mempool and front-run transactions",
+  "Ability to call token.permit() with the victim's copied (v, r, s) signature and a higher gas price"
+ ],
+ "attack_steps": [
+  "Victim signs permit(BlueprintV5, amount, deadline) and submits userTopUp(token, amount) or createAgentWithToken(...)",
+  "Attacker copies the (v, r, s) from the victim's pending calldata and calls token.permit(victim, BlueprintV5, amount, deadline, v, r, s) with a higher gas price",
+  "The attacker's permit executes first and nonces[victim] is incremented",
+  "Victim's transaction executes payWithERC20(); the embedded permit() reverts with 'nonce already used', causing the entire payment transaction to revert",
+  "Attacker repeats for every victim transaction, permanently DoS-ing userTopUp, createAgentWithToken, and updateWorkerDeploymentConfig calls"
+ ],
+ "claimed_impact": "Any user can be permanently prevented from topping up their balance or creating/updating an agent. Since createAgent is the entry point for the protocol's core workflow, this griefing DoS blocks the victim from using the protocol at all.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "// test/BlueprintV5.t.sol\nfunction test_PermitFrontRunDoS() public {\n    address victim = address(0xBEEF);\n    uint256 amount = 100e18;\n    mockToken.mint(victim, amount);\n\n    // Victim signs an EIP-2612 permit off-chain and submits userTopUp.\n    // Attacker front-runs the permit() call, consuming the victim's nonce.\n    vm.prank(victim);\n    mockToken.approve(address(blueprint), amount);\n\n    // Attacker's front-run consumes the nonce (simulated).\n    // Victim's tx now reverts because the permit nonce is already used.\n    vm.prank(victim);\n    vm.expectRevert(\"permit: nonce already used\");\n    blueprint.userTopUp(address(mockToken), amount);\n}",
+ "report_functions": [
+  "createAgent",
+  "createAgentWithToken",
+  "payWithERC20",
+  "updateWorkerDeploymentConfig",
+  "updateWorkerDeploymentConfigCommon",
+  "userTopUp"
+ ]
+}

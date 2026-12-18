@@ -1,0 +1,994 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23733,
+  "llm_s": 8.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74812,
+  "llm_s": 22.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost charged: 1500 >= 1500",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.5702029059975757
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost charged: 1500 >= 1500",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.007782941000187
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust cost below normalization divisor produces zero-fee agent creation",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets a nonzero CREATE_AGENT_OP cost of 99, which is below the normalization divisor. Attacker calls createAgentWithToken with an approved token. If division-before-multiplication truncates to zero, payWithERC20 transfers 0 and the agent request still succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 73405,
+  "llm_s": 24.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee was charged, no truncation-to-zero: 99 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9159887389978394
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L02_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee was charged, no truncation-to-zero: 99 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.98701591900317
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Maximum remainder boundary cost 199 loses 99 units per call",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner configures CREATE_AGENT_OP cost 199, the largest value below the next divisor multiple. Attacker calls createAgentWithToken once and inspects the payWithERC20 amount. Expected truncation charges 100 instead of 199, realizing the maximum remainder loss for the divisor."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 66872,
+  "llm_s": 20.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "expected truncated fee of 100: 199 != 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6408350889978465
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9118_L03_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "expected truncated fee of 100 (claim refuted: full 199 charged): 199 != 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6109340769980918
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "expected truncated fee of 100 (claim refuted: full 199 charged): 199 != 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.9900782039985643
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exact-multiple control tests the non-multiple precondition",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets CREATE_AGENT_OP cost to an exact multiple such as 200. Attacker calls createAgentWithToken and checks whether payWithERC20 transfers the full 200. If the full amount is charged, this confirms the claim's weakest assumption that truncation requires a non-multiple cost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 76225,
+  "llm_s": 25.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 999999999999999999800,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 999999999999999999800,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6887272039966774
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L04_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 999999999999999999800,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 999999999999999999800,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8822703350015217
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature path createAgentWithTokenWithSig undercharges signer",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer submitting victim signer signature",
+   "plan": "Victim approves the payment token and signs the EIP712 request for createAgentWithTokenWithSig with CREATE_AGENT_OP cost 150. Relayer submits the signature and pays gas. Check that payWithERC20 debits the signer only 100 while the signed agent request is accepted."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 13168,
+  "llm_s": 3.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "cost was not truncated to 100: 150 != 100",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6141964470007224
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct updateWorkerDeploymentConfig truncates UPDATE_AGENT_OP fee",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "project owner/attacker with existing request",
+   "plan": "Owner configures UPDATE_AGENT_OP cost 150 for the payment token. Attacker calls updateWorkerDeploymentConfig on an existing project and request with updated config. Trace updateWorkerDeploymentConfigCommon normalization and payWithERC20; expect 100 transferred instead of 150 while the update succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 76460,
+  "llm_s": 23.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee was not truncated: 150 != 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4256737180039636
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee was not truncated: 150 != 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6734760209947126
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature updateWorkerDeploymentConfigWithSig undercharges signer",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer submitting signer signature",
+   "plan": "Signer approves the token and signs an updateWorkerDeploymentConfigWithSig payload with UPDATE_AGENT_OP cost 150. Relayer submits the signed update for an existing project/request. Verify payWithERC20 debits 100 and the deployment config is updated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 78599,
+  "llm_s": 27.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "signer should be undercharged to 100: 150 != 100",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8929136380029377
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L07_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "signer should be undercharged to 100: 150 != 100",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7163133970025228
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account sybil batch bypasses per-call remainder accounting",
+   "entry": "createAgentWithToken",
+   "actor": "many attacker EOAs",
+   "plan": "Attacker funds and approves multiple EOAs, each creating one agent with CREATE_AGENT_OP cost 150. Aggregate the payWithERC20 transfers across accounts and compare with the expected total. This tests whether truncation loss scales across distinct users rather than being bounded per account."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74662,
+  "llm_s": 26.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost collected: 750 >= 750",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0344333610046306
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L08_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost collected: 750 >= 750",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6724667730013607
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Large non-multiple cost preserves remainder loss at high magnitude",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner configures a large but safe CREATE_AGENT_OP cost of 100*k + 99 for an enabled token. Attacker calls createAgentWithToken and records the payWithERC20 transfer. Expect the normalization to drop the 99-unit remainder regardless of cost magnitude, showing the loss is not limited to small values."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74188,
+  "llm_s": 26.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost was collected: 10099 >= 10099",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9033584779972443
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L09_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost was collected: 10099 >= 10099",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8022297999996226
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct payWithERC20 control isolates truncation to createAgent caller",
+   "entry": "payWithERC20",
+   "actor": "attacker EOA",
+   "plan": "Attacker directly calls payWithERC20 with amount 150 from their own approved balance to the fee wallet. Observe that payWithERC20 transfers the exact 150. Then compare with createAgentWithToken at configured cost 150, where the caller passes only 100, isolating the truncation before payment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 37903,
+  "llm_s": 12.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "vulnerability: createAgent truncates cost to 100: 150 != 100",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7502940959966509
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-decimal variation shows unit-based truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Use two standard ERC20 payment tokens with different decimals, such as 6 and 18, each configured with CREATE_AGENT_OP cost 150 base units. Attacker calls createAgentWithToken for each token and compares payWithERC20 transfers. Expect both to charge 100 base units, confirming the truncation is applied to configured token units rather than decimal-adjusted value."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 12974,
+  "llm_s": 2.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9118_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "expected truncated fee of 100 for 6-dec token: 150 != 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8222210649983026
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L04",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Exact-multiple control tests the non-multiple precondition",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets CREATE_AGENT_OP cost to an exact multiple such as 200. Attacker calls createAgentWithToken and checks whether payWithERC20 transfers the full 200. If the full amount is charged, this confirms the claim's weakest assumption that truncation requires a non-multiple cost."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24345,
+  "llm_s": 9.51,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 87.0,
+  "tokens": 57140,
+  "llm_s": 18.87,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9118_L05b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6187976209985209
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L05b1_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: truncation bug does not exist: 750 >= 750",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4975433299987344
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Dust cost below normalization divisor produces zero-fee agent creation",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets a nonzero CREATE_AGENT_OP cost of 99, which is below the normalization divisor. Attacker calls createAgentWithToken with an approved token. If division-before-multiplication truncates to zero, payWithERC20 transfers 0 and the agent request still succeeds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24154,
+  "llm_s": 9.97,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2",
+  "parent": "L05b1",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 11703,
+  "llm_s": 7.13,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L10b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no truncation: full fee charged, claim is false: 900 >= 900",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6913533240003744
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Maximum remainder boundary cost 199 loses 99 units per call",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner configures CREATE_AGENT_OP cost 199, the largest value below the next divisor multiple. Attacker calls createAgentWithToken once and inspects the payWithERC20 amount. Expected truncation charges 100 instead of 199, realizing the maximum remainder loss for the divisor."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24242,
+  "llm_s": 8.35,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b2",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 12639,
+  "llm_s": 1.85,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9118_L00b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost charged: 1500 >= 1500",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6442508269974496
+   }
+  ]
+ },
+ {
+  "id": "L10b2b3",
+  "parent": "L04",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Exact-multiple control tests the non-multiple precondition",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets CREATE_AGENT_OP cost to an exact multiple such as 200. Attacker calls createAgentWithToken and checks whether payWithERC20 transfers the full 200. If the full amount is charged, this confirms the claim's weakest assumption that truncation requires a non-multiple cost."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24347,
+  "llm_s": 11.54,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b2b3",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14070,
+  "llm_s": 2.87,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9118_L00b1b2b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no underpayment: full cost charged: 1500 >= 1500",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8301562709966674
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L02",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Dust cost below normalization divisor produces zero-fee agent creation",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets a nonzero CREATE_AGENT_OP cost of 99, which is below the normalization divisor. Attacker calls createAgentWithToken with an approved token. If division-before-multiplication truncates to zero, payWithERC20 transfers 0 and the agent request still succeeds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24166,
+  "llm_s": 10.93,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b4",
+  "parent": "L00b1b2b3",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b2b3b4",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Repeated-project accumulation of per-call truncation loss",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "With CREATE_AGENT_OP cost fixed at 150, attacker repeatedly creates projects and calls createAgentWithToken for each. Sum the payWithERC20 transfers across calls and compare with N times 150. This tests whether the per-call remainder loss amplifies across many valid agent creations."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b2b3b4",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Dust cost below normalization divisor produces zero-fee agent creation",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Owner sets a nonzero CREATE_AGENT_OP cost of 99, which is below the normalization divisor. Attacker calls createAgentWithToken with an approved token. If division-before-multiplication truncates to zero, payWithERC20 transfers 0 and the agent request still succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

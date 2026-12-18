@@ -1,0 +1,45 @@
+{
+ "report_id": "9103",
+ "claimed_severity": "High",
+ "title": "First-depositor share inflation in BlueprintCore.userTopUp allows theft of subsequent user top-ups",
+ "target_contracts": [
+  "BlueprintCore",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "userTopUp",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfig",
+  "addPaymentAddress"
+ ],
+ "preconditions": [
+  "paymentAddressEnableMp[tokenAddress] is true (set by owner via addPaymentAddress)",
+  "feeCollectionWalletAddress is set and is not the zero address",
+  "No prior userTopUp has been made for the token, so total shares are zero",
+  "Attacker holds a small amount of the token and can approve BlueprintV5",
+  "Token is a standard ERC20 with no transfer fees or rebasing",
+  "A victim later calls userTopUp with a non-trivial amount"
+ ],
+ "attacker_capabilities": [
+  "any ERC20 holder / any EOA",
+  "can approve the Blueprint contract and call userTopUp",
+  "can transfer tokens directly to feeCollectionWalletAddress",
+  "must be the first depositor for the token"
+ ],
+ "attack_steps": [
+  "Attacker approves the contract and calls userTopUp(token, 1), transferring 1 wei to feeCollectionWalletAddress and setting userTopUpMp[attacker][token] = 1.",
+  "Attacker transfers X tokens directly to feeCollectionWalletAddress, inflating the pool balance to X+1 while total shares remain 1.",
+  "Victim calls userTopUp(token, V); the contract transfers V tokens to feeCollectionWalletAddress and credits userTopUpMp[victim][token] += V, while the attacker's 1 share is now backed by X+1+V tokens.",
+  "Attacker calls createAgentWithToken (or updateWorkerDeploymentConfig) so the protocol consumes the attacker's inflated userTopUpMp balance to pay the operation cost, extracting the victim's top-up."
+ ],
+ "claimed_impact": "The attacker can steal the victim's top-up and drain value from every subsequent depositor until the pool is exhausted, because the attacker's single share is treated as a claim on the entire pool. This is a direct loss of funds for users who pre-fund their accounts.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport {BlueprintTest} from \"./BlueprintV5.t.sol\";\n\ncontract FirstDepositorInflationTest is BlueprintTest {\n    function testFirstDepositorInflation() public {\n        address attacker = address(0xA11CE);\n        address victim = address(0xB0B);\n\n        mockToken.mint(attacker, 1);\n        mockToken.mint(victim, 100e18);\n\n        vm.prank(attacker);\n        mockToken.approve(address(blueprint), type(uint256).max);\n        vm.prank(victim);\n        mockToken.approve(address(blueprint), type(uint256).max);\n\n        blueprint.addPaymentAddress(address(mockToken));\n\n        // 1. Attacker is the first depositor with 1 wei\n        vm.prank(attacker);\n        blueprint.userTopUp(address(mockToken), 1);\n\n        // 2. Attacker donates tokens to inflate the share price\n        vm.prank(attacker);\n        mockToken.transfer(blueprint.feeCollectionWalletAddress(), 100e18);\n\n        // 3. Victim tops up 100e18 tokens\n        vm.prank(victim);\n        blueprint.userTopUp(address(mockToken), 100e18);\n\n        // Attacker's 1 share is now backed by 200e18 + 1 tokens\n        assertEq(blueprint.userTopUpMp(attacker, address(mockToken)), 1);\n        assertEq(blueprint.userTopUpMp(victim, address(mockToken)), 100e18);\n        assertEq(mockToken.balanceOf(blueprint.feeCollectionWalletAddress()), 200e18 + 1);\n    }\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfig",
+  "userTopUp"
+ ]
+}

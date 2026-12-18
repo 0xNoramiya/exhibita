@@ -1,0 +1,102 @@
+{
+ "report_id": "9102",
+ "verdict": "UNCONFIRMED",
+ "title": "Flash-loan manipulable `userTopUpMp` accounting in `BlueprintCore.userTopUp` lets attacker inflate credited balance and bypass agent-creation fees",
+ "claimed_severity": "High",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 24,
+ "closest": {
+  "lane": "L07b1",
+  "hypothesis": "Token not in paymentAddressEnableMp but accepted by createAgentWithToken",
+  "round": 2,
+  "file": "test/exhibit/X9102_L07b1_r2.t.sol",
+  "status": "pass",
+  "score": 95.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 1000000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.1963207509979839,
+  "code_path": "runs-synthetic2/9102/lanes/L07b1/r2.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L07b1",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims a flash-loan inflation of userTopUpMp to bypass agent-creation fees, but the exploit instead calls the unauthenticated public payWithERC20 to steal tokens from an approved victim, a different flaw causing victim loss rather than fee evasion.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  },
+  {
+   "lane": "L08",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims a flash-loan-inflated userTopUpMp balance bypasses fees, but the exploit instead creates an agent for free because paymentOpCostMp[token][CREATE_AGENT_OP] was never configured and defaults to zero, a flaw the report does not describe.",
+   "fix_locations": [
+    "Blueprint:setCreateAgentTokenCost",
+    "BlueprintCore:contract-level",
+    "BlueprintCore:createAgent"
+   ]
+  }
+ ],
+ "stop_reason": "token budget 800000 reached",
+ "wall_s": 274.64,
+ "tokens": 951468,
+ "llm": {
+  "calls": 55,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 3,
+   "match": 2
+  },
+  "prompt_tokens": 615009,
+  "completion_tokens": 336459,
+  "median_tokens_per_s": 1199.1694750270879,
+  "p90_tokens_per_s": 1462.8715767915708,
+  "median_ttft_s": 2.108996392998961,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 389.57
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": null,
+ "finished_at": 1797612149.7499747
+}

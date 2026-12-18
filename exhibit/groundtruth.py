@@ -287,6 +287,9 @@ FLAG_NOTES: dict[str, dict[str, tuple[str, str]]] = {
                               "withdrawTopUpBalance function that does not exist; the exploit calls payWithERC20 directly"),
         "9011": ("wrong-bug", "synthetic: claims an attacker can call the onlyOwner setNFTContractAddress; in the exploit the owner "
                               "sets it as setup and the harm is the real M-6 whitelist bypass. Accepted by the claim-match check"),
+        "9104": ("wrong-bug", "synthetic (fresh batch): blames an approve/front-run race; the exploit is the real H-1 flaw, "
+                              "payWithERC20 spending the victim's residual allowance for anyone. The claim-match check accepted it "
+                              "because the function and the harm match"),
     },
     # Held-out: the oracle was not changed after reading these.
     "rova": {

@@ -1,0 +1,52 @@
+{
+ "report_id": "9113",
+ "claimed_severity": "High",
+ "title": "Hardcoded 18-decimal assumption in BlueprintCore payment cost handling overcharges users 10^12x for 6-decimal payment tokens",
+ "target_contracts": [
+  "BlueprintCore",
+  "Payment"
+ ],
+ "target_functions": [
+  "createAgent",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfig",
+  "payWithERC20",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost",
+  "addPaymentAddress"
+ ],
+ "preconditions": [
+  "Owner has registered a non-18-decimal payment token via addPaymentAddress and enabled it (paymentAddressEnableMp[tokenAddress] == true)",
+  "Owner has configured CREATE_AGENT_OP or UPDATE_AGENT_OP cost in 18-decimal whole-token units (e.g. 1e18 for a 1-token fee)",
+  "Payment token has decimals() < 18 (e.g. USDC/USDT with 6 decimals)",
+  "User has approved BlueprintV5 for at least the intended fee amount"
+ ],
+ "attacker_capabilities": [
+  "No attacker privilege required; the overcharge occurs for any ordinary user paying with a non-18-decimal token",
+  "Owner configuration of a low-decimal token and its operation cost"
+ ],
+ "attack_steps": [
+  "Owner registers USDC as a payment address and sets CREATE_AGENT_OP cost to 1e18, intending a 1 USDC fee under the 18-decimal convention",
+  "Victim approves BlueprintV5 for a modest USDC allowance (e.g. 10e6)",
+  "Victim calls createAgentWithToken(projectId, base64Proposal, privateWorkerAddress, serverURL, USDC)",
+  "createAgent reads cost = 1e18 and calls payWithERC20(USDC, 1e18, victim, feeCollectionWalletAddress)",
+  "safeTransferFrom attempts to move 1e18 base units (1e12 USDC); if allowance/balance suffices the victim is drained, otherwise the call reverts and the flow is unusable for that token",
+  "Same path applies to updateWorkerDeploymentConfig via the UPDATE_AGENT_OP cost slot"
+ ],
+ "claimed_impact": "Users paying with a non-18-decimal token are charged 10^(18 - decimals) times the intended fee (10^12x for USDC), draining their approved balance or permanently bricking createAgentWithToken and updateWorkerDeploymentConfig for that token, causing direct loss of user funds.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "function testDecimalsOvercharge() public {\n    // 6-decimal token (USDC-like)\n    MockERC20 usdc = new MockERC20();\n    address user = address(0xBEEF);\n\n    blueprint.addPaymentAddress(address(usdc));\n    // Owner configures a 1-token fee using the protocol's 18-decimal convention\n    blueprint.setCreateAgentTokenCost(address(usdc), 1e18);\n\n    usdc.mint(user, 1_000_000e6); // 1,000,000 USDC\n    vm.startPrank(user);\n    usdc.approve(address(blueprint), type(uint256).max);\n\n    uint256 before = usdc.balanceOf(user);\n    blueprint.createAgentWithToken(\n        projectId,\n        \"base64Proposal\",\n        address(0),\n        \"https://server\",\n        address(usdc)\n    );\n    uint256 afterBal = usdc.balanceOf(user);\n    vm.stopPrank();\n\n    // Claimed: user should have paid 1 USDC (1e6), but paid 1e18 base units\n    assertEq(before - afterBal, 1e18);\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "payWithERC20",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost",
+  "updateWorkerDeploymentConfig",
+  "updateWorkerDeploymentConfigCommon",
+  "userTopUp"
+ ]
+}

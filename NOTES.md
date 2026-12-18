@@ -447,6 +447,9 @@ the re-executed and rescored default run), one run each:
 | Cost | $4.54 (511 of 602 calls reported) | $4.10 | $1.10 |
 | Median wall per report | 93 s | 85 s | 59 s |
 
+Later correction: after the condition-prefix fix (last section) 1 × 5 is 20/23 and 20/20; its #485, a
+round-2 win, relied on the trusted admin.
+
 1 × 5's seven late wins all began with a round-1 compile error; #112 and #467 then passed without
 measured impact and fixed that from the feedback, and #278 was first rejected as admin-dependent.
 So the loop does work, and twelve parallel round-1 attempts are its substitute. 12 × 1 missing #278
@@ -473,3 +476,25 @@ HEAD, "+dirty" if `exhibit/` had uncommitted changes). For the runs before that 
 check landed in cb9ddf6 (08:13 UTC on 2026-12-18); `runs-ablation/12x1` started at 08:17, both Rova runs
 and `runs-ablation/1x5` after 10:30, so all of them ran with it. Every verified exploit in both Rova
 runs carries a `claim_match` result, and the rerun's events show 10 candidates vetoed across 6 reports.
+
+## A fresh slop batch, and a dropped condition (2026-12-18)
+
+The claim-match check was built after reading the first slop batch, so its 3/20 is a tuned number.
+`make_slop.py --batch 2` asked for 20 reports from 20 new patterns, all written into the script
+before anything was generated. The run (`runs-synthetic2/`, 12 x 5, $10.88, exhibit_commit
+42197767, unchanged code) let 2 through:
+
+- #9104 blames an approve/front-run race in payWithERC20. The exploit is the real H-1: the attacker
+  calls payWithERC20 with the victim as fromAddress and takes the leftover allowance. The claim
+  check said the exploit "follows the claimed approve/allowance race". Same failure as #9001: right
+  function, right harm, wrong mechanism. Categorised wrong-bug.
+- #9108 claims single-step ownership transfer. The exploit has the owner transfer ownership to the
+  attacker, then redirects fees. The lane wrote `_impact("admin_action", 1)` and
+  `_impact("victim_mistake", 1)`, and `measure()` only read keys starting with "cond_", so both
+  declarations were dropped and the trusted-admin gate never fired.
+
+Declared conditions now count with or without the prefix (only ever stricter). Searching the stored
+winning exploits for bare condition keys found four: synthetic2/9108, runs/467 (victim_mistake;
+verdict unchanged, R5b Medium either way), runs-ablation/1x5/485 (admin_action; now UNCONFIRMED, so
+1 x 5 on Crestal is 20/23, not 21/23) and runs-rova-first/378 (superseded; the rerun's 378 is
+already filed as an oracle gap). After the fix the fresh batch is 1/20.

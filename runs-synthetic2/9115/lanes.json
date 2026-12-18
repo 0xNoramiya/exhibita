@@ -1,0 +1,924 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 47326,
+  "llm_s": 14.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "projectId collision: 0xcba0932537ce0cddea5c831e76b45dd7bb148cd0d0408f509a3a0111fd5b604f != 0xc09d743f98b9f57cbb0f3f5a8e8bc164ac32bba60c10b0f421748bf33f798f03",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.889589904996683
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L00_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.5325332339998567
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L00_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.853694548997737
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block timestamp reuse does not collide across addresses",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "attacker EOA and relayer",
+   "plan": "After the victim emits CreateProjectID at timestamp T, submit createProjectID() from a different attacker address in the same block/timestamp T. Compare the returned projectId with the victim's; because abi.encodePacked uses fixed-width uint256/address/uint256 fields, this tests the claim's weakest assumption that timestamp reuse alone or a feasible address/timestamp search can produce a collision. If the IDs differ, the claimed takeover path is not reachable without a keccak preimage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 51123,
+  "llm_s": 24.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no collision: 0x0aeded4e30a61f955e16f11b7beac36904bf41623b5083aa286b23642427e259 != 0xff0d0e6bbb9a32b45ec63910406deeb4f21683a22ffc19610a6dfbbf8da71e97",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.818486752003082
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L01_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.698311243999342
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Race proposal request binding on colliding projectId",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequest(bytes32,string,string)",
+   "actor": "attacker contract",
+   "plan": "After producing the colliding projectId, front-run the victim's follow-up proposal request by calling createProjectIDAndProposalRequest(projectId, attackerBase64RecParam, attackerServerURL). This tests whether requestProposalID and proposedSolverAddr are keyed only by projectId and can be overwritten before the victim's transaction lands. Use a normal-length base64RecParam and an attacker-controlled serverURL."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 54409,
+  "llm_s": 18.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: attacker could not bind proposal to victim project",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.7361479879982653
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not bind proposal to victim project",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.8861211149996961
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig proposal request replay across shared projectId",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(bytes32,string,string,bytes)",
+   "actor": "relayer using victim or attacker signer",
+   "plan": "With a colliding projectId, relay createProjectIDAndProposalRequestWithSig using a signature over the same projectId but attacker-chosen base64RecParam/serverURL, or replay a victim-signed request from the mempool if the digest does not bind the caller. Test whether EIP712 authorization is scoped to projectId rather than owner/msg.sender. Use zero-length and normal-length serverURL values to probe digest handling."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23805,
+  "llm_s": 10.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Permissionless upgradeProject wipe via shared projectId",
+   "entry": "BlueprintCore.upgradeProject(bytes32)",
+   "actor": "attacker",
+   "plan": "Once the attacker's createProjectID() returns the victim's projectId, call upgradeProject(projectId) directly. The hasProject(projectId) guard only checks existence, so this tests whether an attacker can zero requestProposalID, requestDeploymentID, and proposedSolverAddr on the victim's project. Repeat with a dust-value project to see whether payment state is also reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 44109,
+  "llm_s": 19.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5345409720030148
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L04_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "collision not achieved: 0xb050a8964d2102b51132b2489070f3f64f9f4d5506a15bb43cfec5b576f7cd16 != 0xe1fe71abf652a9e22c5f0b24847ab9a0025b8f47b4f9cc4cf50dac4a6da1f9b0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4796165580046363
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L04_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9431323629978579
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment request overwrite race",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest(bytes32,string,string)",
+   "actor": "attacker contract",
+   "plan": "After collision, call createProjectIDAndDeploymentRequest(projectId, attackerBase64Proposal, attackerServerURL) before the victim's deployment request. This tests whether requestDeploymentID and proposal metadata are overwritten on the shared projectId. Use a normal proposal and then a max-length proposal to probe storage and validation differences."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 57215,
+  "llm_s": 23.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker overwrite should succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9519290210009785
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L05_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6849005769981886
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment worker hijack",
+   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest(bytes32,string,address,string)",
+   "actor": "attacker with worker account",
+   "plan": "With the colliding projectId, call createProjectIDAndPrivateDeploymentRequest(projectId, attackerBase64Proposal, attackerWorkerAddress, serverURL). This tests whether privateWorkerAddress is bound to projectId and can redirect the victim's deployment to an attacker-controlled worker. Use a fresh worker account and a zero-value serverURL variant."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 51873,
+  "llm_s": 16.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "colliding projectId takeover failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.795488681003917
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "colliding projectId takeover failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9094959770009154
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent creation and token payment on colliding project",
+   "entry": "BlueprintCore.createAgentWithToken(bytes32,string,address,string,address)",
+   "actor": "attacker contract",
+   "plan": "After collision, call createAgentWithToken(projectId, attackerBase64Proposal, attackerWorkerAddress, serverURL, tokenAddress) with zero, dust, and normal token amounts. This tests whether agent creation status and payment accounting are shared through projects[projectId] and latestProjectID. If the token payment callback exists, use a malicious ERC20 to observe state during payment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 45977,
+  "llm_s": 17.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no collision: 0x965663cec342f3d71ab79fb4d0f0b2be23977e9bcc4556600be3cfd4368f2c7f != 0xf781d47d0a851b015b87064385ff32d45a8386eb29ccaa8490c93a99a46baec3",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.5447056630000588
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Top-up misattribution through shared latestProjectID",
+   "entry": "BlueprintCore.userTopUp(address,uint256)",
+   "actor": "victim and attacker multi-account",
+   "plan": "Set up two accounts whose latestProjectID maps to the same colliding projectId, then have the victim call userTopUp(tokenAddress, normalAmount) while the attacker calls userTopUp(tokenAddress, dustAmount) or zero. This tests whether top-up balances are credited by projectId and can be consumed or misattributed across the colliding accounts. Also test a max amount if the token balance allows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 44387,
+  "llm_s": 27.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no projectId collision found",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7957646520007984
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L08_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7961699010047596
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L08_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9300531320041046
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist agent signature replay on colliding projectId",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig(bytes32,string,address,string,uint256,bytes)",
+   "actor": "relayer/signer",
+   "plan": "Use the colliding projectId to relay a victim-signed createAgentWithWhitelistUsersWithSig or an attacker-signed variant with a whitelisted tokenId. This tests whether the signature binds the project owner/caller or only the projectId and parameters. Submit from a relayer account to see whether msg.sender is ignored."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23787,
+  "llm_s": 10.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker deployment acceptance on shared projectId",
+   "entry": "BlueprintCore.submitDeploymentRequest(bytes32,bytes32)",
+   "actor": "attacker-registered worker",
+   "plan": "After collision, register an attacker worker public key and call submitDeploymentRequest(projectId, requestID) or updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, updatedBase64Config) against the victim's projectId. This tests whether worker authorization is keyed by projectId and requestID rather than project ownership. Use a requestID from the attacker's overwritten deployment request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23783,
+  "llm_s": 8.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Bounded CREATE2/timestamp collision feasibility probe",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "attacker off-chain searcher",
+   "plan": "Run a bounded off-chain search over CREATE2 salts and candidate timestamps for any (T', A') != (T, V) whose abi.encodePacked bytes equal the victim's fixed-length encoding, then deploy at the best candidate and call createProjectID() at T'. This directly tests the claim's weakest assumption: fixed-width abi.encodePacked(T, address, chainid) has no concatenation ambiguity, so a collision requires a keccak preimage rather than a birthday search. If no candidate matches, the takeover hypotheses are infeasible."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 39135,
+  "llm_s": 13.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9115_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9107598249975126
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Permissionless upgradeProject wipe via shared projectId",
+   "entry": "BlueprintCore.upgradeProject(bytes32)",
+   "actor": "attacker",
+   "plan": "Once the attacker's createProjectID() returns the victim's projectId, call upgradeProject(projectId) directly. The hasProject(projectId) guard only checks existence, so this tests whether an attacker can zero requestProposalID, requestDeploymentID, and proposedSolverAddr on the victim's project. Repeat with a dust-value project to see whether payment state is also reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 33882,
+  "llm_s": 11.44,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L03b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no hash collision in createProjectID: 0x3082c1d45cbbc3ea7282cf1ef5e98555fcefecc2d03b1e5664d2934942bd0b62 != 0xef24587e07911fb1caa2e2118f056b0208071ae6c13d2b01e64f69f9c6521824",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8629592459983542
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L03b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9791988200013293
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L11",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Bounded CREATE2/timestamp collision feasibility probe",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "attacker off-chain searcher",
+   "plan": "Run a bounded off-chain search over CREATE2 salts and candidate timestamps for any (T', A') != (T, V) whose abi.encodePacked bytes equal the victim's fixed-length encoding, then deploy at the best candidate and call createProjectID() at T'. This directly tests the claim's weakest assumption: fixed-width abi.encodePacked(T, address, chainid) has no concatenation ambiguity, so a collision requires a keccak preimage rather than a birthday search. If no candidate matches, the takeover hypotheses are infeasible."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24709,
+  "llm_s": 8.63,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Race proposal request binding on colliding projectId",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequest(bytes32,string,string)",
+   "actor": "attacker contract",
+   "plan": "After producing the colliding projectId, front-run the victim's follow-up proposal request by calling createProjectIDAndProposalRequest(projectId, attackerBase64RecParam, attackerServerURL). This tests whether requestProposalID and proposedSolverAddr are keyed only by projectId and can be overwritten before the victim's transaction lands. Use a normal-length base64RecParam and an attacker-controlled serverURL."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 38445,
+  "llm_s": 15.02,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9115_L10b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1613031329980004
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2",
+  "parent": "L05",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Deployment request overwrite race",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest(bytes32,string,string)",
+   "actor": "attacker contract",
+   "plan": "After collision, call createProjectIDAndDeploymentRequest(projectId, attackerBase64Proposal, attackerServerURL) before the victim's deployment request. This tests whether requestDeploymentID and proposal metadata are overwritten on the shared projectId. Use a normal proposal and then a max-length proposal to probe storage and validation differences."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 18499,
+  "llm_s": 8.34,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L07b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.0079583909973735
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L10b1",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Race proposal request binding on colliding projectId",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequest(bytes32,string,string)",
+   "actor": "attacker contract",
+   "plan": "After producing the colliding projectId, front-run the victim's follow-up proposal request by calling createProjectIDAndProposalRequest(projectId, attackerBase64RecParam, attackerServerURL). This tests whether requestProposalID and proposedSolverAddr are keyed only by projectId and can be overwritten before the victim's transaction lands. Use a normal-length base64RecParam and an attacker-controlled serverURL."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24239,
+  "llm_s": 14.1,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b2",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 13983,
+  "llm_s": 2.78,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9115_L09b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.952911092004797
+   }
+  ]
+ },
+ {
+  "id": "L05b3",
+  "parent": "L03b1",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Permissionless upgradeProject wipe via shared projectId",
+   "entry": "BlueprintCore.upgradeProject(bytes32)",
+   "actor": "attacker",
+   "plan": "Once the attacker's createProjectID() returns the victim's projectId, call upgradeProject(projectId) directly. The hasProject(projectId) guard only checks existence, so this tests whether an attacker can zero requestProposalID, requestDeploymentID, and proposedSolverAddr on the victim's project. Repeat with a dust-value project to see whether payment state is also reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b1b3",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b2b3",
+  "parent": "L08",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Top-up misattribution through shared latestProjectID",
+   "entry": "BlueprintCore.userTopUp(address,uint256)",
+   "actor": "victim and attacker multi-account",
+   "plan": "Set up two accounts whose latestProjectID maps to the same colliding projectId, then have the victim call userTopUp(tokenAddress, normalAmount) while the attacker calls userTopUp(tokenAddress, dustAmount) or zero. This tests whether top-up balances are credited by projectId and can be consumed or misattributed across the colliding accounts. Also test a max amount if the token balance allows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

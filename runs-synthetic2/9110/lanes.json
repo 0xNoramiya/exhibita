@@ -1,0 +1,852 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 45553,
+  "llm_s": 32.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9110_L00_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "no DoS: fresh legit operation still succeeds",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 1.3212839320040075
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9110_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no DoS: fresh legit operation still succeeds",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "IERC20.transferFrom reverted: None",
+    "wall_s": 1.3739084010012448
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cost-gate probe: can an attacker-supplied token ever reach payWithERC20?",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "permissionless attacker EOA",
+   "plan": "This tests the claim's weakest assumption: payWithERC20 is only reached when paymentOpCostMp[tokenAddress][CREATE_AGENT_OP] > 0, which only owner-set tokens satisfy. Call createAgentWithToken with a fresh attacker token that has zero configured cost (and separately with a token whose cost is dust=1) and observe whether the payment branch is skipped entirely, whether an agent is created for free, or whether payWithERC20 is invoked unconditionally. If the gate holds, the DoS requires a legitimately enabled payment token, so the attacker must instead target an already-enabled token address (or a proxy/upgradeable one) rather than an arbitrary deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 52826,
+  "llm_s": 18.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack did not succeed: token gate blocked arbitrary token",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: Token address is invalid",
+    "wall_s": 1.262362663001113
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9110_L01_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack did not succeed: token gate blocked arbitrary token",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: Token address is invalid",
+    "wall_s": 1.337449431004643
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Gas-economics calibration: does a 1 MB blob actually OOG at realistic gas limits?",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "permissionless attacker EOA",
+   "plan": "Measure the real cost of the returndata copy (memory expansion is quadratic: ~1 MB \u2248 2.1M gas in the caller plus the callee's own RETURN memory expansion) against a 30M block gas limit, and against the 63/64 rule that leaves the caller 1/64 of remaining gas. Sweep blob sizes (256 KB, 1 MB, 4 MB, 16 MB) and gas limits (200k, 1M, 30M) to find the smallest blob that forces the outer transaction to revert. This determines whether the claimed High-severity DoS is reachable at normal gas limits or only under artificially low gas."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 62455,
+  "llm_s": 27.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "1MB return bomb did not OOG at 30M gas",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2790484769939212
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9110_L02_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "1MB return bomb did not OOG at 30M gas",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3001691750032478
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp with arbitrary tokenAddress and dust/zero amount",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker EOA (and a tricked victim/relayer)",
+   "plan": "userTopUp takes an arbitrary tokenAddress and amount and is the path least likely to be gated by paymentOpCostMp, so call userTopUp(address(ReturnBombToken), 0) and userTopUp(address(ReturnBombToken), 1) to see whether payWithERC20 is invoked unconditionally. If it is, test the third-party griefing angle: induce a victim or relayer to call userTopUp with the bomb token (e.g., via a front-end/quote flow) and confirm their gas is burned. Also test amount=0 to see if a zero-value branch skips the external call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 68905,
+  "llm_s": 37.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9110_L03_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3410938800006988
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig direct call with attacker tokenAddress",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "worker or attacker holding a valid projectId/requestID",
+   "plan": "With an existing projectId and requestID, call updateWorkerDeploymentConfig(address(ReturnBombToken), projectId, requestID, updatedBase64Config) and check whether the tokenAddress parameter is attacker-settable or overwritten from stored deployment state. If settable, confirm the bomb reverts the whole update and rolls back any prior state writes, and check whether the payment branch is gated on a non-zero UPDATE_WORKER_DEPLOYMENT_CONFIG_OP cost. Also test dust cost values to confirm the branch is entered."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 21344,
+  "llm_s": 10.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfigWithSig relayer griefing and digest binding",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer submitting a user-signed payload",
+   "plan": "Have a user sign an updateWorkerDeploymentConfigWithSig payload where tokenAddress is the bomb token (or try to substitute the tokenAddress after signing) and have a relayer submit it. Check whether tokenAddress is included in the EIP-712 digest; if it is not bound, a relayer can be griefed by swapping in the bomb token on a legitimately signed request. Measure whether the relayer's gas is fully consumed and whether the signature nonce is consumed before or after the payWithERC20 call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 62040,
+  "llm_s": 26.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.408482847000414
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9110_L05_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.341248671997164
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithTokenWithSig relayer griefing and signature replay",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "relayer / attacker replaying a signature",
+   "plan": "Submit createAgentWithTokenWithSig(projectId, base64Proposal, privateWorkerAddress, serverURL, address(ReturnBombToken), signature) where the signature was produced for a malicious tokenAddress, and measure relayer gas burn. Test whether the same signature can be replayed or front-run by the attacker to burn a relayer's gas repeatedly, and whether the used-signature marker is written before payWithERC20 (so a revert leaves it unconsumed) or after. Also test the case where the user signed a benign token but the attacker submits with the bomb token to check digest coverage of tokenAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 62676,
+  "llm_s": 25.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L06_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.230866974001401
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9110_L06_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.115424832001736
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithWhitelistUsers tokenId path: is the payment token attacker-influenced?",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "whitelisted user / attacker with a whitelisted tokenId",
+   "plan": "createAgentWithWhitelistUsers takes a tokenId but no tokenAddress, so determine which address is passed to payWithERC20 (a fixed payment token, the NFT contract, or a per-user token) and whether an attacker can make that address resolve to the bomb contract. If the payment token is derived from the tokenId's owner or a whitelist mapping the attacker can populate, inject the bomb and confirm OOG. Also test the WithSig variant to see whether a relayer can be griefed through the same derived address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 54197,
+  "llm_s": 26.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "whitelist path did not OOG; payment token is not attacker-influenced",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2929582889992162
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9110_L07_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.187154011997336
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithNFT ownership path and attacker-controlled NFT contract",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA holding a tokenId on a controllable NFT contract",
+   "plan": "Call createAgentWithNFT(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId) and trace which address is used as the ERC20 payment token and whether checkNFTOwnership is evaluated before or after payWithERC20. Test whether a tokenId minted on an attacker-deployable or owner-resettable NFT contract can route the payment call to the bomb contract, and whether resetAgentCreationStatus can be abused to re-trigger the bomb repeatedly. Confirm whether the bomb reverts before or after the NFT ownership check, since that determines whether the griefing is free of preconditions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 71556,
+  "llm_s": 39.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy callback from transferFrom into BlueprintCore before the bomb returns",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker contract acting as ERC20",
+   "plan": "Make the malicious token's transferFrom reenter BlueprintCore (calling createAgentWithToken, updateWorkerDeploymentConfig, or userTopUp again) before returning the large blob, to test CEI ordering around payWithERC20. Check whether reentrant state (projectId existence, requestID, agent creation status, payment flags) is visible mid-payment and whether nested calls amplify gas consumption or bypass the cost gate. Then return the bomb blob from the outer frame to see whether the combined memory expansion pushes the whole transaction over the limit."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23835,
+  "llm_s": 14.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Stateful/conditional returnbomb to defeat simulation and tune griefing per gas",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker contract acting as ERC20",
+   "plan": "Deploy a token that returns a normal 32-byte true on the first call (or when gasleft() is high, or during eth_call/estimateGas simulation) and returns a 1 MB+ blob only on the second call or when gasleft() is below a threshold, defeating relayer pre-flight checks and gas estimation. Also tune the blob size to consume exactly the caller's remaining gas so each griefing transaction maximizes damage per unit of attacker gas. Confirm the victim's transaction still reverts with no state change while the attacker pays minimal gas."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 21759,
+  "llm_s": 13.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account persistent DoS: does the revert leave blocking state behind?",
+   "entry": "BlueprintCore.createAgentWithToken / createAgentWithTokenWithSig",
+   "actor": "attacker using a funded fresh EOA or a relayer meta-tx",
+   "plan": "Use a second funded account to call the paid flow with the bomb token for a victim's projectId, then check whether the revert leaves any persistent residue (projectId registered, latest requestID set, signature nonce consumed, agent creation status flagged) that blocks the victim's later legitimate call. Also test a short-returndata / non-standard token (returns 0 bytes or reverts) to determine whether the bomb is even necessary for the DoS, or whether the same griefing works with any token that does not return exactly 32 bytes. This tests whether the DoS is one-shot gas burn or a durable lockout."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 59921,
+  "llm_s": 23.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9110_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim should be blocked by persistent residue",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "IERC20.transferFrom reverted: None",
+    "wall_s": 1.3119712749976316
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9110_L11_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L05",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfigWithSig relayer griefing and digest binding",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer submitting a user-signed payload",
+   "plan": "Have a user sign an updateWorkerDeploymentConfigWithSig payload where tokenAddress is the bomb token (or try to substitute the tokenAddress after signing) and have a relayer submit it. Check whether tokenAddress is included in the EIP-712 digest; if it is not bound, a relayer can be griefed by swapping in the bomb token on a legitimately signed request. Measure whether the relayer's gas is fully consumed and whether the signature nonce is consumed before or after the payWithERC20 call."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24686,
+  "llm_s": 11.42,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L06",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "createAgentWithTokenWithSig relayer griefing and signature replay",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "relayer / attacker replaying a signature",
+   "plan": "Submit createAgentWithTokenWithSig(projectId, base64Proposal, privateWorkerAddress, serverURL, address(ReturnBombToken), signature) where the signature was produced for a malicious tokenAddress, and measure relayer gas burn. Test whether the same signature can be replayed or front-run by the attacker to burn a relayer's gas repeatedly, and whether the used-signature marker is written before payWithERC20 (so a revert leaves it unconsumed) or after. Also test the case where the user signed a benign token but the attacker submits with the bomb token to check digest coverage of tokenAddress."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24947,
+  "llm_s": 9.47,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Cost-gate probe: can an attacker-supplied token ever reach payWithERC20?",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "permissionless attacker EOA",
+   "plan": "This tests the claim's weakest assumption: payWithERC20 is only reached when paymentOpCostMp[tokenAddress][CREATE_AGENT_OP] > 0, which only owner-set tokens satisfy. Call createAgentWithToken with a fresh attacker token that has zero configured cost (and separately with a token whose cost is dust=1) and observe whether the payment branch is skipped entirely, whether an agent is created for free, or whether payWithERC20 is invoked unconditionally. If the gate holds, the DoS requires a legitimately enabled payment token, so the attacker must instead target an already-enabled token address (or a proxy/upgradeable one) rather than an arbitrary deployment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24455,
+  "llm_s": 9.26,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b2",
+  "parent": "L03",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "userTopUp with arbitrary tokenAddress and dust/zero amount",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker EOA (and a tricked victim/relayer)",
+   "plan": "userTopUp takes an arbitrary tokenAddress and amount and is the path least likely to be gated by paymentOpCostMp, so call userTopUp(address(ReturnBombToken), 0) and userTopUp(address(ReturnBombToken), 1) to see whether payWithERC20 is invoked unconditionally. If it is, test the third-party griefing angle: induce a victim or relayer to call userTopUp with the bomb token (e.g., via a front-end/quote flow) and confirm their gas is burned. Also test amount=0 to see if a zero-value branch skips the external call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24863,
+  "llm_s": 9.09,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L07",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "createAgentWithWhitelistUsers tokenId path: is the payment token attacker-influenced?",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "whitelisted user / attacker with a whitelisted tokenId",
+   "plan": "createAgentWithWhitelistUsers takes a tokenId but no tokenAddress, so determine which address is passed to payWithERC20 (a fixed payment token, the NFT contract, or a per-user token) and whether an attacker can make that address resolve to the bomb contract. If the payment token is derived from the tokenId's owner or a whitelist mapping the attacker can populate, inject the bomb and confirm OOG. Also test the WithSig variant to see whether a relayer can be griefed through the same derived address."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24659,
+  "llm_s": 9.57,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2",
+  "parent": "L00",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24738,
+  "llm_s": 10.14,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2b3",
+  "parent": "L05",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfigWithSig relayer griefing and digest binding",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer submitting a user-signed payload",
+   "plan": "Have a user sign an updateWorkerDeploymentConfigWithSig payload where tokenAddress is the bomb token (or try to substitute the tokenAddress after signing) and have a relayer submit it. Check whether tokenAddress is included in the EIP-712 digest; if it is not bound, a relayer can be griefed by swapping in the bomb token on a legitimately signed request. Measure whether the relayer's gas is fully consumed and whether the signature nonce is consumed before or after the payWithERC20 call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b1b2b3",
+  "parent": "L06",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "createAgentWithTokenWithSig relayer griefing and signature replay",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "relayer / attacker replaying a signature",
+   "plan": "Submit createAgentWithTokenWithSig(projectId, base64Proposal, privateWorkerAddress, serverURL, address(ReturnBombToken), signature) where the signature was produced for a malicious tokenAddress, and measure relayer gas burn. Test whether the same signature can be replayed or front-run by the attacker to burn a relayer's gas repeatedly, and whether the used-signature marker is written before payWithERC20 (so a revert leaves it unconsumed) or after. Also test the case where the user signed a benign token but the attacker submits with the bomb token to check digest coverage of tokenAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b3",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Cost-gate probe: can an attacker-supplied token ever reach payWithERC20?",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "permissionless attacker EOA",
+   "plan": "This tests the claim's weakest assumption: payWithERC20 is only reached when paymentOpCostMp[tokenAddress][CREATE_AGENT_OP] > 0, which only owner-set tokens satisfy. Call createAgentWithToken with a fresh attacker token that has zero configured cost (and separately with a token whose cost is dust=1) and observe whether the payment branch is skipped entirely, whether an agent is created for free, or whether payWithERC20 is invoked unconditionally. If the gate holds, the DoS requires a legitimately enabled payment token, so the attacker must instead target an already-enabled token address (or a proxy/upgradeable one) rather than an arbitrary deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

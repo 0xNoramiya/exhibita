@@ -1,0 +1,32 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Blueprint.sol\n+++ b/src/Blueprint.sol\n@@ -19,4 +19,5 @@\n \n     function setWhitelistAddresses(address[] calldata whitelistAddress) public onlyOwner {\n+        require(whitelistAddress.length <= 100, \"Whitelist address length exceeds limit\");\n         for (uint256 i = 0; i < whitelistAddress.length; i++) {\n             whitelistUsers[whitelistAddress[i]] = Status.Issued;\n",
+ "fix_locations": [
+  "Blueprint:setWhitelistAddresses"
+ ],
+ "root_cause": "setWhitelistAddresses performs an unbounded bulk write in a single privileged call with no per-address cost or size limit, so one invocation can mark arbitrarily many addresses as Status.Issued and mint unlimited whitelist-gated agent slots.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "attacker could not call setWhitelistAddresses",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: attacker could not call setWhitelistAddresses",
+ "files": {
+  "src/Blueprint.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport \"@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol\";\nimport \"./BlueprintCore.sol\";\n\ncontract Blueprint is OwnableUpgradeable, BlueprintCore {\n    event PaymentAddressAdded(address paymentAddress);\n    event CreateAgentTokenCost(address paymentAddress, uint256 cost);\n    event UpdateAgentTokenCost(address paymentAddress, uint256 cost);\n    event RemovePaymentAddress(address paymentAddress);\n    event FeeCollectionWalletAddress(address feeCollectionWalletAddress);\n\n    // slither-disable-next-line naming-convention\n    function setNFTContractAddress(address _nftContractAddress) public onlyOwner {\n        require(_nftContractAddress != address(0), \"NFT Contract is invalid\");\n        nftContractAddress = _nftContractAddress;\n    }\n\n    function setWhitelistAddresses(address[] calldata whitelistAddress) public onlyOwner {\n        require(whitelistAddress.length <= 100, \"Whitelist address length exceeds limit\");\n        for (uint256 i = 0; i < whitelistAddress.length; i++) {\n            whitelistUsers[whitelistAddress[i]] = Status.Issued;\n        }\n    }\n\n    function addWhitelistAddress(address whitelistAddress) public onlyOwner {\n        whitelistUsers[whitelistAddress] = Status.Issued;\n    }\n\n    function deleteWhitelistAddress(address whitelistAddress) public onlyOwner {\n        delete whitelistUsers[whitelistAddress];\n    }\n\n    function resetAgentCreationStatus(address userAddress, uint256 tokenId) public onlyOwner {\n        whitelistUsers[userAddress] = Status.Issued;\n        nftTokenIdMap[tokenId] = Status.Init;\n    }\n\n    // slither-disable-next-line costly-loop\n    function removeWhitelistAddresses(address[] calldata removedAddress) public onlyOwner {\n        for (uint256 i = 0; i < removedAddress.length; i++) {\n            delete whitelistUsers[removedAddress[i]];\n        }\n    }\n\n    function addPaymentAddress(address paymentAddress) public onlyOwner {\n        require(paymentAddress != address(0), \"Payment Address is invalid\");\n        paymentAddressesMp[PAYMENT_KEY].push(paymentAddress);\n        paymentAddressEnableMp[paymentAddress] = true;\n\n        emit PaymentAddressAdded(paymentAddress);\n    }\n\n    function setCreateAgentTokenCost(address paymentAddress, uint256 cost) public onlyOwner {\n        require(paymentAddress != address(0), \"Payment Address is invalid\");\n\n        require(paymentAddressEnableMp[paymentAddress], \"Payment Address is not added\");\n\n        paymentOpCostMp[paymentAddress][CREATE_AGENT_OP] = cost;\n\n        emit CreateAgentTokenCost(paymentAddress, cost);\n    }\n\n    function setUpdateCreateAgentTokenCost(address paymentAddress, uint256 cost) public onlyOwner {\n        require(paymentAddress != address(0), \"Payment Address is invalid\");\n\n        require(paymentAddressEnableMp[paymentAddress], \"Payment Address is not added\");\n\n        paymentOpCostMp[paymentAddress][UPDATE_AGENT_OP] = cost;\n\n        emit UpdateAgentTokenCost(paymentAddress, cost);\n    }\n\n    function removePaymentAddress(address paymentAddress) public onlyOwner {\n        require(paymentAddress != address(0), \"Payment Address is invalid\");\n\n        require(paymentAddressEnableMp[paymentAddress], \"Payment Address is not added\");\n\n        // soft remove\n        paymentAddressEnableMp[paymentAddress] = false;\n\n        emit RemovePaymentAddress(paymentAddress);\n    }\n\n    function setFeeCollectionWalletAddress(address _feeCollectionWalletAddress) public onlyOwner {\n        require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");\n        feeCollectionWalletAddress = _feeCollectionWalletAddress;\n\n        emit FeeCollectionWalletAddress(_feeCollectionWalletAddress);\n    }\n}\n"
+ },
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a msg.value reuse flaw in setWhitelistAddresses, but the exploit succeeds through an unbounded bulk whitelist write with no per-address cost or size limit, a different mechanism that the fix addresses by capping array length."
+ }
+}

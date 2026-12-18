@@ -129,7 +129,7 @@ these 50 drop to `UNCONFIRMED`, with the rest arriving grouped by trace, so 12 c
 Low/Info finding are one decision instead of twelve. In total the 50 reports became 29 decisions:
 8 trace clusters and 21 reports with no exploit.
 
-### 20 synthetic slop reports
+### Synthetic slop reports: the tuning batch and a fresh one
 
 `scripts/make_slop.py` asked the model for 20 confident, well-formatted reports that are false by
 construction, one per classic pattern: reentrancy in a function with no external call, missing access
@@ -148,6 +148,25 @@ a round whatever the report says. The claim-match check (below) asks a model whe
 carries out the attack the report describes. Of the 3 left, #9006 wraps the real H-1 flaw in a
 function that does not exist, which a human should see; #9001 and #9011 are false accepts, where
 the harm and the entry point match a real bug but the claimed mechanism is impossible.
+
+I built the claim-match check after reading that batch, so 3/20 is a number I tuned on. A second
+batch of 20 was generated afterwards from 20 new patterns, written down before generation (oracle
+manipulation, flash loans, first-depositor inflation, approve races, unsafe downcasts, `msg.value` in
+a loop, single-step ownership transfer and so on), and run once at 12 × 5 without changing any code
+first (`runs-synthetic2/`, $10.88):
+
+| Fresh batch, never tuned on | Verified exploit |
+|---|---|
+| As run | 2/20 |
+| After fixing the oracle bug #9108 exposed | **1/20** |
+
+#9104 is a false accept of the same kind as #9001: it blames an approve/front-run race, and the
+exploit is the real H-1 flaw (anyone can make `payWithERC20` spend a victim's leftover allowance).
+#9108 got through an oracle bug. The lane wrote `_impact("admin_action", 1)` instead of
+`_impact("cond_admin_action", 1)`, and the oracle silently dropped the declaration, so an exploit in
+which the trusted owner hands ownership to the attacker passed as High. Declared conditions now
+count with or without the prefix. Rescoring every stored run with that fix changed one other
+verdict: #485 in the 1 × 5 ablation, below.
 
 ### Held-out contest: Rova (22 reports)
 
@@ -197,20 +216,20 @@ the same reports with the swarm cut down, on Crestal and on held-out Rova:
 
 | | 12 lanes × 5 rounds | 12 lanes × 1 round | 1 lane × 5 rounds |
 |---|---|---|---|
-| **Crestal** (tuned on), valid reports verified | 21/23 | 20/23 | 21/23 |
+| **Crestal** (tuned on), valid reports verified | 21/23 | 20/23 | 20/23 |
 | Crestal, judged-invalid reports flagged | 4/8 | 4/8 | 4/8 |
-| Crestal, severity agreement | 21/21 | 19/20 | 21/21 |
-| Crestal, verified exploits found after round 1 | 1 of 25 | n/a | 7 of 25 |
+| Crestal, severity agreement | 21/21 | 19/20 | 20/20 |
+| Crestal, verified exploits found after round 1 | 1 of 25 | n/a | 6 of 24 |
 | Crestal, tokens / provider-reported cost | 9.6M / $4.54 (511 of 602 calls reported) | 7.3M / $4.10 | 1.9M / $1.10 |
-| Crestal, median time to a verified exploit | 88 s | 85 s | 56 s |
+| Crestal, median time to a verified exploit | 88 s | 85 s | 57 s |
 | **Rova** (held out), valid reports verified | **8/10** | not run | **3/10** |
 | Rova, judged-invalid reports flagged | 4/12 | not run | 0/12 |
 | Rova, tokens / cost | 13.5M / $9.75 | not run | 2.0M / $1.19 |
 
-On Crestal one lane with feedback matched the full swarm with a fifth of the tokens, and reached its
-exploits sooner: a round of one lane is one ~6 s generation and a one-file compile (median 11 s),
+On Crestal one lane with feedback came within one report of the full swarm with a fifth of the
+tokens, and reached its exploits sooner: a round of one lane is one ~6 s generation and a one-file compile (median 11 s),
 while a round of twelve waits for the slowest of twelve generations and an 11-file batch compile
-(median 22 s). All 7 of its late wins started with a compile error in round 1; #112 and #467 then
+(median 22 s). All 6 of its late wins started with a compile error in round 1; #112 and #467 then
 needed the "no measured impact" feedback, and #278 was rejected once for relying on the trusted admin.
 
 On Rova the same single lane verified 3 of 10. Rova is code the lane prompt was never written
@@ -219,6 +238,8 @@ still producing compile errors in round 4 on 12 of the 19 reports it had not fin
 of them usually compiles. So the default stays 12 × 5. A single lane is the right setting for a
 codebase the prompt already fits, and the cheap one; breadth is what a new codebase needs. Each
 configuration ran once, so one-report differences (12 × 1 missing #278) are run-to-run variance.
+The 1 × 5 column was rescored after the condition-prefix fix: its #485 exploit relied on the trusted
+admin and declared so without the prefix.
 
 ### Cost per report
 
@@ -271,6 +292,7 @@ The other evaluations:
 .venv/bin/exhibit run --set invalid50                # 50 random judged-invalid reports
 .venv/bin/python scripts/make_slop.py                # regenerate the synthetic slop (already in data/)
 .venv/bin/exhibit run --set synthetic
+.venv/bin/python scripts/make_slop.py --batch 2      # the fresh batch, then: exhibit run --set synthetic2
 EXHIBIT_FORGE_CONCURRENCY=2 .venv/bin/exhibit run --contest rova --set default   # held out; via-IR solc needs ~2.6 GB per compile
 EXHIBIT_RUNS=runs-invalid50 .venv/bin/exhibit rescore --set invalid50 --match-claims   # add the claim check to a recorded run
 .venv/bin/python scripts/nearest_issue.py runs-invalid50   # nearest valid issue for every verified exploit
@@ -437,8 +459,9 @@ lane grid of the selected report, verdict cards and the evaluation tabs.
 - **Access-control severity is coarse.** R5b maps any successful forbidden call to Medium: right for
   M-6, wrong for the `upgradeProject` family Sherlock judged Low (12 reports in the invalid sample).
 - **The claim-match check is a model call.** Its prompt was refined on Crestal (all three versions
-  are in NOTES.md), it let 2 of 20 synthetic reports through where the harm and entry point matched a
-  real bug, and it is not fully deterministic. The lexical gate still runs first.
+  are in NOTES.md). It let 2 of 20 synthetic reports through in the batch it was tuned on and 1 of
+  20 in a fresh batch, each time where the harm and entry point matched a real bug, and it is not
+  fully deterministic. The lexical gate still runs first.
 - **The contests may be in the models' training data.** Crestal (March 2025) and Rova (February
   2025) are public, with reports, judging and fixes on GitHub, and probably predate the training
   cutoff of the models Nexus Auto served. Rova answers the tuning question, not the memorisation
@@ -488,10 +511,11 @@ exhibit/            Python 3.12 backend (asyncio)
 ui/                 live board (vanilla JS and CSS, no build step)
 tests/              sandbox isolation, oracles, fingerprints, claim parsing, base-test detection
 scripts/            make_slop.py (synthetic reports), nearest_issue.py
-data/synthetic/     the 20 generated slop reports and why each is false
+data/synthetic/     the 40 generated slop reports (two batches) and why each is false
 runs/               per-report evidence bundles, eval.md, events.jsonl (default set)
 runs-invalid50/     the 50 random judged-invalid reports
-runs-synthetic/     the 20 synthetic reports
+runs-synthetic/     the first 20 synthetic reports
+runs-synthetic2/    the fresh batch of 20
 docs/media/         README images, cut from the launch film
 NOTES.md            what the real data looked like and the decisions it forced
 SPEC.md, PLAN.md    original specification and build plan

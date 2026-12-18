@@ -1,0 +1,91 @@
+{
+ "report_id": "9118",
+ "verdict": "UNCONFIRMED",
+ "title": "Division-before-multiplication in BlueprintCore.createAgent cost normalization truncates ERC20 fees and undercharges the protocol",
+ "claimed_severity": "Medium",
+ "measured_severity": null,
+ "severity_rule": null,
+ "measured_impact": null,
+ "impacts": {},
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [],
+ "fix_root_cause": null,
+ "vuln_pass": null,
+ "fix_fail": null,
+ "base_tests": null,
+ "winning_lane": null,
+ "winning_round": null,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 24,
+ "closest": {
+  "lane": "L05b1",
+  "hypothesis": "Repeated-project accumulation of per-call truncation loss",
+  "round": 2,
+  "file": "test/exhibit/X9118_L05b1_r2.t.sol",
+  "status": "pass",
+  "score": 87.0,
+  "reason": null,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 1000000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "stalled_at": null,
+  "wall_s": 1.6187976209985209,
+  "code_path": "runs-synthetic2/9118/lanes/L05b1/r2.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L05b1",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims fee undercharging from division-before-multiplication truncation in createAgent cost normalization, but the exploit directly calls the public payWithERC20 with an arbitrary fromAddress (arbitrary ERC20 spend from approved users), a flaw the report does not describe.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "token budget 800000 reached",
+ "wall_s": 284.04,
+ "tokens": 920953,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 592581,
+  "completion_tokens": 328372,
+  "median_tokens_per_s": 1437.2619846448329,
+  "p90_tokens_per_s": 1661.7873299390524,
+  "median_ttft_s": 1.824492335996183,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 316.9
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": null,
+ "finished_at": 1797613979.412991
+}

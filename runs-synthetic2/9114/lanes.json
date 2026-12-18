@@ -1,0 +1,953 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 87646,
+  "llm_s": 30.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: None",
+    "wall_s": 1.835120977004408
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9114_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: None",
+    "wall_s": 1.9632144529969082
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-value refund reentrancy with zero-value inner call",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract",
+   "plan": "Send 1 wei or minimal non-zero ETH to trigger the refund path, then have receive() reenter with msg.value=0 and a second config. This tests the weakest assumption that the refund is reachable at dust value and that the reentrant call does not itself need ETH. If the inner call succeeds, multiple overwrites occur with only dust value."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 64073,
+  "llm_s": 22.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L01_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9114_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy occurred",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9291382980009075
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value refund gas-grief reentrancy",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract funded with max ETH",
+   "plan": "Call with a large ETH value, such as the contract's entire balance, so the refund must forward substantial value. The receive() hook consumes gas and reenters updateWorkerDeploymentConfig with a new config. This tests whether the refund call has enough gas for reentrancy at max value and whether limited-gas refunds block the claimed path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 12867,
+  "llm_s": 10.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig relayer-contract refund callback",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer contract plus EOA signer",
+   "plan": "An EOA deployment owner signs the update payload, and a relayer contract submits updateWorkerDeploymentConfigWithSig with native ETH. If the common path refunds to msg.sender/relayer rather than the recovered signer, the relayer receive() reenters direct updateWorkerDeploymentConfig. This tests the weakest assumption about refund recipient on the signature path and whether WithSig shares the unguarded common state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 60744,
+  "llm_s": 14.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9114_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy occurred: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0287758440026664
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9114_L03_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy occurred - claimed ETH refund path absent: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.130458166997414
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-entry reentrancy from direct call into WithSig",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract with pre-signed payload",
+   "plan": "Pre-sign a WithSig update, then make an outer direct updateWorkerDeploymentConfig call with ETH. The refund triggers receive(), which submits updateWorkerDeploymentConfigWithSig using the pre-signed payload before status is updated. This tests whether direct and signature entry points share the same unguarded common state and can cross-reenter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 61125,
+  "llm_s": 15.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9114_L04_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9114_L04_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy did not occur: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9003329209954245
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker/owner collusion resets proof then re-picks request",
+   "entry": "submitDeploymentRequest",
+   "actor": "worker and malicious owner contract",
+   "plan": "A worker calls submitDeploymentRequest to move the request to Pickup and submits proof to GeneratedProof. The owner contract then triggers refund reentrancy to reset status to Pickup while the proof remains recorded. The worker or another worker can call submitDeploymentRequest again, testing repeated overwrite and proof invalidation with multi-account roles."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 94989,
+  "llm_s": 39.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9114_L05_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan-funded deep reentrancy for repeated fee pulls",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract using flash loan",
+   "plan": "Borrow the ERC20 payment token via flash loan, approve BlueprintV5, and send ETH to updateWorkerDeploymentConfig. The receive() hook reenters update multiple times, with each inner call attempting the fee pull. After the loop, repay the flash loan; this tests whether the fee branch is re-executed or skipped and whether deep overwrite is economically feasible."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 30182,
+  "llm_s": 7.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L06_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC777 payment-token callback reentrancy before refund",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract with enabled ERC777 payment token",
+   "plan": "Use an already-enabled ERC777 token as the payment token; during payWithERC20 transferFrom, the token hook reenters updateWorkerDeploymentConfig before the native refund and status update. This tests the weakest assumption that the native ETH refund is the only callback. If the hook reenters, status is still old and the config can be overwritten."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 86413,
+  "llm_s": 34.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost token address fee-bypass reentrancy",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract",
+   "plan": "Call update with an enabled payment token whose UPDATE_AGENT_OP cost is zero, or a different enabled token address, while sending ETH to trigger the refund. The receive() hook reenters with the same zero-cost token and overwrites config without paying the intended fee. This tests whether fee bypass depends on token selection rather than the refund callback itself."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 30259,
+  "llm_s": 7.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L08_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp callback accounting interference",
+   "entry": "userTopUp",
+   "actor": "attacker contract",
+   "plan": "Attacker first calls userTopUp to credit the contract, then triggers updateWorkerDeploymentConfig with ETH. During receive(), the contract calls userTopUp again before reentering updateWorkerDeploymentConfig. This tests whether top-up balance or accounting can satisfy the fee branch or alter refund accounting during the callback."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 69073,
+  "llm_s": 21.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L09_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy did not occur",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: None",
+    "wall_s": 1.9104338769975584
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9114_L09_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "submitProofOfDeployment after reentrant reset",
+   "entry": "submitProofOfDeployment",
+   "actor": "worker and attacker owner contract",
+   "plan": "A worker submits proof via submitProofOfDeployment, and the attacker owner contract then calls updateWorkerDeploymentConfig with ETH. The refund receive() reenters and resets status to Pickup while the proof remains stored. The worker then attempts another proof submission or a worker re-picks the request, testing proof invalidation and repeated UpdateDeploymentConfig events."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22125,
+  "llm_s": 8.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithToken owner setup then immediate refund reentrancy",
+   "entry": "createAgentWithToken",
+   "actor": "attacker contract as deployment owner",
+   "plan": "Attacker calls createAgentWithToken so deploymentOwners[requestID] is the attacker contract, has a worker pick it up, then immediately calls updateWorkerDeploymentConfig with ETH. The refund receive() reenters updateWorkerDeploymentConfig before status changes. This tests the full claimed setup from request creation through worker pickup and reentrant overwrite in one flow."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 17250,
+  "llm_s": 5.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9114_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 63203,
+  "llm_s": 22.39,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9114_L10b1_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: None",
+    "wall_s": 1.8968514829975902
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Dust-value refund reentrancy with zero-value inner call",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract",
+   "plan": "Send 1 wei or minimal non-zero ETH to trigger the refund path, then have receive() reenter with msg.value=0 and a second config. This tests the weakest assumption that the refund is reachable at dust value and that the reentrant call does not itself need ETH. If the inner call succeeds, multiple overwrites occur with only dust value."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 38155,
+  "llm_s": 11.47,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L02b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "outer call failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: None",
+    "wall_s": 1.9244382129982114
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L03",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "WithSig relayer-contract refund callback",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer contract plus EOA signer",
+   "plan": "An EOA deployment owner signs the update payload, and a relayer contract submits updateWorkerDeploymentConfigWithSig with native ETH. If the common path refunds to msg.sender/relayer rather than the recovered signer, the relayer receive() reenters direct updateWorkerDeploymentConfig. This tests the weakest assumption about refund recipient on the signature path and whether WithSig shares the unguarded common state."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 13504,
+  "llm_s": 2.35,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9114_L11b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2",
+  "parent": "L09",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "userTopUp callback accounting interference",
+   "entry": "userTopUp",
+   "actor": "attacker contract",
+   "plan": "Attacker first calls userTopUp to credit the contract, then triggers updateWorkerDeploymentConfig with ETH. During receive(), the contract calls userTopUp again before reentering updateWorkerDeploymentConfig. This tests whether top-up balance or accounting can satisfy the fee branch or alter refund accounting during the callback."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24684,
+  "llm_s": 9.87,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b2",
+  "parent": "L02b1",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Dust-value refund reentrancy with zero-value inner call",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract",
+   "plan": "Send 1 wei or minimal non-zero ETH to trigger the refund path, then have receive() reenter with msg.value=0 and a second config. This tests the weakest assumption that the refund is reachable at dust value and that the reentrant call does not itself need ETH. If the inner call succeeds, multiple overwrites occur with only dust value."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24728,
+  "llm_s": 9.87,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L00",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 38695,
+  "llm_s": 12.73,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9114_L11b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy did not trigger: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: None",
+    "wall_s": 2.1767836849976447
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1b3",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24820,
+  "llm_s": 11.83,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2b3",
+  "parent": "L10b1",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24821,
+  "llm_s": 10.22,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b2b3",
+  "parent": "L11b1b2",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 23086,
+  "llm_s": 9.76,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9114_L08b2b3_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 98000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 98000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8019515380001394
+   }
+  ]
+ },
+ {
+  "id": "L02b1b3b4",
+  "parent": "L08b2b3",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L06b2b3b4",
+  "parent": "L03",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "WithSig relayer-contract refund callback",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer contract plus EOA signer",
+   "plan": "An EOA deployment owner signs the update payload, and a relayer contract submits updateWorkerDeploymentConfigWithSig with native ETH. If the common path refunds to msg.sender/relayer rather than the recovered signer, the relayer receive() reenters direct updateWorkerDeploymentConfig. This tests the weakest assumption about refund recipient on the signature path and whether WithSig shares the unguarded common state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L09b4",
+  "parent": "L04",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Cross-entry reentrancy from direct call into WithSig",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker contract with pre-signed payload",
+   "plan": "Pre-sign a WithSig update, then make an outer direct updateWorkerDeploymentConfig call with ETH. The refund triggers receive(), which submits updateWorkerDeploymentConfigWithSig using the pre-signed payload before status is updated. This tests whether direct and signature entry points share the same unguarded common state and can cross-reenter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]
