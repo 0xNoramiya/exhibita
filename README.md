@@ -1,12 +1,13 @@
 # Exhibit A
 
-**A triage gate for smart contract audit contests and bug bounty inboxes.** Every incoming
-vulnerability report is cross-examined by a swarm of exploit-writing agents before a human reads
-it. The output for each report is a verdict card backed by *executed evidence*: a Foundry test that
-passes on the vulnerable code, fails after a minimal fix, and logs measured impact.
+Exhibit A is a triage gate for smart contract audit contests and bug bounty inboxes. Before a
+human reads a vulnerability report, a swarm of agents tries to write a working exploit for it. Each
+report ends with a verdict card backed by a Foundry test that passes on the vulnerable code, fails
+after a minimal fix, and logs the impact it measured.
 
-Built for the Fireworks Ultra-fast Buildathon. The bet: at 1,000+ tokens/sec, iterative exploit
-search stops being an overnight batch job and becomes live triage.
+Built for the Fireworks Ultra-fast Buildathon. Exploit search used to be something you ran
+overnight. With the model streaming at a median 897 tokens/s, a report gets its verdict in about
+a minute and a half, which is fast enough to sit in the triage queue itself.
 
 ```
 exhibit prepare                                   # pin repo, sandboxed base build, ground truth
@@ -20,18 +21,18 @@ exhibit rescore --reexecute                       # re-run every recorded PoC + 
 
 ## The problem
 
-Audit contests and bounty programs are drowning in reports. The Crestal Network contest on Sherlock
-(March 2025) is typical: **588 reports**, of which the final judging found **7 valid issues**
-(H-1, M-1..M-6) with ~152 valid finders; roughly 154 reports were valid or duplicates of valid
-issues and the rest were invalid or low. Hundreds of reports, many written by or with LLMs, all
-claiming High, all describing the same handful of bugs in different words. Human triagers spend
-their time reading prose to decide three things that could be answered by *running code*:
+Audit contests and bounty programs get far more reports than anyone can read carefully. The
+Crestal Network contest on Sherlock (March 2025) received **594 reports**. The final judging found
+**7 valid issues** (H-1, M-1..M-6); 152 reports were one of those 7 or a duplicate of one, and the
+other 442 were invalid or low. Most claimed High (304) or Medium (286), many were written with
+LLMs, and the valid ones describe the same handful of bugs in different words. Triagers spend their
+time reading prose to answer three questions that running code can answer:
 
 1. Is there a working exploit at all?
 2. What does it actually do when executed (measured impact, not claimed impact)?
 3. Is this the same bug as an earlier report, even though the wording is completely different?
 
-Exhibit A answers those three questions with execution and hands the human a verdict card.
+Exhibit A runs the code and hands the human a verdict card.
 
 ## How Exhibit A works
 
@@ -172,7 +173,7 @@ reports join the cluster of the code they exercise):
   token, which the oracle rejects. The real attack (front-running a signed agent creation with
   unsigned parameters) was not found within the budget.
 - **#580 (judged invalid, flagged)** describes exactly the H-1 bug (`payWithERC20` drains approvals)
-  and clusters with #260. This looks like a judging miss rather than an oracle error.
+  and clusters with #260. I read this as a judging miss, not an oracle error.
 - **#538, #579 (judged Low/Info, flagged)**: `upgradeProject` really lets anyone reset another
   user's project fields; the exploit and fix-fail are genuine, but Sherlock judged the impact Low.
   The rule table maps any access-control bypass to Medium (it has to, to get M-6 right) and cannot
@@ -181,8 +182,7 @@ reports join the cluster of the code they exercise):
   new owner. Real, reproducible behaviour; Sherlock treated it as design. It clustered with the
   whitelist family (#96) because the fix lands in the same function.
 
-
-## Honest limitations
+## Limitations
 
 - **UNCONFIRMED is not "invalid".** No working exploit after the budget means exactly that.
   Economic, oracle-dependent and gas-related bugs often end UNCONFIRMED, and so do logic bugs with
@@ -202,7 +202,7 @@ reports join the cluster of the code they exercise):
   report naming many functions can still be confirmed by an exploit that hits a different one of them.
 - **Ground truth for duplicates is partial.** GitHub provides no duplicate mapping for this contest;
   the default set uses hand-verified labels, and the silver regex families are only used for the
-  optional full-588 run. Recall numbers on the default set are therefore "on hand-verified labels".
+  optional full-594 run. Recall numbers on the default set are therefore "on hand-verified labels".
 - **The fix is LLM-generated.** It must keep the ABI and the project's own tests must still pass, but
   "minimal" is a prompt instruction, not a proof.
 - **Nexus Auto routes per call.** The served model is recorded on every call; it was almost always
@@ -221,8 +221,9 @@ reports join the cluster of the code they exercise):
   known bug. It adds: fix-fail verification (a PoC that also passes after the root cause is fixed is
   rejected, which is what kills fake or unrelated PoCs), harness-measured severity with an explicit
   rule table, claim-alignment between the verified exploit and the report, and trace-fingerprint
-  duplicate clustering that collapses differently-worded reports of the same bug. Speed is used to
-  run a *parallel, iterative search with selection* inside a triage step, not to generate one file.
+  duplicate clustering that collapses differently-worded reports of the same bug. The speed goes
+  into a parallel, iterative search with selection inside a triage step, not into generating one
+  file.
 
 ## How Fireworks Nexus and Ultra-fast are used
 
@@ -235,9 +236,9 @@ reports join the cluster of the code they exercise):
   tokens, time to first content token, wall time, decode window, tokens/sec (reasoning + content),
   served model. These go to the SSE event stream (the board's speedometer and per-lane counters)
   and to `runs/<id>/llm_calls.json`.
-- Ultra-fast is what makes the swarm affordable inside a triage step: 16 lanes write in parallel,
-  each call streams at roughly 0.8–1.5k tokens/sec on `deepseek-v4p1-flash-1214-ultrafast`, so a
-  round of 16 exploit attempts is generated in the time a slow model needs for one. The board's
+- Ultra-fast is why the swarm fits inside a triage step. Lanes write in parallel and each call
+  decodes at 426 to 1,273 tokens/s (p10 to p90) on `deepseek-v4p1-flash-1214-ultrafast`. The LLM
+  critical path per report is 36 s recorded, against 226 s for the same tokens at 100 tok/s. The board's
   speed panel replays a recorded PoC generation at the real recorded timing next to a clearly
   labelled "simulated replay at 100 tok/s" with the same tokens, and the eval reports both the
   measured decode speed and the equivalent time at 100 tok/s.

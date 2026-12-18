@@ -42,15 +42,16 @@ Checked across all 622 issues in `sherlock-audit/2025-03-crestal-network-judging
 | Expected (spec) | Found |
 |---|---|
 | High / Medium / Duplicate / Has Duplicates / Reward / Escalated labels | **None of these exist on any issue.** Label counts: Sponsor Confirmed 34, Non-Reward 28, Low/Info 28, Will Fix 24, Won't Fix 17, Sponsor Disputed 7, Invalid 4. |
-| `marked_as_duplicate` timeline events | **0** across all 588 report issues (every timeline fetched and cached in `cache/contests/crestal/gh/timelines.json`). |
+| `marked_as_duplicate` timeline events | **0** across all 594 report issues (every timeline fetched and cached in `cache/contests/crestal/gh/timelines.json`). |
 | Comments referencing the canonical issue | **0.** Only 24 issues have comments at all, all of them "fixed in PR #N" bot comments or sponsor acknowledgements. |
 
 Other facts:
 - Issues #595–#622 are judge-created Low/Info issues with no `.md` file (e.g. #620 "Missing
   validation in `upgradeProject()`…"). Together they form the Low/Info family list.
-- 588 report files: 582 at the top level and 6 in `invalid/` (103, 175, 256, 267, plus two
-  others). 4 of these carry the `Invalid` label.
-- Claimed severity in the files: 302 High, 286 Medium.
+- 594 report files: 588 at the top level and 6 in `invalid/` (103, 175, 256, 267, 565, 580).
+  4 of these carry the `Invalid` label. (An earlier count here said 588 files / 582 top-level;
+  recounted for the video, matching the 594 issue timelines.)
+- Claimed severity in the files: 304 High, 286 Medium, 4 Invalid.
 - Real file layout: line 1 pseudonym, blank, severity, blank, `# title`. The pseudonyms
   ("High Obsidian Capybara") are anonymous handles; the final report's "Found by" uses real
   handles, so the two **cannot be joined**.
@@ -80,7 +81,7 @@ Other facts:
 | M-6 #576 | 10 | 14 | |
 
 Total valid finders: 89+1+1+17+2+32+10 = **152** (the spec estimated about 154).
-Silver labels are only used for the optional full-588 run; the default eval set uses gold and
+Silver labels are only used for the optional full-594 run; the default eval set uses gold and
 hand-verified labels only.
 
 ## Sandbox isolation test results (`tests/test_sandbox.py`)

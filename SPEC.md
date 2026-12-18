@@ -129,3 +129,75 @@ usage.
 - The live board shows a full run end to end.
 - The clearly PoC-able valid issues (H-1, M-3, M-4, M-6) end CONFIRMED with vuln-pass/fix-fail
   evidence, and the sandbox tests pass.
+
+
+## 6. Media
+
+Sections 6.1 to 6.6 and 6.8 were never part of this spec. The 2026-12-18 video update named 6.8
+(generated media: texture, backdrop, music, SFX, voice), so its rule is kept here in one line:
+generated media is limited to texture, backdrop, music, SFX and voice; every number and every
+product visual comes from real recorded runs.
+
+**Amendment (user, 2026-12-18):** the videos are built with **HyperFrames** (HTML rendered to
+video), not Remotion, in a separate folder outside this repo (`../exhibita-video`). Where the text
+below names Remotion features, the HyperFrames equivalent is used.
+
+### 6.7 Videos (v2)
+
+We now make **two videos** with different jobs, plus social cuts. They share one Remotion project, one visual system and one camera rig.
+
+#### Principles (from how strong software launch films are made)
+1. **The first 3 seconds are a separate project.** A product artifact must be on screen within 3 seconds. No logo intro.
+2. **Sound-off first.** Most feed viewers watch muted. Story beats are carried by kinetic typography on screen; voiceover (when present) adds to it, it doesn't replace it.
+3. **The UI is the star.** No stock shapes, no generic AI visuals. Our own map, lanes, cards and stamps do all the work.
+4. **One continuous camera.** Instead of hard cuts, a virtual camera drifts, dives and pulls back across one infinite "evidence desk" canvas. This is the signature look.
+5. **Clarity over polish.** If a shot is beautiful but unclear, cut it.
+6. **Cut to the beat.** Stamps, verdicts and The Collapse land on music hits.
+
+#### Video 1: `LaunchFilm` (the viral one)
+- 16:9 1920x1080 and 9:16 1080x1920 versions, 60 fps, **55 to 70 seconds**.
+- **Music + SFX + kinetic type, no voiceover.**
+- Shot list (one continuous camera move; times are targets, snap to beats):
+  1. **0:00 to 0:03 Hook.** Black. A report card slams into frame, full screen, real text from a real Crestal report claiming HIGH: e.g. "Attacker can drain all user funds." Beat. A red stencil stamp lands across it: **PROVE IT.**
+  2. **0:03 to 0:10 Problem.** Camera pulls back fast: that card is one of 588 raining onto the desk, a counter racing up. Kinetic type, three lines, one at a time: "588 reports." / "Most are wrong." / "Which ones?" (use the real share from ground truth if it is stated as a number).
+  3. **0:10 to 0:25 The dive.** Camera dives into one card, through its text, and lands on the contract map. Lanes fan out as light. Reverts flash red and scorch the map. Branching. Type, small and fast: "16 agents." / "Real attacks." / "No opinions."
+  4. **0:25 to 0:32 The proof.** One lane reaches the vault: a bright exploit path draws itself. Music hit. Stamp: **CONFIRMED.** Real elapsed time appears big, e.g. "9.4s".
+  5. **0:32 to 0:38 The fix switch.** Close-up on the switch flipping. PASS turns to FAIL with the diff between. Type: "Fix it. Attack fails. That's proof."
+  6. **0:38 to 0:44 The downgrade.** A card says CLAIMED: HIGH. Measured impact counts up to a tiny number. Stamp on the beat: **MEASURED: LOW.** (Skip if the run has no real SEVERITY_MISMATCH.)
+  7. **0:44 to 0:56 The Collapse.** Camera pulls all the way back: 588 cards fall into gravity wells and collapse into a few bright clusters; gray ones sink. The real Sherlock judging overlay fades in and the clusters show as matching. Type: "588 → 7." (use real numbers).
+  8. **0:56 to 0:62 Speed beat.** Split frame for 4 seconds: recorded Ultra-fast run finishes; the "simulated replay at 100 tok/s" side is still typing. Label visible.
+  9. **0:62 to end.** Wordmark "Exhibit A" with the line "Reports are claims. We make them prove it." Then "Built on Fireworks Nexus · Ultra-fast" and the repo URL.
+
+#### Video 2: `JudgeDemo` (for the submission)
+- 16:9, **2:00 to 2:30**, ElevenLabs voiceover + captions + the same music bed ducked under the voice.
+- Structure: hook (reuse LaunchFilm 0:00 to 0:10) → problem in one sentence (cheap to claim, expensive to verify) → live product walkthrough with the real Board UI (screen-recorded from the app in replay mode, then framed by the camera rig) → the four verdicts → eval numbers vs real Sherlock judging (accuracy, false confirmations, duplicate clustering trace vs text) → how Nexus and Ultra-fast are used, including measured tokens/sec → honest limitation (UNCONFIRMED is not proof of safety) → one-line close.
+- Voiceover tone: calm, precise, a little dry. Short sentences. Every number spoken must match what is on screen.
+
+#### Social cuts
+- `HookCut` (9:16, 12 s): LaunchFilm shots 1 to 4.
+- `CollapseVertical` (9:16, 15 s): The Collapse only.
+- `SpeedSplit` (16:9, 20 s).
+Export each also as a GIF for the README where useful.
+
+#### Camera rig and motion system (Remotion)
+- Build the whole scene as one large 2.5D canvas (the "evidence desk") with depth layers. A virtual camera component takes keyframes `{x, y, zoom, rotate}` and interpolates them with spring / expo-out easing. Parallax: background layers move slower than foreground.
+- Use camera motion blur (Remotion has motion blur utilities; check current docs) on fast moves only.
+- Backdrop: glossy near-black with a soft vignette (Higgsfield `title-backdrop.png` if present, CSS fallback otherwise).
+- Kinetic type rules: max 5 words per line, max 3 lines per beat, masked line reveals with expo-out, small character stagger, never fade-in-fade-out slideshows. Serif for statements, stencil only for stamps, mono for numbers and code.
+- Stamps: scale from 1.4 to 1.0 with a spring overshoot, 2 to 3 frame screen shake, ink texture mask, slight random rotation (seeded so renders are deterministic).
+- Particles and lanes are driven by the real `events.jsonl` timeline, time-remapped to fit the shot length (keep relative order and proportions; show the real elapsed time as a number on screen).
+
+#### Beat sync
+- Music: ElevenLabs music bed (section 6.8), tense and minimal, with clear hits. If my plan cannot generate music, leave a slot and use SFX only.
+- Write `scripts/beats.(py|ts)` that detects beat and onset times in the music file (e.g. with `aubio` or `librosa`) and writes `video/beats.json`.
+- Shot boundaries, stamps and the Collapse settle snap to the nearest strong beat from `beats.json`.
+
+#### Renders
+- `npm run render:launch` (16:9 and 9:16), `render:judge`, `render:hook`, `render:collapse`, `render:speed`.
+- Deliver H.264 MP4s at 60 fps, plus a poster frame PNG for each.
+- Burn in captions for `JudgeDemo`. `LaunchFilm` relies on kinetic type, so no separate captions.
+
+#### Done when
+- All renders build from a recorded run with no hand-edited numbers.
+- Watching LaunchFilm muted, a stranger can explain what Exhibit A does after one viewing (test it on someone).
+- The first frame of every cut already shows a product artifact.
