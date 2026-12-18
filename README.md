@@ -148,10 +148,12 @@ the harm and the entry point match a real bug but the claimed mechanism is impos
 ### Where the verified exploits come from
 
 Of the 25 verified exploits in the default run, 24 were found in round 1, and 14 by lane L00, which
-carries the planner's first hypothesis. Only #108 needed a second round: its round-1 lanes reverted
-on the request status, and L04 got past it with that feedback. In the invalid sample it was 33 in
-round 1 and one in round 4. In practice the swarm works as twelve different attack hypotheses run at
-once, and the later rounds matter mostly for reports that are going to end `UNCONFIRMED` anyway.
+carries the planner's first hypothesis. The one round-2 win is not learning from feedback either: ten
+of #108's twelve round-1 lanes already had a working DoS exploit, but the fix-proposal call returned no
+JSON twice, so the round-2 candidate was the first that could be checked. In the invalid sample all
+29 verified exploits came from round 1. So the swarm works as twelve different attack hypotheses run
+at once; the feedback rounds exist and cost money, but on this contest they have not found an exploit
+that round 1 missed.
 
 ### Cost per report
 
