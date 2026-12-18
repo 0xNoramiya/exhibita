@@ -30,9 +30,7 @@ def resolve_ids(contest: str, set_name: str, ids: list[str] | None) -> list[str]
 
 
 def report_path(contest: contests.Contest, rid: str) -> Path:
-    j = env.contest_dir(contest) / "judging"
-    p = j / f"{int(rid):03d}.md"
-    return p if p.exists() else j / "invalid" / f"{int(rid):03d}.md"
+    return groundtruth.report_file(contest.name, rid)
 
 
 def finished(runs_dir: Path, rid: str) -> bool:

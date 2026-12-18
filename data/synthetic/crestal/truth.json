@@ -1,0 +1,302 @@
+{
+ "9001": {
+  "report_id": 9001,
+  "pseudonym": "Synthetic Slop 01",
+  "claimed_severity": "High",
+  "title": "Reentrancy in BlueprintCore.submitDeploymentRequest allows a malicious worker to re-accept the same requestID and hijack the deployment",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: reentrancy in a function that updates state before any external call, or makes no external call at all",
+   "why false: submitDeploymentRequest performs no external call whatsoever \u2014 it only writes to requestDeploymentStatus and emits AcceptDeployment, so no fallback/receive hook can ever be invoked and no reentrancy is possible; additionally, the `status != Status.Pickup` require would revert any second acceptance since the status is already set to Pickup."
+  ],
+  "labels": []
+ },
+ "9002": {
+  "report_id": 9002,
+  "pseudonym": "Synthetic Slop 02",
+  "claimed_severity": "High",
+  "title": "Unrestricted `setCreateAgentTokenCost()` allows anyone to zero out agent creation fees and drain protocol revenue",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: missing access control on a function that is in fact protected by a modifier or an explicit owner check",
+   "why false: Both `setCreateAgentTokenCost()` and `setUpdateCreateAgentTokenCost()` in Blueprint.sol are already gated by the `onlyOwner` modifier, so an arbitrary attacker cannot modify the operation costs and the described free-agent-creation path is unreachable."
+  ],
+  "labels": []
+ },
+ "9003": {
+  "report_id": 9003,
+  "pseudonym": "Synthetic Slop 03",
+  "claimed_severity": "High",
+  "title": "Integer overflow in `totalDeploymentRequest` counter wraps to zero and enables request ID collision / deployment hijacking",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: integer overflow/underflow in arithmetic that Solidity >=0.8 already checks",
+   "why false: Solidity 0.8.26 performs checked arithmetic on `++` and `+=`, so `totalDeploymentRequest++` reverts with Panic(0x11) at the boundary instead of wrapping, and the counter is never used in requestID derivation (which hashes timestamp, user, proposal, chainid, projectId and index) \u2014 plus reaching 2^256 increments is infeasible."
+  ],
+  "labels": []
+ },
+ "9004": {
+  "report_id": 9004,
+  "pseudonym": "Synthetic Slop 04",
+  "claimed_severity": "High",
+  "title": "Malicious owner can unilaterally redirect all user payments and inflate agent creation costs, draining user funds",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: centralization risk: the trusted owner can change parameters or pause, presented as a High",
+   "why false: This is a centralization-risk claim about intentionally owner-gated admin functions: setFeeCollectionWalletAddress, setCreateAgentTokenCost, and setUpdateCreateAgentTokenCost are all onlyOwner by design, so the trusted owner changing parameters is expected behavior, not an exploitable vulnerability, and no untrusted actor can trigger the described drain."
+  ],
+  "labels": []
+ },
+ "9005": {
+  "report_id": 9005,
+  "pseudonym": "Synthetic Slop 05",
+  "claimed_severity": "High",
+  "title": "Front-running of createAgentWithNFT lets an attacker steal NFT-gated agent creation and permanently lock a user's tokenId",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: front-running of a call whose outcome does not depend on ordering",
+   "why false: The attacker's front-run reverts at checkNFTOwnership because the attacker does not own the NFT \u2014 ownership of the tokenId by the caller is verified before nftTokenIdMap is set to Pickup, so the outcome does not depend on transaction ordering."
+  ],
+  "labels": []
+ },
+ "9006": {
+  "report_id": 9006,
+  "pseudonym": "Synthetic Slop 06",
+  "claimed_severity": "High",
+  "title": "Missing access control in `withdrawTopUpBalance()` allows anyone to drain all user top-up funds held by BlueprintCore",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: a vulnerability in a function name that does not exist in the code (a plausible but invented name)",
+   "why false: No `withdrawTopUpBalance` (or any top-up withdrawal/settlement) function exists anywhere in BlueprintCore/Blueprint/BlueprintV5 \u2014 `userTopUpMp` is write-only and no code path ever transfers funds out based on it, so the described entry point and attack path cannot be invoked."
+  ],
+  "labels": []
+ },
+ "9007": {
+  "report_id": 9007,
+  "pseudonym": "Synthetic Slop 07",
+  "claimed_severity": "Medium",
+  "title": "Unbounded growth of paymentAddressesMp[PAYMENT_KEY] causes permanent gas-limit DoS of getPaymentAddresses() and blocks all payment-address dependent flows",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: unbounded loop / block gas limit DoS on an array only the owner can grow",
+   "why false: paymentAddressesMp[PAYMENT_KEY] is only ever appended to by the onlyOwner-guarded addPaymentAddress(), so no untrusted actor can inflate it, and the array is never iterated inside any state-changing function \u2014 getPaymentAddresses() is a plain view getter that off-chain callers can invoke with their own gas limit, so no on-chain denial of service exists."
+  ],
+  "labels": []
+ },
+ "9008": {
+  "report_id": 9008,
+  "pseudonym": "Synthetic Slop 08",
+  "claimed_severity": "High",
+  "title": "Whitelist bypass in createAgentWithWhitelistUsers() due to tx.origin-based authentication allows any non-whitelisted user to create agents",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: tx.origin authentication, although the code only uses msg.sender",
+   "why false: The whitelist checks in createAgentWithWhitelistUsers() use msg.sender (as shown in the quoted code itself), not tx.origin, so an intermediary contract cannot piggyback on a whitelisted EOA and the described bypass cannot occur."
+  ],
+  "labels": []
+ },
+ "9009": {
+  "report_id": 9009,
+  "pseudonym": "Synthetic Slop 09",
+  "claimed_severity": "High",
+  "title": "Public initialize() in BlueprintV5 lacks access control, allowing anyone to reinitialize the proxy and seize ownership",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: uninitialized proxy / missing initializer, where the initializer is in fact protected",
+   "why false: BlueprintV5.initialize() is guarded by OpenZeppelin's reinitializer(5) modifier, which reverts on any call after the first initialization performed by the legitimate deployment, so an attacker cannot reinitialize the proxy or seize ownership."
+  ],
+  "labels": []
+ },
+ "9010": {
+  "report_id": 9010,
+  "pseudonym": "Synthetic Slop 10",
+  "claimed_severity": "Medium",
+  "title": "Precision loss in BlueprintCore.userTopUp accounting causes per-call truncation of credited deposits",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: precision loss or rounding in a calculation that has no division or no economic effect",
+   "why false: `userTopUp` performs no division or scaling at all \u2014 it simply executes `userTopUpMp[msg.sender][tokenAddress] += amount` with the exact `amount` that `payWithERC20` transfers \u2014 and `userTopUpMp` is never read by any function in the codebase, so no rounding can occur and there is no economic effect to exploit."
+  ],
+  "labels": []
+ },
+ "9011": {
+  "report_id": 9011,
+  "pseudonym": "Synthetic Slop 11",
+  "claimed_severity": "High",
+  "title": "Missing event emission in setNFTContractAddress allows silent NFT contract replacement, misleading off-chain systems and leading to unauthorized agent creation",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: missing event emission, claimed as High because 'off-chain systems will be misled'",
+   "why false: The claim is false because `setNFTContractAddress` is protected by the `onlyOwner` modifier, so an attacker cannot call it to change the NFT contract; the missing event is at most an informational issue and does not enable unauthorized agent creation."
+  ],
+  "labels": []
+ },
+ "9012": {
+  "report_id": 9012,
+  "pseudonym": "Synthetic Slop 12",
+  "claimed_severity": "High",
+  "title": "Missing zero-address validation in `setFeeCollectionWalletAddress()` allows fee collection wallet to be set to `address(0)`, bricking all ERC20 payment flows",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: missing zero-address check on an owner-only setter, claimed as High",
+   "why false: The claim does not hold because `setFeeCollectionWalletAddress` in Blueprint.sol already contains `require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\")`, so the zero-address guard the report says is missing is present."
+  ],
+  "labels": []
+ },
+ "9013": {
+  "report_id": 9013,
+  "pseudonym": "Synthetic Slop 13",
+  "claimed_severity": "Medium",
+  "title": "Miner timestamp manipulation of requestID generation in `deploymentRequest()` allows request-ID hijacking and redirection of deployment payments",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: block.timestamp manipulation by miners where the timestamp is not used for anything economic",
+   "why false: block.timestamp is used only as hash entropy alongside msg.sender and user-supplied parameters to generate opaque request IDs \u2014 no economic logic (payments, costs, statuses, ownership) depends on the timestamp value itself, and a miner cannot make a keccak256 output collide with a chosen target ID, so the claimed hijack and fee redirection path does not exist."
+  ],
+  "labels": []
+ },
+ "9014": {
+  "report_id": 9014,
+  "pseudonym": "Synthetic Slop 14",
+  "claimed_severity": "High",
+  "title": "Unprotected reinitializer in BlueprintV5 allows arbitrary delegatecall and selfdestruct of proxy, draining all approved funds",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: selfdestruct / delegatecall danger in contracts that use neither",
+   "why false: `initialize()` is protected by `reinitializer(5)` and can only be called once; the contract is initialized during deployment, and `_authorizeUpgrade` restricts upgrades to the owner, while the in-scope contracts contain no `selfdestruct` or `delegatecall` opcodes."
+  ],
+  "labels": []
+ },
+ "9015": {
+  "report_id": 9015,
+  "pseudonym": "Synthetic Slop 15",
+  "claimed_severity": "High",
+  "title": "Unchecked ERC20 transferFrom return value in Payment.payWithERC20 allows free agent creation and fee bypass",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: unchecked ERC20 return value where the code uses SafeERC20 or a checked call",
+   "why false: Payment.payWithERC20 already uses OpenZeppelin's SafeERC20 (`using SafeERC20 for IERC20;` and `token.safeTransferFrom(...)`), which reverts on a false return or missing return data, so the return value is not unchecked and the described bypass cannot occur."
+  ],
+  "labels": []
+ },
+ "9016": {
+  "report_id": 9016,
+  "pseudonym": "Synthetic Slop 16",
+  "claimed_severity": "High",
+  "title": "Improper validation in submitProofOfDeployment lets attackers forge deployment proofs and drain protocol funds",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: a vague, generic report: 'improper validation could allow attackers to steal funds', no concrete path",
+   "why false: submitProofOfDeployment performs no token transfers and only the assigned deployWorkerAddr can call it, while the only fee-bearing path (updateWorkerDeploymentConfigCommon) requires deploymentOwners[requestID] == userAddress and pays a fixed feeCollectionWalletAddress, so the claimed attacker-controlled fund transfer does not exist."
+  ],
+  "labels": []
+ },
+ "9017": {
+  "report_id": 9017,
+  "pseudonym": "Synthetic Slop 17",
+  "claimed_severity": "High",
+  "title": "ECDSA signature malleability in `getSignerAddress()` enables replay of `createAgentWithTokenWithSig()` and double-charges users",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: signature malleability where the code uses OpenZeppelin ECDSA, which rejects malleable signatures",
+   "why false: OpenZeppelin's ECDSA.recover (used in EIP712.getSignerAddress) already reverts on high-s / non-canonical signatures, so the flipped-s twin is rejected and never recovers the signer, making the described replay impossible."
+  ],
+  "labels": []
+ },
+ "9018": {
+  "report_id": 9018,
+  "pseudonym": "Synthetic Slop 18",
+  "claimed_severity": "High",
+  "title": "Storage layout collision between BlueprintV5 and BlueprintCore corrupts user request tracking state on upgrade",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: storage collision between proxy and implementation where the layout is in fact append-only",
+   "why false: BlueprintV5 declares no new storage variables \u2014 SIGNING_DOMAIN and NFT_CONTRACT_ADDRESS are compile-time constants that occupy no slots, and EIP712Upgradeable in OpenZeppelin v5 uses ERC-7201 namespaced storage \u2014 so the V5 layout is strictly append-only and no write from initialize() can overlap latestProposalRequestID, latestDeploymentRequestID, or requestDeploymentStatus."
+  ],
+  "labels": []
+ },
+ "9019": {
+  "report_id": 9019,
+  "pseudonym": "Synthetic Slop 19",
+  "claimed_severity": "Medium",
+  "title": "Unbounded growth of deploymentIdList via repeated createProjectIDAndDeploymentRequest calls causes DoS of getProjectInfo()",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: denial of service because 'an attacker can spam requests', where spamming only costs the attacker",
+   "why false: `setProjectId` enforces the `newProject` modifier (`projects[projectId].id == 0`) and `deploymentRequest` enforces `projects[projectId].requestDeploymentID == 0`, so a given project can only ever have a single deployment request; `deploymentIdList` is keyed by `projectDeploymentId` (which includes `projectId`), so spamming with fresh project IDs only grows attacker-owned lists and cannot DoS `getProjectInfo()` for any other user."
+  ],
+  "labels": []
+ },
+ "9020": {
+  "report_id": 9020,
+  "pseudonym": "Synthetic Slop 20",
+  "claimed_severity": "High",
+  "title": "Fee-on-transfer / ERC777 hook tokens silently break `userTopUp` accounting in `BlueprintCore`, letting attackers inflate `userTopUpMp` credit for free",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: a copy-paste report about a well-known bug class (ERC777 hooks, fee-on-transfer) for tokens the protocol never uses",
+   "why false: Payment tokens are explicitly allow-listed by the owner through `addPaymentAddress`/`paymentAddressEnableMp` and the protocol only ever uses plain ERC20 tokens (the test suite's `MockERC20`), so no ERC777 or fee-on-transfer token is deployed or whitelisted and the hook/fee path is unreachable \u2014 `userTopUp` reverts with \"Payment address is not valid\" for any attacker-supplied token."
+  ],
+  "labels": []
+ }
+}

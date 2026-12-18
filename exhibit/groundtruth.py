@@ -26,7 +26,11 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import contests
-from .config import CACHE_DIR
+from .config import CACHE_DIR, ROOT
+
+# Generated slop reports (scripts/make_slop.py). Ids above SYNTHETIC_BASE, truth in truth.json.
+SYNTHETIC_DIR = ROOT / "data" / "synthetic"
+SYNTHETIC_BASE = 9000
 
 
 def gh_api(path: str, paginate: bool = False) -> list | dict:
@@ -197,7 +201,14 @@ VERIFIED: dict[str, dict[int, str]] = {
         434: "not-valid: NFT token id stays used after transfer",
         538: "not-valid: upgradeProject access control (judge Low/Info #620)",
         579: "not-valid: upgradeProject access control (judge Low/Info #620)",
-    }
+    },
+    # Held-out contest. M-1 and M-2 are both currency/token unit confusion in updateParticipation; the
+    # label follows where the report puts the root cause: the min/max limit check (M-1) or the
+    # userTokens bookkeeping (M-2). Reports that blur the two were not used.
+    "rova": {
+        128: "M-1", 184: "M-1", 191: "M-1", 259: "M-1",
+        39: "M-2", 175: "M-2", 212: "M-2", 252: "M-2",
+    },
 }
 
 # Default eval set: 7 canonicals, 4 verified duplicates each of H-1, M-3, M-5, M-6, and 8 invalid
@@ -208,8 +219,71 @@ EVAL_SETS: dict[str, dict[str, list[int]]] = {
         "default": sorted([260, 205, 225, 391, 467, 509, 576,
                            277, 406, 442, 526, 112, 268, 420, 456, 108, 149, 213, 446, 96, 201, 278, 485,
                            185, 230, 256, 293, 434, 538, 579, 580]),
+        # random.Random(20261218).sample of the 415 invalid/low reports outside "default", n=50.
+        # Their labels are silver tier, so every flagged one is read by hand (NOTES.md).
+        "invalid50": [9, 11, 23, 26, 90, 102, 105, 110, 128, 146, 153, 190, 196, 199, 207, 211, 212, 219, 220, 232,
+                      234, 270, 273, 283, 284, 295, 298, 306, 334, 348, 351, 366, 394, 397, 421, 426, 432, 439, 444, 447,
+                      490, 511, 533, 534, 542, 558, 562, 573, 583, 594],
+        "synthetic": list(range(SYNTHETIC_BASE + 1, SYNTHETIC_BASE + 21)),
         "smoke": [260, 391, 467, 576, 185],
         "canonical": [205, 225, 260, 391, 467, 509, 576],
+    },
+    "rova": {
+        # 2 canonicals, 4 verified duplicates each, 10 invalid sampled with random.Random(20261218) from
+        # the 370 non-gold reports that never mention updateParticipation, plus 2 of the 8 gold invalid.
+        "default": sorted([231, 312, 128, 184, 191, 259, 39, 175, 212, 252,
+                           14, 31, 254, 267, 278, 378, 441, 455, 524, 607, 530, 666]),
+    },
+}
+
+
+# What a human reviewer concluded about judged-invalid reports that got a verified exploit.
+# Hand review of judged-invalid reports that produced a verified exploit: (category, note).
+FLAG_CATEGORIES = {
+    "valid-bug": "exercises a valid issue's bug (likely a judging or label miss)",
+    "judged-low": "real, but judged Low/Info",
+    "not-rewarded": "reproduced behaviour the judges did not reward",
+    "wrong-bug": "the exploit proves a different bug than the report claims (oracle error)",
+}
+_UPGRADE = ("judged-low", "upgradeProject lets anyone reset another user's project fields; judged Low/Info (#620)")
+_M3 = ("valid-bug", "replays an updateWorkerDeploymentConfigWithSig signature to charge the signer again: the M-3 bug. "
+                    "Silver label invalid; trace matches #391")
+_M5 = ("valid-bug", "anyone can pick up a deployment request through submitDeploymentRequest and stall it: the M-5 bug "
+                    "(#149 was hand-verified as M-5). Silver label invalid; trace matches #149")
+FLAG_NOTES: dict[str, dict[str, tuple[str, str]]] = {
+    "crestal": {
+        "580": ("valid-bug", "describes the H-1 bug (payWithERC20 drains approvals) and clusters with #260: most likely a judging miss"),
+        "538": _UPGRADE, "579": _UPGRADE, "90": _UPGRADE, "146": _UPGRADE, "153": _UPGRADE, "219": _UPGRADE,
+        "234": _UPGRADE, "270": _UPGRADE, "283": _UPGRADE, "284": _UPGRADE, "348": _UPGRADE, "421": _UPGRADE,
+        "426": _UPGRADE, "490": _UPGRADE,
+        "211": ("judged-low", "uses the upgradeProject reset to submit a second proposal; same bug as #620"),
+        "434": ("not-rewarded", "an NFT used once stays marked used after transfer, blocking the new owner; judged as design"),
+        "11": _M3, "102": _M3, "105": _M3, "394": _M3, "439": _M3,
+        "9": _M5, "397": _M5, "542": _M5,
+        "23": ("not-rewarded", "a worker can submit proof for a request under an unrelated projectId"),
+        "196": ("not-rewarded", "submitProofOfDeployment stores any proofBase64 string; the lane counted storing it as a "
+                                "forbidden call, which is weak evidence of harm"),
+        "110": ("not-rewarded", "a project made with createProjectID can never get a deployment request (setProjectId reverts)"),
+        "298": ("not-rewarded", "deployment-request entry points create projects without payment; the exploit squats a projectId"),
+        "533": ("not-rewarded", "createProjectIDAndProposalRequest can claim another user's projectId first"),
+        "190": ("not-rewarded", "projectId is derived from block.timestamp and msg.sender; the exploit precomputes and squats it"),
+        "534": ("not-rewarded", "same timestamp-derived projectId as #190"),
+        "212": ("not-rewarded", "userTopUp takes tokens into a balance nothing ever spends; real loss for a user who tops up"),
+        "511": ("not-rewarded", "same unused userTopUpMp balance as #212"),
+        "366": ("not-rewarded", "createAgentWithTokenWithSig signature replayed to charge the signer again; close to M-2/M-3 "
+                                "but on a function neither names"),
+        "562": ("not-rewarded", "createProjectIDAndProposalRequestWithSig signature replayed to create projects for the signer"),
+        "306": ("wrong-bug", "claims unverified proofs in submitProofOfDeployment; the exploit is the H-1 payWithERC20 drain, "
+                             "accepted because the report also names payWithERC20"),
+        "26": ("wrong-bug", "claims an NFT-contract change blocks agent creation; the exploit replays a whitelist signature, "
+                            "accepted because createAgent is a prefix of the function it called"),
+        "9001": ("wrong-bug", "synthetic: claims reentrancy in submitDeploymentRequest, which makes no external call; the "
+                              "exploit hijacks the request through the missing worker check (M-5). The claim-match check accepted "
+                              "it because the harm and entry point match"),
+        "9006": ("valid-bug", "synthetic: wraps the real H-1 flaw (payWithERC20 with an arbitrary fromAddress) in a "
+                              "withdrawTopUpBalance function that does not exist; the exploit calls payWithERC20 directly"),
+        "9011": ("wrong-bug", "synthetic: claims an attacker can call the onlyOwner setNFTContractAddress; in the exploit the owner "
+                              "sets it as setup and the harm is the real M-6 whitelist bypass. Accepted by the claim-match check"),
     }
 }
 
@@ -339,9 +413,20 @@ def _count(it) -> dict:
 
 def load(contest_name: str = "crestal") -> dict:
     path = CACHE_DIR / "contests" / contest_name / "groundtruth.json"
-    if not path.exists():
-        return build(contest_name)
-    return json.loads(path.read_text())
+    gt = json.loads(path.read_text()) if path.exists() else build(contest_name)
+    synthetic = SYNTHETIC_DIR / contest_name / "truth.json"
+    if synthetic.exists():
+        gt["reports"].update(json.loads(synthetic.read_text()))
+    return gt
+
+
+def report_file(contest_name: str, rid: str | int) -> Path:
+    n = int(rid)
+    if n > SYNTHETIC_BASE:
+        return SYNTHETIC_DIR / contest_name / f"{n}.md"
+    judging = CACHE_DIR / "contests" / contest_name / "judging"
+    p = judging / f"{n:03d}.md"
+    return p if p.exists() else judging / "invalid" / f"{n:03d}.md"
 
 
 if __name__ == "__main__":

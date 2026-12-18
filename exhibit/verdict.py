@@ -16,6 +16,7 @@ reproduce.sh.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import shutil
 import time
@@ -63,6 +64,7 @@ class Verdict:
     llm: dict = field(default_factory=dict)
     contest_commit: str = ""
     harness: str = ""  # hash of the generated ExhibitHarness the evidence was produced with
+    claim_match: dict | None = None  # the model check that the exploit proves the claimed flaw
     finished_at: float = 0.0
 
 
@@ -85,7 +87,7 @@ def make_fingerprint(rid: str, out: SwarmOutcome, in_scope_vars: set[str], owner
     # owner-only calls (setNFTContractAddress, addWhitelistAddress, ...) are setup, not attack path
     calls = [c for c in res.call_path(addrs) if c.split(".")[-1] not in owner_only]
     storage = sorted({f"{c}.{v}" for c, v in res.sstores if c in in_scope_vars})
-    return fpm.Fingerprint(rid, out.fix.fix_locations, calls, storage)
+    return fpm.Fingerprint(rid, fpm.fix_on_path(out.fix.fix_locations, calls), calls, storage)
 
 
 def _median(xs: list[float]) -> float | None:
@@ -149,6 +151,9 @@ def decide(claim: Claim, out: SwarmOutcome, dup: DuplicateIndex, in_scope_vars: 
     # Claim alignment: the exploit must be about the bug the report claims. Otherwise a lane that
     # wandered off and found some other real bug would "confirm" an unrelated (even invalid) report.
     aligned, why = claim_alignment(claim, fix.fix_locations, res)
+    v.claim_match = fix.claim_match
+    if aligned and fix.claim_match and fix.claim_match.get("same_bug") is False:
+        aligned, why = False, "the exploit proves a different flaw: " + fix.claim_match.get("reason", "")
     if not aligned:
         v.verdict = "UNCONFIRMED"
         v.closest = {"lane": out.confirmed.lane, "round": out.confirmed.round, "status": "pass", "score": out.confirmed.score,
@@ -276,7 +281,8 @@ def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set
             changes[rid] = (old["verdict"], "UNCONFIRMED")
             continue
         fix = oracles.FixCheck(**{k: fcj.get(k) for k in ("accepted", "verdict", "diff", "fix_locations", "root_cause",
-                                                            "poc_on_fix", "base_tests_before", "base_tests_after", "detail")})
+                                                            "poc_on_fix", "base_tests_before", "base_tests_after", "detail",
+                                                            "claim_match")})
         cand = Candidate(old.get("winning_lane") or "poc", old.get("winning_round") or 0,
                          (d / "poc_path.txt").read_text().strip() if (d / "poc_path.txt").exists() else "", (d / "poc.t.sol").read_text(), res, 0.0)
         out = SwarmOutcome(cand, fix, [None] * int(old.get("lanes") or 0), old.get("rounds_run") or 0, old.get("attempts") or 0,
@@ -285,8 +291,6 @@ def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set
         v, fp = decide(claim, out, dup, in_scope_vars, calls, contest_commit, owner_only)
         v.llm, v.wall_s, v.tokens, v.finished_at = old.get("llm") or {}, old.get("wall_s"), old.get("tokens"), old.get("finished_at")
         v.harness = old.get("harness") or ""
-        if not (d / "verdict.prev.json").exists():
-            (d / "verdict.prev.json").write_text(vp.read_text())
         vp.write_text(json.dumps(asdict(v), indent=1, default=str))
         if fp:
             (d / "fingerprint.json").write_text(json.dumps(fp.to_json(), indent=1))
@@ -297,11 +301,44 @@ def rescore(ids: list[str], runs_dir: Path, cfg: Config, abi, in_scope_vars: set
     return changes
 
 
+async def match_claims(ids: list[str], runs_dir: Path, llm, concurrency: int = 8) -> dict[str, dict]:
+    """Run the claim-match check on recorded bundles whose accepted fix has none yet (runs recorded
+    before the check existed). One model call per bundle; the result is stored in fix_check.json and
+    applied by rescore. A live run rejects the candidate and keeps searching; a rescore can only
+    turn the verdict UNCONFIRMED. Returns {id: claim_match}."""
+    from .ingest import Claim
+
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(rid: str) -> tuple[str, dict] | None:
+        d = runs_dir / rid
+        fp, vp = d / "fix_check.json", d / "verdict.json"
+        if not fp.exists() or not vp.exists():
+            return None
+        fcj, old = json.loads(fp.read_text()), json.loads(vp.read_text())
+        if not fcj.get("accepted") or fcj.get("claim_match"):
+            return None
+        claim = Claim.model_validate_json((d / "claim.json").read_text())
+        calls = (old.get("vuln_pass") or {}).get("calls") or []
+        async with sem:
+            try:
+                m = await oracles.match_claim(llm, claim, fcj.get("root_cause") or "", fcj.get("diff") or "", calls,
+                                              old.get("measured_impact") or "")
+            except Exception as e:  # left without a result, so the next --match-claims retries it
+                return rid, {"same_bug": None, "reason": f"check failed: {str(e)[:200]}"}
+        fcj["claim_match"] = m.model_dump()
+        fp.write_text(json.dumps(fcj, indent=1, default=str))
+        return rid, fcj["claim_match"]
+
+    done = await asyncio.gather(*(one(r) for r in sorted(ids, key=int)))
+    return dict(x for x in done if x)
+
+
 async def reexecute(ids: list[str], runs_dir: Path, base: Path, lib: Path, abi, base_test_path: str,
                     test_timeout_s: float = 60, mem_mb: int = 8192) -> dict[str, str]:
     """Re-run every bundle's recorded PoC under the CURRENT harness (vuln-pass) and against the
-    recorded fixed source (fix-fail). No model calls. Writes fresh evidence and fix_check.json, keeping
-    the previous files as *.prev. Returns {id: short status}."""
+    recorded fixed source (fix-fail). No model calls. Overwrites the evidence and fix_check.json (the
+    earlier versions are in git history). Returns {id: short status}."""
     from . import runner, sandbox
 
     bundles = {}
@@ -333,16 +370,12 @@ async def reexecute(ids: list[str], runs_dir: Path, base: Path, lib: Path, abi, 
         r = await runner.run_lane(ws_of[rel], lib, rel, "reexec", abi, work, timeout_s=test_timeout_s, mem_mb=mem_mb, raw_dir=raw_dir)
         ev = d / "evidence"
         ev.mkdir(exist_ok=True)
-        if (ev / "vuln_pass.forge.json").exists() and not (ev / "vuln_pass.forge.json.prev").exists():
-            shutil.copy2(ev / "vuln_pass.forge.json", ev / "vuln_pass.forge.json.prev")
         shutil.copy2(raw_dir / "reexec.forge.json", ev / "vuln_pass.forge.json")
         fixed = {str(p.relative_to(d / "fixed_src")): p.read_text() for p in (d / "fixed_src").rglob("*") if p.is_file()}
         fc = await oracles.check_fix(base, lib, work / f"fix-{rid}", rel, src, fixed, abi, base_test_path=base_test_path,
                                      baseline=baseline, timeout_s=600, test_timeout_s=test_timeout_s, mem_mb=mem_mb,
                                      raw_dir=work / "rawfix" / rid)
         old = json.loads((d / "fix_check.json").read_text()) if (d / "fix_check.json").exists() else {}
-        if (d / "fix_check.json").exists() and not (d / "fix_check.json.prev").exists():
-            shutil.copy2(d / "fix_check.json", d / "fix_check.json.prev")
         merged = old | {k: v for k, v in fc.to_json().items() if k in ("accepted", "verdict", "poc_on_fix", "base_tests_before", "base_tests_after", "detail")}
         (d / "fix_check.json").write_text(json.dumps(merged, indent=1, default=str))
         fixraw = next((work / "rawfix" / rid).glob("*.forge.json"), None)

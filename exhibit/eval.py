@@ -101,7 +101,10 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
 
     rec_strict = [r for r in valid if vd(r) in ("CONFIRMED", "SEVERITY_MISMATCH")]
     rec_any = [r for r in valid if vd(r) in VERIFIED_EXPLOIT]
-    false_conf = [r for r in invalid if vd(r) in VERIFIED_EXPLOIT]
+    flag_notes = groundtruth.FLAG_NOTES.get(contest, {})
+    order = list(groundtruth.FLAG_CATEGORIES)
+    false_conf = sorted((r for r in invalid if vd(r) in VERIFIED_EXPLOIT),
+                        key=lambda r: (order.index(flag_notes[r][0]) if r in flag_notes else len(order), int(r)))
     per_family: dict[str, dict] = {}
     for r in valid:
         fam = truth[r]["family"]
@@ -128,13 +131,7 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
     common = [r for r in valid if r in trace_pred]
     trace_scores = {"pairwise": pairwise({r: trace_pred[r] for r in common}, fam_of), "ari": adjusted_rand({r: trace_pred[r] for r in common}, fam_of)}
 
-    judging = Path(groundtruth.CACHE_DIR) / "contests" / contest / "judging"
-    docs = {}
-    for r in ids:
-        p = judging / f"{int(r):03d}.md"
-        if not p.exists():
-            p = judging / "invalid" / f"{int(r):03d}.md"
-        docs[r] = fpm.report_text_for_baseline(p.read_text(errors="replace"))
+    docs = {r: fpm.report_text_for_baseline(groundtruth.report_file(contest, r).read_text(errors="replace")) for r in ids}
     order = sorted(ids, key=int)
     text_all = fpm.cluster_text(order, docs, cfg.cluster.text_threshold)
     text_pred_all = {a.item: a.canonical for a in text_all.assignments}
@@ -209,7 +206,15 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
                                           "definition": "CONFIRMED, SEVERITY_MISMATCH or DUPLICATE_BY_TRACE (all mean a fix-fail-verified exploit)"},
         "per_family": per_family,
         "false_confirmation": {"rate": len(false_conf) / len(invalid) if invalid else None, "ids": false_conf, "of": len(invalid),
-                               "note": "every id here needs manual review: an oracle bug or a judging miss"},
+                               "note": "judged-invalid reports that got a verified exploit; each is flagged for human review",
+                               "reviewed": {r: list(flag_notes[r]) for r in false_conf if r in flag_notes}},
+        "cost_by_class": {
+            "valid": _cost(valid, verdicts, runs_dir), "invalid": _cost(invalid, verdicts, runs_dir),
+            "invalid, flagged": _cost([r for r in invalid if vd(r) in VERIFIED_EXPLOIT], verdicts, runs_dir),
+            "invalid, UNCONFIRMED": _cost([r for r in invalid if vd(r) not in VERIFIED_EXPLOIT], verdicts, runs_dir),
+        },
+        "winning_round": dict(sorted(Counter(v.get("winning_round") for v in verdicts.values() if v["verdict"] in VERIFIED_EXPLOIT).items())),
+        "winning_lane": dict(Counter(v.get("winning_lane") for v in verdicts.values() if v["verdict"] in VERIFIED_EXPLOIT).most_common()),
         "severity_agreement": {"value": sev_agree / len(sev_rows) if sev_rows else None, "agree": sev_agree, "of": len(sev_rows), "rows": sev_rows,
                                "claimed_vs_final_baseline": {"agree": claimed_agree, "of": len(valid)}},
         "clustering": {"trace": trace_scores, "text_tfidf": text_scores, "threshold_trace": cfg.cluster.threshold, "threshold_text": cfg.cluster.text_threshold,
@@ -222,11 +227,42 @@ def evaluate(contest: str, ids: list[str], cfg: Config, runs_dir: Path = RUNS_DI
     return result
 
 
+def _cost(ids: list[str], verdicts: dict[str, dict], runs_dir: Path) -> dict:
+    """Tokens and provider-reported cost per report, for one class of reports."""
+    per = []
+    for r in ids:
+        p = runs_dir / r / "llm_calls.json"
+        if r in verdicts and p.exists():
+            calls = json.loads(p.read_text())
+            per.append({"tokens": sum(c["prompt_tokens"] + c["completion_tokens"] for c in calls),
+                        "completion": sum(c["completion_tokens"] for c in calls),
+                        "cost": sum(c.get("cost_usd") or 0.0 for c in calls), "wall_s": verdicts[r].get("wall_s") or 0.0})
+    if not per:
+        return {"reports": 0}
+    return {"reports": len(per),
+            "median_tokens": statistics.median(x["tokens"] for x in per),
+            "median_completion_tokens": statistics.median(x["completion"] for x in per),
+            "mean_cost_usd": round(sum(x["cost"] for x in per) / len(per), 4),
+            "total_cost_usd": round(sum(x["cost"] for x in per), 2),
+            "median_wall_s": statistics.median(x["wall_s"] for x in per)}
+
+
 def _groups(pred: dict[str, str]) -> dict[str, list[str]]:
     g: dict[str, list[str]] = {}
     for k, c in pred.items():
         g.setdefault(c, []).append(k)
     return {k: sorted(v, key=int) for k, v in g.items()}
+
+
+def _flags(fc: dict) -> str:
+    if not fc["ids"]:
+        return ""
+    reviewed = fc["reviewed"]
+    if len(fc["ids"]) > 8:
+        counts = Counter(reviewed[i][0] if i in reviewed else "not reviewed" for i in fc["ids"])
+        return " (" + "; ".join(f"{n} {cat}" for cat, n in counts.items()) + "; see Flagged for review)"
+    return ": " + ", ".join(f"#{i}" + (" (most likely a judging miss)" if "judging miss" in reviewed.get(i, ("", ""))[1] else "")
+                            for i in fc["ids"]) + " (see Flagged for review)"
 
 
 def _f(x, pct=False, nd=2):
@@ -245,9 +281,9 @@ def render_md(r: dict) -> str:
         f"Verdicts: {', '.join(f'{k} {v}' for k, v in sorted(r['verdict_counts'].items()))}.", "",
         "## Headline", "",
         "| Metric | Value |", "|---|---|",
-        f"| Recall on valid issues (CONFIRMED or SEVERITY_MISMATCH) | {_f(r['recall_valid_strict']['value'], True)} ({r['recall_valid_strict']['hits']}/{r['recall_valid_strict']['of']}) |",
-        f"| Recall, any fix-fail-verified exploit (incl. DUPLICATE_BY_TRACE) | {_f(r['recall_valid_exploit_verified']['value'], True)} ({r['recall_valid_exploit_verified']['hits']}/{r['recall_valid_exploit_verified']['of']}) |",
-        f"| False confirmation rate on invalid reports | {_f(r['false_confirmation']['rate'], True)} ({len(r['false_confirmation']['ids'])}/{r['false_confirmation']['of']}) {('flagged: ' + ', '.join('#' + i for i in r['false_confirmation']['ids'])) if r['false_confirmation']['ids'] else ''} |",
+        f"| Valid reports with a fix-fail-verified exploit | {_f(r['recall_valid_exploit_verified']['value'], True)} ({r['recall_valid_exploit_verified']['hits']}/{r['recall_valid_exploit_verified']['of']}) |",
+        f"| ...of which first in their trace cluster (CONFIRMED or SEVERITY_MISMATCH) | {r['recall_valid_strict']['hits']}; the other {r['recall_valid_exploit_verified']['hits'] - r['recall_valid_strict']['hits']} are DUPLICATE_BY_TRACE |",
+        f"| Judged-invalid reports flagged for review (verified exploit) | {len(r['false_confirmation']['ids'])}/{r['false_confirmation']['of']}{_flags(r['false_confirmation'])} |",
         f"| Severity agreement with final judging (verified exploits) | {_f(r['severity_agreement']['value'], True)} ({r['severity_agreement']['agree']}/{r['severity_agreement']['of']}) |",
         f"| Baseline: submitter-claimed severity vs final judging | {r['severity_agreement']['claimed_vs_final_baseline']['agree']}/{r['severity_agreement']['claimed_vs_final_baseline']['of']} |",
         f"| Duplicate clustering, trace-based (pairwise P / R, ARI) | {_f(r['clustering']['trace']['pairwise']['precision'])} / {_f(r['clustering']['trace']['pairwise']['recall'])}, ARI {_f(r['clustering']['trace']['ari'])} (n={r['clustering']['trace']['pairwise']['items']}) |",
@@ -260,6 +296,28 @@ def render_md(r: dict) -> str:
         f"| Provider-reported cost (calls that reported it) | ${s['cost_usd_reported']:.2f} ({s['calls_with_cost']}/{s['llm_calls']} calls) |",
         f"| Models served by Nexus Auto | {', '.join(f'{k} ({v})' for k, v in s['models_served'].items()) or 'n/a'} |",
         "",
+    ]
+    if r["false_confirmation"]["ids"]:
+        L += ["## Flagged for review", "", "Judged-invalid reports with a verified exploit. Exhibit A never marks a report invalid, so "
+              "each of these goes to a human with its evidence bundle.", ""]
+        reviewed = r["false_confirmation"]["reviewed"]
+        for cat, meaning in [*groundtruth.FLAG_CATEGORIES.items(), ("not reviewed", "not reviewed yet")]:
+            ids = [i for i in r["false_confirmation"]["ids"] if reviewed.get(i, ["not reviewed"])[0] == cat]
+            if ids:
+                L += [f"**{cat}** ({len(ids)}): {meaning}", ""]
+                L += [f"- #{i}: {reviewed[i][1]}" if i in reviewed else f"- #{i}" for i in ids]
+                L.append("")
+    L += ["## Cost by report class", "", "| Class | Reports | Median tokens | Median completion tokens | Mean cost | Total cost | Median wall s |",
+          "|---|---|---|---|---|---|---|"]
+    for cls, d in r["cost_by_class"].items():
+        if d["reports"]:
+            L.append(f"| {cls} | {d['reports']} | {d['median_tokens']:,.0f} | {d['median_completion_tokens']:,.0f} | ${d['mean_cost_usd']:.3f} | "
+                     f"${d['total_cost_usd']:.2f} | {d['median_wall_s']:.0f} |")
+    L += ["", "## Round of the verified exploit", "",
+          "| Round | Verified exploits |", "|---|---|"] + [f"| {k} | {v} |" for k, v in r["winning_round"].items()]
+    L += ["", f"Winning lane: {', '.join(f'{k} {v}' for k, v in r['winning_lane'].items()) or 'n/a'}. "
+          "L00 carries the planner's first hypothesis.", ""]
+    L += [
         "## Per valid issue family", "", "| Family | Reports | Verified exploit | Verdicts |", "|---|---|---|---|",
     ]
     for fam, d in sorted(r["per_family"].items()):

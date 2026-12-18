@@ -214,7 +214,7 @@ function addVerdictCard(v) {
     rows.push(["claimed → measured", `${v.claimed_severity} → ${v.measured_severity} (${v.severity_rule})`], ["measured impact", v.measured_impact],
       ["vuln-pass", `${ok(v.vuln_pass?.status === "pass")} passes on vulnerable code`],
       ["fix-fail", `${ok(v.fix_fail && v.fix_fail.status === "fail")} ${esc((v.fix_fail || {}).reason || "")}`],
-      ["fix location", (v.fix_locations || []).join(", ")],
+      ["fix location", fixLocationText(v)],
       ["project tests", v.base_tests && v.base_tests.after_fix ? `${v.base_tests.after_fix[0]}/${v.base_tests.after_fix[1]} pass after fix` : "–"]);
     if (v.duplicate_of) rows.push(["duplicate of", `#${v.duplicate_of} (trace similarity ${fmt(v.duplicate_similarity, 2)})`]);
     rows.push(["found by", `${v.winning_lane} in round ${v.winning_round} of ${v.rounds_run}`]);
@@ -226,8 +226,11 @@ function addVerdictCard(v) {
   card.innerHTML = `<div class="top"><span class="chip ${v.verdict}">${v.verdict}</span><span class="muted">#${v.report} · Sherlock: ${esc(t.status || "?")}${t.family ? " " + t.family : ""}</span></div>
     <div class="title">${esc(v.title)}</div>
     <dl class="kv">${rows.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${typeof val === "string" && val.includes("<span") ? val : esc(val)}</dd>`).join("")}</dl>
+    ${v.poc && v.fix_diff ? fixSwitchHtml() : ""}
     <div class="actions">${v.poc ? `<button data-act="poc">PoC</button>` : ""}${v.fix_diff ? `<button data-act="diff">fix diff</button>` : ""}<button data-act="files">evidence</button>${v.poc ? `<button data-act="speed">speed replay</button>` : ""}</div>`;
   card.addEventListener("click", (ev) => {
+    const side = ev.target.closest(".fs-seg button");
+    if (side) runFixSwitch(v.report, side.dataset.code, card.querySelector(".fixswitch"));
     const act = ev.target.dataset?.act;
     selectVerdict(v.report);
     if (act === "poc") modal(`<h3>PoC #${v.report} (${v.winning_lane}, round ${v.winning_round})</h3><pre>${esc(v.poc)}</pre>`);
@@ -236,6 +239,52 @@ function addVerdictCard(v) {
     if (act === "speed") { tab("speed"); }
   });
   $("#verdictList").prepend(card);
+}
+
+// Fix switch: run the bundle's PoC again in the sandbox, on the pinned code or with the recorded fix.
+function fixSwitchHtml() {
+  return `<div class="fixswitch">
+    <div class="fs-seg" role="group" aria-label="Code the PoC runs against">
+      <button data-code="vulnerable" aria-pressed="false"><i></i>vulnerable code</button><button data-code="fixed" aria-pressed="false"><i></i>fixed code</button>
+    </div>
+    <div class="fs-out muted" aria-live="polite">Run the recorded PoC again, live in the sandbox.</div>
+  </div>`;
+}
+
+// The fingerprint keeps only fix locations the attacker called; the rest of the diff is listed as a count.
+function fixLocationText(v) {
+  const all = v.fix_locations || [];
+  const onPath = (v.fingerprint && v.fingerprint.fix_locations) || all;
+  const off = all.length - onPath.length;
+  return onPath.join(", ") + (off > 0 ? ` <span class="muted">(+${off} changed off the attack path)</span>` : "");
+}
+
+function impactText(impacts) {
+  const parts = Object.entries(impacts || {}).map(([k, x]) => `${k.replace(/_/g, " ")} ${Math.abs(x) >= 1e15 ? fmt(x / 1e18, 2) : fmt(x)}`);
+  return parts.length ? ` · measured: ${esc(parts.join(", "))}` : "";
+}
+
+async function runFixSwitch(rid, code, box) {
+  box.dataset.want = code;
+  box.querySelectorAll(".fs-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.code === code)));
+  box.className = `fixswitch on-${code}`;
+  const out = box.querySelector(".fs-out");
+  const t0 = performance.now();
+  const show = () => { if (box.dataset.want === code) out.innerHTML = `running the PoC on ${code} code in the sandbox… ${fmt((performance.now() - t0) / 1000)} s`; };
+  show();
+  const tick = setInterval(show, 500);
+  try {
+    const res = await fetch(`/api/run/${rid}/${code}`, { method: "POST" });
+    const d = await res.json();
+    if (box.dataset.want !== code) return;
+    if (!res.ok) { out.innerHTML = `<span class="bad">${esc(d.error || res.statusText)}</span>`; return; }
+    const pill = d.status === "pass" ? `<b class="pill pass">PASSES</b>` : d.status === "fail" ? `<b class="pill fail">FAILS</b>` : `<b class="pill">${esc(d.status)}</b>`;
+    const why = d.status === "pass" ? (code === "fixed" ? " the fix does not stop it" : " attack works")
+      : d.status === "fail" ? ` reverted: ${esc(d.reason || "")}` : ` ${esc(d.reason || "")}`;
+    const age = Date.now() / 1000 - d.ran_at;
+    out.innerHTML = `forge test · exploit ${pill}<span>${why}${d.status === "pass" ? impactText(d.impacts) : ""}</span>
+      <span class="muted"> · ${age < 5 ? `live run, ${fmt(d.seconds, 1)} s` : `ran ${fmt(age / 60)} min ago in ${fmt(d.seconds, 1)} s`}</span>`;
+  } finally { clearInterval(tick); }
 }
 
 function selectVerdict(rid) {
@@ -287,9 +336,9 @@ function renderEval() {
   const pct = (x) => (x == null ? "n/a" : Math.round(100 * x) + "%");
   const tr = d.clustering.trace, tx = d.clustering.text_tfidf.common_subset;
   $("#evalBox").innerHTML = `<table><tbody>
-    <tr><td>Recall on valid issues (CONFIRMED or SEVERITY_MISMATCH)</td><td class="num">${pct(d.recall_valid_strict.value)} (${d.recall_valid_strict.hits}/${d.recall_valid_strict.of})</td></tr>
-    <tr><td>Recall, any fix-fail-verified exploit</td><td class="num">${pct(d.recall_valid_exploit_verified.value)} (${d.recall_valid_exploit_verified.hits}/${d.recall_valid_exploit_verified.of})</td></tr>
-    <tr><td>False confirmation on judged-invalid reports</td><td class="num">${pct(d.false_confirmation.rate)} ${d.false_confirmation.ids.length ? "(review: #" + d.false_confirmation.ids.join(", #") + ")" : ""}</td></tr>
+    <tr><td>Valid reports with a fix-fail-verified exploit</td><td class="num">${pct(d.recall_valid_exploit_verified.value)} (${d.recall_valid_exploit_verified.hits}/${d.recall_valid_exploit_verified.of})</td></tr>
+    <tr><td>…first in their trace cluster (CONFIRMED or SEVERITY_MISMATCH)</td><td class="num">${d.recall_valid_strict.hits}</td></tr>
+    <tr><td>Judged-invalid reports flagged for review</td><td class="num">${d.false_confirmation.ids.length}/${d.false_confirmation.of} ${d.false_confirmation.ids.length ? "(#" + d.false_confirmation.ids.join(", #") + ")" : ""}</td></tr>
     <tr><td>Severity agreement with final judging</td><td class="num">${pct(d.severity_agreement.value)} (${d.severity_agreement.agree}/${d.severity_agreement.of})</td></tr>
     <tr><td>Duplicate clustering: trace P/R, ARI</td><td class="num">${fmt(tr.pairwise.precision, 2)} / ${fmt(tr.pairwise.recall, 2)}, ARI ${fmt(tr.ari, 2)}</td></tr>
     <tr><td>Duplicate clustering: text TF-IDF P/R, ARI (same reports)</td><td class="num">${fmt(tx.pairwise.precision, 2)} / ${fmt(tx.pairwise.recall, 2)}, ARI ${fmt(tx.ari, 2)}</td></tr>
@@ -306,7 +355,62 @@ $("#modal").onclick = (e) => { if (e.target.id === "modal") $("#modal").classLis
 function tab(name) {
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "panel-" + name));
+  if (name === "collapse") renderCollapse(S.collapsed ? "stacked" : "scatter", false);
 }
+
+// Collapse: every report in the inbox, then the same reports grouped by trace cluster.
+function collapseGroups() {
+  const clusters = {}, unconfirmed = [];
+  for (const rid of S.order) {
+    const v = S.reports.get(rid).verdict;
+    if (!v) continue;
+    if (v.verdict === "UNCONFIRMED") unconfirmed.push(rid);
+    else (clusters[v.duplicate_of || rid] ??= []).push(rid);
+  }
+  const groups = Object.entries(clusters).sort((a, b) => b[1].length - a[1].length).map(([canon, members]) => {
+    const fams = members.map((m) => S.reports.get(m).truth?.family).filter(Boolean);
+    const family = fams.length ? fams.sort((a, b) => fams.filter((x) => x === b).length - fams.filter((x) => x === a).length)[0] : null;
+    return { canon, members, family };
+  });
+  return { groups, unconfirmed };
+}
+
+function renderCollapse(stage, animate) {
+  const field = $("#collapseField"), W = field.clientWidth, H = field.clientHeight;
+  const { groups, unconfirmed } = collapseGroups();
+  const decided = groups.reduce((n, g) => n + g.members.length, 0) + unconfirmed.length;
+  if (!decided) { field.innerHTML = `<p class="muted">Appears once verdicts are in.</p>`; return; }
+  $("#collapseNote").textContent = stage === "stacked"
+    ? `${decided} reports → ${groups.length} distinct exploits by trace, ${unconfirmed.length} with no working exploit`
+    : `${decided} reports with a verdict, in inbox order`;
+  $("#collapseBtn").textContent = stage === "stacked" ? "↺ Inbox order" : "▶ Collapse";
+  const pos = {};
+  const step = 52, cols = Math.max(1, Math.floor(W / step));
+  S.order.forEach((rid, i) => { pos[rid] = { scatter: [(i % cols) * step, Math.floor(i / cols) * 26] }; });
+  const colW = Math.min(150, W / Math.max(1, groups.length));
+  groups.forEach((g, j) => g.members.forEach((rid, k) => { pos[rid].stacked = [j * colW + 12 + k * 4, 18 + k * 6]; }));
+  unconfirmed.forEach((rid, k) => { pos[rid].stacked = [k * step, H - 24]; });
+  const before = new Map([...field.querySelectorAll(".cchip")].map((el) => [el.dataset.rid, el.getBoundingClientRect()]));
+  const still = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  field.innerHTML = groups.map((g, j) => `<div class="clabel" style="left:${j * colW + 12}px;top:${36 + g.members.length * 6}px;opacity:${stage === "stacked" ? 1 : 0}">
+      <b>${g.members.length} report${g.members.length > 1 ? "s" : ""}</b><span style="color:${famColor(g.family)}">${g.family || "invalid"}</span>
+      <small>${g.family ? "judges' issue" : "judged invalid · flagged"}</small></div>`).join("")
+    + `<div class="clabel uncf" style="top:${H - 46}px;opacity:${stage === "stacked" && unconfirmed.length ? 1 : 0}">${unconfirmed.length} UNCONFIRMED: no working exploit found</div>`
+    + Object.entries(pos).filter(([, p]) => p.stacked).map(([rid, p]) => {
+      const [x, y] = p[stage];
+      const f = S.reports.get(rid).truth?.family, uncf = unconfirmed.includes(rid);
+      return `<span class="cchip${uncf && stage === "stacked" ? " dim" : ""}" data-rid="${rid}" style="left:${x}px;top:${y}px;border-left-color:${famColor(f)}">#${rid}</span>`;
+    }).join("");
+  if (still) return;
+  field.querySelectorAll(".cchip").forEach((el, i) => {
+    const a = before.get(el.dataset.rid), b = el.getBoundingClientRect();
+    if (!a) return;
+    el.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }],
+      { duration: 650, delay: Math.min(i * 6, 400), easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+  });
+  field.querySelectorAll(".clabel").forEach((el) => el.animate([{ opacity: 0 }, { opacity: el.style.opacity }], { duration: 300, delay: 700, fill: "backwards" }));
+}
+$("#collapseBtn").onclick = () => { S.collapsed = !S.collapsed; renderCollapse(S.collapsed ? "stacked" : "scatter", true); };
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => tab(b.dataset.tab)));
 $("#inboxList").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) { S.pinned = true; setActive(li.dataset.rid); } });
 $("#lanes").addEventListener("dblclick", () => { S.pinned = false; });

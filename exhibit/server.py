@@ -4,6 +4,7 @@ GET /            the board (ui/index.html)
 GET /events      Server-Sent Events: full history first, then live events
 GET /api/eval    runs/eval.json
 GET /runs/...    evidence bundles (read-only static files)
+POST /api/run/{rid}/{code}  run the bundle's PoC in the sandbox on "vulnerable" or "fixed" code (fix switch)
 Replay mode re-emits a recorded runs/events.jsonl with its original timing (optionally sped up).
 """
 
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from pathlib import Path
 
 import uvicorn
@@ -19,10 +21,17 @@ from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from . import reproduce
 from .config import ROOT, RUNS_DIR
 from .events import bus
 
 UI_DIR = ROOT / "ui"
+CONTEST = "crestal"
+
+# Fix switch: one sandboxed forge run at a time, each result kept for the life of the server.
+_switch_lock = asyncio.Lock()
+_switch_results: dict[tuple[str, str], dict] = {}
+_project: reproduce.Project | None = None
 
 
 async def index(request):
@@ -64,6 +73,24 @@ async def api_calls(request):
     return JSONResponse(json.loads(p.read_text())) if p.exists() else JSONResponse([], status_code=404)
 
 
+async def api_run(request):
+    global _project
+    rid, code = request.path_params["rid"], request.path_params["code"]
+    bundle = RUNS_DIR / rid
+    if not rid.isdigit() or code not in ("vulnerable", "fixed") or not (bundle / "poc.t.sol").exists():
+        return JSONResponse({"error": f"no PoC to run for #{rid} on {code} code"}, status_code=404)
+    async with _switch_lock:
+        if (rid, code) not in _switch_results:
+            if _project is None:
+                _project = await reproduce.load_project(CONTEST)
+            try:
+                res = await reproduce.run_poc(_project, bundle, code)
+            except ValueError as e:
+                return JSONResponse({"error": str(e)}, status_code=409)
+            _switch_results[(rid, code)] = res | {"ran_at": time.time()}
+    return JSONResponse(_switch_results[(rid, code)])
+
+
 def make_app() -> Starlette:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     return Starlette(routes=[
@@ -71,6 +98,7 @@ def make_app() -> Starlette:
         Route("/events", events),
         Route("/api/eval", api_eval),
         Route("/api/calls/{rid}", api_calls),
+        Route("/api/run/{rid}/{code}", api_run, methods=["POST"]),
         Mount("/ui", StaticFiles(directory=UI_DIR)),
         Mount("/runs", StaticFiles(directory=RUNS_DIR)),
     ])

@@ -48,3 +48,11 @@ def test_online_assignment_reports_runner_up():
     oc = fpm.cluster_traces([A, C, B], threshold=0.5)
     a = oc.assignments[-1]
     assert a.canonical == "A" and a.runner_up[0] == "C"
+
+
+def test_fix_location_keeps_only_functions_the_attacker_called():
+    # #260's LLM fix moved payWithERC20's body into a helper and touched three neighbours on the way.
+    fix = ["BlueprintCore:createAgent", "BlueprintCore:userTopUp", "Payment:payWithERC20"]
+    assert fpm.fix_on_path(fix, ["blueprint.payWithERC20"]) == ["Payment:payWithERC20"]
+    # bug in an internal function the trace does not show: nothing on the path, keep every changed function
+    assert fpm.fix_on_path(["BlueprintCore:_whitelistCheck"], ["blueprint.createAgentWithWhitelistUsers"]) == ["BlueprintCore:_whitelistCheck"]

@@ -18,6 +18,13 @@ class Contest:
     valid_issues: dict[str, int] = field(default_factory=dict)
     # In-scope contract the lanes should attack by default (deployed in the base test).
     main_contract: str = ""
+    # "test/File.t.sol::Contract" to pin the base test; empty = the test whose setUp deploys the most.
+    base_test: str = ""
+    # Contest-specific lines of the lane prompt (keys of swarm.PROMPT_DEFAULTS). Missing keys get the
+    # generic wording.
+    prompt_notes: dict[str, str] = field(default_factory=dict)
+    # foundry.toml [profile.default] settings replaced in the sandbox build only.
+    foundry_overrides: dict[str, str] = field(default_factory=dict)
     platform: str = "sherlock"
 
 
@@ -39,9 +46,40 @@ CRESTAL = Contest(
     ),
     valid_issues={"H-1": 260, "M-1": 205, "M-2": 225, "M-3": 391, "M-4": 467, "M-5": 509, "M-6": 576},
     main_contract="BlueprintV5",
+    # The prompt as it was written while building on this contest.
+    prompt_notes={
+        "imports": '"../MockERC20.sol", "../MockERC721.sol" and "forge-std/..." files',
+        "tokens": "mockToken is already registered",
+        "bypass": '_bypass("nonWhitelistedCreatesAgent", address(blueprint), data)',
+        "amounts": "costs of 100e18 with the\n  18-decimal mockToken",
+        "normal_use": "the victim approving the protocol's payment token so the\n  protocol can charge fees during "
+                      "normal agent creation/update is normal setup; being a worker, a\n  whitelisted user, an NFT owner "
+                      "or a project creator is normal setup",
+    },
 )
 
-CONTESTS = {c.name: c for c in [CRESTAL]}
+# Held-out contest: added after the oracle, rule table and prompts were frozen on Crestal.
+# Only the Solidity part of the scope (Launch.sol) is runnable; rova_sale.move is out of reach.
+ROVA = Contest(
+    name="rova",
+    code_repo="https://github.com/sherlock-audit/2025-02-rova.git",
+    code_commit="53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+    judging_repo="sherlock-audit/2025-02-rova-judging",
+    judging_commit="1ff21b920ad77d9094bb359db9e9afaaf62eb9c8",
+    project_dir="rova-contracts",
+    in_scope=("src/Launch.sol", "src/Types.sol"),
+    valid_issues={"M-1": 231, "M-2": 312},
+    main_contract="Launch",
+    # LaunchTestBase is abstract; of its concrete tests, Participate's setUp only deploys and funds,
+    # like Crestal's base test. The others start from a group already in a later state.
+    base_test="test/Launch.Participate.t.sol::LaunchParticipateTest",
+    # Launch.sol needs via_ir (stack too deep on the legacy pipeline). With the optimizer on, every
+    # lane batch took ~90 s to compile and a fixed-source rebuild ~390 s; off, the full build is ~85 s.
+    # The optimizer does not change what the code does.
+    foundry_overrides={"optimizer": "false"},
+)
+
+CONTESTS = {c.name: c for c in [CRESTAL, ROVA]}
 
 
 def get(name: str) -> Contest:

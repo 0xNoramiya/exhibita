@@ -1,7 +1,8 @@
 """Trace fingerprints and duplicate clustering.
 
 Fingerprint of a confirmed exploit =
-  fix location      in-scope functions whose code the minimal fix changed (strongest signal)
+  fix location      in-scope functions whose code the minimal fix changed and that the attacker
+                    called (strongest signal; see fix_on_path)
   attacker path     ordered state-changing calls from the test into in-scope contracts
   impacted storage  root state variables written in in-scope contracts (mapping keys removed)
 
@@ -53,6 +54,18 @@ class Fingerprint:
 
     def to_json(self) -> dict:
         return asdict(self)
+
+
+def fix_on_path(fix_locations: list[str], calls: list[str]) -> list[str]:
+    """The changed functions the attacker actually called.
+
+    A "minimal" fix is LLM-written and sometimes refactors neighbours too (for #260 it touched four
+    functions to move payWithERC20's body into an internal helper). Only the changed functions on the
+    attacker's call path say where the bug is. When the fix changed none of them (the bug sits in an
+    internal function the trace does not show), every changed function is kept."""
+    called = {c.split(".")[-1] for c in calls}
+    on_path = [loc for loc in fix_locations if loc.partition(":")[2] in called]
+    return on_path or list(fix_locations)
 
 
 def jaccard(a: set, b: set) -> float | None:

@@ -22,6 +22,7 @@ import re
 import resource
 import shutil
 import signal
+import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -188,7 +189,7 @@ def clone_workspace(base: Path, dst: Path) -> Path:
             (dst / "lib").mkdir()
             continue
         if item.is_dir():
-            os.system(f"cp -a --reflink=auto '{item}' '{dst / item.name}'")
+            subprocess.run(["cp", "-a", "--reflink=auto", str(item), str(dst / item.name)], check=True)
         else:
             shutil.copy2(item, dst / item.name)
     return dst

@@ -89,38 +89,28 @@ def cmd_serve(args):
 
 def cmd_reproduce(args):
     """Re-run vuln-pass and fix-fail from an evidence bundle alone (no model calls)."""
-    from . import contests, env, oracles, runner, sandbox
+    from . import env, oracles, reproduce
     d = Path(args.bundle)
     v = json.loads((d / "verdict.json").read_text())
     if not (d / "poc.t.sol").exists():
         print(f"{v['report_id']}: {v['verdict']}; no PoC to reproduce (closest attempt: {json.dumps(v.get('closest'), default=str)[:400]})")
         return
-    c = contests.get(args.contest)
-    if c.code_commit != v["contest_commit"]:
-        raise SystemExit(f"bundle was produced at {v['contest_commit']}, registry pins {c.code_commit}")
 
     async def go():
-        base = await env.prepare_base(c)
-        lib = env.lib_dir(c)
-        abi = runner.AbiIndex.build(base / "out", [Path(p).stem for p in c.in_scope])
+        project = await reproduce.load_project(args.contest)
+        vuln = await reproduce.run_poc(project, d, "vulnerable")
         rel = (d / "poc_path.txt").read_text().strip()
-        src = (d / "poc.t.sol").read_text()
+        pack = env.context_pack(project.contest, project.base)
         tmp = d / "work-reproduce"
-        ws = sandbox.clone_workspace(base, tmp / "ws")
-        comp = await runner.compile_batch(ws, lib, {rel: src}, timeout_s=300, mem_mb=8192)
-        if comp.errors:
-            raise SystemExit(f"PoC does not compile: {comp.errors}")
-        vuln = await runner.run_lane(ws, lib, rel, "reproduce", abi, tmp, timeout_s=60, mem_mb=4096)
-        fixed = {str(p.relative_to(d / "fixed_src")): p.read_text() for p in (d / "fixed_src").rglob("*") if p.is_file()}
-        pack = env.context_pack(c, base)
-        baseline = await oracles.base_suite(base, lib, pack.base_test.path, tmp, 60, 4096)
-        fc = await oracles.check_fix(base, lib, tmp / "fix", rel, src, fixed, abi, base_test_path=pack.base_test.path,
+        baseline = await oracles.base_suite(project.base, project.lib, pack.base_test.path, tmp, 60, 4096)
+        fc = await oracles.check_fix(project.base, project.lib, tmp / "fix", rel, (d / "poc.t.sol").read_text(),
+                                     reproduce.fixed_sources(d), project.abi, base_test_path=pack.base_test.path,
                                      baseline=baseline, timeout_s=300, test_timeout_s=60, mem_mb=8192)
         shutil.rmtree(tmp, ignore_errors=True)
         print(f"report {v['report_id']} recorded verdict: {v['verdict']}")
-        print(f"vuln-pass: {vuln.status} impacts={vuln.impacts}")
+        print(f"vuln-pass: {vuln['status']} impacts={vuln['impacts']}")
         print(f"fix-fail : {fc.verdict} ({fc.detail[:200]})")
-        ok = vuln.passed and fc.accepted
+        ok = vuln["status"] == "pass" and fc.accepted
         print("REPRODUCED" if ok else "NOT REPRODUCED")
         if not ok:
             sys.exit(1)
@@ -129,7 +119,8 @@ def cmd_reproduce(args):
 
 
 def cmd_rescore(args):
-    """Re-apply the current oracle to recorded evidence (no model calls, no forge runs)."""
+    """Re-apply the current oracle to recorded evidence. No forge runs unless --reexecute, no model calls
+    unless --match-claims."""
     from . import contests, env, oracles, runner
     from . import eval as ev
     from .pipeline import resolve_ids
@@ -154,6 +145,20 @@ def cmd_rescore(args):
                 v = json.loads(vp.read_text())
                 v["harness"] = harness
                 vp.write_text(json.dumps(v, indent=1, default=str))
+    if args.match_claims:
+        from .llm import LLM
+        from .verdict import match_claims
+
+        async def run_matches():
+            llm = LLM(load().llm)
+            try:
+                return await match_claims(ids, RUNS_DIR, llm)
+            finally:
+                print(f"claim match: {len(llm.calls)} calls, ${sum(c.cost_usd or 0 for c in llm.calls):.3f} provider-reported")
+                await llm.aclose()
+        for rid, m in asyncio.run(run_matches()).items():
+            label = {True: "same", False: "DIFFERENT", None: "not checked"}[m["same_bug"]]
+            print(f"claim match {rid:>4}: {label}: {m['reason'][:150]}")
     changes = rescore(ids, RUNS_DIR, load(), abi, in_scope_vars, abi.owner_only, c.code_commit)
     for rid, (a, b) in changes.items():
         print(f"{rid:>4}  {a:<28} -> {b}{'' if a == b else '   *'}")
@@ -215,9 +220,11 @@ def main(argv=None):
     sp.add_argument("bundle")
     sp.set_defaults(fn=cmd_reproduce)
 
-    sp = sub.add_parser("rescore", help="re-apply the current oracle to recorded evidence (no model calls)")
+    sp = sub.add_parser("rescore", help="re-apply the current oracle to recorded evidence (no model calls unless --match-claims)")
     common(sp)
     sp.add_argument("--reexecute", action="store_true", help="re-run recorded PoCs and fix-fail under the current harness first")
+    sp.add_argument("--match-claims", action="store_true",
+                    help="run the claim-match model check on bundles recorded without it (one call per verified exploit)")
     sp.add_argument("--set", default="default")
     sp.add_argument("--ids")
     sp.set_defaults(fn=cmd_rescore)

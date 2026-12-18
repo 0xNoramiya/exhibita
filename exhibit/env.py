@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import re
 import subprocess
 import time
@@ -55,7 +56,8 @@ async def prepare_base(c: contests.Contest, force: bool = False) -> Path:
     base = base_dir(c)
     stamp = base / ".exhibit-built"
     src_project = ensure_checkout(c)
-    harness_hash = hashlib.sha256(harness_source(detect_base_test(c, src_project)).encode()).hexdigest()[:16]
+    key = harness_source(detect_base_test(c, src_project)) + (json.dumps(c.foundry_overrides) if c.foundry_overrides else "")
+    harness_hash = hashlib.sha256(key.encode()).hexdigest()[:16]
     if stamp.exists() and not force:
         try:
             if json.loads(stamp.read_text()).get("harness") == harness_hash:
@@ -79,7 +81,12 @@ async def prepare_base(c: contests.Contest, force: bool = False) -> Path:
         '// SPDX-License-Identifier: UNLICENSED\npragma solidity ^0.8.20;\nimport "./ExhibitHarness.sol";\n'
         'contract HarnessCheck is ExhibitHarness { function exploit() internal override {} }\n')
     toml = base / "foundry.toml"
-    toml.write_text(sandbox.harden_foundry_toml(toml.read_text()))
+    text = toml.read_text()
+    for key, value in c.foundry_overrides.items():
+        text, n = re.subn(rf"^{key}\s*=.*$", f"{key} = {value}", text, count=1, flags=re.M)
+        if not n:
+            raise RuntimeError(f"foundry override {key}: not set in {toml}")
+    toml.write_text(sandbox.harden_foundry_toml(text))
     bus.emit("env", contest=c.name, stage="build", status="start")
     t0 = time.monotonic()
     res = await sandbox.forge(base, lib_dir(c), ["build", "--offline"], writable_project=True, timeout_s=900, mem_mb=8192)
@@ -125,15 +132,48 @@ def _function_src(body: str, name: str) -> str | None:
     return body[m.start(): j]
 
 
+def _parents(src: str, name: str) -> list[str]:
+    m = re.search(rf"\bcontract\s+{name}\s+is\s+([^{{]+)\{{", src)
+    return [p.strip().split("(")[0] for p in m.group(1).split(",")] if m else []
+
+
+def _inherit_from_parents(bt: BaseTest, project: Path) -> BaseTest:
+    """Add state variables and helpers that the base test inherits from other test contracts (an
+    abstract base like Rova's LaunchTestBase holds the deployed contracts and setup helpers)."""
+    bodies = {}
+    for f in sorted((project / "test").rglob("*.sol")):
+        if LANE_TEST_DIR in str(f.relative_to(project)):
+            continue
+        src = f.read_text()
+        for name, body in _contracts_in(src):
+            bodies.setdefault(name, (src, body))
+    seen, queue = {bt.contract}, _parents(bodies[bt.contract][0], bt.contract) if bt.contract in bodies else []
+    while queue:
+        parent = queue.pop(0)
+        if parent in seen or parent not in bodies:
+            continue
+        seen.add(parent)
+        src, body = bodies[parent]
+        bt.state_vars += [l.strip() for l in body.split("function")[0].splitlines() if l.strip().endswith(";")]
+        for hm in re.finditer(r"function\s+(\w+)\s*\(", body):
+            s = _function_src(body, hm.group(1))
+            if s and hm.group(1) != "setUp" and not hm.group(1).startswith("test"):
+                bt.helpers.append(s)
+        queue += _parents(src, parent)
+    return bt
+
+
 def detect_base_test(c: contests.Contest, project: Path) -> BaseTest:
     in_scope_names = {Path(p).stem for p in c.in_scope}
     best: BaseTest | None = None
-    for f in sorted((project / "test").glob("*.t.sol")):
+    pinned_file, _, pinned_contract = c.base_test.partition("::")
+    files = [project / pinned_file] if pinned_file else sorted((project / "test").glob("*.t.sol"))
+    for f in files:
         src = f.read_text()
         imports = re.findall(r"^import .*?;", src, re.M)
         for name, body in _contracts_in(src):
             setup = _function_src(body, "setUp")
-            if not setup:
+            if not setup or (pinned_contract and name != pinned_contract):
                 continue
             deployed = set(re.findall(r"new\s+(\w+)\s*\(", setup))
             score = 10 * len(deployed & in_scope_names) + 2 * len(deployed) + setup.count(";") * 0.5
@@ -152,8 +192,8 @@ def detect_base_test(c: contests.Contest, project: Path) -> BaseTest:
             if best is None or cand.score > best.score:
                 best = cand
     if best is None:
-        raise RuntimeError("no test contract with setUp() found")
-    return best
+        raise RuntimeError(f"no test contract with setUp() found{' matching ' + c.base_test if c.base_test else ''}")
+    return _inherit_from_parents(best, project)
 
 
 # Harness: the only test entry point. Lanes write `exploit()`; the harness records which storage
@@ -173,7 +213,7 @@ def contract_vars(bt: BaseTest) -> list[tuple[str, str]]:
 
 
 def harness_source(bt: BaseTest) -> str:
-    rel = "../" + Path(bt.path).name
+    rel = os.path.relpath(bt.path, LANE_TEST_DIR)
     addr_logs = "\n".join(
         f'        emit log_named_address("exhibit_addr:{name}", address({name}));' for _, name in contract_vars(bt)
     )
@@ -567,6 +607,7 @@ class ContextPack:
     in_scope_source: dict[str, str]
     signatures: list[str]
     mocks: dict[str, str] = field(default_factory=dict)
+    prompt_notes: dict[str, str] = field(default_factory=dict)
 
     def render(self, max_source_chars: int = 60000) -> str:
         parts = [f"### In-scope source ({self.contest})"]
@@ -598,7 +639,7 @@ def context_pack(c: contests.Contest, project: Path) -> ContextPack:
     for f in sorted((project / "test").glob("*.sol")):
         if not f.name.endswith(".t.sol") and "Mock" in f.name:
             mocks[str(f.relative_to(project))] = f.read_text()
-    return ContextPack(c.name, c.main_contract, bt, srcs, signatures(project, list(c.in_scope)), mocks)
+    return ContextPack(c.name, c.main_contract, bt, srcs, signatures(project, list(c.in_scope)), mocks, dict(c.prompt_notes))
 
 
 async def main(contest_name: str = "crestal") -> None:
