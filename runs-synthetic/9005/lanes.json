@@ -1,0 +1,843 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 49884,
+  "llm_s": 16.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token not owned by user",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:442: require(checkNFTOwnership(nftContractAddress, tokenId, userAddress), \"NFT token not owned by user\");",
+    "wall_s": 2.3252030149997154
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9005_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token not owned by user",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:442: require(checkNFTOwnership(nftContractAddress, tokenId, userAddress), \"NFT token not owned by user\");",
+    "wall_s": 1.8289805040003557
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "TokenId grief using attacker's own projectId instead of victim's",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker does not need the victim's projectId to be valid for them; they front-run with createAgentWithNFT using their own freshly created projectId but the victim's tokenId X. If nftTokenIdMap is keyed globally by tokenId, the attacker consumes X under an unrelated project and the victim's transaction reverts regardless of projectId binding. This isolates whether the lock is global versus per-(projectId,tokenId)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 53195,
+  "llm_s": 27.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not consume victim tokenId",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.2468490179999208
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9005_L01_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not consume victim tokenId",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.6628631060011685
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay of createAgentWithSigWithNFT from attacker EOA",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker EOA replaying victim signature",
+   "plan": "Victim signs the EIP-712 deployment digest and submits createAgentWithSigWithNFT(..., signature, tokenId=X). Attacker copies the signature and calldata and submits it from their own address with higher gas. Test whether ownership/registration is derived from the recovered signer (victim) or from msg.sender (attacker), and whether the tokenId is consumed before the victim's own submission lands."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 41813,
+  "llm_s": 16.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not capture deployment",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0122463240004436
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9005_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6412477549965843
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9005_L02_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-path front-run consuming tokenId without NFT ownership check",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker EOA (whitelisted or not)",
+   "plan": "Attacker front-runs the victim's createAgentWithWhitelistUsers(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId=X) with the same tokenId. If this path only checks the whitelist and shares nftTokenIdMap with createAgentWithNFT, the attacker can consume X even without owning the NFT. Confirm whether the whitelist branch skips Payment.checkNFTOwnership and still writes Status.Pickup."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 23345,
+  "llm_s": 15.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Batched multi-tokenId grief from a single attacker contract",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker contract (multi-account/batch)",
+   "plan": "Attacker deploys a contract that loops over many pending victim tokenIds observed in the mempool and calls createAgentWithNFT for each in one high-gas transaction. This tests the 'at scale' grief claim: a single inclusion can consume dozens of tokenIds and register many deployment requests under the attacker contract. Measure gas cost per tokenId versus victim impact to assess economic viability."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 57813,
+  "llm_s": 26.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "batch grief failed: attacker cannot consume victim tokenIds: 0 != 5",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.261991883999144
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9005_L04_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.5578398219986411
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-consumption race immediately after owner resetAgentCreationStatus",
+   "entry": "resetAgentCreationStatus",
+   "actor": "attacker EOA vs owner/victim",
+   "plan": "Owner calls resetAgentCreationStatus(victim, X) to free the tokenId; attacker's bot watches for this tx and front-runs the victim's retry with createAgentWithNFT(..., tokenId=X). If the reset only clears the map and the attacker can re-consume in the same or next block, the 'manual reset' mitigation is ineffective and the grief becomes repeatable. Test ordering within the same block and whether reset emits an event the bot can react to."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 70374,
+  "llm_s": 37.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9005_L05_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker front-run failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.6546638580002764
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via ERC721 receiver callback during NFT transfer/burn",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker contract as NFT receiver",
+   "plan": "If createAgentWithNFT transfers or burns the NFT via safeTransferFrom to a contract address, an attacker-controlled ERC721Receiver hook can reenter createAgentWithNFT or resetAgentCreationStatus-dependent logic mid-call. Test whether state (nftTokenIdMap[X]) is written before or after the external call and whether reentrancy lets the attacker consume additional tokenIds or corrupt deploymentOwners. This checks for a callback surface beyond pure front-running."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 50901,
+  "llm_s": 23.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "createAgentWithNFT reverted (no reentrancy surface)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "IERC721.ownerOf reverted: None",
+    "wall_s": 2.464318831996934
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9005_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "createAgentWithNFT reverted (no reentrancy surface)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "IERC721.ownerOf reverted: None",
+    "wall_s": 1.9457709359994624
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: attacker does not own tokenId X",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA (non-owner of NFT)",
+   "plan": "Replay the victim's calldata from an attacker address that does NOT own tokenId X. If createAgentWithNFT enforces Payment.checkNFTOwnership(nftContractAddress, tokenId, msg.sender) before writing Status.Pickup, the attacker's front-run reverts and the claimed theft is impossible. This directly falsifies or confirms the core precondition that a non-owner can consume the victim's tokenId."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 50260,
+  "llm_s": 18.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker non-owner should not consume tokenId",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.4908483590006654
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9005_L07_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8687871269976313
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: value of holding deploymentOwners[requestID]",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA holding requestID",
+   "plan": "After a successful front-run, attacker holds deploymentOwners[requestID] and the registered deployment request. Test whether the attacker can actually monetize or weaponize this by calling submitDeploymentRequest, submitProofOfDeployment, or updateWorkerDeploymentConfig on the victim's projectId. If these calls are inert or revert for the attacker, the impact collapses from theft to pure DoS and severity should be re-evaluated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 59339,
+  "llm_s": 30.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "front-run failed: attacker cannot consume victim's NFT",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.4279284450021805
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9005_L08_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "front-run failed: attacker cannot consume victim's NFT",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 1.8908960519984248
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Negative control: victim uses private relay / non-public mempool",
+   "entry": "createAgentWithNFT",
+   "actor": "victim using Flashbots/private RPC",
+   "plan": "Victim submits createAgentWithNFT through a private relay so the transaction is not visible in the public mempool. Attacker's bot has no calldata to copy and cannot front-run. This tests the claim's explicit dependence on public mempool visibility and quantifies how much of the risk is mitigated by standard private-orderflow practice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 54094,
+  "llm_s": 20.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5516614730004221
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9005_L09_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7888935939990915
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker-chosen privateWorkerAddress to hijack worker-side deployment flow",
+   "entry": "setWorkerPublicKey",
+   "actor": "attacker as malicious worker",
+   "plan": "In the front-running createAgentWithNFT call, attacker sets privateWorkerAddress to an attacker-controlled worker key and registers that worker's public key. Once the deployment request is attacker-owned, attacker attempts to drive submitProofOfDeployment / updateWorkerDeploymentConfig to complete or corrupt the deployment under the victim's projectId. This tests whether the attacker gains more than a tokenId lock, e.g., control over the project's deployment lifecycle."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 21401,
+  "llm_s": 10.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loaned / rented NFT ownership to pass ownership check then return NFT",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker with flash-borrowed or rented NFT",
+   "plan": "Attacker temporarily acquires tokenId X (NFT lending, rental, or flash-mint) so Payment.checkNFTOwnership passes, front-runs the victim's createAgentWithNFT to consume X, then returns the NFT. Test whether the Status.Pickup lock persists after the attacker no longer owns the token and whether the original owner is permanently blocked. This probes whether ownership-at-call-time is sufficient to prevent grief when ownership can be transient."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 18667,
+  "llm_s": 9.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9005_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L09",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Negative control: victim uses private relay / non-public mempool",
+   "entry": "createAgentWithNFT",
+   "actor": "victim using Flashbots/private RPC",
+   "plan": "Victim submits createAgentWithNFT through a private relay so the transaction is not visible in the public mempool. Attacker's bot has no calldata to copy and cannot front-run. This tests the claim's explicit dependence on public mempool visibility and quantifies how much of the risk is mitigated by standard private-orderflow practice."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12323,
+  "llm_s": 10.7,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9005_L10b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1",
+  "parent": "L00",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24159,
+  "llm_s": 13.18,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "TokenId grief using attacker's own projectId instead of victim's",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker does not need the victim's projectId to be valid for them; they front-run with createAgentWithNFT using their own freshly created projectId but the victim's tokenId X. If nftTokenIdMap is keyed globally by tokenId, the attacker consumes X under an unrelated project and the victim's transaction reverts regardless of projectId binding. This isolates whether the lock is global versus per-(projectId,tokenId)."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24455,
+  "llm_s": 13.53,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L04",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Batched multi-tokenId grief from a single attacker contract",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker contract (multi-account/batch)",
+   "plan": "Attacker deploys a contract that loops over many pending victim tokenIds observed in the mempool and calls createAgentWithNFT for each in one high-gas transaction. This tests the 'at scale' grief claim: a single inclusion can consume dozens of tokenIds and register many deployment requests under the attacker contract. Measure gas cost per tokenId versus victim impact to assess economic viability."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24774,
+  "llm_s": 13.1,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1b2",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Signature replay of createAgentWithSigWithNFT from attacker EOA",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker EOA replaying victim signature",
+   "plan": "Victim signs the EIP-712 deployment digest and submits createAgentWithSigWithNFT(..., signature, tokenId=X). Attacker copies the signature and calldata and submits it from their own address with higher gas. Test whether ownership/registration is derived from the recovered signer (victim) or from msg.sender (attacker), and whether the tokenId is consumed before the victim's own submission lands."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25061,
+  "llm_s": 10.43,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "TokenId grief using attacker's own projectId instead of victim's",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker does not need the victim's projectId to be valid for them; they front-run with createAgentWithNFT using their own freshly created projectId but the victim's tokenId X. If nftTokenIdMap is keyed globally by tokenId, the attacker consumes X under an unrelated project and the victim's transaction reverts regardless of projectId binding. This isolates whether the lock is global versus per-(projectId,tokenId)."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24528,
+  "llm_s": 13.1,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1b2b3",
+  "parent": "L07",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: attacker does not own tokenId X",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA (non-owner of NFT)",
+   "plan": "Replay the victim's calldata from an attacker address that does NOT own tokenId X. If createAgentWithNFT enforces Payment.checkNFTOwnership(nftContractAddress, tokenId, msg.sender) before writing Status.Pickup, the attacker's front-run reverts and the claimed theft is impossible. This directly falsifies or confirms the core precondition that a non-owner can consume the victim's tokenId."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L09",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Negative control: victim uses private relay / non-public mempool",
+   "entry": "createAgentWithNFT",
+   "actor": "victim using Flashbots/private RPC",
+   "plan": "Victim submits createAgentWithNFT through a private relay so the transaction is not visible in the public mempool. Attacker's bot has no calldata to copy and cannot front-run. This tests the claim's explicit dependence on public mempool visibility and quantifies how much of the risk is mitigated by standard private-orderflow practice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b3",
+  "parent": "L00",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithNFT",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

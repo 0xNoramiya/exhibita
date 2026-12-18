@@ -1,0 +1,411 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline fabricated proof on direct deployment request",
+   "entry": "submitProofOfDeployment",
+   "actor": "malicious deployWorkerAddr",
+   "plan": "Project owner creates a deployment request that designates the attacker as deployWorkerAddr. The attacker calls submitProofOfDeployment with a zero-value, arbitrary proofBase64 string and checks whether the request becomes GeneratedProof and whether downstream reward or agent-creation logic accepts it."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14374,
+  "llm_s": 6.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.402010322002752
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based request with attacker worker and relayer submission",
+   "entry": "createAgentWithSigWithNFT -> submitProofOfDeployment",
+   "actor": "relayer and malicious worker",
+   "plan": "Use a valid EIP712 signature for createAgentWithSigWithNFT where the request names the attacker as privateWorkerAddress, with a relayer submitting the transaction. After request creation, the attacker worker submits a fabricated proofBase64 and tests whether the signature path bypasses any proof verification or reward gating."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15101,
+  "llm_s": 6.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2773803310010408
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reuse one NFT to create multiple agents after fabricated proof",
+   "entry": "createAgentWithNFT -> submitProofOfDeployment",
+   "actor": "attacker holding one NFT and acting as worker",
+   "plan": "The attacker creates an agent request with createAgentWithNFT using a single tokenId, then submits a fabricated proof as the assigned worker. The attacker then attempts a second createAgentWithNFT using the same tokenId on another project or request to test whether GeneratedProof or deploymentProof is consulted by the 1 NFT = 1 Agent guard."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12610,
+  "llm_s": 3.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token id already used",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:439: require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");",
+    "wall_s": 2.308780471001228
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value reward extraction via payWithERC20 after fabricated proof",
+   "entry": "submitProofOfDeployment -> payWithERC20",
+   "actor": "malicious worker",
+   "plan": "The worker submits a fabricated proof for an assigned deployment request and then calls payWithERC20 with amount set to the maximum available balance or type(uint256).max. The test checks whether payment authorization relies on GeneratedProof and whether the unverified proof enables an unbounded or oversized reward transfer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 15122,
+  "llm_s": 5.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-value payment and repeated accounting after fabricated proof",
+   "entry": "payWithERC20 -> submitProofOfDeployment",
+   "actor": "malicious worker and relayer",
+   "plan": "Submit a fabricated proof, then call payWithERC20 with dust amounts across multiple requests to observe whether accounting or reward state is updated per proof without verification. Compare against a normal-value payment to detect repeated payouts, rounding drift, or underflow caused by the unverified proof status."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 23085,
+  "llm_s": 12.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L04_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": -500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 500000000000000000000,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4015329479989305
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account owner/worker collusion with reversed call ordering",
+   "entry": "submitDeploymentRequest -> submitProofOfDeployment",
+   "actor": "attacker-controlled project owner and malicious worker",
+   "plan": "The attacker controls both the project owner and the assigned worker accounts. The worker submits a fabricated proof before the owner calls submitDeploymentRequest, then the owner accepts the request and the worker attempts another proof submission to test status transitions and ordering assumptions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 19344,
+  "llm_s": 10.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request assigned to attacker worker",
+   "entry": "createProjectIDAndPrivateDeploymentRequest -> submitProofOfDeployment",
+   "actor": "project owner and private malicious worker",
+   "plan": "The owner creates a private deployment request naming the attacker as privateWorkerAddress. The attacker submits a fabricated proofBase64 and tests whether the private-worker path skips verification or allows the proof to unlock rewards or agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14870,
+  "llm_s": 5.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.395877783001197
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist signature path with fabricated proof and tokenId reuse",
+   "entry": "createAgentWithWhitelistUsersWithSig -> submitProofOfDeployment",
+   "actor": "whitelisted attacker and worker",
+   "plan": "A whitelisted attacker uses createAgentWithWhitelistUsersWithSig to create an agent request with a tokenId, then the assigned worker submits a fabricated proof. The attacker then attempts another whitelist-based agent creation with the same tokenId or whitelist state to test whether the unverified proof bypasses creation limits."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 19105,
+  "llm_s": 12.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4212514419996296
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC20 callback reenters proof submission during payment",
+   "entry": "createAgentWithToken -> payWithERC20 -> submitProofOfDeployment",
+   "actor": "malicious worker and malicious token deployer",
+   "plan": "Deploy an ERC20-like token with a transfer callback and use it in createAgentWithToken or payWithERC20. During the callback, reenter submitProofOfDeployment with a fabricated proof for a request not yet marked GeneratedProof, then test whether the proof/status set mid-payment is later treated as successful deployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 4.0,
+  "tokens": 22351,
+  "llm_s": 15.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Config update before fabricated proof submission",
+   "entry": "updateWorkerDeploymentConfig -> submitProofOfDeployment",
+   "actor": "malicious worker",
+   "plan": "The assigned worker calls updateWorkerDeploymentConfig with arbitrary base64 configuration for a request, then submits a fabricated proofBase64. The test checks whether config updates alter status or proof handling and whether the unverified proof can be used to claim deployment success or rewards."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 22239,
+  "llm_s": 20.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker gained funds: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.341098075001355
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Status cycling to bypass GeneratedProof replay guard",
+   "entry": "submitDeploymentRequest -> submitProofOfDeployment",
+   "actor": "malicious worker with cooperating owner",
+   "plan": "The worker submits a fabricated proof so the request reaches GeneratedProof. The cooperating owner then calls submitDeploymentRequest to move the request to another status, after which the worker submits a second fabricated proof to test whether the guard only blocks the GeneratedProof state and can be bypassed by status cycling."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23445,
+  "llm_s": 16.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: proof may never gate rewards or limits",
+   "entry": "submitProofOfDeployment -> getDeploymentProof",
+   "actor": "malicious worker",
+   "plan": "Submit a fabricated proofBase64 and then call getDeploymentProof plus downstream reward and agent-creation functions such as payWithERC20 and createAgentWithNFT. Verify whether any accounting or 1 NFT = 1 Agent check actually reads deploymentProof or GeneratedProof; if no downstream path consumes the proof, the claimed High impact is unsupported."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14853,
+  "llm_s": 5.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X306_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "fabricated proof does not bypass NFT limit",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token id already used",
+    "wall_s": 1.2732072510007129
+   }
+  ]
+ }
+]

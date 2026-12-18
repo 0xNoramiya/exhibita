@@ -1,0 +1,41 @@
+{
+ "report_id": "110",
+ "claimed_severity": "Medium",
+ "title": "Project Creators will not be able to deploy their projects if created by `createProjectID`",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectID",
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "createCommonProjectIDAndDeploymentRequest",
+  "setProjectId"
+ ],
+ "preconditions": [
+  "A project with the given projectId has already been created by calling createProjectID()"
+ ],
+ "attacker_capabilities": [
+  "any user/project creator (no special privileges required)"
+ ],
+ "attack_steps": [
+  "User creates a new project by calling createProjectID()",
+  "User attempts to create a deployment request by calling createProjectIDAndDeploymentRequest(), createProjectIDAndDeploymentRequestWithSig(), or createProjectIDAndPrivateDeploymentRequest()",
+  "The call routes through createCommonProjectIDAndDeploymentRequest(), which first calls setProjectId()",
+  "setProjectId() is guarded by the newProject modifier and reverts with 'projectId already exists'"
+ ],
+ "claimed_impact": "Project creators who first create a project via createProjectID() are unable to create any deployment request for that project, so their projects can never be deployed.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "function test_createProjectIDAndDeploymentRequest() public {\n        bytes32 projectId2 = blueprint.createProjectID();\n        bytes32 requestID2 = blueprint.createProjectIDAndDeploymentRequest(projectId2, \"base64Proposal\",\"serverURL\");\n    }",
+ "report_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectID",
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "deploymentRequest",
+  "setProjectId"
+ ]
+}

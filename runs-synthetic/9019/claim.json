@@ -1,0 +1,39 @@
+{
+ "report_id": "9019",
+ "claimed_severity": "Medium",
+ "title": "Unbounded growth of deploymentIdList via repeated createProjectIDAndDeploymentRequest calls causes DoS of getProjectInfo()",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndDeploymentRequest",
+  "createCommonProjectIDAndDeploymentRequest",
+  "getProjectInfo"
+ ],
+ "preconditions": [
+  "Attacker controls an EOA with enough gas to submit many transactions",
+  "Attacker has a projectId value to pass to createProjectIDAndDeploymentRequest",
+  "base64Proposal and serverURL are non-empty strings",
+  "No whitelist, NFT, or payment is required to call the function"
+ ],
+ "attacker_capabilities": [
+  "any EOA",
+  "permissionless repeated calls to createProjectIDAndDeploymentRequest",
+  "ability to pay gas for many spam transactions"
+ ],
+ "attack_steps": [
+  "Attacker calls createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL) repeatedly in a loop",
+  "Each call pushes a new requestID into deploymentIdList[projectDeploymentId] with no cap or deduplication",
+  "After enough iterations the array grows large enough that getProjectInfo(projectId) exceeds the block gas limit when ABI-encoding the returned bytes32[]",
+  "Legitimate users and off-chain integrators calling getProjectInfo() for that project receive a revert"
+ ],
+ "claimed_impact": "Repeated permissionless calls inflate deploymentIdList[projectDeploymentId] without bound, so getProjectInfo() runs out of gas and reverts, denying service to legitimate users and integrators querying the project's deployment history.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "function test_SpamDeploymentRequests() public {\n    string memory base64Proposal = \"proposal\";\n    string memory serverURL = \"https://example.com\";\n\n    // Attacker spams deployment requests for the same project\n    for (uint256 i = 0; i < 100; i++) {\n        blueprint.createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL);\n    }\n\n    // getProjectInfo now has to return a 100-element array and reverts\n    blueprint.getProjectInfo(projectId);\n}",
+ "report_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequest",
+  "getProjectInfo"
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "report_id": "212",
+ "claimed_severity": "Medium",
+ "title": "users might lose funds OR even be prevented from creating agent or updating worker.",
+ "target_contracts": [
+  "BlueprintCore",
+  "Payment"
+ ],
+ "target_functions": [
+  "userTopUp",
+  "createAgentWithToken",
+  "setCreateAgentTokenCost"
+ ],
+ "preconditions": [
+  "Owner has set a non-zero token cost for creating an agent via setCreateAgentTokenCost",
+  "User holds ERC20 tokens and has approved the Blueprint contract to spend them",
+  "User believes userTopUp credits are used to pay for agent creation/worker updates"
+ ],
+ "attacker_capabilities": [
+  "any EOA / ordinary user (no special privileges required)"
+ ],
+ "attack_steps": [
+  "User calls userTopUp(token, amount) which transfers the amount from the user to feeCollectionWalletAddress and credits userTopUpMp[user][token]",
+  "User's ERC20 balance is now depleted by the top-up amount",
+  "User calls createAgentWithToken (or the worker-update path), which charges the fee by pulling ERC20 tokens directly from the user via Payment.sol instead of deducting from userTopUpMp",
+  "The call reverts with insufficient funds, or the user is charged twice, leaving the topped-up balance unused"
+ ],
+ "claimed_impact": "Users who top up their Blueprint balance lose those funds because the top-up balance is never used; agent creation or worker updates still pull a fresh ERC20 payment, which can revert for insufficient funds and block the action.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": true,
+ "coded_poc": "function test_userLoseFundsAfterToppingUPAndThenCreateAgentWithToken() public {\n        string memory base64Proposal = \"test base64 proposal\";\n        string memory serverURL = \"http://example.com\";\n\n        // Add the payment address\n        blueprint.addPaymentAddress(address(mockToken));\n\n        // Mint tokens to the test account\n        uint256 validTokenAmount = 200 * 10 ** 18;\n\n        //cost of creating agent\n        uint256 createAgentTokenAmount = 100 * 10 ** 18;\n\n        // set none zero cost for create agents, use any number greater than 0\n        blueprint.setCreateAgentTokenCost(address(mockToken), createAgentTokenAmount);\n\n        mockToken.mint(address(this), validTokenAmount);\n\n        // Approve the blueprint contract to spend tokens directly from the test contract\n        mockToken.approve(address(blueprint), createAgentTokenAmount);\n\n        //User tops up userTopUpMp mapping balance thinking thats where payment is deducted from there\n        blueprint.userTopUp(address(mockToken), createAgentTokenAmount);\n\n        // Verify the top-up amount\n        uint256 userBalance = blueprint.userTopUpMp(address(this), address(mockToken));\n        assertEq(userBalance, createAgentTokenAmount, \"User top-up amount is incorrect\");\n\n        // Approve the blueprint contract to spend tokens cos the createAgent logic deducts payment directly from the ERC20Token \n        mockToken.approve(address(blueprint), validTokenAmount);\n\n        // create agent with token and non zero cost\n        blueprint.createAgentWithToken(projectId, base64Proposal, workerAddress, serverURL, address(mockToken));\n\n        // check balance after creation, it should be 100, cos the user had top up, thinking that will cover the cost of the creation\n        // but this will fail, since the createAgent() deducted funds directly\n        uint256 balance = mockToken.balanceOf(address(this));\n        assertEq(balance, 100, \"signer does not have the correct token balance after creation\");\n    }",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "setCreateAgentTokenCost",
+  "userTopUp"
+ ]
+}

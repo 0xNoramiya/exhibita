@@ -1,0 +1,46 @@
+{
+ "report_id": "9009",
+ "claimed_severity": "High",
+ "title": "Public initialize() in BlueprintV5 lacks access control, allowing anyone to reinitialize the proxy and seize ownership",
+ "target_contracts": [
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "initialize",
+  "setFeeCollectionWalletAddress",
+  "addPaymentAddress",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost"
+ ],
+ "preconditions": [
+  "A BlueprintV5 proxy has been deployed but initialize() has not yet been executed in the same transaction",
+  "The proxy's owner() is still address(0) because __Ownable_init has not run",
+  "The attacker can call the proxy's initialize() function directly",
+  "The deployment transaction is visible in the public mempool before inclusion",
+  "The attacker can submit a transaction with a higher gas price than the deployment transaction"
+ ],
+ "attacker_capabilities": [
+  "any EOA able to submit transactions",
+  "ability to front-run a pending deployment transaction in the mempool with a higher gas price"
+ ],
+ "attack_steps": [
+  "Protocol deployer broadcasts a transaction deploying the BlueprintV5 proxy",
+  "Attacker observes the pending deployment and front-runs it with a call to BlueprintV5(proxy).initialize()",
+  "__Ownable_init(msg.sender) sets the attacker as owner of the proxy",
+  "Attacker calls setFeeCollectionWalletAddress(attacker) to redirect future fee collection",
+  "Attacker calls addPaymentAddress and setCreateAgentTokenCost to configure malicious payment parameters",
+  "Attacker calls upgradeToAndCall (permitted since _authorizeUpgrade is onlyOwner) to point the proxy at a malicious implementation and drain funds held by or approved to the proxy"
+ ],
+ "claimed_impact": "Complete protocol takeover: the attacker becomes owner of the BlueprintV5 proxy, can redirect all protocol fees, alter payment token costs, and upgrade the implementation to arbitrary code, causing direct loss of funds and permanent denial of service for legitimate users.",
+ "impact_type": "access_control",
+ "has_coded_poc": true,
+ "coded_poc": "function test_attackerReinitializesProxy() public {\n    address attacker = address(0xBEEF);\n\n    // Attacker front-runs the legitimate initialization\n    vm.prank(attacker);\n    blueprint.initialize();\n\n    // Attacker is now the owner\n    assertEq(blueprint.owner(), attacker);\n\n    // Attacker redirects fee collection\n    vm.prank(attacker);\n    blueprint.setFeeCollectionWalletAddress(attacker);\n    assertEq(blueprint.feeCollectionWalletAddress(), attacker);\n}",
+ "report_functions": [
+  "_authorizeUpgrade",
+  "addPaymentAddress",
+  "initialize",
+  "setCreateAgentTokenCost",
+  "setFeeCollectionWalletAddress",
+  "setUpdateCreateAgentTokenCost"
+ ]
+}

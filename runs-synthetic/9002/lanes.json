@@ -1,0 +1,714 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 31382,
+  "llm_s": 12.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not zero creation cost",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setCreateAgentTokenCost reverted: OwnableUnauthorizedAccount",
+    "wall_s": 2.1595985909989395
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L00_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000a77aC4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.308166347000224
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cost toggling grief with max and dust values",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker EOA",
+   "plan": "From an unprivileged EOA, repeatedly call setCreateAgentTokenCost(USDC, type(uint256).max), then dust value 1, then 0 to test whether unauthorized writes are possible and whether accounting or transfer logic breaks. After each toggle, call createAgentWithToken with a normal proposal to observe payment behavior. This varies value regimes and tests whether the setter lacks both access control and sanity bounds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 25882,
+  "llm_s": 5.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 3,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.228731285998947
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L01_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 3,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.427070288998948
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run victim creation with zero cost",
+   "entry": "createAgentWithToken",
+   "actor": "attacker plus victim",
+   "plan": "Use two accounts: attacker observes a pending victim createAgentWithToken(USDC) transaction and front-runs it by calling setCreateAgentTokenCost(USDC, 0). The victim's transaction then executes against the zero cost and pays no fee. This tests whether unauthorized cost mutation can steal revenue from an honest user's in-flight creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 30076,
+  "llm_s": 10.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1747777499986114
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L02_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "lost_fee": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.469351501997153
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer submits victim-signed creation after zeroing cost",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer/attacker",
+   "plan": "Attacker first calls setCreateAgentTokenCost(USDC, 0), then submits a victim-signed createAgentWithTokenWithSig payload as a relayer. The signature path should still validate the signer, but the zero-cost branch may skip payment entirely. This tests signature-based versus direct paths under the same root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 31861,
+  "llm_s": 11.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: setCreateAgentTokenCost is owner-gated",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setCreateAgentTokenCost reverted: OwnableUnauthorizedAccount",
+    "wall_s": 2.03117578200181
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L03_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.430123491998529
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unregistered token defaults to zero cost",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Call createAgentWithToken with a tokenAddress that was never registered via addPaymentAddress, relying on paymentOpCostMp[token][CREATE_AGENT_OP] defaulting to zero. If createAgent does not require the token to be registered, the zero-cost branch may skip payWithERC20 without any setter call. This tests the claim's weakest assumption that a non-zero registered cost is required to bypass payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 26076,
+  "llm_s": 6.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Token address is invalid",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:459: require(paymentAddressEnableMp[tokenAddress], \"Token address is invalid\");",
+    "wall_s": 1.9667875169980107
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L04_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 500000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 500000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 500000000000000000000,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.366912826997577
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proxy versus implementation state conflation",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker EOA",
+   "plan": "Call setCreateAgentTokenCost(USDC, 0) directly on the Blueprint implementation contract, then call createAgentWithToken on the BlueprintV5 proxy. Compare whether the implementation write affects proxy storage or whether the claim conflates implementation and proxy state. This tests whether the reported vulnerability depends on calling the wrong contract."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 13995,
+  "llm_s": 5.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "cost was modified: 0 != 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0126971600002435
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reinitializer ownership takeover before zeroing cost",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker EOA",
+   "plan": "Attempt to call BlueprintV5.initialize() on the proxy from an unprivileged EOA to test whether reinitializer(5) is improperly callable or leaves ownership unset. If initialization succeeds or grants control, immediately call setCreateAgentTokenCost(USDC, 0) and createAgentWithToken. This tests an alternate privilege-escalation route rather than assuming the setter itself lacks onlyOwner."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 13124,
+  "llm_s": 3.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reinitializer(5) not callable by attacker",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.911243259000912
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious payment token callback reentrancy",
+   "entry": "addPaymentAddress",
+   "actor": "attacker EOA",
+   "plan": "If addPaymentAddress lacks effective access control, register an attacker-controlled ERC20 whose transferFrom callback reenters createAgentWithToken or setCreateAgentTokenCost. Then set the malicious token cost to zero or rely on default zero and trigger createAgentWithToken. This tests callback/reentrancy hooks and whether payment-token registration can be abused to amplify the fee bypass."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23614,
+  "llm_s": 12.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Update-cost zeroing on worker config path",
+   "entry": "setUpdateCreateAgentTokenCost",
+   "actor": "attacker EOA",
+   "plan": "Call setUpdateCreateAgentTokenCost(USDC, 0) from an unprivileged EOA, then invoke updateWorkerDeploymentConfigWithSig with a valid signed update payload. Check whether the update path also skips payWithERC20 when the update cost is zero. This tests the sibling cost setter and signature-based update flow rather than only agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 47038,
+  "llm_s": 26.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L08_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.013897503999033
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-legitimate zero cost still enables free minting",
+   "entry": "createAgentWithToken",
+   "actor": "owner plus attacker",
+   "plan": "Have the owner legitimately call setCreateAgentTokenCost(USDC, 0), then have an unprivileged attacker call createAgentWithToken repeatedly. This tests the weakest assumption that the impact requires an unauthorized setter call: if zero cost itself disables payment, any owner mistake or zero-cost configuration is exploitable by anyone. It isolates the zero-cost branch from the access-control question."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 31414,
+  "llm_s": 13.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.049410675997933
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L09_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no revenue loss: zero cost was owner-configured: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.46530007599722
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-cost grief then zero-cost self-mint",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker plus victim",
+   "plan": "Attacker sets USDC creation cost to type(uint256).max, causing victim createAgentWithToken attempts to revert or fail transferFrom due to insufficient balance/allowance. Attacker then resets the cost to zero and mints free agents from a second account. This tests multi-account griefing and accounting disruption through repeated unauthorized cost changes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 26885,
+  "llm_s": 7.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1603141339983267
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L10_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9043225440000242
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist/NFT creation path after zeroing token cost",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker/relayer",
+   "plan": "After calling setCreateAgentTokenCost(USDC, 0), submit a signed createAgentWithWhitelistUsersWithSig request or call createAgentWithNFT to see whether the shared createAgent cost branch is reached and skips payment. Vary the entry path while keeping the same zero-cost root cause. This tests whether the fee bypass extends beyond createAgentWithToken into adjacent creation functions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 29017,
+  "llm_s": 10.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9002_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: onlyOwner protects setCreateAgentTokenCost",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setCreateAgentTokenCost reverted: OwnableUnauthorizedAccount",
+    "wall_s": 1.9342506540015165
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L11_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.734890653999173
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L01",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Cost toggling grief with max and dust values",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker EOA",
+   "plan": "From an unprivileged EOA, repeatedly call setCreateAgentTokenCost(USDC, type(uint256).max), then dust value 1, then 0 to test whether unauthorized writes are possible and whether accounting or transfer logic breaks. After each toggle, call createAgentWithToken with a normal proposal to observe payment behavior. This varies value regimes and tests whether the setter lacks both access control and sanity bounds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17239,
+  "llm_s": 7.74,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L05b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Front-run victim creation with zero cost",
+   "entry": "createAgentWithToken",
+   "actor": "attacker plus victim",
+   "plan": "Use two accounts: attacker observes a pending victim createAgentWithToken(USDC) transaction and front-runs it by calling setCreateAgentTokenCost(USDC, 0). The victim's transaction then executes against the zero cost and pays no fee. This tests whether unauthorized cost mutation can steal revenue from an honest user's in-flight creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16059,
+  "llm_s": 6.75,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L06b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9043287729982694
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L08",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Update-cost zeroing on worker config path",
+   "entry": "setUpdateCreateAgentTokenCost",
+   "actor": "attacker EOA",
+   "plan": "Call setUpdateCreateAgentTokenCost(USDC, 0) from an unprivileged EOA, then invoke updateWorkerDeploymentConfigWithSig with a valid signed update payload. Check whether the update path also skips payWithERC20 when the update cost is zero. This tests the sibling cost setter and signature-based update flow rather than only agent creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14200,
+  "llm_s": 4.39,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9002_L07b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.836883558997215
+   }
+  ]
+ }
+]

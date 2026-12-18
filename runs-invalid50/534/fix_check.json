@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(address => uint256) private projectNonce;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -191,5 +193,6 @@\n         // FIXME: typically we shouldn't just use block.timestamp, as this prevents multi-project\n         // creation during a single block - which shouldn't be impossible...\n-        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid));\n+        uint256 nonce = projectNonce[msg.sender]++;\n+        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid, nonce));\n \n         setProjectId(projectId, msg.sender);\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createProjectID"
+ ],
+ "root_cause": "createProjectID derives the project ID solely from predictable block.timestamp, msg.sender, and chainid, allowing an attacker to precompute and squat a victim's ID in the same block.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "victim2 createProjectID should be blocked by attacker squatting",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: victim2 createProjectID should be blocked by attacker squatting",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit repeatedly calls createProjectID in the same block so the timestamp-based ID collides and causes the legitimate operation to revert, matching the claimed timestamp ID-collision DoS flaw fixed by adding a per-sender nonce."
+ }
+}

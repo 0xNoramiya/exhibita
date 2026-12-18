@@ -1,0 +1,563 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "submitDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 27453,
+  "llm_s": 6.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy occurred: 0 != 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6285788389977824
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy after a WithSig-created deployment request",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer and attacker contract",
+   "plan": "A relayer submits a victim-signed createProjectIDAndDeploymentRequestWithSig to create an Issued request with no worker assigned. Attacker then calls submitDeploymentRequest from ReentrantWorker and re-enters from the fallback during acceptance. This tests whether the signature-creation path produces the same vulnerable Issued state as the direct creation path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 41720,
+  "llm_s": 21.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no reentrancy occurred: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9654211569977633
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy on an NFT-created agent request with dummy worker",
+   "entry": "createAgentWithNFT",
+   "actor": "victim and attacker contract",
+   "plan": "Victim calls createAgentWithNFT with privateWorkerAddress set to dummyAddress and a normal NFT tokenId, leaving an Issued request open to workers. Attacker's ReentrantWorker calls submitDeploymentRequest and re-enters from its fallback with the same requestID. Check whether the attacker becomes recorded worker and whether the victim's locked NFT or CREATE_AGENT_OP fee is then controlled by the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 27162,
+  "llm_s": 6.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L02_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan-funded token request reentrancy",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with flash loan",
+   "plan": "Attacker flash-borrows the configured ERC20 and calls createAgentWithToken with privateWorkerAddress set to dummyAddress to create an Issued request under a normal token-fee regime. In the same transaction, ReentrantWorker calls submitDeploymentRequest and re-enters from its fallback before the flash loan is repaid. This tests whether token-funded requests are equally reentrant and whether the fee path changes state ordering."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 27871,
+  "llm_s": 7.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user request reentrancy",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted victim and attacker contract",
+   "plan": "A whitelisted victim creates an Issued request via createAgentWithWhitelistUsers using dummyAddress as privateWorkerAddress. Attacker's contract then calls submitDeploymentRequest and re-enters from the fallback with the same requestID. This probes the claim's assumption that no whitelist or worker-registration check protects the submitDeploymentRequest path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 43143,
+  "llm_s": 21.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "reentrancy did not occur",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8225037830015935
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of an honest worker with reentrant acceptance",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-runner",
+   "plan": "An honest worker broadcasts submitDeploymentRequest for a victim's Issued request. Attacker front-runs it with higher gas from ReentrantWorker and re-enters submitDeploymentRequest during the acceptance interaction. Confirm that the attacker's reentrant call wins the assignment and that the honest worker's later transaction reverts with the already-picked error."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 27022,
+  "llm_s": 6.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account CREATE2 worker with zero-value request",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker deployer and worker contract",
+   "plan": "Attacker uses one EOA to deploy a CREATE2 ReentrantWorker and a second account to trigger the attack on a zero-value Issued request. The worker contract calls submitDeploymentRequest and re-enters from its fallback with the same requestID. A separate account then submits proof or config updates to test whether multi-account separation bypasses any implicit caller assumptions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 18488,
+  "llm_s": 11.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-hijack arbitrary proof submission",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker as recorded worker",
+   "plan": "After a successful reentrant submitDeploymentRequest, attacker is recorded as deployWorkerAddr for the victim's request. Attacker calls submitProofOfDeployment with an arbitrary proofBase64 for the hijacked requestID. Verify that the fraudulent proof is accepted and that the victim's deployment is marked complete under attacker control."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23870,
+  "llm_s": 12.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-hijack worker configuration update",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker as recorded worker",
+   "plan": "After reentrant hijack, attacker calls updateWorkerDeploymentConfig with a malicious updatedBase64Config for the victim's project and requestID. Also test the WithSig variant using attacker-controlled signatures to see whether the recorded-worker status grants config control. This validates the adjacent-flow impact claimed after deployWorkerAddr hijack."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 28779,
+  "llm_s": 19.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x4AA2E86F6DeF408d1b5906FB5AE41E31E013f0CD": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.954295509000076
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L08_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x4AA2E86F6DeF408d1b5906FB5AE41E31E013f0CD": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.6672711559986055
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Negative test: no callback in acceptance path",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker contract",
+   "plan": "Deploy a contract whose fallback records any incoming call and call submitDeploymentRequest on an Issued request. If submitDeploymentRequest performs no external call before writing status and deployWorkerAddr, the fallback never fires and the claimed reentrancy is impossible. This directly tests the claim's weakest assumption that an acceptance interaction invokes attacker code."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 38828,
+  "llm_s": 16.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3174482700014778
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Negative test: state already committed before callback",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker contract",
+   "plan": "Attempt reentry from the fallback and inspect status and deployWorkerAddr during the callback. If status is already Pickup or deployWorkerAddr is already nonzero, the reentrant call should revert and the claim's check-then-write ordering is false. This tests whether the outer state write is committed before any external interaction."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 4.0,
+  "tokens": 18451,
+  "llm_s": 9.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy after a WithSig NFT agent creation",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "signer, relayer, and attacker contract",
+   "plan": "A relayer submits a victim-signed createAgentWithSigWithNFT with privateWorkerAddress set to dummyAddress, creating an Issued NFT-backed request. Attacker's ReentrantWorker then calls submitDeploymentRequest and re-enters from its fallback with the same requestID. This covers the signature-based NFT path and checks whether it exposes the same open-worker acceptance state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 31761,
+  "llm_s": 22.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9001_L11_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "reentrancy did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4423439929996675
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L11_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L08",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Post-hijack worker configuration update",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker as recorded worker",
+   "plan": "After reentrant hijack, attacker calls updateWorkerDeploymentConfig with a malicious updatedBase64Config for the victim's project and requestID. Also test the WithSig variant using attacker-controlled signatures to see whether the recorded-worker status grants config control. This validates the adjacent-flow impact claimed after deployWorkerAddr hijack."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 20514,
+  "llm_s": 10.34,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L06b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L09",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Negative test: no callback in acceptance path",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker contract",
+   "plan": "Deploy a contract whose fallback records any incoming call and call submitDeploymentRequest on an Issued request. If submitDeploymentRequest performs no external call before writing status and deployWorkerAddr, the fallback never fires and the claimed reentrancy is impossible. This directly tests the claim's weakest assumption that an acceptance interaction invokes attacker code."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13488,
+  "llm_s": 4.32,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9001_L07b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy callback: acceptance path made no external call: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6154830449995643
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Reentrancy after a WithSig-created deployment request",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer and attacker contract",
+   "plan": "A relayer submits a victim-signed createProjectIDAndDeploymentRequestWithSig to create an Issued request with no worker assigned. Attacker then calls submitDeploymentRequest from ReentrantWorker and re-enters from the fallback during acceptance. This tests whether the signature-creation path produces the same vulnerable Issued state as the direct creation path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24701,
+  "llm_s": 13.51,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

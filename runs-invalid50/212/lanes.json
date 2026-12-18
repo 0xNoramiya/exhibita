@@ -1,0 +1,449 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17058,
+  "llm_s": 7.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6405100639967714
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sufficient-balance double charge on direct create",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "ordinary user",
+   "plan": "User holds and approves at least twice the configured cost, tops up one cost, then calls createAgentWithToken with enough remaining balance for the fresh payment. Compare token balance and userTopUpMp before/after to detect whether the user is charged once for the top-up and again for creation while the credited balance is not deducted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15873,
+  "llm_s": 6.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4858260370019707
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker update still pulls fresh tokens after top-up",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "ordinary user",
+   "plan": "User tops up the payment token, then calls updateWorkerDeploymentConfig on an existing project/request using that token. Check whether the worker-update path invokes Payment.payWithERC20 for a fresh transfer instead of consuming userTopUpMp, causing either a second charge or a revert when fresh balance is insufficient."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23511,
+  "llm_s": 15.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed WithSig creation ignores signer top-up",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "signer and relayer",
+   "plan": "Signer tops up the token and signs the deployment request; a relayer submits createAgentWithTokenWithSig. Inspect whether the fresh ERC20 payment is pulled from the signer or relayer while the signer's userTopUpMp credit remains untouched, and whether the relayer's lack of tokens causes a revert despite the signer having topped up."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 20270,
+  "llm_s": 11.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust top-up becomes locked after create revert",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "ordinary user",
+   "plan": "User tops up a dust amount such as 1 wei or the minimum unit, then attempts createAgentWithToken with the same token. If the creation path requires a fresh transferFrom, the call should revert for insufficient fresh balance while the dust top-up remains credited and unusable; verify there is no refund or consumption path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 5.0,
+  "tokens": 11800,
+  "llm_s": 15.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 5.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-approval boundary does not consume top-up credit",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "ordinary user",
+   "plan": "User grants max ERC20 approval, tops up a large amount, and calls createAgentWithToken. After the call, inspect allowance, token balance, and userTopUpMp to determine whether the fresh payment uses transferFrom independently of the top-up ledger, leaving the credited amount stranded even under maximum approval."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14773,
+  "llm_s": 5.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -600000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 600000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 600000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5162848380023206
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-account top-up is not usable by creator",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "Account A top-up victim and Account B ordinary user",
+   "plan": "Account A tops up token credit, then Account B calls createAgentWithToken using the same token. Check whether userTopUpMp is keyed only to Account A and cannot pay for Account B's creation, so Account B is charged fresh tokens or reverts while Account A's credit remains locked."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15711,
+  "llm_s": 6.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3068689410029037
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner changes token cost after user top-up",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "owner and ordinary user",
+   "plan": "Owner sets the creation token cost to zero, user tops up believing the credit covers future creation, then owner sets a non-zero cost via setCreateAgentTokenCost. User calls createAgentWithToken and observe whether the fresh cost is pulled directly instead of deducting the existing top-up credit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12994,
+  "llm_s": 3.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.343722620000335
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed WithSig worker update ignores signer top-up",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "signer and relayer",
+   "plan": "Signer tops up the payment token and signs an updated worker configuration; relayer submits updateWorkerDeploymentConfigWithSig. Verify whether Payment.payWithERC20 pulls fresh tokens from the signer/relayer and leaves userTopUpMp unchanged, or reverts when the relayer has no fresh balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16583,
+  "llm_s": 9.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3214287759983563
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct Payment.payWithERC20 proves ledger bypass",
+   "entry": "Payment.payWithERC20",
+   "actor": "ordinary user",
+   "plan": "User tops up the token, then directly invokes Payment.payWithERC20 with fromAddress set to the user and toAddress set to the fee wallet. Observe that Payment has no userTopUpMp awareness and performs a fresh transferFrom, confirming the top-up ledger is bypassed at the payment layer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20174,
+  "llm_s": 12.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": -200000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7437069109982986
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC777-style callback during fresh payment reenters top-up/create",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "ordinary user with callback-capable token",
+   "plan": "Use a token whose transferFrom invokes a sender/recipient callback; user tops up first, then calls createAgentWithToken so the fresh Payment.payWithERC20 transfer triggers the callback. During the callback, attempt to reenter userTopUp or createAgentWithToken to test whether the top-up ledger can be overwritten or double-charged while the original creation is still in progress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23535,
+  "llm_s": 16.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption validation: top-up credit is never deducted by creation",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "ordinary user",
+   "plan": "User tops up the token and then calls createAgentWithToken while holding enough fresh tokens for the configured cost. After success, compare userTopUpMp and token balances; if the fresh payment is taken and the top-up credit remains unchanged, the claimed root cause is confirmed, whereas any deduction from userTopUpMp would falsify the claim's weakest assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20724,
+  "llm_s": 11.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X212_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 800000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6023039649990096
+   }
+  ]
+ }
+]

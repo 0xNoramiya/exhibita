@@ -1,0 +1,412 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct single-call reset of a live victim project",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA (unprivileged)",
+   "plan": "Monitor logs for createProjectIDAndProposalRequest/createProjectIDAndDeploymentRequest to harvest an active projectId. From a fresh EOA with no relationship to the project, call upgradeProject(projectId) directly. Then read getProjectInfo(projectId) and getLatestProposalRequestID/getLatestDeploymentRequestID for the victim to confirm requestProposalID, requestDeploymentID and proposedSolverAddr were zeroed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14482,
+  "llm_s": 5.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7398739169984765
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-transaction sandwich around deployment request creation",
+   "entry": "upgradeProject",
+   "actor": "attacker contract (front-runner)",
+   "plan": "Deploy a contract that, in one transaction, front-runs the victim's createProjectIDAndDeploymentRequest by calling upgradeProject(projectId) first, then lets the victim's call land. Compare the resulting requestID and stored fields against a control run without the reset to see whether the victim's deployment request is orphaned or mis-bound."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14929,
+  "llm_s": 5.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Batch reset of many projectIds in one transaction",
+   "entry": "upgradeProject",
+   "actor": "attacker contract with loop",
+   "plan": "Collect projectIds from historical events, then deploy a loop contract that calls upgradeProject for each id in a single transaction. Measure gas and confirm all targeted projects have their proposal/deployment request IDs and proposed solver cleared, demonstrating scalable griefing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 15398,
+  "llm_s": 6.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L02_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7447552580015326
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset immediately before submitDeploymentRequest to force rejection",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA (mempool watcher)",
+   "plan": "Watch for a pending submitDeploymentRequest(projectId, requestID) from a legitimate user and front-run it with upgradeProject(projectId). Observe whether hasProject still passes but the stored requestDeploymentID no longer matches, causing isAccepted=false or a revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 12516,
+  "llm_s": 2.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset between deployment request and proof submission",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA",
+   "plan": "After a victim submits a deployment request and before submitProofOfDeployment, call upgradeProject(projectId) to clear requestDeploymentID. Then let the victim submit proof and check getDeploymentProof / acceptance behavior to see if the workflow is broken or silently accepts stale data."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16200,
+  "llm_s": 7.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-deployment reset to reopen project for solver hijack",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA followed by attacker-controlled proposal",
+   "plan": "Target a project that has already completed submitProofOfDeployment. Call upgradeProject(projectId) to wipe state, then immediately call createProjectIDAndProposalRequest(projectId, ...) from the attacker account. Check whether getLatestProposalRequestID now points to the attacker's request and whether proposedSolverAddr can be re-set to an attacker-chosen solver."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15482,
+  "llm_s": 6.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.300892996001494
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig proposal path: reset invalidates a pending signed request",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA observing mempool signatures",
+   "plan": "Capture a victim's signature intended for createProjectIDAndProposalRequestWithSig from the mempool, front-run with upgradeProject(projectId), then let the signed call execute. Verify via getRequestProposalDigest and stored state whether the reset changes the digest binding or leaves the signed request attached to wiped state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11462,
+  "llm_s": 9.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig deployment path: reset before signed deployment request",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA",
+   "plan": "For a project where a user has signed a createProjectIDAndDeploymentRequestWithSig payload, call upgradeProject(projectId) first and then submit the signed call. Check whether the signature remains valid against the reset state and whether the resulting requestID is recorded as expected."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16056,
+  "llm_s": 6.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7095107109998935
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-role call to test whether upgradeProject is implicitly privileged",
+   "entry": "upgradeProject",
+   "actor": "contract owner (admin)",
+   "plan": "This tests the claim's weakest assumption that no authorization exists at all. Have the owner call upgradeProject on a user's active project and compare with an unprivileged caller; if both succeed identically, the missing access control is confirmed, and if the owner call reverts or behaves differently, the claim is weakened."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14052,
+  "llm_s": 4.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.862798604001
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust projectId probe against hasProject modifier",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA",
+   "plan": "Call upgradeProject(bytes32(0)) and other default/derived projectIds (including ids from createProjectID return values) to probe whether hasProject and hasProjectNew disagree on existence. Confirm whether a default mapping entry can be reset or whether the modifier correctly blocks non-existent ids."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16838,
+  "llm_s": 9.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.652552459996514
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mid-flow reset via token callback during createAgentWithToken payment",
+   "entry": "createAgentWithToken -> upgradeProject",
+   "actor": "attacker-controlled ERC20 token contract",
+   "plan": "Deploy a token whose transfer/payWithERC20 hook calls upgradeProject(projectId) while a victim's createAgentWithToken is executing. Check whether proposedSolverAddr and request IDs are cleared mid-call and whether the agent creation still completes with inconsistent state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23401,
+  "llm_s": 17.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-role reset to sabotage competing solver assignment",
+   "entry": "upgradeProject",
+   "actor": "registered worker (setWorkerPublicKey)",
+   "plan": "Register as a worker, then call upgradeProject on projects where a different worker was proposed as solver. Verify whether worker role confers any implicit privilege and whether the reset reopens solver selection so the attacker worker can be proposed instead."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12404,
+  "llm_s": 3.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X270_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

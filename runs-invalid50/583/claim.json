@@ -1,0 +1,33 @@
+{
+ "report_id": "583",
+ "claimed_severity": "Medium",
+ "title": "Upgradeability Gap Between BlueprintCore and BlueprintV5",
+ "target_contracts": [
+  "BlueprintCore",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "initialize"
+ ],
+ "preconditions": [
+  "BlueprintCore is not designed as upgradeable (no Initializable inheritance)",
+  "BlueprintV5 uses the UUPS upgradeable pattern and inherits BlueprintCore",
+  "Owner deploys BlueprintV5 with BlueprintCore as part of the inheritance chain",
+  "Owner upgrades BlueprintCore to a new version that adds state variables"
+ ],
+ "attacker_capabilities": [
+  "contract owner (privileged role) performing deployment and upgrade"
+ ],
+ "attack_steps": [
+  "Owner deploys BlueprintV5 with the current BlueprintCore implementation.",
+  "Owner upgrades BlueprintCore to a new version that adds a new state variable (e.g., uint256 newVariable) at the top of the storage layout.",
+  "The new variable overlaps with existing variables (e.g., VERSION in BlueprintCore), corrupting the state of BlueprintV5."
+ ],
+ "claimed_impact": "The protocol suffers state corruption, potentially leading to incorrect behavior or loss of data integrity.",
+ "impact_type": "other",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport \"forge-std/Test.sol\";\nimport \"../BlueprintV5.sol\";\nimport \"../BlueprintCore.sol\";\n\ncontract UpgradeabilityGapTest is Test {\n    BlueprintV5 blueprintV5;\n    address owner = address(0x1);\n\n    function setUp() public {\n        blueprintV5 = new BlueprintV5();\n        vm.startPrank(owner);\n        blueprintV5.initialize();\n        vm.stopPrank();\n    }\n\n    function test_StorageCorruption() public {\n        // Conceptual PoC: Simulate a new BlueprintCore with added state\n        // Actual testing requires proxy deployment and upgrade\n        // This demonstrates the potential for corruption\n        vm.startPrank(owner);\n        // Simulate adding a new variable in BlueprintCore (e.g., uint256 newVariable)\n        // This would overlap with existing variables (e.g., VERSION)\n        // In a real upgrade, this would corrupt state\n        vm.stopPrank();\n    }\n}",
+ "report_functions": [
+  "initialize"
+ ]
+}

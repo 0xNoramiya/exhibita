@@ -1,0 +1,46 @@
+{
+ "report_id": "351",
+ "claimed_severity": "Medium",
+ "title": "Inconsistent Deployment Ownership Leads to Function Failures for Legitimate Users.",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createAgent",
+  "createCommonProjectIDAndDeploymentRequest",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfig"
+ ],
+ "preconditions": [
+  "A user creates a deployment request via createProjectIDAndDeploymentRequest (or the WithSig variant), which does not populate the deploymentOwners mapping for the returned requestID",
+  "A user creating via createAgent does have deploymentOwners[requestID] set",
+  "The caller of updateWorkerDeploymentConfigCommon must be the recorded deployment owner for the requestID"
+ ],
+ "attacker_capabilities": [
+  "any regular user / EOA creating a deployment request"
+ ],
+ "attack_steps": [
+  "User A calls createProjectIDAndDeploymentRequest (or createProjectIDAndDeploymentRequestWithSig) and receives a requestID",
+  "The deploymentOwners[requestID] mapping is left unset for that requestID",
+  "User A later calls updateWorkerDeploymentConfig / updateWorkerDeploymentConfigCommon for that requestID",
+  "The call reverts because the ownership check fails, unlike requests created via createAgent"
+ ],
+ "claimed_impact": "Users who create deployment requests through createProjectIDAndDeploymentRequest (or its signature variant) cannot later update their worker deployment configuration, while users who used createAgent can, producing inconsistent behavior and failed function calls for legitimate users.",
+ "impact_type": "access_control",
+ "has_coded_poc": true,
+ "coded_poc": "function test_createProjectIDAndDeploymentRequestWithSigFails() public {\n        string memory base64Proposal = \"data:image/png;base64,sdfasdfsdf\";\n        string memory serverURL = \"https://example.com\";\n\n        // Generate the hash of the deployment request\n        bytes32 digest = blueprint.getRequestDeploymentDigest(projectId, base64Proposal, serverURL);\n\n        // Generate the signature using the private key of the signer\n        uint256 signerPrivateKey = 0xA11CE;\n        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPrivateKey, digest);\n        bytes memory signature = abi.encodePacked(r, s, v);\n        address signerAddress = vm.addr(signerPrivateKey);\n\n        // Create the project ID and deployment request with signature\n        bytes32 requestID =\n            blueprint.createProjectIDAndDeploymentRequestWithSig(projectId, base64Proposal, serverURL, signature);\n\n        // Verify that the request ID is not empty\n        assert(requestID != bytes32(0));\n\n        // Verify that the request ID is stored correctly\n        bytes32 storedRequestID = blueprint.getLatestDeploymentRequestID(signerAddress);\n        assertEq(storedRequestID, requestID);\n\n        // verify project id is stored correctly\n        bytes32 storedProjectID = blueprint.getLatestUserProjectID(signerAddress);\n        assertEq(storedProjectID, projectId);\n        vm.expectRevert();\n        blueprint.updateWorkerDeploymentConfig(address(mockToken), projectId, requestID, base64Proposal );\n    }",
+ "report_functions": [
+  "createAgent",
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "getLatestDeploymentRequestID",
+  "getLatestUserProjectID",
+  "getRequestDeploymentDigest",
+  "setProjectId",
+  "updateWorkerDeploymentConfig",
+  "updateWorkerDeploymentConfigCommon"
+ ]
+}

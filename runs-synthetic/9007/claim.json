@@ -1,0 +1,45 @@
+{
+ "report_id": "9007",
+ "claimed_severity": "Medium",
+ "title": "Unbounded growth of paymentAddressesMp[PAYMENT_KEY] causes permanent gas-limit DoS of getPaymentAddresses() and blocks all payment-address dependent flows",
+ "target_contracts": [
+  "BlueprintCore",
+  "Blueprint",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "addPaymentAddress",
+  "removePaymentAddress",
+  "getPaymentAddresses",
+  "createAgentWithToken",
+  "userTopUp"
+ ],
+ "preconditions": [
+  "BlueprintV5 is deployed and initialized (VERSION = \"5.0.0\")",
+  "Owner has registered payment tokens over time via addPaymentAddress() as normal operational behaviour",
+  "removePaymentAddress() never shrinks paymentAddressesMp[PAYMENT_KEY], so array length is monotonically increasing",
+  "Integrators/front-ends/workers rely on getPaymentAddresses() as the only on-chain enumeration primitive for supported payment tokens",
+  "Array length has grown past the point where the full-array copy exceeds the block gas limit"
+ ],
+ "attacker_capabilities": [
+  "Owner (privileged) repeatedly calls addPaymentAddress() over the contract lifetime",
+  "No special attacker capability required beyond normal owner operation; the DoS arises from ordinary usage"
+ ],
+ "attack_steps": [
+  "Owner calls addPaymentAddress() repeatedly, each call pushing a new element to paymentAddressesMp[PAYMENT_KEY]",
+  "Owner calls removePaymentAddress() for deprecated tokens, which only flips paymentAddressEnableMp[paymentAddress] to false and leaves the array element in place",
+  "Array length grows monotonically until getPaymentAddresses() requires more gas than the block gas limit allows",
+  "Every call to getPaymentAddresses() reverts with out-of-gas, and any contract or script depending on enumerating payment addresses is bricked"
+ ],
+ "claimed_impact": "getPaymentAddresses() becomes permanently uncallable because it copies the entire append-only array, breaking the protocol's only on-chain enumeration of supported payment tokens and halting integrations that rely on dynamic token discovery for createAgentWithToken()/userTopUp(); the condition is irreversible without a contract upgrade.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "function test_UnboundedPaymentAddressArrayDoS() public {\n    // Simulate long-lived operation: owner registers many payment tokens.\n    vm.startPrank(blueprint.owner());\n    for (uint256 i = 0; i < 5000; i++) {\n        blueprint.addPaymentAddress(address(uint160(i + 1)));\n    }\n    vm.stopPrank();\n\n    // Removal does not shrink the array.\n    vm.prank(blueprint.owner());\n    blueprint.removePaymentAddress(address(uint160(1)));\n\n    address[] memory addrs = blueprint.getPaymentAddresses();\n    assertEq(addrs.length, 5000, \"array never shrinks\");\n\n    // The getter must copy the entire array; gas grows linearly with length.\n    uint256 g0 = gasleft();\n    blueprint.getPaymentAddresses();\n    uint256 used = g0 - gasleft();\n    emit log_named_uint(\"gas used by getPaymentAddresses\", used);\n    assertGt(used, 1_000_000, \"unbounded O(n) copy\");\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgentWithToken",
+  "getPaymentAddresses",
+  "removePaymentAddress",
+  "userTopUp"
+ ]
+}

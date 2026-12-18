@@ -1,0 +1,409 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 19738,
+  "llm_s": 9.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1209293700012495
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig relayer path: does setProjectId revert before or after signature validation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer submitting on behalf of a signer",
+   "plan": "Have a signer produce a valid EIP-712 deployment digest for a projectId previously created via createProjectID(), then have a separate relayer submit createProjectIDAndDeploymentRequestWithSig. Compare against a submission with a deliberately invalid signature to determine whether setProjectId reverts first (DoS reaches the WithSig path) or signature checks revert first (DoS masked). This tests whether the claim extends to the signature-based entry point."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23500,
+  "llm_s": 14.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request path bypass",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "project creator with privateWorkerAddress",
+   "plan": "After createProjectID(), call createProjectIDAndPrivateDeploymentRequest with a non-zero privateWorkerAddress and normal base64Proposal/serverURL. Check whether the private-worker variant routes through createCommonProjectIDAndDeploymentRequest/setProjectId or takes a distinct branch that skips the newProject guard. A success here would falsify the claim's breadth."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14251,
+  "llm_s": 5.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2346075299992663
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proposal request path blast radius",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "project creator (EOA)",
+   "plan": "After createProjectID(), call createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) and also the WithSig variant. Determine whether the same setProjectId/newProject revert blocks proposal requests too, which would widen the claimed impact beyond deployment requests, or whether only the deployment path is affected."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 21401,
+  "llm_s": 14.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption A: createProjectID may not set the flag newProject checks",
+   "entry": "createProjectID",
+   "actor": "project creator (EOA)",
+   "plan": "Call createProjectID(), then inspect getProjectInfo(projectId) and getLatestUserProjectID(msg.sender) to see which storage fields are actually populated. Then call createProjectIDAndDeploymentRequest and check whether the revert is genuinely 'projectId already exists' from newProject or a different error (e.g., hasProject or missing proposal), testing the assumption that createProjectID marks the project as existing in the exact mapping newProject consults."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14328,
+  "llm_s": 3.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.130128105998665
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption B: deployment entry may ignore caller-supplied projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "project creator (EOA)",
+   "plan": "Call createProjectIDAndDeploymentRequest with an arbitrary non-existent bytes32 projectId (and separately with a value different from the one returned by createProjectID) to test whether the function actually uses the passed-in projectId or derives a fresh one internally. If a fresh id is derived, the collision with createProjectID's id never happens and the claim's root cause is wrong; if it reverts, the passed id is authoritative."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19917,
+  "llm_s": 10.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.166821909000646
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero projectId regime",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA with no prior project",
+   "plan": "Call createProjectIDAndDeploymentRequest(bytes32(0), base64Proposal, serverURL) directly without any prior createProjectID, and also after createProjectID() to see how the zero id is treated by newProject. If bytes32(0) passes the newProject guard, setProjectId may write slot 0 and allow a deployment request bound to a null project, revealing an edge case adjacent to the claimed DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14953,
+  "llm_s": 5.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero projectId deployment request should succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId does not exist",
+    "wall_s": 2.1223343149995344
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-account griefing via predictable projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker vs. victim project creator",
+   "plan": "Test whether projectId is derived from predictable inputs (msg.sender, nonce, block data) by having an attacker pre-compute or front-run a victim's projectId and call createProjectIDAndDeploymentRequest (or createProjectID) for it first. If the attacker can occupy the id, the DoS becomes third-party griefing rather than self-inflicted, materially changing the threat model of the claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23484,
+  "llm_s": 14.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Contract actor creating two projectIds in one transaction",
+   "entry": "createProjectID",
+   "actor": "attacker contract (multi-call in one tx)",
+   "plan": "Deploy a contract that calls createProjectID() twice within a single transaction (and also calls createProjectIDAndDeploymentRequest with the first returned id) to test whether projectId derivation depends on tx-level entropy that repeats within a block. If both calls yield the same id, the second call or the deployment request collides even without a separate prior transaction, testing the claim's precondition framing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12000,
+  "llm_s": 13.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent creation paths after createProjectID",
+   "entry": "createAgentWithToken",
+   "actor": "project creator (EOA) with ERC20 payment",
+   "plan": "After createProjectID(), call createAgentWithToken (and createAgentWithNFT / createAgentWithWhitelistUsers) with a funded token balance and valid base64Proposal to see whether these also funnel through createCommonProjectIDAndDeploymentRequest/setProjectId and revert. This maps the full blast radius of the newProject guard across the agent-creation surface, including the WithSig and whitelist variants."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18034,
+  "llm_s": 8.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Recovery test: is the DoS permanent or resettable by owner/creator actions",
+   "entry": "upgradeProject",
+   "actor": "owner and project creator",
+   "plan": "After reproducing the revert, attempt recovery paths: call createProjectID() again to obtain a fresh id, call upgradeProject(projectId) as the creator, and have the owner exercise resetAgentCreationStatus or other admin functions to see if any clears the created flag. Also test whether createProjectIDAndDeploymentRequest succeeds for a projectId never created via createProjectID, which determines whether the DoS is permanent and supports or undermines the Medium severity."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16820,
+  "llm_s": 7.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000C0FFEE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000C0FFEE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2683463749999646
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malformed signature ordering and relayer griefing",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer with attacker-supplied signature",
+   "plan": "Submit createProjectIDAndDeploymentRequestWithSig for an already-created projectId using empty, truncated, and wrong-signer signatures, and compare revert reasons against the valid-signature case. This checks whether the newProject revert always dominates (making the DoS unconditional) or whether signature validation ordering lets a relayer surface different errors, and whether gas is wasted before the guard triggers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16768,
+  "llm_s": 8.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X110_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.124091607000082
+   }
+  ]
+ }
+]

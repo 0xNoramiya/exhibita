@@ -1,0 +1,178 @@
+{
+ "report_id": "583",
+ "verdict": "UNCONFIRMED",
+ "title": "Upgradeability Gap Between BlueprintCore and BlueprintV5",
+ "claimed_severity": "Medium",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "victim_loss=1,000, attacker_gain=1,000 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 1000000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 1000000000000000000000,
+  "exhibit_measured:attacker_gain": 1000000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "The public payWithERC20 function has no access control, allowing any caller to transfer tokens from any address that has approved the contract.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 899440,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 1000000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only sender can pay",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01b3",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 21,
+ "closest": {
+  "lane": "L01b3",
+  "round": 4,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: report is about ['initialize'], exploit touches ['addpaymentaddress', 'approve', 'balanceof', 'createagent', 'exhibitmark', 'mint']",
+  "stalled_at": "claim alignment: report is about ['initialize'], exploit touches ['addpaymentaddress', 'approve', 'balanceof', 'createagent', 'exhibitmark', 'mint']",
+  "code_path": "test/exhibit/X583_L01b3_r4.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L01b3",
+   "round": 4,
+   "verdict": "misaligned",
+   "detail": "report is about ['initialize'], exploit touches ['addpaymentaddress', 'approve', 'balanceof', 'createagent', 'exhibitmark', 'mint']",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  },
+  {
+   "lane": "L01b3",
+   "round": 4,
+   "verdict": "misaligned",
+   "detail": "report is about ['initialize'], exploit touches ['addpaymentaddress', 'approve', 'balanceof', 'createagent', 'exhibitmark', 'mint']",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  },
+  {
+   "lane": "L01b3",
+   "round": 4,
+   "verdict": "misaligned",
+   "detail": "report is about ['initialize'], exploit touches ['addpaymentaddress', 'approve', 'balanceof', 'createagent', 'exhibitmark', 'mint']",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 158.07,
+ "tokens": 980848,
+ "llm": {
+  "calls": 51,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 1
+  },
+  "prompt_tokens": 570882,
+  "completion_tokens": 409966,
+  "median_tokens_per_s": 1047.1346749560676,
+  "p90_tokens_per_s": 1268.7094100067427,
+  "median_ttft_s": 2.024329530999239,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 496.6
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims storage-layout corruption from upgrading BlueprintCore, but the exploit drains approved tokens via the unauthenticated payWithERC20 function, an unrelated access-control flaw."
+ },
+ "finished_at": 1797575811.263792
+}

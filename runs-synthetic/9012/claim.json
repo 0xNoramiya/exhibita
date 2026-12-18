@@ -1,0 +1,59 @@
+{
+ "report_id": "9012",
+ "claimed_severity": "High",
+ "title": "Missing zero-address validation in `setFeeCollectionWalletAddress()` allows fee collection wallet to be set to `address(0)`, bricking all ERC20 payment flows",
+ "target_contracts": [
+  "Blueprint",
+  "BlueprintCore",
+  "BlueprintV5",
+  "Payment"
+ ],
+ "target_functions": [
+  "setFeeCollectionWalletAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfig",
+  "userTopUp",
+  "payWithERC20",
+  "addPaymentAddress",
+  "setCreateAgentTokenCost",
+  "initialize"
+ ],
+ "preconditions": [
+  "Contract is deployed and initialized (e.g. BlueprintV5.initialize() has run)",
+  "Owner calls setFeeCollectionWalletAddress(address(0)) by mistake, via compromised owner key, or misconfigured multisig",
+  "At least one payment address added via addPaymentAddress() and a cost set via setCreateAgentTokenCost() so cost > 0",
+  "A user has approved the BlueprintV5 proxy for a supported payment token",
+  "An enabled payment token whose transfer to address(0) reverts or permanently locks tokens"
+ ],
+ "attacker_capabilities": [
+  "owner role / control of the owner key (onlyOwner setter)",
+  "any user who has approved the proxy for a payment token (victim of the resulting revert or loss)"
+ ],
+ "attack_steps": [
+  "Owner calls setFeeCollectionWalletAddress(0x0000000000000000000000000000000000000000)",
+  "Transaction succeeds because no zero-address guard exists; FeeCollectionWalletAddress event emitted with zero address",
+  "Subsequent createAgentWithToken() calls invoke payWithERC20(tokenAddress, cost, user, address(0))",
+  "Users with existing approvals either revert repeatedly (gas griefing) or have tokens sent to an unusable address",
+  "userTopUp() and updateWorkerDeploymentConfig() fail identically, disabling the paid tier until the owner resets the wallet"
+ ],
+ "claimed_impact": "Setting the fee collection wallet to address(0) causes every fee-transferring payment path (agent creation with tokens, config updates, top-ups) to revert or send user funds to an inaccessible address, bricking all paid functionality protocol-wide and potentially permanently losing fees.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "function test_zeroFeeWalletBricksPayments() public {\n    // owner sets fee wallet to zero -- no revert, demonstrating the missing guard\n    blueprint.setFeeCollectionWalletAddress(address(0));\n    assertEq(address(blueprint.feeCollectionWalletAddress()), address(0));\n\n    // set up a paid agent creation flow\n    blueprint.addPaymentAddress(address(mockToken));\n    blueprint.setCreateAgentTokenCost(address(mockToken), 1 ether);\n\n    mockToken.mint(address(this), 10 ether);\n    mockToken.approve(address(blueprint), type(uint256).max);\n\n    // this call now routes fees to address(0) -- reverts or burns tokens\n    vm.expectRevert();\n    blueprint.createAgentWithToken(\n        projectId, \"proposal\", dummyAddress, \"https://server.crestal.network\", address(mockToken)\n    );\n}",
+ "report_functions": [
+  "_authorizeUpgrade",
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithToken",
+  "initialize",
+  "payWithERC20",
+  "setCreateAgentTokenCost",
+  "setFeeCollectionWalletAddress",
+  "setNFTContractAddress",
+  "updateWorkerDeploymentConfig",
+  "updateWorkerDeploymentConfigCommon",
+  "userTopUp"
+ ]
+}

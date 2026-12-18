@@ -1,0 +1,146 @@
+{
+ "report_id": "9011",
+ "verdict": "SEVERITY_MISMATCH",
+ "title": "Missing event emission in setNFTContractAddress allows silent NFT contract replacement, misleading off-chain systems and leading to unauthorized agent creation",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "9001",
+  0.2033
+ ],
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "fix_root_cause": "The NFT-based agent creation path in createAgent does not enforce whitelist status, allowing any NFT owner to create an agent without being whitelisted.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1076534,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "CREATE",
+   "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
+   "blueprint.createAgentWithNFT",
+   "blueprint.isWhitelistUser",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.setNFTContractAddress",
+   "MockERC20.mint",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L11b1",
+ "winning_round": 3,
+ "rounds_run": 3,
+ "attempts": 36,
+ "lanes": 18,
+ "closest": null,
+ "rejected_candidates": [
+  {
+   "lane": "L00",
+   "round": 1,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  },
+  {
+   "lane": "L07",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L09",
+   "round": 2,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L11b1",
+   "round": 2,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  }
+ ],
+ "stop_reason": "confirmed in round 3",
+ "wall_s": 224.76,
+ "tokens": 746176,
+ "llm": {
+  "calls": 42,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 36,
+   "fix": 4
+  },
+  "prompt_tokens": 470105,
+  "completion_tokens": 276071,
+  "median_tokens_per_s": 902.563142675784,
+  "p90_tokens_per_s": 1066.8810861511834,
+  "median_ttft_s": 2.8863690870020946,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 429.72
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the report's attack path\u2014calling setNFTContractAddress to point at an attacker-controlled NFT contract and then createAgentWithNFT to create an agent without whitelist approval\u2014and the fix closes that same path by enforcing whitelist status in the NFT-based agent creation."
+ },
+ "finished_at": 1797577560.2331517
+}

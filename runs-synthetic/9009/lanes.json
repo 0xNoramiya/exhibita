@@ -1,0 +1,540 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 26780,
+  "llm_s": 6.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidInitialization()",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.2054521400023077
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block bundle takeover via builder/searcher",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "searcher submitting a private bundle",
+   "plan": "Instead of racing the public mempool, submit a bundle containing [deployer tx, attacker initialize() tx, attacker upgradeToAndCall tx] in that exact order to a block builder. This removes the gas-price race and guarantees initialize() executes in the same block immediately after deployment. Confirm bundle inclusion and that the attacker is owner before proceeding to payment-parameter changes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 29838,
+  "llm_s": 11.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L01_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Atomic takeover from an attacker contract constructor",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker-deployed helper contract",
+   "plan": "Deploy a helper contract whose constructor calls BlueprintV5(proxy).initialize(), then setFeeCollectionWalletAddress(address(this)), then upgradeToAndCall(maliciousImpl, '') in one transaction. This collapses the whole takeover into a single tx so no second opportunity is needed and the attacker contract itself becomes owner. Check whether the constructor call succeeds (i.e., proxy is truly uninitialized at that block) and whether upgradeToAndCall is reachable from the constructor context."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 47278,
+  "llm_s": 29.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "CREATE2 address prediction and pre-signed initialize",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker with deterministic deployment knowledge",
+   "plan": "If the proxy is deployed via CREATE2/factory with a predictable address, pre-sign an initialize() call to that address and bundle it immediately after the deployment tx. This tests whether the attacker can act without ever seeing the deployment tx content, only its address derivation. Verify the predicted address matches the deployed proxy and that the initialize call is not rejected as a call to a non-existent contract."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 23683,
+  "llm_s": 9.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L03_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize front-run failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.1160972680008854
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: atomic deploy+initialize in deployment tx",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker attempting front-run against a hardened deployer",
+   "plan": "Target a deployment transaction that already calls initialize() in the same transaction (constructor or multicall) and attempt the front-run anyway. This directly tests the claim's weakest assumption that deployment and initialization are separate transactions. Expect the attacker initialize() to revert or the deployer's initialize() to revert; record which side fails to characterize real exploitability."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 14386,
+  "llm_s": 5.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: reinitializer(5) version state on proxy and implementation",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker probing version state",
+   "plan": "Call initialize() on the proxy and separately on the BlueprintV5 implementation contract to observe whether reinitializer(5) reverts due to _initialized already being 5. Also read the proxy's initialized version via a storage slot or a view helper to confirm the claim that owner() is address(0) and version is 0. This tests whether the reinitializer(5) guard actually permits the call in the deployed configuration."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 26039,
+  "llm_s": 6.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L05_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed - vulnerability not present",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.995498985001177
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account split takeover to separate initialization and upgrade traces",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "two colluding EOAs (initiator and upgrader)",
+   "plan": "Account A front-runs with initialize() to become owner, then transfers ownership or simply calls upgradeToAndCall from A while Account B (fresh, unfunded until now) performs the payment-parameter changes. This tests whether ownership handoff and upgrade authorization work as expected and whether splitting roles evades monitoring. Confirm setFeeCollectionWalletAddress and setCreateAgentTokenCost succeed from the non-owner account or fail as expected."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 32178,
+  "llm_s": 12.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L06_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "deployer still owner",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0514163430016197
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust value regime: free agent creation and payment redirection",
+   "entry": "BlueprintCore.createAgentWithToken()",
+   "actor": "attacker who seized ownership with zero-value initialize",
+   "plan": "After initialize() with zero msg.value, call addPaymentAddress(attacker) and setCreateAgentTokenCost(attacker, 0) or dust, then invoke createAgentWithToken using the attacker payment address to mint agents for free. This tests whether the payment configuration changes are actually honored by the agent-creation path and whether the attacker can drain value through zero-cost creation. Also call removePaymentAddress on legitimate payment addresses to confirm DoS."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 18071,
+  "llm_s": 7.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-centric front-run causing victim initialize revert and approval drain",
+   "entry": "BlueprintCore.userTopUp()",
+   "actor": "attacker front-running a specific victim deployment",
+   "plan": "Identify a pending victim deployment tx, front-run initialize() so the victim's own initialize() reverts, then use the seized owner role to call upgradeToAndCall with a malicious implementation that pulls ERC20 approvals via payWithERC20. This tests the claim's impact on a real user flow rather than a generic proxy. Confirm whether the victim's deployment reverts entirely or leaves a half-initialized proxy the attacker controls."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 19743,
+  "llm_s": 10.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9009_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy through malicious implementation fallback after upgrade",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker upgrading to a malicious implementation with callback hooks",
+   "plan": "After seizing ownership via initialize(), call upgradeToAndCall(maliciousImpl, data) where maliciousImpl has a receive/fallback that reenters the proxy's setFeeCollectionWalletAddress or addPaymentAddress. This tests whether the upgrade path allows reentrant state changes before ownership checks complete. Verify whether the reentrant calls succeed and whether any funds or approvals are moved during the upgrade transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 47262,
+  "llm_s": 28.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path exploitation after EIP712 domain change",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig()",
+   "actor": "attacker as new owner controlling EIP712 domain",
+   "plan": "After initialize() and upgradeToAndCall to a malicious implementation that changes getEIP712ContractAddress()/getAddress(), replay or forge signatures for createProjectIDAndProposalRequestWithSig and createAgentWithTokenWithSig. This tests whether signature validation depends on state the attacker now controls and whether previously signed requests can be replayed. Confirm a forged requestID is accepted and a project is created under the attacker's control."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 47278,
+  "llm_s": 30.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker/relayer role hijack and proof-of-deployment forgery",
+   "entry": "BlueprintCore.setWorkerPublicKey()",
+   "actor": "attacker acting as fake worker/relayer",
+   "plan": "After seizing owner via initialize(), register an attacker-controlled worker key with setWorkerPublicKey and then submitProofOfDeployment / submitDeploymentRequest to accept malicious deployment requests and redirect payouts. This tests whether worker registration and proof acceptance are gated only by ownership or by additional checks the attacker now bypasses. Also call setWhitelistAddresses and setNFTContractAddress to lock out legitimate users as a DoS check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 39755,
+  "llm_s": 21.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L11_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.1954924860001483
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15957,
+  "llm_s": 5.78,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L04b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 200000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 200000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 200000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.836808423999173
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L02",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Atomic takeover from an attacker contract constructor",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker-deployed helper contract",
+   "plan": "Deploy a helper contract whose constructor calls BlueprintV5(proxy).initialize(), then setFeeCollectionWalletAddress(address(this)), then upgradeToAndCall(maliciousImpl, '') in one transaction. This collapses the whole takeover into a single tx so no second opportunity is needed and the attacker contract itself becomes owner. Check whether the constructor call succeeds (i.e., proxy is truly uninitialized at that block) and whether upgradeToAndCall is reachable from the constructor context."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 5.0,
+  "tokens": 20874,
+  "llm_s": 12.16,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L07b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 5.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L03",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "CREATE2 address prediction and pre-signed initialize",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker with deterministic deployment knowledge",
+   "plan": "If the proxy is deployed via CREATE2/factory with a predictable address, pre-sign an initialize() call to that address and bundle it immediately after the deployment tx. This tests whether the attacker can act without ever seeing the deployment tx content, only its address derivation. Verify the predicted address matches the deployed proxy and that the initialize call is not rejected as a call to a non-existent contract."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 12313,
+  "llm_s": 1.9,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9009_L08b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

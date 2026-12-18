@@ -1,0 +1,127 @@
+{
+ "report_id": "23",
+ "verdict": "CONFIRMED",
+ "title": "Project-RequestID Validation Issue",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "9",
+  0.4548
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:deploymentRequest",
+  "BlueprintCore:submitProofOfDeployment"
+ ],
+ "fix_root_cause": "submitProofOfDeployment does not verify that the supplied requestID belongs to the supplied projectId, allowing a worker to submit proof under an unrelated project.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1237868,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndPrivateDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitProofOfDeployment",
+   "blueprint.getDeploymentProof",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L02",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 82.16,
+ "tokens": 221450,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 150112,
+  "completion_tokens": 71338,
+  "median_tokens_per_s": 1008.2084180063508,
+  "p90_tokens_per_s": 1237.089239059878,
+  "median_ttft_s": 5.081350906000807,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 107.51
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls submitProofOfDeployment with a requestID belonging to a different project than the supplied projectId, exactly the missing project-request association check the report describes and the fix adds."
+ },
+ "finished_at": 1797570876.3455164
+}

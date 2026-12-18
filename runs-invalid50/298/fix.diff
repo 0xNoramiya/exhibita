@@ -1,0 +1,21 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -394,4 +394,5 @@
+         string memory serverURL
+     ) public returns (bytes32 requestID) {
++        require(whitelistUsers[msg.sender] != Status.Init, "User is not in whitelist");
+         requestID =
+             createCommonProjectIDAndDeploymentRequest(msg.sender, projectId, base64Proposal, dummyAddress, serverURL);
+@@ -410,4 +411,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");
++
+         requestID =
+             createCommonProjectIDAndDeploymentRequest(signerAddr, projectId, base64Proposal, dummyAddress, serverURL);
+@@ -420,4 +423,5 @@
+         string memory serverURL
+     ) public returns (bytes32 requestID) {
++        require(whitelistUsers[msg.sender] != Status.Init, "User is not in whitelist");
+         requestID = createCommonProjectIDAndDeploymentRequest(
+             msg.sender, projectId, base64Proposal, privateWorkerAddress, serverURL

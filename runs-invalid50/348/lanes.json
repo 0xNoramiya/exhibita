@@ -1,0 +1,453 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "upgradeProject(bytes32)",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12286,
+  "llm_s": 2.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0247644829978526
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of victim's first proposal request",
+   "entry": "createProjectID()",
+   "actor": "front-running attacker",
+   "plan": "Victim broadcasts createProjectID followed by createProjectIDAndProposalRequest. Attacker observes the projectId in the mempool and submits upgradeProject(projectId) before the victim's proposal transaction. This tests call ordering and whether a reset invalidates a pending proposal request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17863,
+  "llm_s": 9.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-proposal reset invalidates proposal request ID",
+   "entry": "createProjectIDAndProposalRequest(...)",
+   "actor": "unprivileged attacker",
+   "plan": "Victim creates a project and a proposal request, producing a requestID. Attacker observes projectId and calls upgradeProject(projectId). Then compare getProjectInfo and proposal/deployment request behavior to see whether the existing proposal requestID is invalidated. This directly tests the claimed state-reset impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12187,
+  "llm_s": 3.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1861889510000765
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-deployment reset invalidates deployment request ID",
+   "entry": "createProjectIDAndDeploymentRequest(...)",
+   "actor": "unprivileged attacker",
+   "plan": "Victim creates a project and deployment request; attacker calls upgradeProject(projectId) after the requestID exists. Victim or worker then attempts submitDeploymentRequest or submitProofOfDeployment. This tests denial of service against the deployment flow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23403,
+  "llm_s": 16.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after agent token creation",
+   "entry": "createAgentWithToken(...)",
+   "actor": "unprivileged attacker",
+   "plan": "Victim creates a project and an agent using createAgentWithToken. Attacker obtains projectId and calls upgradeProject(projectId). Observe whether project mappings and request IDs are cleared after token-based agent creation. This tests impact beyond the basic proposal/deployment paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17858,
+  "llm_s": 9.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9952433010003006
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account arbitrary-caller test",
+   "entry": "upgradeProject(bytes32)",
+   "actor": "second unprivileged account",
+   "plan": "Account A creates a project with createProjectID. Account B, with no relationship to Account A, calls upgradeProject(projectId). Compare project state before and after the call. This tests whether caller identity is ignored by the access-control check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13376,
+  "llm_s": 3.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.105811484998412
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent creation then reset",
+   "entry": "createAgentWithNFT(...)",
+   "actor": "unprivileged attacker",
+   "plan": "Victim creates a project and an NFT-based agent. Attacker obtains the projectId via getLatestUserProjectID(victim) or logs and calls upgradeProject(projectId). Check whether NFT/agent state and deployment IDs are reset. This tests an alternate agent-creation entry path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17208,
+  "llm_s": 8.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0051794779974443
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user agent creation then reset",
+   "entry": "createAgentWithWhitelistUsers(...)",
+   "actor": "unprivileged attacker",
+   "plan": "Victim creates a project and a whitelist-based agent. Attacker calls upgradeProject(projectId) directly from an unprivileged account. Observe whether whitelist status or agent state affects upgrade authorization. This tests whether the whitelist flow creates any implicit protection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15469,
+  "llm_s": 6.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.131299114000285
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig proposal path does not bind upgrade",
+   "entry": "createProjectIDAndProposalRequestWithSig(...)",
+   "actor": "relayer/attacker",
+   "plan": "Victim signs a proposal request and a relayer submits createProjectIDAndProposalRequestWithSig, revealing projectId on-chain. Attacker then calls upgradeProject(projectId) directly without any signature. This tests whether the WithSig path protects the project from an unsigned upgrade call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14237,
+  "llm_s": 5.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1367706769997312
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig deployment path then reset",
+   "entry": "createProjectIDAndDeploymentRequestWithSig(...)",
+   "actor": "unprivileged attacker",
+   "plan": "Victim signs a deployment request and a relayer submits createProjectIDAndDeploymentRequestWithSig. Attacker observes projectId and calls upgradeProject(projectId). Victim then attempts submitDeploymentRequest with the original requestID. This tests signature-versus-direct-upgrade mismatch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16865,
+  "llm_s": 8.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9986379149995628
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private worker resets project",
+   "entry": "createProjectIDAndPrivateDeploymentRequest(...)",
+   "actor": "private worker",
+   "plan": "Victim creates a private deployment request naming a worker address. The worker, who is not the project owner, calls upgradeProject(projectId). Observe whether the private request is invalidated and whether worker role has any implicit authority. This tests a non-owner privileged-adjacent role."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15355,
+  "llm_s": 7.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF5A5E415061470A8b9137959180901aEa72450a4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1862600300009944
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated griefing after victim restarts",
+   "entry": "upgradeProject(bytes32)",
+   "actor": "persistent attacker",
+   "plan": "Victim creates a project; attacker calls upgradeProject(projectId). Victim restarts or recreates the project, and attacker repeats upgradeProject whenever the projectId is publicly observable. This tests repeated denial of service and the weakest assumption that a single reset is sufficient."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16184,
+  "llm_s": 7.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X348_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 2,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1999883740027144
+   }
+  ]
+ }
+]

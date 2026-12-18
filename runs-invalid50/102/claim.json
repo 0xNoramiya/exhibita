@@ -1,0 +1,42 @@
+{
+ "report_id": "102",
+ "claimed_severity": "High",
+ "title": "Attacker will replay EIP-712 signatures against users",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "createProjectIDAndProposalRequestWithSig",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "A user has signed an EIP-712 structured message for an operation with fixed parameters",
+  "The contract computes the digest from static parameters only, with no nonce or timestamp",
+  "No mechanism marks a signature as used, so the same signature is accepted repeatedly",
+  "The attacker can obtain or intercept the user's valid EIP-712 signature",
+  "The network allows multiple transactions carrying the same signature to be submitted"
+ ],
+ "attacker_capabilities": [
+  "Can intercept or obtain a user's valid EIP-712 signature (e.g. by monitoring a gasless relay or front-running)",
+  "Can submit transactions calling the vulnerable WithSig functions",
+  "Can resubmit the same signature repeatedly"
+ ],
+ "attack_steps": [
+  "Intercept or acquire a valid EIP-712 signature intended for a gasless operation such as a configuration update",
+  "Submit a transaction calling a vulnerable function such as updateWorkerDeploymentConfigWithSig with the captured signature",
+  "Signature verification passes because the digest uses static parameters without a nonce, and the function executes, charging the user via payWithERC20 or similar",
+  "Resubmit the same signature repeatedly to trigger the function multiple times until the user's funds are exhausted or state changes block execution",
+  "Each replay applies an additional unauthorized operation and associated cost to the user's account"
+ ],
+ "claimed_impact": "Repeated replay of a single valid signature causes unauthorized duplicate operations and repeated charges to the user, potentially draining a significant portion of the user's token balance.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createProjectIDAndProposalRequestWithSig",
+  "payWithERC20",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

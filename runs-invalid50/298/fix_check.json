@@ -1,0 +1,32 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -394,4 +394,5 @@\n         string memory serverURL\n     ) public returns (bytes32 requestID) {\n+        require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");\n         requestID =\n             createCommonProjectIDAndDeploymentRequest(msg.sender, projectId, base64Proposal, dummyAddress, serverURL);\n@@ -410,4 +411,6 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(whitelistUsers[signerAddr] != Status.Init, \"User is not in whitelist\");\n+\n         requestID =\n             createCommonProjectIDAndDeploymentRequest(signerAddr, projectId, base64Proposal, dummyAddress, serverURL);\n@@ -420,4 +423,5 @@\n         string memory serverURL\n     ) public returns (bytes32 requestID) {\n+        require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");\n         requestID = createCommonProjectIDAndDeploymentRequest(\n             msg.sender, projectId, base64Proposal, privateWorkerAddress, serverURL\n",
+ "fix_locations": [
+  "BlueprintCore:createProjectIDAndDeploymentRequest",
+  "BlueprintCore:createProjectIDAndDeploymentRequestWithSig",
+  "BlueprintCore:createProjectIDAndPrivateDeploymentRequest"
+ ],
+ "root_cause": "The public deployment-request entrypoints create arbitrary project IDs without whitelist or payment checks, allowing an attacker to squat a projectId and block legitimate paid agent creation.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "User is not in whitelist",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: User is not in whitelist",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit uses the same publicly callable deployment-request entrypoints lacking whitelist/payment checks to squat a projectId and block a legitimate paid agent creation, matching the report's claimed free-request/DoS flaw."
+ }
+}

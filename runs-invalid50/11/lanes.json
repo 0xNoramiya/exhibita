@@ -1,0 +1,435 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct replay of observed updateWorkerDeploymentConfigWithSig signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Attacker finds a past transaction where victim called updateWorkerDeploymentConfigWithSig and copies calldata verbatim. They resubmit the identical transaction (same tokenAddress, projectId, requestID, updatedBase64Config, signature). If no nonce/replay guard exists, payWithERC20 again charges the victim's approved tokens to feeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15360,
+  "llm_s": 4.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3729181779999635
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated replay to drain full victim allowance",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "After confirming a single replay succeeds, attacker calls the same replayed signature in a loop until the victim's ERC20 allowance to the contract is exhausted. Each call charges paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP] from the victim, testing whether the loop is bounded only by allowance/balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 11643,
+  "llm_s": 7.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "unexpected drain: 800000000000000000000 != 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.3408414099994843
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay with dust-level cost token to test zero-cost edge",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA",
+   "plan": "Attacker replays the signature but with a tokenAddress whose UPDATE_AGENT_OP cost is set to zero or the victim holds only dust. This probes the weakest assumption that cost > 0 is required for impact; if the call still succeeds at zero cost, it confirms missing replay protection independent of value transfer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15017,
+  "llm_s": 4.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.299083074000009
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay before victim's original tx confirms (frontrun)",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker EOA (frontrunner)",
+   "plan": "Attacker spots the victim's signed updateWorkerDeploymentConfigWithSig in the mempool and submits the same calldata with higher gas. This tests whether the first execution consumes/burns the signature; if not, both the frontrun and the victim's original tx succeed, doubling the charge."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15607,
+  "llm_s": 4.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x3Ce306F4224FDC30b0BD84Bf8ee8a5A730e38154": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3678304639997805
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay across the direct vs WithSig paths",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Attacker first replays the WithSig call, then calls the non-signature updateWorkerDeploymentConfig directly using the recovered signer address as msg.sender context. This checks whether updateWorkerDeploymentConfigCommon charges msg.sender or the recovered signer, and whether the direct path can be invoked on behalf of another user without any signature at all."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 15225,
+  "llm_s": 5.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin-set max cost amplifies replay drain",
+   "entry": "setUpdateCreateAgentTokenCost",
+   "actor": "admin (colluding/misconfigured) + attacker",
+   "plan": "Assume admin sets paymentOpCostMp for the victim's token to a very large value. Attacker then replays the victim's used signature once; a single replay now transfers the victim's entire allowance. Tests whether cost magnitude is unbounded and whether replay impact scales with admin-controlled parameters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15470,
+  "llm_s": 4.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.989762494000388
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay of createAgentWithTokenWithSig signature for same root cause",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker EOA",
+   "plan": "To test whether the missing-used-signature-check is systemic, attacker replays a previously used createAgentWithTokenWithSig calldata from the victim. If it also re-executes and re-charges the victim, the root cause generalizes across all WithSig functions, not just updateWorkerDeploymentConfigWithSig."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 22775,
+  "llm_s": 12.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "replay reverted - vulnerability does not generalize",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 2.0395804489999136
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay of createProjectIDAndDeploymentRequestWithSig",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Attacker replays an old createProjectIDAndDeploymentRequestWithSig transaction from the victim. Checks whether the same replayable-signature pattern exists in the proposal/deployment flow, and whether repeated replays create duplicate requestIDs while charging the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 15521,
+  "llm_s": 4.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "replay should succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 1.824666583999715
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay of createAgentWithWhitelistUsersWithSig",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker EOA",
+   "plan": "Attacker replays a used whitelist-NFT-gated signature. This variant tests whether NFT ownership checks (tokenId still held by victim) pass on replay and whether the whitelist path also lacks used-signature tracking, allowing repeated agent creation charges against the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 12119,
+  "llm_s": 18.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "replay of whitelist signature was blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: User already created agent",
+    "wall_s": 1.9702273330003663
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account setup: victim as relayer-funded account, attacker harvests via fee wallet",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker controlling feeCollectionWalletAddress (or observing it)",
+   "plan": "Setup: victim signs via a relayer (meta-tx pattern), leaving signatures on-chain. Attacker replays the signature many times and tracks whether feeCollectionWalletAddress (possibly attacker-influenced if settable) accumulates the victim's tokens. Tests the meta-transaction assumption that published signatures are safe to reuse."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14614,
+  "llm_s": 4.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3774284669998451
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay using EIP712 digest recomputation and malleable signature variants",
+   "entry": "EIP712.getSignerAddress",
+   "actor": "attacker EOA",
+   "plan": "Attacker recomputes the EIP712 digest for the observed parameters and flips the s-value (ECDSA malleability) to produce a different byte string for the same signer. They submit this altered signature to updateWorkerDeploymentConfigWithSig, testing whether any byte-level signature dedup (rather than nonce-based) exists that malleability would bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11668,
+  "llm_s": 8.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after victim revokes allowance to test precondition boundary",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "victim + attacker",
+   "plan": "Victim notices the drain and revokes ERC20 approval mid-attack; attacker continues replaying. This probes the claim's weakest assumption (that allowance persists) and whether payWithERC20 reverts cleanly or leaves state (e.g., requestID/config) mutated despite failed payment, enabling griefing without fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20836,
+  "llm_s": 9.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X11_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3816190369998367
+   }
+  ]
+ }
+]

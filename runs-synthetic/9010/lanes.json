@@ -1,0 +1,395 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "userTopUp",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12969,
+  "llm_s": 2.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no truncation divergence: 100 <= 100",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.4854480760004662
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sybil dust amplification across many accounts",
+   "entry": "userTopUp",
+   "actor": "attacker-controlled EOA fleet",
+   "plan": "Fund many fresh EOAs with 1 wei each, approve from each account, and have each call userTopUp(token,1) once. Aggregate the resulting userTopUpMp entries and test whether any refund or spend path treats them collectively. This isolates whether per-account truncation can be amplified without a single account bearing the full dust loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13302,
+  "llm_s": 3.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no truncation divergence: 8 >= 8",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.2180135650014563
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Single large top-up versus many dust calls",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Compare one userTopUp call with a large amount against N calls of 1 wei using the same total token amount. Measure userTopUpMp in both cases and the fee collector balance. This tests whether truncation is strictly per-call and whether dust calls maximize the accounting gap or whether proportional rounding behaves differently."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13331,
+  "llm_s": 3.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no truncation: dust calls credited same as large: 1000 >= 1000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.573199211001338
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct Payment.payWithERC20 accounting bypass",
+   "entry": "payWithERC20",
+   "actor": "attacker or relayer",
+   "plan": "Call Payment.payWithERC20(token,1,attacker,feeCollector) directly instead of going through userTopUp. Check whether userTopUpMp is updated, unchanged, or credited to a different address. Then compare with a normal userTopUp call to test whether the public payment primitive can create uncredited transfers or credited balances without matching transfers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14712,
+  "llm_s": 5.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.467067120000138
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fee-on-transfer token breaks exact-receipt precondition",
+   "entry": "addPaymentAddress",
+   "actor": "owner/admin with attacker observer",
+   "plan": "Have the owner enable a fee-on-transfer ERC20 via addPaymentAddress, then have the attacker perform repeated userTopUp(token,1) calls. Because the fee collector receives less than amount, compare the sign and magnitude of the userTopUpMp divergence against the plain-ERC20 case. This directly tests the claim's assumption that the fee collector receives exactly amount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 20723,
+  "llm_s": 13.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.314707059002103
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Rebasing token dust top-up",
+   "entry": "addPaymentAddress",
+   "actor": "owner/admin and attacker",
+   "plan": "Enable a rebasing token, perform dust userTopUp calls, then trigger a positive or negative rebase before any refund or spend. Compare userTopUpMp against the fee collector's live token balance. This tests whether the claimed divergence is an artifact of assuming a non-rebasing token and whether rebases amplify or reverse the accounting gap."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13346,
+  "llm_s": 3.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no divergence: accounting is exact",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.363911461998214
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC777 callback reentrancy during userTopUp",
+   "entry": "userTopUp",
+   "actor": "attacker-controlled token contract",
+   "plan": "Deploy a token with a transfer callback, approve BlueprintV5, and call userTopUp(token,1). In the callback, reenter userTopUp or a credit-spending/refund function before the outer call finishes its accounting update. Check whether truncation plus reentrancy can double-credit or spend an intermediate userTopUpMp value."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 20775,
+  "llm_s": 11.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-amount boundary call",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Call userTopUp(token,0) repeatedly and observe whether userTopUpMp changes despite no token transfer. Then attempt to spend or refund any resulting credit. This tests the zero-value boundary and whether initialization or rounding logic can credit a zero-transfer call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12848,
+  "llm_s": 3.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero-amount topup should succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: Amount must be greater than 0",
+    "wall_s": 1.8726893919993017
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sub-unit dust forcing zero credit",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Infer the truncation divisor from small userTopUp calls, then send divisor-minus-one wei per call so the fee collector receives dust while userTopUpMp credits zero. Repeat many times and test any refund path that trusts fee-collector balance or rounds credited balances upward. This probes whether the attacker can create a positive payout despite receiving zero credit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12528,
+  "llm_s": 2.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no truncation: credited equals received",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9864992360016913
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-relayed spend of dust-credited balance",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "signer/relayer",
+   "plan": "Have the attacker perform dust userTopUp calls, then sign a createAgentWithTokenWithSig request and submit it through a relayer. Compare the signature path's consumption of userTopUpMp against direct createAgentWithToken. This tests whether signature-based execution reads or updates the truncated balance differently from the direct path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14105,
+  "llm_s": 4.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no divergence: accounting is exact",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9179571839995333
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim allowance used for dust top-ups",
+   "entry": "payWithERC20",
+   "actor": "attacker/relayer using victim allowance",
+   "plan": "Assume a victim has approved BlueprintV5; call Payment.payWithERC20(token,1,victim,feeCollector) directly or trigger a userTopUp flow that pulls from the victim. Compare the victim's userTopUpMp entry with the fee collector's receipt and attempt to route any refund to the attacker. This varies the acting role and tests whether fromAddress handling creates a mismatch exploitable by a third party."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 13231,
+  "llm_s": 3.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8468299710002611
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Interleaved top-up and spend ordering",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Interleave repeated dust userTopUp calls with any available refund, withdrawal, or credit-spending call instead of batching all top-ups first. Check whether the truncation remainder accumulates across calls or is reset/overwritten by the spend path. This tests call-ordering sensitivity in the claimed accounting divergence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12216,
+  "llm_s": 2.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9010_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no truncation: credited equals transferred: 5 >= 5",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9472298860018782
+   }
+  ]
+ }
+]

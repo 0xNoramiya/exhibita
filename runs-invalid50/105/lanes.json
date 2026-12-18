@@ -1,0 +1,434 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct replay of token agent creation signature drains victim allowance",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker/relayer",
+   "plan": "Observe a victim's previously mined createAgentWithTokenWithSig transaction and copy its signature, projectId, proposal, worker, serverURL, and tokenAddress. Resubmit the identical call from a fresh attacker EOA after the first transaction succeeds. Because the digest has no nonce or deadline and no used-signature set, ECDSA.recover returns the victim again and the configured token cost is charged again, creating a duplicate agent request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21851,
+  "llm_s": 12.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6032850179999514
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-cost signature replay repeated to exhaust allowance",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Target a payment token whose create-agent cost is dust or very small, and obtain one valid victim signature from a prior call. Replay the same signed payload many times in separate transactions, each time charging the dust cost from the victim's allowance. This tests whether missing nonce tracking permits cumulative drain even when each replay is individually small."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21102,
+  "llm_s": 10.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 850000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 50000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.9788779149985203
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-allowance replay drains full approved balance",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Wait for a victim with a maximum or very large ERC20 allowance to use createAgentWithTokenWithSig once, then capture the signature. Replay it repeatedly until the victim's allowance is exhausted or the protocol rejects further calls. The attack tests whether allowance-based payment plus missing replay protection turns a single authorization into unlimited spend."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23524,
+  "llm_s": 14.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost token replay creates duplicate agents without payment",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Use a tokenAddress whose configured create-agent cost is zero or a token that transfers zero, and obtain a valid signature from a prior zero-cost call. Replay the same signature to create duplicate agent requests while charging nothing. This isolates duplicate-agent creation from payment assumptions and tests whether zero-value paths still lack nonce protection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22353,
+  "llm_s": 13.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.450567095000224
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay createAgentWithSigWithNFT with tokenId=0 bypasses NFT uniqueness",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Obtain a valid signature for createAgentWithSigWithNFT where tokenId is 0, then replay the identical call after the first use. If tokenId=0 is treated as non-unique or skips the ownership path, the replay can create duplicate agent requests for the same signed authorization. This tests the claim's specific tokenId=0 uniqueness bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14390,
+  "llm_s": 5.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token id already used",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:439: require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");",
+    "wall_s": 2.670140184000047
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay NFT agent creation with nonzero tokenId to test uniqueness guard",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Capture a valid createAgentWithSigWithNFT signature for a nonzero tokenId and replay it after the first successful call. The replay attempt should reveal whether NFT ownership or uniqueness checks block duplicate creation or whether a request is created before uniqueness state is updated. This tests the weakest assumption that nonzero tokenId prevents replay harm."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14028,
+  "llm_s": 4.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token id already used",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:439: require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");",
+    "wall_s": 1.7588457620004192
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay updateWorkerDeploymentConfigWithSig to overwrite worker configuration",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker",
+   "plan": "Observe a victim's signed updateWorkerDeploymentConfigWithSig transaction and replay the same tokenAddress, projectId, requestID, updatedBase64Config, and signature. If the digest lacks nonce or deadline, the worker deployment config is overwritten again after the legitimate update. Repeat with different ordering relative to submitDeploymentRequest to test whether stale config can be reapplied."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15854,
+  "llm_s": 6.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5800564649998705
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Third-party relayer replays worker config signature from different caller",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer",
+   "plan": "Have an attacker-controlled relayer submit the victim's previously used updateWorkerDeploymentConfigWithSig signature from a different msg.sender. This tests whether the signature binds the caller or relayer or only the recovered signer. If caller binding is absent, the relayer can replay the update and corrupt the worker configuration without holding the victim key."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15383,
+  "llm_s": 5.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4721825390006416
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function reuse of createAgentWithTokenWithSig signature on NFT path",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "attacker",
+   "plan": "Take a valid signature produced for createAgentWithTokenWithSig and attempt to use it in createAgentWithSigWithNFT by matching projectId, proposal, worker, serverURL, and tokenId-derived fields. If the EIP712 typehash or domain does not separate function-specific fields, the same recovered signer may authorize the NFT path. This tests whether replay protection is missing across function types, not just within one function."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18720,
+  "llm_s": 10.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-deployment replay of proposal digest signature",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig (digest via EIP712.getRequestProposalDigest)",
+   "actor": "attacker",
+   "plan": "Obtain a valid signature over a proposal request digest on one deployment or chain, then compute the same digest with getRequestProposalDigest on another BlueprintCore deployment. Submit the signature to createAgentWithTokenWithSig or createProjectIDAndProposalRequestWithSig on the second deployment. This tests whether the EIP712 domain separator binds chainId and verifying contract, a weakest assumption behind the replay claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 17026,
+  "llm_s": 8.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature malleability variant accepted by getSignerAddress",
+   "entry": "EIP712.getSignerAddress",
+   "actor": "attacker",
+   "plan": "Take a previously used valid signature and construct an ECDSA malleable variant, such as flipping s to secp256k1n-s with adjusted v, that still recovers the same signer via getSignerAddress. Submit the variant to createAgentWithTokenWithSig or updateWorkerDeploymentConfigWithSig. This tests whether signature-identity tracking, if any, can be bypassed by malleability and whether recovery accepts non-canonical signatures."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 18805,
+  "llm_s": 9.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ECDSAInvalidSignatureS(0x987be1f344a1b9476daf2b6d575463be0e4c59da67f3dde68b0f8b608bffebc8)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfigWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 1.7486862230016413
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proposal/deployment digest collision enables cross-request replay",
+   "entry": "EIP712.getRequestDeploymentDigest",
+   "actor": "attacker",
+   "plan": "Use getRequestProposalDigest and getRequestDeploymentDigest with identical projectId, base64RecParam, and serverURL to check whether the two digests collide or omit a type discriminator. If they match, replay a signature obtained for a proposal request in createProjectIDAndDeploymentRequestWithSig or createAgentWithSigWithNFT. This tests the weakest assumption that proposal and deployment digests are domain-separated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18711,
+  "llm_s": 8.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X105_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6902896510000573
+   }
+  ]
+ }
+]

@@ -1,0 +1,1306 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fee-collection wallet swap to siphon all subsequent protocol fees",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "compromised owner key",
+   "plan": "Attacker uses the compromised owner key to call setFeeCollectionWalletAddress with an attacker-controlled EOA, then lets normal user traffic (createAgentWithToken, createAgentWithNFT, createAgentWithWhitelistUsers) continue. Every fee routed to the fee wallet from that point forward lands in the attacker's account. Attacker then withdraws and optionally swaps the wallet back to delay detection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 67974,
+  "llm_s": 24.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xBa5359FaC9736E687C39D9613de3E8fa6C7af1ce": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1807617070007836
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X432_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xBa5359FaC9736E687C39D9613de3E8fa6C7af1ce": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.253984042999946
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L00_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "attacker_gain": 100000000000000000000,
+     "fee_wallet_loss": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xBa5359FaC9736E687C39D9613de3E8fa6C7af1ce": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3885600900030113
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust create-agent cost to mass-mint agents for free",
+   "entry": "Blueprint.setCreateAgentTokenCost(address,uint256)",
+   "actor": "compromised owner key + attacker EOA as payment address",
+   "plan": "Attacker first calls addPaymentAddress(attackerEOA), then setCreateAgentTokenCost(attackerEOA, 0) so the payment path charges nothing. Attacker then calls createAgentWithToken repeatedly with tokenAddress=attackerEOA to mint unlimited agents at zero cost. Variant: set cost to 1 wei to test dust regime and confirm no minimum-cost check exists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 74597,
+  "llm_s": 32.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.968284324000706
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X432_L01_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0205486759987252
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-cost griefing to permanently brick agent creation",
+   "entry": "Blueprint.setCreateAgentTokenCost(address,uint256)",
+   "actor": "compromised owner key",
+   "plan": "Attacker sets the create-agent token cost for every registered payment address to type(uint256).max (or an amount exceeding any realistic balance). Legitimate createAgentWithToken / createAgentWithNFT calls then revert on transfer or overflow, locking the product. This tests whether the contract enforces any upper bound or sanity check on cost."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 72982,
+  "llm_s": 31.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001111": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000002222": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.99510520700278
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X432_L02_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2238849889981793
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L02_r4.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2440341759975126
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious NFT contract injection to bypass ownership gating",
+   "entry": "Blueprint.setNFTContractAddress(address)",
+   "actor": "compromised owner key + attacker-deployed NFT",
+   "plan": "Attacker deploys a fake NFT contract whose ownerOf/balanceOf always returns true for the attacker, then calls setNFTContractAddress(fakeNFT). Attacker then calls createAgentWithNFT / createAgentWithSigWithNFT with a tokenId on the fake contract, passing Payment.checkNFTOwnership for free. This confirms the NFT gate is only as strong as the owner-set address."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 76381,
+  "llm_s": 31.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.024388287001784
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X432_L03_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2172530880015984
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist replacement to grant attacker unlimited whitelisted creation",
+   "entry": "Blueprint.setWhitelistAddresses(address[])",
+   "actor": "compromised owner key",
+   "plan": "Attacker calls setWhitelistAddresses with an array containing only attacker-controlled addresses, wiping the legitimate list. Attacker then uses createAgentWithWhitelistUsers and createAgentWithWhitelistUsersWithSig to mint agents through the whitelist path without paying. Also tests whether the function overwrites rather than merges the list, and whether removal of existing users is a side-effect DoS."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23462,
+  "llm_s": 16.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Payment-address removal DoS against all paying users",
+   "entry": "Blueprint.removePaymentAddress(address)",
+   "actor": "compromised owner key",
+   "plan": "Attacker iterates over getPaymentAddresses() and calls removePaymentAddress on each entry. With no payment addresses registered, createAgentWithToken and related flows revert or fall through to an unhandled branch, halting paid agent creation. Tests whether the contract guards against an empty payment-address set."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 87.0,
+  "tokens": 40234,
+  "llm_s": 21.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.107711433000077
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset victim agent-creation status to enable replay/griefing",
+   "entry": "Blueprint.resetAgentCreationStatus(address,uint256)",
+   "actor": "compromised owner key",
+   "plan": "Attacker calls resetAgentCreationStatus(victim, tokenId) for a list of users who already created agents, clearing their one-time creation flag. Victims can then be tricked into re-creating (double-charging) or the attacker reuses the reset state to re-enter createAgentWithNFT for the same tokenId. Tests whether the flag is the sole replay protection."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 40465,
+  "llm_s": 21.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9729515680010081
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Update-cost inflation to block worker deployment config updates",
+   "entry": "Blueprint.setUpdateCreateAgentTokenCost(address,uint256)",
+   "actor": "compromised owner key",
+   "plan": "Attacker sets the update cost to a prohibitive value for all payment addresses via setUpdateCreateAgentTokenCost. Subsequent updateWorkerDeploymentConfig / updateWorkerDeploymentConfigWithSig calls from workers or users fail payment, freezing deployment-config updates mid-project. Tests whether update paths have any fallback or cap."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 20780,
+  "llm_s": 13.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: uninitialized proxy takeover without key compromise",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged external attacker",
+   "plan": "Attacker front-runs initialization by calling BlueprintV5.initialize() on a freshly deployed or upgraded proxy where the reinitializer(5) guard has not yet been consumed. If it succeeds, the attacker becomes owner and can call every onlyOwner setter directly, no private-key compromise required. This directly tests the claim's assumption that owner-key compromise is the only path to privileged control."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 14694,
+  "llm_s": 5.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "initialize reverted: reinitializer(5) already consumed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.8528290269969148
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can the owner actually drain existing balances?",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "compromised owner key, zero-value calls",
+   "plan": "Attacker changes the fee wallet and then inspects whether already-escrowed funds, userTopUp balances, or in-flight request payments move to the new wallet or remain stuck. This tests the claim's 'drain funds' assertion: if setters only affect future payments, the real impact is redirection, not draining of existing balances. Attacker also checks for any owner-only withdraw/sweep path not listed in the in-scope functions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 73695,
+  "llm_s": 48.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9723431009988417
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X432_L09_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000FEE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.15267195299748
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L09_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000FEE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.257838558001822
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reverting payment-address contract to grief all paid flows",
+   "entry": "Blueprint.addPaymentAddress(address)",
+   "actor": "compromised owner key + attacker contract",
+   "plan": "Attacker registers a payment address that is a contract whose transfer/transferFrom always reverts, and sets it as the sole payment address (removing others). All createAgentWithToken and userTopUp calls that route through it revert, producing a cheap permanent DoS. Tests whether the contract validates payment addresses (code size, ERC20 interface) before accepting them."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 75388,
+  "llm_s": 35.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8816505650029285
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X432_L10_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2207059570027923
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L10_r4.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.4054356969973014
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-plus-signature replay to mint agents under victim identity",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig(...)",
+   "actor": "compromised owner key + relayer",
+   "plan": "Attacker adds a colluding address to the whitelist via addWhitelistAddress, then submits createAgentWithWhitelistUsersWithSig with a signature harvested from a prior legitimate request (or self-signed for the colluder) and a replayed tokenId. If the EIP712 digest does not bind nonce/whitelist state, the attacker mints agents attributed to the victim project. Tests whether signature-based paths add any protection beyond the owner-controlled whitelist."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 73533,
+  "llm_s": 33.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X432_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.9034342690029007
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X432_L11_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4312061929995252
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L11_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3540377200006333
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L02",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Max-cost griefing to permanently brick agent creation",
+   "entry": "Blueprint.setCreateAgentTokenCost(address,uint256)",
+   "actor": "compromised owner key",
+   "plan": "Attacker sets the create-agent token cost for every registered payment address to type(uint256).max (or an amount exceeding any realistic balance). Legitimate createAgentWithToken / createAgentWithNFT calls then revert on transfer or overflow, locking the product. This tests whether the contract enforces any upper bound or sanity check on cost."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 46431,
+  "llm_s": 24.97,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X432_L08b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001111": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3429587229984463
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L05",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Payment-address removal DoS against all paying users",
+   "entry": "Blueprint.removePaymentAddress(address)",
+   "actor": "compromised owner key",
+   "plan": "Attacker iterates over getPaymentAddresses() and calls removePaymentAddress on each entry. With no payment addresses registered, createAgentWithToken and related flows revert or fall through to an unhandled branch, halting paid agent creation. Tests whether the contract guards against an empty payment-address set."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24072,
+  "llm_s": 11.8,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L10",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Reverting payment-address contract to grief all paid flows",
+   "entry": "Blueprint.addPaymentAddress(address)",
+   "actor": "compromised owner key + attacker contract",
+   "plan": "Attacker registers a payment address that is a contract whose transfer/transferFrom always reverts, and sets it as the sole payment address (removing others). All createAgentWithToken and userTopUp calls that route through it revert, producing a cheap permanent DoS. Tests whether the contract validates payment addresses (code size, ERC20 interface) before accepting them."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 48077,
+  "llm_s": 17.47,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X432_L07b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.341165183999692
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X432_L07b1_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 900000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2135419820006064
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L07b1_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 900000000000000000000,
+     "exhibit_measured:attacker_gain": 900000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.330723269002192
+   }
+  ]
+ },
+ {
+  "id": "L05b2",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Max-cost griefing to permanently brick agent creation",
+   "entry": "Blueprint.setCreateAgentTokenCost(address,uint256)",
+   "actor": "compromised owner key",
+   "plan": "Attacker sets the create-agent token cost for every registered payment address to type(uint256).max (or an amount exceeding any realistic balance). Legitimate createAgentWithToken / createAgentWithNFT calls then revert on transfer or overflow, locking the product. This tests whether the contract enforces any upper bound or sanity check on cost."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24561,
+  "llm_s": 13.03,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2",
+  "parent": "L09",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can the owner actually drain existing balances?",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "compromised owner key, zero-value calls",
+   "plan": "Attacker changes the fee wallet and then inspects whether already-escrowed funds, userTopUp balances, or in-flight request payments move to the new wallet or remain stuck. This tests the claim's 'drain funds' assertion: if setters only affect future payments, the real impact is redirection, not draining of existing balances. Attacker also checks for any owner-only withdraw/sweep path not listed in the in-scope functions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23979,
+  "llm_s": 12.45,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2",
+  "parent": "L11",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Whitelist-plus-signature replay to mint agents under victim identity",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig(...)",
+   "actor": "compromised owner key + relayer",
+   "plan": "Attacker adds a colluding address to the whitelist via addWhitelistAddress, then submits createAgentWithWhitelistUsersWithSig with a signature harvested from a prior legitimate request (or self-signed for the colluder) and a replayed tokenId. If the EIP712 digest does not bind nonce/whitelist state, the attacker mints agents attributed to the victim project. Tests whether signature-based paths add any protection beyond the owner-controlled whitelist."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 30549,
+  "llm_s": 10.6,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X432_L04b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1,
+     "victim_loss": 100000000000000000000,
+     "attacker_gain": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.154274381002324
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L04b1b2_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b3",
+  "parent": "L04b1b2",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Whitelist-plus-signature replay to mint agents under victim identity",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig(...)",
+   "actor": "compromised owner key + relayer",
+   "plan": "Attacker adds a colluding address to the whitelist via addWhitelistAddress, then submits createAgentWithWhitelistUsersWithSig with a signature harvested from a prior legitimate request (or self-signed for the colluder) and a replayed tokenId. If the EIP712 digest does not bind nonce/whitelist state, the attacker mints agents attributed to the victim project. Tests whether signature-based paths add any protection beyond the owner-controlled whitelist."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12098,
+  "llm_s": 7.34,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L08b1b3_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2913311480006087
+   }
+  ]
+ },
+ {
+  "id": "L05b2b3",
+  "parent": "L07b1",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Reverting payment-address contract to grief all paid flows",
+   "entry": "Blueprint.addPaymentAddress(address)",
+   "actor": "compromised owner key + attacker contract",
+   "plan": "Attacker registers a payment address that is a contract whose transfer/transferFrom always reverts, and sets it as the sole payment address (removing others). All createAgentWithToken and userTopUp calls that route through it revert, producing a cheap permanent DoS. Tests whether the contract validates payment addresses (code size, ERC20 interface) before accepting them."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15234,
+  "llm_s": 5.42,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X432_L05b2b3_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3841229309982737
+   }
+  ]
+ },
+ {
+  "id": "L06b2b3",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Fee-collection wallet swap to siphon all subsequent protocol fees",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "compromised owner key",
+   "plan": "Attacker uses the compromised owner key to call setFeeCollectionWalletAddress with an attacker-controlled EOA, then lets normal user traffic (createAgentWithToken, createAgentWithNFT, createAgentWithWhitelistUsers) continue. Every fee routed to the fee wallet from that point forward lands in the attacker's account. Attacker then withdraws and optionally swaps the wallet back to delay detection."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24526,
+  "llm_s": 11.55,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b4",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Fee-collection wallet swap to siphon all subsequent protocol fees",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "compromised owner key",
+   "plan": "Attacker uses the compromised owner key to call setFeeCollectionWalletAddress with an attacker-controlled EOA, then lets normal user traffic (createAgentWithToken, createAgentWithNFT, createAgentWithWhitelistUsers) continue. Every fee routed to the fee wallet from that point forward lands in the attacker's account. Attacker then withdraws and optionally swaps the wallet back to delay detection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b1b2b4",
+  "parent": "L09",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Weakest-assumption probe: can the owner actually drain existing balances?",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "compromised owner key, zero-value calls",
+   "plan": "Attacker changes the fee wallet and then inspects whether already-escrowed funds, userTopUp balances, or in-flight request payments move to the new wallet or remain stuck. This tests the claim's 'drain funds' assertion: if setters only affect future payments, the real impact is redirection, not draining of existing balances. Attacker also checks for any owner-only withdraw/sweep path not listed in the in-scope functions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L06b2b3b4",
+  "parent": "L11",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Whitelist-plus-signature replay to mint agents under victim identity",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig(...)",
+   "actor": "compromised owner key + relayer",
+   "plan": "Attacker adds a colluding address to the whitelist via addWhitelistAddress, then submits createAgentWithWhitelistUsersWithSig with a signature harvested from a prior legitimate request (or self-signed for the colluder) and a replayed tokenId. If the EIP712 digest does not bind nonce/whitelist state, the attacker mints agents attributed to the victim project. Tests whether signature-based paths add any protection beyond the owner-controlled whitelist."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

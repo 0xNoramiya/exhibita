@@ -1,0 +1,34 @@
+{
+ "report_id": "439",
+ "claimed_severity": "High",
+ "title": "Signatures do not use nonces, thus opening the door for replaying signatures",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndProposalRequestWithSig",
+  "createAgentWithTokenWithSig",
+  "updateWorkerDeploymentConfigWithSig"
+ ],
+ "preconditions": [
+  "A valid signature from a user authorizing an action exists and has been used at least once"
+ ],
+ "attacker_capabilities": [
+  "Possession of a previously used valid signature (e.g. a user who was granted permission to act on another's behalf)"
+ ],
+ "attack_steps": [
+  "Alice obtains Bob's valid signature authorizing updateWorkerDeploymentConfigWithSig",
+  "Alice calls the function once legitimately",
+  "Later Alice re-submits the same signature to the function",
+  "The call succeeds again because the signature hash contains no nonce"
+ ],
+ "claimed_impact": "Signatures can be replayed repeatedly, causing unexpected or broken functionality and possibly loss of funds.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithTokenWithSig",
+  "createProjectIDAndProposalRequestWithSig",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

@@ -1,0 +1,1008 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 40645,
+  "llm_s": 15.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.188824367000052
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no effect: 0x0000000000000000000000000000000000000000000000000000000000000000 == 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 3.2942952220000734
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.325465111000085
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-contract repeated replay of deployment request signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker",
+   "plan": "Test whether the WithSig path tracks consumed signatures/nonces. Attacker takes a single valid deployment signature and submits the exact same calldata multiple times, checking whether each call mints a new requestID or reverts. If no nonce/used-signature mapping exists, repeated submissions create duplicate deployment requests for the same project."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 50856,
+  "llm_s": 18.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.3239062979992013
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L01_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "Only deployment owner can update config",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:640: require(deploymentOwners[requestID] == userAddress, \"Only deployment owner can update config\");",
+    "wall_s": 3.3998872109987133
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L01_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2170499170024414
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "projectId substitution replay across projects",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "Probe whether projectId is actually included in the EIP-712 struct hash by taking a signature the victim produced for project A and replaying it with project B's projectId while keeping base64RecParam/serverURL identical. If the digest omits or mis-encodes projectId, the signature verifies for an unrelated project. This tests the weakest assumption that projectId is bound in the signed payload."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 50133,
+  "llm_s": 24.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "projectId substitution replay failed: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0x01ede084d8cfcd76a6cbadf48ebb1a038df0b9c972aac9f67454ba9a5eb743f7",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.4245769740009564
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L02_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.414843561997259
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L02_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "victim_loss": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1562627549974422
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function type-confusion: proposal signature used as deployment signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker",
+   "plan": "Compare getRequestProposalDigest and getRequestDeploymentDigest outputs for identical inputs; if both use the same typehash or omit a domain/struct discriminator, the digests collide. Attacker then feeds a victim's proposal signature into the deployment entry point. Success would let an attacker convert a low-impact proposal authorization into a deployment authorization."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 49589,
+  "llm_s": 19.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "proposal signature was not accepted as a deployment authorization",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.371220238997921
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "proposal signature was not accepted as a deployment authorization",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.312502749999112
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run with serverURL substitution",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker (front-runner)",
+   "plan": "Attacker observes a victim's pending WithSig transaction in the mempool, extracts the signature, and resubmits with a modified serverURL (attacker-controlled endpoint) and higher gas. If serverURL is not part of the signed digest, the signature still verifies and the resulting requestID points at attacker infrastructure. This tests whether all calldata fields are covered by the EIP-712 struct."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 44416,
+  "llm_s": 21.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attack failed: serverURL is covered by EIP-712 digest",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1871896299999207
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "privateWorkerAddress substitution in whitelist agent creation",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker",
+   "plan": "Attacker reuses a victim's signature for createAgentWithWhitelistUsersWithSig but swaps privateWorkerAddress to an attacker-controlled worker while keeping projectId/base64Proposal/serverURL/tokenId unchanged. If privateWorkerAddress is excluded from the signed struct, the call succeeds and the attacker's worker is bound to the victim's project. This targets the assumption that the worker identity is authenticated by the signature."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 33125,
+  "llm_s": 12.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay of updateWorkerDeploymentConfigWithSig to hijack deployment config",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker",
+   "plan": "Attacker captures a legitimate worker/user signature authorizing an updatedBase64Config and replays it, or replays it with a different projectId/requestID/tokenAddress if those fields are not bound. A successful replay overwrites the worker deployment configuration with attacker-chosen parameters. This tests nonce enforcement and full-field binding in the config-update signature path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 17224,
+  "llm_s": 7.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay across BlueprintV5.initialize() reinitializer upgrade boundary",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker (front-runner)",
+   "plan": "Attacker front-runs or races BlueprintV5.initialize() (reinitializer(5)) and observes whether the EIP-712 domain separator/version changes or is re-derived without address(this). Signatures collected before the upgrade are then replayed against the post-upgrade contract. This tests the claim's assumption that the domain separator can change over time and that old signatures remain valid."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23591,
+  "llm_s": 15.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature malleability bypass of used-signature tracking",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "If the contract prevents replay by storing a hash of the signature bytes rather than the digest, attacker malleates the signature (flip v, replace s with secp256k1n - s) so getSignerAddress still recovers the victim but the stored key differs. The malleated signature is then replayed for the same action. This directly tests whether nonce tracking is keyed on the digest or on malleable signature bytes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 48381,
+  "llm_s": 16.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Malleated signature replay failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 1.575676256998122
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L08_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.3593276140018133
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L08_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.205879132001428
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-chain replay due to missing chainId in domain separator",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker on secondary chain",
+   "plan": "If the EIP-712 domain omits chainId (or the same SIGNING_DOMAIN/VERSION is deployed on multiple chains), a signature produced on chain A verifies on chain B. Attacker collects a victim signature on the primary deployment and submits it to the secondary deployment with identical calldata. This tests the domain-separation assumption beyond address(this) binding."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23585,
+  "llm_s": 13.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-signed proposal reused to create agent with attacker token (dust/normal value)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (multi-account)",
+   "plan": "Attacker obtains a victim's signature for a benign proposal and reuses it in createAgentWithTokenWithSig with tokenAddress set to an attacker-controlled or dust-value token, testing whether tokenAddress and value regime are covered by the signed digest. A normal-value variant uses a legitimate token address to see if the signature is accepted regardless of payment token. This probes whether the digest construction is shared between proposal and agent-creation paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 40837,
+  "llm_s": 22.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7339838910011167
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L10_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "victim_loss": 100000000000000000000,
+     "amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2627901830019255
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L10_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "cond_front_run": 1,
+     "victim_loss": 100000000000000000000,
+     "amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.291948797999794
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Empty/dust parameter replay to test digest field coverage",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "Attacker replays a captured signature but substitutes base64RecParam with an empty string or serverURL with a minimal value (dust/zero-length regime) to determine whether those fields are hashed into the digest. If the signature still verifies, the attacker can strip or replace payload data while retaining victim attribution. This is a weakest-assumption test on the claim's assertion that the signed message binds the action parameters."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 50821,
+  "llm_s": 20.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X232_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "signature did not bind base64RecParam: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0x6234b0235cca9a0c56e11aa75d71c88fc1ac6c9565068472ca00d2e5e58086ce",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.635380861000158
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L11_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2802035070017155
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L11_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "replay_fee_loss": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8898233790023369
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L10",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Victim-signed proposal reused to create agent with attacker token (dust/normal value)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (multi-account)",
+   "plan": "Attacker obtains a victim's signature for a benign proposal and reuses it in createAgentWithTokenWithSig with tokenAddress set to an attacker-controlled or dust-value token, testing whether tokenAddress and value regime are covered by the signed digest. A normal-value variant uses a legitimate token address to see if the signature is accepted regardless of payment token. This probes whether the digest construction is shared between proposal and agent-creation paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 30775,
+  "llm_s": 14.96,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L06b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.485471978001442
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L06b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7679109390010126
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24163,
+  "llm_s": 12.86,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Same-contract repeated replay of deployment request signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker",
+   "plan": "Test whether the WithSig path tracks consumed signatures/nonces. Attacker takes a single valid deployment signature and submits the exact same calldata multiple times, checking whether each call mints a new requestID or reverts. If no nonce/used-signature mapping exists, repeated submissions create duplicate deployment requests for the same project."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 30254,
+  "llm_s": 8.85,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X232_L09b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5678852810015087
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L09b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "replay_loss": 200000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8638924229999247
+   }
+  ]
+ },
+ {
+  "id": "L04b2",
+  "parent": "L02",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "projectId substitution replay across projects",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "Probe whether projectId is actually included in the EIP-712 struct hash by taking a signature the victim produced for project A and replaying it with project B's projectId while keeping base64RecParam/serverURL identical. If the digest omits or mis-encodes projectId, the signature verifies for an unrelated project. This tests the weakest assumption that projectId is bound in the signed payload."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13508,
+  "llm_s": 2.75,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L04b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7929782280007203
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L08",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Signature malleability bypass of used-signature tracking",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "If the contract prevents replay by storing a hash of the signature bytes rather than the digest, attacker malleates the signature (flip v, replace s with secp256k1n - s) so getSignerAddress still recovers the victim but the stored key differs. The malleated signature is then replayed for the same action. This directly tests whether nonce tracking is keyed on the digest or on malleable signature bytes."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24699,
+  "llm_s": 10.9,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b2",
+  "parent": "L10",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Victim-signed proposal reused to create agent with attacker token (dust/normal value)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (multi-account)",
+   "plan": "Attacker obtains a victim's signature for a benign proposal and reuses it in createAgentWithTokenWithSig with tokenAddress set to an attacker-controlled or dust-value token, testing whether tokenAddress and value regime are covered by the signed digest. A normal-value variant uses a legitimate token address to see if the signature is accepted regardless of payment token. This probes whether the digest construction is shared between proposal and agent-creation paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18334,
+  "llm_s": 7.17,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X232_L05b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "victim_loss": 100000000000000000000,
+     "amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.832326567000564
+   }
+  ]
+ },
+ {
+  "id": "L00b3",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Same-contract repeated replay of deployment request signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker",
+   "plan": "Test whether the WithSig path tracks consumed signatures/nonces. Attacker takes a single valid deployment signature and submits the exact same calldata multiple times, checking whether each call mints a new requestID or reverts. If no nonce/used-signature mapping exists, repeated submissions create duplicate deployment requests for the same project."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L03b3",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "projectId substitution replay across projects",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "Probe whether projectId is actually included in the EIP-712 struct hash by taking a signature the victim produced for project A and replaying it with project B's projectId while keeping base64RecParam/serverURL identical. If the digest omits or mis-encodes projectId, the signature verifies for an unrelated project. This tests the weakest assumption that projectId is bound in the signed payload."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L07b1b2b3",
+  "parent": "L08",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Signature malleability bypass of used-signature tracking",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker",
+   "plan": "If the contract prevents replay by storing a hash of the signature bytes rather than the digest, attacker malleates the signature (flip v, replace s with secp256k1n - s) so getSignerAddress still recovers the victim but the stored key differs. The malleated signature is then replayed for the same action. This directly tests whether nonce tracking is keyed on the digest or on malleable signature bytes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

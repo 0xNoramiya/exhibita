@@ -1,0 +1,400 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct worker submits malformed Base64 proof",
+   "entry": "submitProofOfDeployment",
+   "actor": "designated deployWorkerAddr",
+   "plan": "Worker first claims the deployment request through submitDeploymentRequest, becoming deployWorkerAddr. Then worker calls submitProofOfDeployment with a malformed Base64 string such as '!!!!not-base64'. Verify that the contract stores it unchanged and transitions status to GeneratedProof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14701,
+  "llm_s": 5.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-length proof accepted as valid deployment proof",
+   "entry": "submitProofOfDeployment",
+   "actor": "designated deployWorkerAddr",
+   "plan": "Worker claims the request and submits an empty proofBase64 string. This tests the dust/zero-length value regime and whether any non-empty or format validation exists. Check whether deploymentProof[requestID] becomes empty while status still becomes GeneratedProof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14050,
+  "llm_s": 5.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0296546749996196
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Maximum-size proof string storage bloat",
+   "entry": "submitProofOfDeployment",
+   "actor": "designated deployWorkerAddr",
+   "plan": "Worker claims the request and submits a very large proofBase64 string, e.g. hundreds of kilobytes of repeated characters. Measure storage write gas and deploymentProof size. Confirm whether the contract accepts and persists the full string without a length cap."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14973,
+  "llm_s": 6.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Second submission after GeneratedProof tests status guard",
+   "entry": "submitProofOfDeployment",
+   "actor": "designated deployWorkerAddr",
+   "plan": "Worker claims the request, submits a first arbitrary proof, then attempts a second submission with a larger arbitrary proof. This tests the claim's assumption that status GeneratedProof blocks repeat submissions. If the guard is missing or misordered, storage can be repeatedly overwritten or appended."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12832,
+  "llm_s": 3.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "second submission blocked by status guard",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitProofOfDeployment reverted: Already submitted proof",
+    "wall_s": 2.226267681002355
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-worker unauthorized proof submission",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker not designated as deployWorkerAddr",
+   "plan": "Attacker identifies a claimed requestID and calls submitProofOfDeployment directly without being deployWorkerAddr. This tests the weakest assumption that only the designated worker can reach the vulnerable write. Check whether the function enforces deployWorkerAddr authorization or only hasProject."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14539,
+  "llm_s": 5.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: non-worker could not submit proof",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitProofOfDeployment reverted: Wrong worker address",
+    "wall_s": 2.1178722939985164
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Claim race then arbitrary proof by attacker worker",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker registered worker",
+   "plan": "Attacker calls submitDeploymentRequest on an unclaimed deployment request before the intended worker, attempting to become deployWorkerAddr. After claiming, attacker calls submitProofOfDeployment with garbage proofBase64. This tests whether claim ordering lets an attacker control the proof-writing role."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14491,
+  "llm_s": 4.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2674140950002766
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Paymaster/relayer-funded storage bloat",
+   "entry": "submitProofOfDeployment",
+   "actor": "worker with relayer/paymaster gas payer",
+   "plan": "Worker claims the request and submits an oversized arbitrary proof through a relayer or paymaster flow so the gas payer bears the storage cost. Compare gas consumption against normal proof sizes. This tests the claimed DoS against relayers/paymasters rather than the worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13578,
+  "llm_s": 4.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1239070229967183
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig deployment request followed by arbitrary proof",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "signer and worker",
+   "plan": "Signer creates a deployment request through createProjectIDAndDeploymentRequestWithSig, then worker claims it via submitDeploymentRequest and submits an arbitrary proofBase64. This exercises the signature-based request path while targeting the same unvalidated proof write. Verify whether the signature path adds any proof validation or status difference."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11288,
+  "llm_s": 4.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request with private worker garbage proof",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "privateWorkerAddress",
+   "plan": "Create a private deployment request naming a privateWorkerAddress, then have that worker claim it and submit an arbitrary proofBase64. This tests whether private-worker requests have the same unvalidated proof storage behavior. Check whether privateWorkerAddress bypasses or changes the deployWorkerAddr check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23467,
+  "llm_s": 16.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Stored arbitrary proof consumed by getDeploymentProof",
+   "entry": "getDeploymentProof",
+   "actor": "worker and off-chain consumer",
+   "plan": "Worker submits an arbitrary proofBase64, then a consumer calls getDeploymentProof(requestID). Verify that the raw unvalidated string is returned as if it were a valid deployment proof. This tests whether corrupted proof data can propagate into off-chain agent state or relayer decisions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13228,
+  "llm_s": 3.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x4d6585D89F889F29f77fd7Dd71864269BA1B31df": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.134347739000077
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Parser-breaking proof payload stored as proof",
+   "entry": "submitProofOfDeployment",
+   "actor": "designated deployWorkerAddr",
+   "plan": "Worker claims the request and submits a proofBase64 containing invalid UTF-8, embedded JSON, or parser-breaking delimiters. The contract stores the string and marks status GeneratedProof. Check whether downstream off-chain parsers or relayers crash or mis-handle the stored proof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16438,
+  "llm_s": 6.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Status-transition ordering bypass around Init check",
+   "entry": "submitDeploymentRequest",
+   "actor": "designated deployWorkerAddr",
+   "plan": "Worker calls submitDeploymentRequest and immediately calls submitProofOfDeployment in the same sequence, testing whether the status is correctly moved out of Init before proof submission. If submitDeploymentRequest leaves an unexpected status or the proof function checks status incorrectly, the worker can write arbitrary proof at an unintended stage. This tests the claim's status precondition rather than only the missing Base64 validation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 22066,
+  "llm_s": 11.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X196_L11_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.218306553997536
+   }
+  ]
+ }
+]

@@ -1,0 +1,30 @@
+{
+ "report_id": "421",
+ "claimed_severity": "High",
+ "title": "Users can freely nullify the deployment request id of a particular project",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "A project exists with a deployment request created (projects[projectId].requestDeploymentID set)"
+ ],
+ "attacker_capabilities": [
+  "any EOA / unprivileged caller",
+  "no access control required"
+ ],
+ "attack_steps": [
+  "Alice creates a project and creates a deployment request for that project",
+  "Bob calls upgradeProject() passing Alice's project id",
+  "The call nullifies projects[projectId].requestDeploymentID = 0 (along with the other fields set in the function)"
+ ],
+ "claimed_impact": "Anyone can nullify the deployment request id of any project, allowing anyone to wipe every project's deployment request id and destroying the integrity of the protocol.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "upgradeProject"
+ ]
+}

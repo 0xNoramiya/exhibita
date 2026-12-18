@@ -1,0 +1,407 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Classic mempool front-run with gas bump",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA monitoring the public mempool",
+   "plan": "Victim broadcasts submitDeploymentRequest(projectId, requestID); attacker copies the calldata and resubmits with a higher gas price/priority fee. Attacker's tx lands first, setting requestDeploymentStatus[requestID].status = Pickup and deployWorkerAddr = attacker. Victim's tx then reverts on the status check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13936,
+  "llm_s": 4.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9447719939998933
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Permissionless direct claim without any race",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA with no mempool monitoring",
+   "plan": "Enumerate requestIDs from events or getLatestDeploymentRequestID and call submitDeploymentRequest directly on any request whose status is not Init/Pickup/GeneratedProof. Tests the claim's weakest assumption that front-running is required: if no caller/owner check exists, the attacker wins with a plain transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14457,
+  "llm_s": 4.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0170640090000234
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Claim-and-abandon permanent DoS",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA posing as a worker",
+   "plan": "Attacker claims the request (front-run or direct) so status becomes Pickup and deployWorkerAddr is the attacker. Attacker never calls submitProofOfDeployment, leaving the request permanently stuck in Pickup with no owner-side recovery path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14452,
+  "llm_s": 4.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request: privateWorkerAddress bypass",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Victim creates a request via createProjectIDAndPrivateDeploymentRequest with privateWorkerAddress set, then calls submitDeploymentRequest. Attacker front-runs with the same projectId/requestID and checks whether submitDeploymentRequest enforces privateWorkerAddress == msg.sender."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23484,
+  "llm_s": 15.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Batch griefing of many pending requests",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA or relayer using a multicall/bundler",
+   "plan": "Attacker scans the mempool for many submitDeploymentRequest txs and front-runs each one, or bundles multiple claims into one transaction. Demonstrates DoS at scale across many users rather than a single victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14201,
+  "llm_s": 4.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private relay / bundle front-run",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker searcher using a private relay (Flashbots-style)",
+   "plan": "Attacker submits a bundle placing their submitDeploymentRequest before the victim's tx via a private relay. Ordering is guaranteed without public mempool exposure, defeating any mitigation based on gas-price caps or public-mempool visibility."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 17482,
+  "llm_s": 7.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig creation path plus front-run of pickup",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig then BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA vs. victim signer",
+   "plan": "Victim uses the EIP-712 signature path to create the deployment request; attacker observes the resulting requestID and front-runs submitDeploymentRequest. Tests whether the signature binds the worker identity or only the request creation, and whether the attacker can claim a request created via signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17611,
+  "llm_s": 8.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1771656119999534
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist / role bypass on pickup",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call submitDeploymentRequest from an address that is neither whitelisted nor the project owner. Verify whether hasProject is the only effective modifier and whether isWhitelistUser is ever consulted; if not, whitelist gating does not protect pickup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17299,
+  "llm_s": 9.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0290771199979645
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Status boundary probe and double-claim",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Probe requests at status boundaries (Init, GeneratedProof, already Pickup) to verify the guard ordering and whether an attacker can re-claim or flip status. Also call submitDeploymentRequest twice from the attacker to confirm idempotency/revert behavior and whether a second call can overwrite deployWorkerAddr."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16108,
+  "llm_s": 7.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.400419753997994
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-claim config injection via updateWorkerDeploymentConfig",
+   "entry": "BlueprintCore.submitDeploymentRequest then BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "attacker EOA now registered as deployWorkerAddr",
+   "plan": "After front-running submitDeploymentRequest to become deployWorkerAddr, attacker calls updateWorkerDeploymentConfig on the same projectId/requestID to alter the deployment config. Tests whether claiming the request grants config-write authority to the attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13343,
+  "llm_s": 4.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker could not inject deployment config",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 2.1083886540000094
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value / dust regime and post-topUp state",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker EOA with minimal balance",
+   "plan": "Attacker front-runs with zero msg.value and minimal gas to confirm no payment or escrow check gates submitDeploymentRequest. Also test after the victim calls userTopUp to see whether top-up state changes claimability or only affects unrelated payment paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17211,
+  "llm_s": 7.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy/callback probe via attacker contract",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "attacker contract",
+   "plan": "Attacker deploys a contract that calls submitDeploymentRequest and, if any external call occurs during execution (token transfer, NFT ownership check, etc.), attempts reentrancy into submitDeploymentRequest or updateWorkerDeploymentConfig. Also confirms the victim's tx reverts on the Pickup check, locking the request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 20415,
+  "llm_s": 11.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X397_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

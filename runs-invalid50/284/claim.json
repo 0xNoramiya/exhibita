@@ -1,0 +1,31 @@
+{
+ "report_id": "284",
+ "claimed_severity": "Medium",
+ "title": "Anyone can call `BlueprintCore::upgradeProject` to reset any `projectId`'s `requestProposalID` and `requestDeploymentID` back to 0",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "BlueprintCore is deployed and operational",
+  "A victim has created a projectId and set requestProposalID and requestDeploymentID for it"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary unprivileged caller"
+ ],
+ "attack_steps": [
+  "Attacker calls upgradeProject with the victim's projectId as the argument",
+  "The function resets projects[projectId].requestProposalID and requestDeploymentID to 0 and proposedSolverAddr to dummyAddress"
+ ],
+ "claimed_impact": "Anyone can wipe the stored proposal and deployment request state for any registered projectId, breaking core protocol functionality and making queries such as getLatestProposalRequestID or getLatestDeploymentRequestID useless.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "getLatestDeploymentRequestID",
+  "getLatestProposalRequestID",
+  "upgradeProject"
+ ]
+}

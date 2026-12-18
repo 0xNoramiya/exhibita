@@ -1,0 +1,145 @@
+{
+ "report_id": "511",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "`mapping userTopUpMp` is not used anywhere except the place in which balance is added",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=200 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 799999999999999999999,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 799999999999999999999,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 799999999999999999999,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 200000000000000000001,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "212",
+ "duplicate_similarity": 0.9,
+ "nearest": [
+  "212",
+  0.9
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon"
+ ],
+ "fix_root_cause": "userTopUp credits userTopUpMp after transferring tokens to the fee wallet, but paid operations always call payWithERC20 directly and never consume that credit, so topped-up funds cannot be used.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1530788,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 799999999999999999999,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 799999999999999999999,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 799999999999999999999,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 200000000000000000001,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.userTopUp",
+   "blueprint.userTopUp",
+   "blueprint.userTopUpMp",
+   "blueprint.userTopUp",
+   "blueprint.userTopUpMp",
+   "blueprint.createAgentWithToken",
+   "blueprint.userTopUpMp",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "blueprint.setUpdateCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "top-up credit was consumed: 1 != 100000000000000000001",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 73.6,
+ "tokens": 226435,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 149432,
+  "completion_tokens": 77003,
+  "median_tokens_per_s": 857.4780765478665,
+  "p90_tokens_per_s": 970.8192753077376,
+  "median_ttft_s": 5.809848853998119,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 114.01
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit demonstrates the reported flaw that userTopUp credits userTopUpMp but paid operations never consume that credit, leaving topped-up funds unusable and causing loss."
+ },
+ "finished_at": 1797574945.3531115
+}

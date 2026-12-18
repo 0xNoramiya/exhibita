@@ -1,0 +1,32 @@
+{
+ "report_id": "207",
+ "claimed_severity": "Medium",
+ "title": "Tokens are not pulled from the user, allowing infinite agent creation with the same funds",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithNFT",
+  "createAgent"
+ ],
+ "preconditions": [
+  "User holds an NFT accepted by the contract",
+  "The NFT is not locked or transferred by the contract during agent creation"
+ ],
+ "attacker_capabilities": [
+  "any NFT-holding user / any EOA"
+ ],
+ "attack_steps": [
+  "Call createAgentWithNFT() with an NFT to create an agent",
+  "Transfer/swap the used tokenId for another tokenId that has not been used to create an agent",
+  "Call createAgentWithNFT() again with the new NFT to create another agent without additional payment"
+ ],
+ "claimed_impact": "Because the contract only checks NFT ownership without pulling or locking the NFT, a user can reuse the same funds by rotating tokenIds to create unlimited agents while paying the protocol only once.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "createAgentWithNFT"
+ ]
+}

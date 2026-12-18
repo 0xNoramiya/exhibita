@@ -1,0 +1,32 @@
+{
+ "report_id": "348",
+ "claimed_severity": "High",
+ "title": "LACK OF RIGHT ACCESS CONTROL TO THE `upgradeProject` function, allow any users to make  Unauthorized changes to the projects mapping/accounts.",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject",
+  "createProjectID"
+ ],
+ "preconditions": [
+  "A project exists with a valid projectId created via createProjectID",
+  "upgradeProject is callable by any address (no owner check)"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary unprivileged user"
+ ],
+ "attack_steps": [
+  "Attacker obtains or observes a victim's projectId (e.g. created via createProjectID)",
+  "Attacker calls upgradeProject(projectId) from their own address",
+  "The project's state is reset, invalidating existing proposal/deployment IDs"
+ ],
+ "claimed_impact": "Any malicious user can call upgradeProject on someone else's project, resetting its state and invalidating existing proposal/deployment IDs, causing a denial of service that forces legitimate users to restart their projects.",
+ "impact_type": "access_control",
+ "has_coded_poc": true,
+ "coded_poc": "function testUpgradeProject() public {\n        address ade = makeAddr(\"ade\");\n        vm.startPrank(ade);\n        bytes32 projectId1 = blueprint.createProjectID();\n        vm.stopPrank();\n        address attacker = makeAddr(\"attacker\");\n        vm.startPrank(attacker);\n        blueprint.upgradeProject(projectId1);\n        vm.stopPrank();\n    }",
+ "report_functions": [
+  "createProjectID",
+  "upgradeProject"
+ ]
+}

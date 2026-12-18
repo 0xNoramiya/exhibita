@@ -1,0 +1,35 @@
+{
+ "report_id": "199",
+ "claimed_severity": "Medium",
+ "title": "`BlueprintV5.sol` is intended to be upgradable but inherits from contracts that contain storage and no gaps",
+ "target_contracts": [
+  "BlueprintV5",
+  "BlueprintV6"
+ ],
+ "target_functions": [
+  "initialize"
+ ],
+ "preconditions": [
+  "BlueprintV5 is deployed and intended to be upgradeable",
+  "BlueprintV5 inherits from contracts that contain storage and have no storage gaps",
+  "Admin upgrades the contract version to BlueprintV6",
+  "initialize() lacks an onlyOwner check"
+ ],
+ "attacker_capabilities": [
+  "Attacker can call initialize() if it is re-initializable",
+  "Admin performs the contract upgrade"
+ ],
+ "attack_steps": [
+  "Admin deploys BlueprintV5",
+  "Admin upgrades BlueprintV5 to BlueprintV6",
+  "Because inherited contracts contain storage without gaps, the upgrade may cause a storage clash",
+  "An attacker may re-initialize initialize() and claim ownership because it lacks onlyOwner"
+ ],
+ "claimed_impact": "The missing storage gaps in contracts inherited by BlueprintV5 may cause a storage clash when upgrading the Blueprint contract. The report also claims initialize() lacks an onlyOwner check, allowing an attacker to re-initialize and claim ownership.",
+ "impact_type": "other",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "initialize"
+ ]
+}

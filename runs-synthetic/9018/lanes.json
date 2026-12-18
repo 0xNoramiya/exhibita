@@ -1,0 +1,377 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12734,
+  "llm_s": 2.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidInitialization()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.066059540000424
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker pickup and submitProofOfDeployment to permanently brick victim's in-flight request",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "Attacker-controlled worker account",
+   "plan": "After the reinitializer(5) run corrupts the request bookkeeping, attacker registers/uses a worker account to accept the victim's Issued request via submitDeploymentRequest, then immediately calls submitProofOfDeployment(projectId, requestID, proofBase64) to force status GeneratedProof. Confirm the victim's subsequent updateWorkerDeploymentConfig reverts because the request is no longer in an updatable state. Vary proofBase64 as empty, dust-length, and max-length strings to check for any length-dependent storage write."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12054,
+  "llm_s": 8.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "probe before failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: requestID is not picked up by any worker",
+    "wall_s": 2.0254155629991146
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of victim's updateWorkerDeploymentConfig after ownership proof is corrupted",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "Attacker worker front-running victim",
+   "plan": "Set up a victim with an active request whose worker assignment is the victim; after initialize() corrupts the tracking slots, have the attacker watch the mempool for the victim's updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, updatedBase64Config). Attacker submits the identical call with higher gas and the attacker's worker address as msg.sender, testing whether the corrupted state removes the ownership/worker check. Repeat with a benign ERC20 token address and with a token whose transfer is a no-op to isolate the state check from payment effects."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 21547,
+  "llm_s": 8.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: attacker should hijack config if ownership check corrupted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.9849795619993529
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path replay/forgery through corrupted EIP-712 domain separator in updateWorkerDeploymentConfigWithSig",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "Relayer submitting a captured victim signature",
+   "plan": "Capture a legitimate victim signature over (tokenAddress, projectId, requestID, updatedBase64Config) produced pre-upgrade, then after reinitializer(5) overwrites the EIP-712 cached domain separator/name/version slots, replay it through updateWorkerDeploymentConfigWithSig. Test whether the corrupted domain separator causes the digest to match a different message or a different signer, allowing the relayer to substitute attacker-chosen updatedBase64Config. Also test cross-request replay: same signature applied to a second requestID whose tracking slot was zeroed by the collision."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20613,
+  "llm_s": 9.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000a77A": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.830216852002195
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Read-only falsification of the weakest assumption: does reinitializer(5) actually write into latestProposalRequestID/latestDeploymentRequestID slots",
+   "entry": "BlueprintCore.getLatestProposalRequestID",
+   "actor": "Attacker/auditor observer (zero value, no state change)",
+   "plan": "On a forked proxy, populate latestProposalRequestID[victim] and latestDeploymentRequestID[victim] with known non-zero bytes32 values, snapshot storage slots via getStorageAt, then upgrade to BlueprintV5 and call initialize(). Re-read getLatestProposalRequestID(victim), getLatestDeploymentRequestID(victim), and getLatestUserProjectID(victim) and compare against the pre-upgrade values and the raw slots. If the values are unchanged, the claim's core assumption is false and the collision must instead be in requestDeploymentStatus or another mapping; report the exact slot delta."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14810,
+  "llm_s": 4.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-upgrade request creation colliding with victim's zeroed requestID bookkeeping",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequest",
+   "actor": "Attacker EOA creating a new project/request",
+   "plan": "After initialize() corrupts the victim's latestProposalRequestID slot, attacker calls createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) with a chosen projectId and observes whether the newly generated requestID or the write to latestProposalRequestID[attacker] aliases the victim's slot. Test with attacker == victim address (same EOA) and with distinct addresses to distinguish per-address mapping collision from global slot collision. Check whether the victim's requestDeploymentStatus entry is overwritten to Issued/GeneratedProof by the attacker's creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14798,
+  "llm_s": 4.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "victim requestID not corrupted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7776050950014906
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy through malicious ERC20 hook during createAgentWithToken payment path",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "Attacker deploying a malicious ERC20 with a transfer hook",
+   "plan": "Attacker calls createAgentWithToken(projectId, base64Proposal, privateWorkerAddress, serverURL, maliciousToken) with a dust amount, where maliciousToken's transfer/transferFrom re-enters submitDeploymentRequest or updateWorkerDeploymentConfig for the victim's requestID. The reentrant call executes while createAgentWithToken is mid-write to request bookkeeping, so test whether the partially updated/zeroed slots let the attacker claim the victim's request. Repeat with a normal-cost amount and with max uint256 allowance to check value-regime dependence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13206,
+  "llm_s": 15.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct payWithERC20 with max-value hook token to probe payment-slot overlap and reentrancy",
+   "entry": "Payment.payWithERC20",
+   "actor": "Attacker EOA with a hook-bearing ERC20",
+   "plan": "Call payWithERC20(maliciousToken, amount, fromAddress, toAddress) directly with amount = type(uint256).max and again with amount = 1, using a token whose transfer callback re-enters submitDeploymentRequest on the victim's requestID. This isolates whether the payment bookkeeping slots overlap the request-tracking slots corrupted by initialize(), independent of createAgentWithToken's control flow. Compare slot contents before/after to confirm which write corrupts requestDeploymentStatus."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 13261,
+  "llm_s": 2.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7411504099982267
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "initialize() ordering attack: front-run the owner's initialize call after upgrade",
+   "entry": "BlueprintV5.initialize",
+   "actor": "Attacker EOA racing the owner",
+   "plan": "Have the owner upgrade the proxy to BlueprintV5 but delay the initialize() transaction; attacker front-runs by calling initialize() first, testing whether reinitializer(5) is callable by anyone and whether the attacker can influence any parameter or ordering that changes which slots get written. Then test calling initialize() a second time to confirm reinitializer(5) reverts, and test the alternate ordering where initialize() is never called at all (upgrade-only) to see if the corrupted slots still occur. This isolates whether the corruption requires the initialize write or is purely a layout shift."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 21153,
+  "llm_s": 10.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private-worker restriction bypass on a request created with createProjectIDAndPrivateDeploymentRequest",
+   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest",
+   "actor": "Attacker worker who is NOT the designated privateWorkerAddress",
+   "plan": "Create a request with a designated privateWorkerAddress under the pre-V5 layout, upgrade and initialize() to corrupt the tracking slots, then have a non-designated attacker worker call submitDeploymentRequest(projectId, requestID). Verify whether the private-worker check reads from a slot that was overwritten (e.g., workerAddress mapping or requestDeploymentStatus) and therefore accepts the unauthorized worker. Also test submitProofOfDeployment from the unauthorized worker to confirm end-to-end hijack of a private request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11650,
+  "llm_s": 5.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-side post-upgrade request creation to observe misattribution and unclaimability",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest",
+   "actor": "Victim (simulated honest user)",
+   "plan": "After the upgrade and initialize(), the victim calls createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL) and then reads getLatestDeploymentRequestID(victim) and requestDeploymentStatus[newRequestID]. Test whether the corrupted slot causes the new requestID to be written to the wrong address, to be immediately overwritten, or to be unreachable by the victim's own updateWorkerDeploymentConfig. Vary the projectId (existing vs fresh) and base64Proposal length to see if any encoding-dependent write changes the corrupted slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11787,
+  "llm_s": 7.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9018_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig proposal path under corrupted EIP-712 domain to forge victim-authorized proposal requests",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig",
+   "actor": "Relayer/attacker holding a victim signature",
+   "plan": "Obtain a victim signature over a benign (projectId, base64RecParam, serverURL) pre-upgrade, then after initialize() overwrites the EIP-712 domain separator/name/version slots, submit createProjectIDAndProposalRequestWithSig with attacker-chosen parameters and the captured signature. Test whether the corrupted domain makes the digest collide so the signature validates for the attacker's parameters, and whether the resulting requestID overwrites the victim's latestProposalRequestID. Also test replay across two different projectIds to check nonce/domain binding after the collision."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23804,
+  "llm_s": 12.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

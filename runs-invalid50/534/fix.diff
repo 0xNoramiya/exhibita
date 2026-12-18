@@ -1,0 +1,17 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(address => uint256) private projectNonce;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -191,5 +193,6 @@
+         // FIXME: typically we shouldn't just use block.timestamp, as this prevents multi-project
+         // creation during a single block - which shouldn't be impossible...
+-        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid));
++        uint256 nonce = projectNonce[msg.sender]++;
++        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid, nonce));
+ 
+         setProjectId(projectId, msg.sender);

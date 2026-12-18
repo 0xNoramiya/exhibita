@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -605,4 +605,5 @@\n         returns (bool isAccepted)\n     {\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest allows any caller to claim a public deployment request because it never verifies that msg.sender is a registered worker, letting an attacker set themselves as deployWorkerAddr and block legitimate workers.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "legit pickup before attack failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: legit pickup before attack failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls submitDeploymentRequest to claim a victim's request as deployWorkerAddr, blocking the legitimate worker's pickup/proof submission, exactly the unauthorized-claim workflow disruption the report describes and the fix closes by requiring worker registration."
+ }
+}

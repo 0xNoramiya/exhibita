@@ -1,0 +1,32 @@
+{
+ "report_id": "234",
+ "claimed_severity": "Medium",
+ "title": "Malicious users will permanently erase project data for legitimate project owners",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "A project with the given projectId exists",
+  "The project has an active proposal or deployment",
+  "The attacker can call upgradeProject without restriction"
+ ],
+ "attacker_capabilities": [
+  "any EOA / any user, no special role required"
+ ],
+ "attack_steps": [
+  "Identify an active projectId",
+  "Call upgradeProject(projectId)",
+  "Function resets requestProposalID to 0, requestDeploymentID to 0, and proposedSolverAddr to dummyAddress",
+  "Ongoing proposals and deployments become orphaned, solvers lose permissions, and agents tied to the project fail or enter inconsistent states"
+ ],
+ "claimed_impact": "Any user can erase a project's proposal ID, deployment ID, and proposed solver address, causing complete data loss, orphaned proposals/deployments, lost solver permissions, and possible loss of funds tied to paid agents.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "upgradeProject"
+ ]
+}

@@ -1,0 +1,32 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -582,4 +582,23 @@
+     }
+ 
++    function _isValidBase64(string memory str) internal pure returns (bool) {
++        bytes memory data = bytes(str);
++        if (data.length == 0) {
++            return false;
++        }
++        for (uint256 i = 0; i < data.length; i++) {
++            uint8 c = uint8(data[i]);
++            if (
++                !(
++                    (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 43 || c == 47
++                        || c == 61
++                )
++            ) {
++                return false;
++            }
++        }
++        return true;
++    }
++
+     function submitProofOfDeployment(bytes32 projectId, bytes32 requestID, string memory proofBase64)
+         public
+@@ -590,4 +609,5 @@
+         require(requestDeploymentStatus[requestID].deployWorkerAddr == msg.sender, "Wrong worker address");
+         require(requestDeploymentStatus[requestID].status != Status.GeneratedProof, "Already submitted proof");
++        require(_isValidBase64(proofBase64), "Invalid proofBase64");
+ 
+         // set deployment status into generatedProof

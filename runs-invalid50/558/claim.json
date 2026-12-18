@@ -1,0 +1,32 @@
+{
+ "report_id": "558",
+ "claimed_severity": "High",
+ "title": "Lack of Nonce in the signature can cause Replay Attacks and Front-Running",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithTokenWithSig"
+ ],
+ "preconditions": [
+  "A user signs a message and calls a function requiring signature validation",
+  "The signature is validated only against the signer, with no nonce tracking",
+  "The tokenAddress parameter is not included in the signed message hash"
+ ],
+ "attacker_capabilities": [
+  "Any attacker able to observe pending transactions and front-run them in the mempool"
+ ],
+ "attack_steps": [
+  "A user signs a message and submits createAgentWithTokenWithSig to create an agent",
+  "The attacker observes the pending transaction and front-runs it",
+  "The attacker replays the same signature but substitutes a different tokenAddress parameter",
+  "Because tokenAddress is not covered by the recovered message hash and no nonce is consumed, the call succeeds with the attacker-chosen tokenAddress"
+ ],
+ "claimed_impact": "Signatures can be replayed or front-run, allowing an attacker to change the tokenAddress parameter so the user creates an agent with a token address they did not intend.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithTokenWithSig"
+ ]
+}

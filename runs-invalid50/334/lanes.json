@@ -1,0 +1,1064 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Classic mempool front-run of createProjectIDAndProposalRequest with attacker-chosen params",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA monitoring mempool",
+   "plan": "Watch the mempool for a victim tx calling createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) where projectId is not yet in the projects mapping. Submit a higher-gas tx with the same projectId but attacker-controlled base64RecParam/serverURL so setProjectId registers projectId to the attacker via the newProject modifier. Confirm the victim's later tx reverts and that the attacker now owns the project and its requestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 45358,
+  "llm_s": 14.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1635512430002564
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L00_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.4547218389998307
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L00_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2470211680010834
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run via createProjectIDAndDeploymentRequest to hijack projectId before proposal request",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "If the victim's pending flow is createProjectIDAndProposalRequest, test the sibling entry createProjectIDAndDeploymentRequest with the same projectId and attacker-chosen base64Proposal/serverURL. This exercises the same setProjectId path through a different function to check whether all projectId-consuming entries share the unauthenticated registration flaw. Verify attacker ownership and victim revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 51133,
+  "llm_s": 19.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1805907909983944
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L01_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.129168710001977
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run via createProjectIDAndPrivateDeploymentRequest with attacker-controlled worker",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Front-run the victim's projectId using createProjectIDAndPrivateDeploymentRequest, setting privateWorkerAddress to an attacker-controlled worker and attacker-chosen base64Proposal. This tests whether the private-deployment entry registers projectId before any worker/whitelist validation. Check whether the attacker also gains control of the worker assignment for the hijacked project."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 70.0,
+  "tokens": 35778,
+  "llm_s": 18.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L02_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1985074410004017
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cheap projectId squatting via createAgentWithToken with dust/zero token amount",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA with minimal token balance",
+   "plan": "Use createAgentWithToken with the victim's projectId and a dust or zero token amount to test whether setProjectId executes before payment/token-transfer checks. If the projectId is registered to the attacker before payment validation, the attacker can squat projectIds cheaply or even for free. Verify whether the attacker's tx succeeds or reverts, and whether the victim's tx then reverts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 49098,
+  "llm_s": 21.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L03_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.174900236997928
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L03_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.257566054002382
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ordering test: createAgentWithNFT with unowned tokenId to see if setProjectId precedes NFT ownership check",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA without the NFT",
+   "plan": "Submit createAgentWithNFT with the victim's projectId and a tokenId the attacker does not own (e.g., 0 or the victim's tokenId) to determine whether projectId registration happens before Payment.checkNFTOwnership. If setProjectId runs first and the tx still reverts, check whether state changes persist or whether the revert rolls back; if the check is after registration and does not revert the whole call, the attacker claims the projectId. This probes the ordering assumption in the claim."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 36539,
+  "llm_s": 23.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "attacker could not claim projectId before NFT ownership check",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.0868390359974
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ordering test: createAgentWithWhitelistUsers by non-whitelisted attacker",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call createAgentWithWhitelistUsers with the victim's projectId and an arbitrary tokenId while not on the whitelist, to test whether the whitelist check happens before or after setProjectId. If registration precedes the whitelist check and reverts do not undo it (or if the check is bypassable), the attacker claims the projectId. This also tests whether the claim's precondition holds for whitelist-gated flows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 44955,
+  "llm_s": 15.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "non-whitelisted attacker could not claim projectId",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 2.0855110739976226
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L05_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.353603038001893
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L05_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2548917020030785
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-path front-run: victim uses WithSig variant, attacker uses non-signature entry",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA",
+   "plan": "Victim signs and submits createProjectIDAndProposalRequestWithSig(projectId, params, serverURL, signature) in the mempool. Attacker front-runs with the plain createProjectIDAndProposalRequest using the same projectId and attacker params, bypassing the signature requirement entirely. This tests whether signature-based paths are protected when the underlying projectId registration is shared with unsigned paths."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12901,
+  "llm_s": 3.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay by a relayer to grief the victim's WithSig transaction",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer / third-party EOA replaying victim's signature",
+   "plan": "Take the victim's signed WithSig calldata from the mempool and resubmit it from a different EOA with higher gas. Because the signature recovers the victim, projectId may be registered to the victim while the victim's original tx reverts, producing gas-waste DoS; alternatively, if the contract uses msg.sender for ownership, the relayer hijacks the projectId. Determine which address setProjectId records and whether the victim's tx fails."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 23254,
+  "llm_s": 14.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: victim pre-registers projectId via createProjectID before the proposal request",
+   "entry": "createProjectID",
+   "actor": "victim EOA (with attacker attempting front-run)",
+   "plan": "Have the victim call createProjectID() first and then use the returned projectId in createProjectIDAndProposalRequest. If createProjectID already calls setProjectId, the attacker's front-run with the same projectId should revert under newProject, invalidating the claim's 'projectId not yet registered' precondition. Test both orderings (createProjectID in prior block vs same block) to see whether the vulnerability is limited to caller-supplied arbitrary projectIds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 47903,
+  "llm_s": 26.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.099226368998643
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: attacker front-runs with an already-registered projectId to check overwrite vs revert",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA",
+   "plan": "Register a projectId first (as attacker or another account), then attempt createProjectIDAndProposalRequest with that same projectId to see whether setProjectId reverts or silently overwrites ownership. If overwrite is possible, the flaw is worse than DoS and enables stealing existing projects; if it reverts, the claim's impact is limited to unregistered projectIds. Also test front-running a victim's projectId that was already registered in an earlier block."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 11470,
+  "llm_s": 9.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Contract-based atomic front-run plus immediate project takeover chain",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker contract / bot",
+   "plan": "Deploy a contract that detects the victim's pending projectId and in the same block calls createProjectIDAndProposalRequest with attacker params, then chains createAgentWithToken or upgradeProject to lock in control of the hijacked project. This tests whether the hijack is economically meaningful end-to-end and whether any subsequent access control blocks the attacker. Measure gas cost versus value of the hijacked project."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 51187,
+  "llm_s": 19.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1409357379998255
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L10_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.3748799150016566
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deterministic projectId prediction and pre-claim without mempool race",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA with off-chain projectId computation",
+   "plan": "If projectId generation in createProjectID() is predictable from msg.sender and block.number/timestamp, precompute the victim's future projectId and pre-claim it with createProjectIDAndProposalRequest in an earlier block using dust params. This removes the need to win a mempool race and tests whether the root cause extends beyond front-running to projectId squatting. Verify the victim's createProjectID/createProjectIDAndProposalRequest then reverts or collides."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 41837,
+  "llm_s": 13.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X334_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.145129522999923
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L11_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.392501168000308
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L11_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1475715859996853
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Classic mempool front-run of createProjectIDAndProposalRequest with attacker-chosen params",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA monitoring mempool",
+   "plan": "Watch the mempool for a victim tx calling createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) where projectId is not yet in the projects mapping. Submit a higher-gas tx with the same projectId but attacker-controlled base64RecParam/serverURL so setProjectId registers projectId to the attacker via the newProject modifier. Confirm the victim's later tx reverts and that the attacker now owns the project and its requestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 26568,
+  "llm_s": 6.17,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L06b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.5478139970000484
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L06b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.277059181997174
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Front-run via createProjectIDAndDeploymentRequest to hijack projectId before proposal request",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "If the victim's pending flow is createProjectIDAndProposalRequest, test the sibling entry createProjectIDAndDeploymentRequest with the same projectId and attacker-chosen base64Proposal/serverURL. This exercises the same setProjectId path through a different function to check whether all projectId-consuming entries share the unauthenticated registration flaw. Verify attacker ownership and victim revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 37979,
+  "llm_s": 14.83,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L09b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3397881089986186
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L10",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Contract-based atomic front-run plus immediate project takeover chain",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker contract / bot",
+   "plan": "Deploy a contract that detects the victim's pending projectId and in the same block calls createProjectIDAndProposalRequest with attacker params, then chains createAgentWithToken or upgradeProject to lock in control of the hijacked project. This tests whether the hijack is economically meaningful end-to-end and whether any subsequent access control blocks the attacker. Measure gas cost versus value of the hijacked project."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 38613,
+  "llm_s": 15.59,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X334_L07b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "gas_cost": 89915,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2297744540010171
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b2",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Classic mempool front-run of createProjectIDAndProposalRequest with attacker-chosen params",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA monitoring mempool",
+   "plan": "Watch the mempool for a victim tx calling createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) where projectId is not yet in the projects mapping. Submit a higher-gas tx with the same projectId but attacker-controlled base64RecParam/serverURL so setProjectId registers projectId to the attacker via the newProject modifier. Confirm the victim's later tx reverts and that the attacker now owns the project and its requestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15347,
+  "llm_s": 4.33,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L02b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.427706197999214
+   }
+  ]
+ },
+ {
+  "id": "L04b2",
+  "parent": "L03",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Cheap projectId squatting via createAgentWithToken with dust/zero token amount",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA with minimal token balance",
+   "plan": "Use createAgentWithToken with the victim's projectId and a dust or zero token amount to test whether setProjectId executes before payment/token-transfer checks. If the projectId is registered to the attacker before payment validation, the attacker can squat projectIds cheaply or even for free. Verify whether the attacker's tx succeeds or reverts, and whether the victim's tx then reverts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12094,
+  "llm_s": 7.36,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L04b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3394600700012234
+   }
+  ]
+ },
+ {
+  "id": "L08b2",
+  "parent": "L05",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Ordering test: createAgentWithWhitelistUsers by non-whitelisted attacker",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call createAgentWithWhitelistUsers with the victim's projectId and an arbitrary tokenId while not on the whitelist, to test whether the whitelist check happens before or after setProjectId. If registration precedes the whitelist check and reverts do not undo it (or if the check is bypassable), the attacker claims the projectId. This also tests whether the claim's precondition holds for whitelist-gated flows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13229,
+  "llm_s": 2.64,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X334_L08b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "dos_blocked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3809108299974469
+   }
+  ]
+ },
+ {
+  "id": "L10b3",
+  "parent": "L00",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Classic mempool front-run of createProjectIDAndProposalRequest with attacker-chosen params",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA monitoring mempool",
+   "plan": "Watch the mempool for a victim tx calling createProjectIDAndProposalRequest(projectId, base64RecParam, serverURL) where projectId is not yet in the projects mapping. Submit a higher-gas tx with the same projectId but attacker-controlled base64RecParam/serverURL so setProjectId registers projectId to the attacker via the newProject modifier. Confirm the victim's later tx reverts and that the attacker now owns the project and its requestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L09b1b3",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Front-run via createProjectIDAndDeploymentRequest to hijack projectId before proposal request",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "If the victim's pending flow is createProjectIDAndProposalRequest, test the sibling entry createProjectIDAndDeploymentRequest with the same projectId and attacker-chosen base64Proposal/serverURL. This exercises the same setProjectId path through a different function to check whether all projectId-consuming entries share the unauthenticated registration flaw. Verify attacker ownership and victim revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L07b1b3",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Cheap projectId squatting via createAgentWithToken with dust/zero token amount",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA with minimal token balance",
+   "plan": "Use createAgentWithToken with the victim's projectId and a dust or zero token amount to test whether setProjectId executes before payment/token-transfer checks. If the projectId is registered to the attacker before payment validation, the attacker can squat projectIds cheaply or even for free. Verify whether the attacker's tx succeeds or reverts, and whether the victim's tx then reverts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

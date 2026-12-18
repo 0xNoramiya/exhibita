@@ -1,0 +1,440 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Public mempool gas-bump front-run",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA monitoring mempool",
+   "plan": "A legitimate worker broadcasts submitDeploymentRequest(projectId, requestID) for an open request. The attacker observes the pending transaction and submits the same call with a higher maxPriorityFee/maxFee. If the attacker transaction is mined first, the request status becomes Pickup and the worker transaction reverts on the status check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14467,
+  "llm_s": 5.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.327522853998744
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Miner self-ordering extraction",
+   "entry": "submitDeploymentRequest",
+   "actor": "block builder or miner",
+   "plan": "The miner sees the victim worker's pending submitDeploymentRequest in its mempool. It inserts its own submitDeploymentRequest before the victim transaction in the same block, assigning the request to a miner-controlled address. This tests the claim without relying on a public gas auction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14193,
+  "llm_s": 4.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account dust-tip front-run",
+   "entry": "submitDeploymentRequest",
+   "actor": "two attacker accounts: requester and picker",
+   "plan": "Account A creates an open deployment request via createProjectIDAndDeploymentRequest. Account B monitors the legitimate worker's submitDeploymentRequest and front-runs it with a dust tip. This tests whether a second attacker account can capture pickup and whether dust-level gas is sufficient."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13823,
+  "llm_s": 3.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000dEaD": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.284673259000556
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request pickup bypass",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "The victim creates a request via createProjectIDAndPrivateDeploymentRequest with privateWorkerAddress set to the legitimate worker. The attacker front-runs the worker's submitDeploymentRequest. This tests the weakest assumption: whether privateWorkerAddress is enforced during pickup or only stored at creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17718,
+  "llm_s": 7.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not pick up private request",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.1492897820007784
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig creation path pickup race",
+   "entry": "submitDeploymentRequest",
+   "actor": "relayer or attacker",
+   "plan": "The victim signs createProjectIDAndDeploymentRequestWithSig, and a relayer submits it so the request becomes open. The attacker then front-runs the legitimate worker's submitDeploymentRequest. This tests whether the signature-based creation path binds pickup authorization to the intended worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 19767,
+  "llm_s": 9.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-fee gas volatility front-run",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA with high gas budget",
+   "plan": "The victim worker submits submitDeploymentRequest with normal gas during a volatile gas period. The attacker uses max fee and max priority fee settings to outbid the victim and be included first. This tests the max-gas value regime and whether the request remains open long enough for preemption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15788,
+  "llm_s": 5.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.212997650000034
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value unregistered attacker attempt",
+   "entry": "submitDeploymentRequest",
+   "actor": "unregistered attacker EOA",
+   "plan": "An attacker not present in getWorkerAddresses calls submitDeploymentRequest with zero value to front-run the legitimate worker. If the contract enforces worker registration or whitelist membership at pickup, the transaction reverts; if not, the attacker captures the request. This directly tests the claim's weakest assumption that any actor can accept an open request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13559,
+  "llm_s": 4.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user deployment request front-run",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "A legitimate whitelisted user creates a request via createAgentWithWhitelistUsers. The attacker front-runs the worker's submitDeploymentRequest for that request. This tests whether whitelist status is checked only at creation or also at pickup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15940,
+  "llm_s": 5.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1,
+     "specific_timing": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0199748579998413
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-backed request front-run",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "The victim creates a request via createAgentWithNFT using a tokenId. The attacker front-runs the legitimate worker's submitDeploymentRequest. This tests whether NFT ownership or payment is rechecked at pickup; if not, the attacker can capture the request without holding the NFT."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16343,
+  "llm_s": 7.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.0239833910000016
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-payment request front-run",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "The victim creates a request via createAgentWithToken specifying tokenAddress. The attacker front-runs the worker's submitDeploymentRequest. This tests whether token payment or balance is required at pickup, since a zero-value submitDeploymentRequest may succeed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22566,
+  "llm_s": 11.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9279690739986108
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block ordering race with victim first",
+   "entry": "submitDeploymentRequest",
+   "actor": "miner or attacker",
+   "plan": "The victim worker and attacker submit identical submitDeploymentRequest calls in the same block. The miner orders the attacker first, causing the victim to revert on the status check. This tests the race's block-ordering dependency and confirms that victim-first ordering would defeat the attack."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19026,
+  "llm_s": 9.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001111": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000002222": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000003333": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9366814989989507
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Immediate pickup after observing request creation",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "The attacker observes the victim's createProjectIDAndDeploymentRequest in the mempool and submits submitDeploymentRequest in the next position before the legitimate worker can call. This tests whether the request is open immediately after creation and whether the attacker can win without waiting for the worker's transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13593,
+  "llm_s": 4.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

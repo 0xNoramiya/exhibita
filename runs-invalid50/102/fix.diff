@@ -1,0 +1,62 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -82,4 +82,7 @@
+     // deployment owner
+     mapping(bytes32 => address) private deploymentOwners;
++
++    // used signatures to prevent replay
++    mapping(address => mapping(bytes32 => bool)) private usedSignatures;
+ 
+     // payment related variables
+@@ -187,4 +190,9 @@
+     }
+ 
++    function _useSignature(address signer, bytes32 digest) internal {
++        require(!usedSignatures[signer][digest], "Signature already used");
++        usedSignatures[signer][digest] = true;
++    }
++
+     function createProjectID() public returns (bytes32 projectId) {
+         // generate unique project id
+@@ -274,4 +282,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        _useSignature(signerAddr, digest);
+ 
+         // set project id
+@@ -409,4 +419,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        _useSignature(signerAddr, digest);
+ 
+         requestID =
+@@ -505,4 +517,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        _useSignature(signerAddr, digest);
++
+         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);
+     }
+@@ -552,4 +566,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        _useSignature(signerAddr, digest);
++
+         // check whitelist user
+         require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");
+@@ -577,4 +593,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        _useSignature(signerAddr, digest);
+ 
+         requestID =
+@@ -683,4 +701,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        _useSignature(signerAddr, digest);
++
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
+     }

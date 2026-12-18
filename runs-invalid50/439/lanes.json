@@ -1,0 +1,427 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exact replay of updateWorkerDeploymentConfigWithSig after first use",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Relayer/Alice holding Bob's valid signature",
+   "plan": "Alice submits Bob's valid signature once with a normal updatedBase64Config and lets the transaction succeed. She then resubmits the identical calldata and signature in a later transaction. This directly tests whether the signature lacks a nonce and can mutate worker deployment config more than once."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 11533,
+  "llm_s": 9.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "signer mismatch: 0x0376AAc07Ad725E01357B1725B5ceC61aE10473c != 0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.250466833000246
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Stale update config replay after a newer direct update",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Relayer/Alice holding Bob's old signature",
+   "plan": "Bob signs config C1 and Alice submits it successfully. Bob or the worker then updates the same deployment to config C2 through the direct updateWorkerDeploymentConfig path. Alice replays the old C1 signature and checks whether the stale signed config overwrites C2."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19606,
+  "llm_s": 19.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce2": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 300000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1565841590017953
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Third-party relayer replay of update signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Unrelated relayer Carol",
+   "plan": "Alice obtains Bob's signature and submits it once from Alice's account. Carol then submits the same signature from a different account. This tests the weakest assumption that the signature is not bound to msg.sender and can be replayed by any relayer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17465,
+  "llm_s": 9.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xb12C95eC70c92ad3461431c2CA4e8F400045b7bD": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0006954580021556
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-token-address update replay",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "Original signer Bob",
+   "plan": "Bob signs an update using tokenAddress=address(0), a zero-value regime, and Alice submits it once. Alice then replays the same signature with the same zero token address. This checks whether the no-payment path still permits repeated config updates."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 20311,
+  "llm_s": 12.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Invalid token address",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:643: require(paymentAddressEnableMp[tokenAddress], \"Invalid token address\");",
+    "wall_s": 1.871709433999058
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exact replay of proposal request signature",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "Relayer/Alice holding Bob's signature",
+   "plan": "Alice uses Bob's valid signature once to create a project/proposal request and records the resulting requestID. She then resubmits the identical projectId, base64RecParam, serverURL, and signature. This tests whether requestID creation or project state acts as an implicit nonce."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13837,
+  "llm_s": 4.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "exact replay of proposal signature did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.1310918100025447
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proposal signature replay after project state change",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "Relayer/Alice holding Bob's old signature",
+   "plan": "Bob signs a proposal request for a project and Alice submits it successfully. The project is then upgraded or its latest proposal request changes through another path. Alice replays the old signature and checks whether the stale proposal request is accepted and overwrites latest request state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17825,
+  "llm_s": 10.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0297142210001766
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Third-party relayer replay of proposal signature",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "Unrelated relayer Carol",
+   "plan": "Alice obtains Bob's proposal signature and submits it once. Carol then submits the same signature from a different account. This tests whether the signature verification binds the caller or only the recovered signer, allowing any relayer to replay."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20303,
+  "llm_s": 12.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0F89F1868aF3b14a5eca86ed9a5404A742a11454": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0004937759986205
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-replay of proposal signature by original signer",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "Original signer Bob",
+   "plan": "Bob signs and personally submits a proposal request once. Bob then resubmits the exact same signature and parameters. This tests whether replay protection exists independently of who submits the transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14342,
+  "llm_s": 4.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "sig_replay": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9662305230012862
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exact replay of token agent creation with normal ERC20 payment",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "Relayer/Alice holding Bob's signature",
+   "plan": "Bob signs an agent creation using a normal ERC20 tokenAddress and privateWorkerAddress. Alice submits it once and observes token payment/agent request creation. Alice then resubmits the identical signature and parameters to check for a second agent request or repeated token charge."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17485,
+  "llm_s": 8.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "exact signature replay failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 2.1283776039999793
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust/max allowance token agent replay",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "Relayer/Alice holding Bob's signature",
+   "plan": "Bob signs agent creation with a dust-cost token or with an allowance set to the maximum relevant amount. Alice submits the signature once, then replays it. This tests whether repeated signature use consumes allowance repeatedly or creates duplicate agent requests under extreme value regimes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16118,
+  "llm_s": 8.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 1.955781823999132
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent signature replay after resetAgentCreationStatus",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "Relayer/Alice holding Bob's old signature",
+   "plan": "Alice submits Bob's signed agent creation once and the agent creation status is recorded. The owner then calls resetAgentCreationStatus for Bob/tokenId, or otherwise changes creation state. Alice replays the same signature to test whether state-dependent checks are the only replay protection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18701,
+  "llm_s": 9.11,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X439_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.385256492998451
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-token-address agent creation replay",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "Original signer Bob",
+   "plan": "Bob signs agent creation with tokenAddress=address(0), a zero-value regime, and Alice submits it once. Alice then replays the identical signature and zero token address. This checks whether the zero-payment path permits duplicate agent creation requests without nonce protection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23394,
+  "llm_s": 14.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

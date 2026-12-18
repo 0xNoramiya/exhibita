@@ -1,0 +1,63 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(bytes32 => bool) private usedSignatureDigests;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -187,4 +189,11 @@
+     }
+ 
++    function _getSignerAddress(bytes32 hash, bytes memory signature) internal returns (address) {
++        require(!usedSignatureDigests[hash], "Signature already used");
++        address signerAddr = getSignerAddress(hash, signature);
++        usedSignatureDigests[hash] = true;
++        return signerAddr;
++    }
++
+     function createProjectID() public returns (bytes32 projectId) {
+         // generate unique project id
+@@ -273,5 +282,5 @@
+ 
+         // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        address signerAddr = _getSignerAddress(digest, signature);
+ 
+         // set project id
+@@ -408,5 +417,5 @@
+ 
+         // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        address signerAddr = _getSignerAddress(digest, signature);
+ 
+         requestID =
+@@ -503,5 +512,5 @@
+ 
+         // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        address signerAddr = _getSignerAddress(digest, signature);
+ 
+         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);
+@@ -550,5 +559,5 @@
+ 
+         // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        address signerAddr = _getSignerAddress(digest, signature);
+ 
+         // check whitelist user
+@@ -576,5 +585,5 @@
+ 
+         // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        address signerAddr = _getSignerAddress(digest, signature);
+ 
+         requestID =
+@@ -681,5 +690,5 @@
+ 
+         // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        address signerAddr = _getSignerAddress(digest, signature);
+ 
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);

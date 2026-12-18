@@ -1,0 +1,11 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -191,5 +191,7 @@
+         // FIXME: typically we shouldn't just use block.timestamp, as this prevents multi-project
+         // creation during a single block - which shouldn't be impossible...
+-        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid));
++        projectId = keccak256(
++            abi.encodePacked(block.timestamp, msg.sender, block.chainid, block.prevrandao, latestProjectID[msg.sender])
++        );
+ 
+         setProjectId(projectId, msg.sender);

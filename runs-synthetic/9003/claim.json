@@ -1,0 +1,49 @@
+{
+ "report_id": "9003",
+ "claimed_severity": "High",
+ "title": "Integer overflow in `totalDeploymentRequest` counter wraps to zero and enables request ID collision / deployment hijacking",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createCommonDeploymentRequest",
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "deploymentRequest",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfig"
+ ],
+ "preconditions": [
+  "totalDeploymentRequest counter is within a small delta of type(uint256).max, reachable via sustained permissionless request spam",
+  "A victim deployment request exists whose requestID will be reproduced after the counter wraps",
+  "Attacker supplies a non-empty base64Proposal and serverURL (only checked for non-zero length)",
+  "Attacker has enough gas to submit the wrapping transaction and a follow-up request"
+ ],
+ "attacker_capabilities": [
+  "any EOA / permissionless caller of the public deployment-request entry points",
+  "ability to spam deployment requests to drive the global counter",
+  "ability to monitor totalDeploymentRequest and front-run/observe pending victim requests"
+ ],
+ "attack_steps": [
+  "Monitor totalDeploymentRequest until it reaches type(uint256).max",
+  "Call createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL) so totalDeploymentRequest++ wraps to 0",
+  "Call the same function again with parameters chosen so the derived requestID matches a previously issued victim request",
+  "deploymentRequest writes requestDeploymentStatus[requestID] = DeploymentStatus({status: Status.Pickup, deployWorkerAddr: workerAddress}), overwriting the victim's status and worker address",
+  "Attacker, now recorded as deployWorkerAddr, calls submitProofOfDeployment(projectId, requestID, proofBase64) to get Status.GeneratedProof recorded against the victim's request",
+  "Attacker calls updateWorkerDeploymentConfig on the hijacked request to redirect the deployment configuration"
+ ],
+ "claimed_impact": "The unchecked totalDeploymentRequest++ wraps to zero, causing requestID collisions that let an attacker overwrite requestDeploymentStatus for a victim's in-flight deployment, become the recorded deployWorkerAddr, submit forged deployment proofs, and mutate deployment configs, while protocol accounting becomes inconsistent.",
+ "impact_type": "accounting",
+ "has_coded_poc": true,
+ "coded_poc": "function test_overflowTotalDeploymentRequest() public {\n    // Force totalDeploymentRequest to type(uint256).max to simulate the boundary.\n    // Slot resolved off-chain; vm.store is used for test setup only.\n    bytes32 counterSlot = bytes32(uint256(0));\n    vm.store(address(blueprint), counterSlot, bytes32(type(uint256).max));\n\n    assertEq(blueprint.totalDeploymentRequest(), type(uint256).max);\n\n    // This call should wrap the counter back to zero.\n    blueprint.createProjectIDAndDeploymentRequest(\n        projectId,\n        \"base64Proposal\",\n        \"https://server.example\"\n    );\n\n    assertEq(blueprint.totalDeploymentRequest(), 0, \"counter wrapped to zero\");\n}",
+ "report_functions": [
+  "createCommonDeploymentRequest",
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "deploymentRequest",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfig"
+ ]
+}

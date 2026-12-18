@@ -1,0 +1,34 @@
+{
+ "report_id": "196",
+ "claimed_severity": "High",
+ "title": "### [H-01] No Validation of proofBase64 means the function accepts arbitrary strings",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitProofOfDeployment",
+  "submitDeploymentRequest"
+ ],
+ "preconditions": [
+  "Caller is the designated deployWorkerAddr for the requestID",
+  "requestDeploymentStatus[requestID].status is not Init and not already GeneratedProof",
+  "projectId exists (hasProject modifier)"
+ ],
+ "attacker_capabilities": [
+  "A registered worker that has claimed a deployment request via submitDeploymentRequest"
+ ],
+ "attack_steps": [
+  "Worker calls submitDeploymentRequest to claim a deployment request and become deployWorkerAddr",
+  "Worker calls submitProofOfDeployment with an arbitrary, unvalidated proofBase64 string (garbage data, malformed Base64, or fake proof)",
+  "Contract sets status to GeneratedProof and stores the arbitrary string in deploymentProof[requestID]",
+  "Repeated submissions with large strings bloat contract storage and raise gas costs for relayers/paymasters"
+ ],
+ "claimed_impact": "Arbitrary unvalidated proofBase64 strings are stored, allowing malicious or invalid proofs to corrupt agent states and causing storage bloat that raises gas costs for relayers/paymasters, leading to DoS against the gas payer and contract state.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

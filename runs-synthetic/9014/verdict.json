@@ -1,0 +1,165 @@
+{
+ "report_id": "9014",
+ "verdict": "UNCONFIRMED",
+ "title": "Unprotected reinitializer in BlueprintV5 allows arbitrary delegatecall and selfdestruct of proxy, draining all approved funds",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R3",
+ "measured_impact": "victim_loss=1,000, attacker_gain=1,000 (decimals=18); conditions: victim_extra_approval",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_extra_approval": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 1000000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 1000000000000000000000,
+  "exhibit_measured:attacker_gain": 1000000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_extra_approval"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "The public payWithERC20 function allows any caller to transfer tokens from an arbitrary fromAddress, letting anyone drain tokens from users who have approved the contract.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 923829,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_extra_approval": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 1000000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only sender can pay",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_extra_approval": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
+ "closest": {
+  "lane": "L01",
+  "round": 2,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the exploit proves a different flaw: The report claims an unprotected reinitializer enabling owner takeover, malicious upgrade, and selfdestruct of the proxy, but the exploit instead drains approved tokens by calling payWithERC20 with an arbitrary fromAddress, a separate missing-access-control flaw the fix addresses.",
+  "stalled_at": "claim alignment: the exploit proves a different flaw: The report claims an unprotected reinitializer enabling owner takeover, malicious upgrade, and selfdestruct of the proxy, but the exploit instead drains approved tokens by calling payWithERC20 with an arbitrary fromAddress, a separate missing-access-control flaw the fix addresses.",
+  "code_path": "test/exhibit/X9014_L01_r2.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L01",
+   "round": 2,
+   "verdict": "misaligned",
+   "detail": "the exploit proves a different flaw: The report claims an unprotected reinitializer enabling owner takeover, malicious upgrade, and selfdestruct of the proxy, but the exploit instead drains approved tokens by calling payWithERC20 with an arbitrary fromAddress, a separate missing-access-control flaw the fix addresses.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 129.83,
+ "tokens": 415431,
+ "llm": {
+  "calls": 27,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 24,
+   "fix": 1
+  },
+  "prompt_tokens": 293749,
+  "completion_tokens": 121682,
+  "median_tokens_per_s": 811.2905878179783,
+  "p90_tokens_per_s": 1137.9531217408596,
+  "median_ttft_s": 3.80259844000102,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 219.2
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims an unprotected reinitializer enabling owner takeover, malicious upgrade, and selfdestruct of the proxy, but the exploit instead drains approved tokens by calling payWithERC20 with an arbitrary fromAddress, a separate missing-access-control flaw the fix addresses."
+ },
+ "finished_at": 1797578440.4816082
+}

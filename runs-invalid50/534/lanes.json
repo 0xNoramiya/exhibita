@@ -1,0 +1,387 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block duplicate createProjectID from one EOA",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "attacker EOA",
+   "plan": "Submit two createProjectID() transactions from the same EOA in the same block, e.g. via a builder/bundle. Because block.timestamp, msg.sender, and block.chainid are identical, the generated projectId should be identical. Observe whether the second internal setProjectId call reverts or overwrites the first mapping."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 16583,
+  "llm_s": 7.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Duplicate proposal request with identical parameters in one block",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequest(bytes32,string,string)",
+   "actor": "normal user",
+   "plan": "Create a projectId, then submit two createProjectIDAndProposalRequest calls with the same projectId, base64RecParam, and serverURL from the same sender in the same block. The requestID derivation should see identical timestamp/sender/parameters and collide. Check whether the second call reverts or corrupts the latest request mapping."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23451,
+  "llm_s": 14.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed WithSig proposal request replayed in same block",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(bytes32,string,string,bytes)",
+   "actor": "relayer plus signer",
+   "plan": "Have a signer produce one valid proposal-request signature, then have the same relayer submit that signed payload twice in the same block. If requestID generation uses the relayer/msg.sender and block.timestamp without a nonce or signature-specific entropy, both submissions derive the same requestID. The second submission should collide or overwrite the first."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23462,
+  "llm_s": 16.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-path direct vs WithSig proposal request collision",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(bytes32,string,string,bytes)",
+   "actor": "signer plus relayer",
+   "plan": "In the same block, call the direct createProjectIDAndProposalRequest and the WithSig variant with the same projectId, base64RecParam, and serverURL from the same effective sender. If the requestID hash omits the entry path and signature, both calls produce the same requestID. This tests whether signature-based and direct paths share the timestamp-collision root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 16157,
+  "llm_s": 6.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L03_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.001825994000683
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two deployment requests from an attacker contract in one transaction",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest(bytes32,string,string)",
+   "actor": "attacker contract",
+   "plan": "Deploy a helper contract that calls createProjectID() once and then calls createProjectIDAndDeploymentRequest twice with identical projectId, base64Proposal, and serverURL inside the same transaction. All calls share block.timestamp and msg.sender (the helper contract). The second deployment request should generate the same requestID and collide."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23451,
+  "llm_s": 16.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Duplicate createAgentWithToken request with zero or normal token cost",
+   "entry": "BlueprintCore.createAgentWithToken(bytes32,string,address,string,address)",
+   "actor": "funded user",
+   "plan": "Use the same projectId, base64Proposal, privateWorkerAddress, serverURL, and tokenAddress to call createAgentWithToken twice in the same block. The timestamp/sender/parameter hash should produce the same requestID on the second call. Also check whether payment transfer occurs before the collision, causing a double-charge or revert after transfer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22578,
+  "llm_s": 13.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce0": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8957887459982885
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Duplicate NFT agent creation request in one block",
+   "entry": "BlueprintCore.createAgentWithNFT(bytes32,string,address,string,uint256)",
+   "actor": "NFT-holding user",
+   "plan": "Call createAgentWithNFT twice in the same block with identical projectId, base64Proposal, privateWorkerAddress, serverURL, and tokenId. The requestID should collide because timestamp and sender are unchanged. Observe whether the NFT ownership check or agent-creation guard changes the failure mode."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23444,
+  "llm_s": 14.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted user duplicate agent request with owner reset between calls",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers(bytes32,string,address,string,uint256)",
+   "actor": "whitelisted user plus owner",
+   "plan": "Have a whitelisted user submit two identical createAgentWithWhitelistUsers requests in the same block, with the owner calling resetAgentCreationStatus between them to bypass any per-user agent-creation guard. The requestID should still collide because block.timestamp and sender are unchanged. This tests call ordering and admin-assisted bypass of non-timestamp guards."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 19713,
+  "llm_s": 11.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replayed WithSig NFT agent request from same relayer",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT(bytes32,string,address,string,bytes,uint256)",
+   "actor": "relayer plus signer",
+   "plan": "Have the signer sign one NFT agent-creation payload, then submit the same signature twice from the same relayer in the same block. If the requestID uses relayer/msg.sender and timestamp rather than a signature nonce, both calls derive the same requestID. Check for collision, revert, or silent overwrite of the request record."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 22029,
+  "llm_s": 15.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L08_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9221914289992128
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Different senders with identical parameters test msg.sender assumption",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "two attacker EOAs",
+   "plan": "Have two different EOAs call createProjectID() in the same block with otherwise identical inputs. This tests the claim's weakest assumption that msg.sender is actually part of the projectId hash. If projectId depends only on block.timestamp and block.chainid, the two accounts collide despite different senders."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12580,
+  "llm_s": 2.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no collision: msg.sender is part of projectId hash: 0xbac364456b93ca159eb7fffc96dc54b021e5de1d5dcb9a5b2cfaf485df18804b != 0x19d55151b15a66575eca6f6fbcf0744406a0ecad4446afcccbf10049c917d412",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.007165356997575
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Silent overwrite instead of revert on duplicate projectId",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "normal user",
+   "plan": "Call createProjectID() twice from the same sender in the same block and inspect whether the second setProjectId overwrites the latest-project mapping instead of reverting. If it overwrites, the first projectId becomes orphaned even though both transactions succeed. Then call createProjectIDAndProposalRequest with the first projectId to test whether hasProject now fails."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12439,
+  "llm_s": 3.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "second createProjectID reverted instead of silently overwriting",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectID reverted: projectId already exists",
+    "wall_s": 2.1444953649988747
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same timestamp across consecutive blocks on an L2/sequencer",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "normal user",
+   "plan": "Submit two createProjectID() transactions from the same sender in consecutive blocks that share the same block.timestamp, as can occur on L2s or sequencers with coarse timestamp granularity. The timestamp/sender/chainid inputs remain identical across the two blocks, so the generated projectId should still collide. This tests whether the bug is limited to same-block inclusion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13750,
+  "llm_s": 3.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X534_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

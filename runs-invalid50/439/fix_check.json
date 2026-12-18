@@ -1,0 +1,37 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -82,4 +82,7 @@\n     // deployment owner\n     mapping(bytes32 => address) private deploymentOwners;\n+\n+    // used signature digests to prevent replay\n+    mapping(address => mapping(bytes32 => bool)) private usedSignatureDigests;\n \n     // payment related variables\n@@ -187,4 +190,10 @@\n     }\n \n+    function _useSignature(bytes32 digest, bytes memory signature) internal returns (address signerAddr) {\n+        signerAddr = getSignerAddress(digest, signature);\n+        require(!usedSignatureDigests[signerAddr][digest], \"Signature already used\");\n+        usedSignatureDigests[signerAddr][digest] = true;\n+    }\n+\n     function createProjectID() public returns (bytes32 projectId) {\n         // generate unique project id\n@@ -272,6 +281,6 @@\n         bytes32 digest = getRequestProposalDigest(projectId, base64RecParam, serverURL);\n \n-        // get signer address\n-        address signerAddr = getSignerAddress(digest, signature);\n+        // get signer address and prevent replay\n+        address signerAddr = _useSignature(digest, signature);\n \n         // set project id\n@@ -407,6 +416,6 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);\n \n-        // get signer address\n-        address signerAddr = getSignerAddress(digest, signature);\n+        // get signer address and prevent replay\n+        address signerAddr = _useSignature(digest, signature);\n \n         requestID =\n@@ -502,6 +511,6 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);\n \n-        // get signer address\n-        address signerAddr = getSignerAddress(digest, signature);\n+        // get signer address and prevent replay\n+        address signerAddr = _useSignature(digest, signature);\n \n         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);\n@@ -549,6 +558,6 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);\n \n-        // get signer address\n-        address signerAddr = getSignerAddress(digest, signature);\n+        // get signer address and prevent replay\n+        address signerAddr = _useSignature(digest, signature);\n \n         // check whitelist user\n@@ -575,6 +584,6 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);\n \n-        // get signer address\n-        address signerAddr = getSignerAddress(digest, signature);\n+        // get signer address and prevent replay\n+        address signerAddr = _useSignature(digest, signature);\n \n         requestID =\n@@ -680,6 +689,6 @@\n         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, \"app.crestal.network\");\n \n-        // get signer address\n-        address signerAddr = getSignerAddress(digest, signature);\n+        // get signer address and prevent replay\n+        address signerAddr = _useSignature(digest, signature);\n \n         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgentWithSigWithNFT",
+  "BlueprintCore:createAgentWithTokenWithSig",
+  "BlueprintCore:createAgentWithWhitelistUsersWithSig",
+  "BlueprintCore:createProjectID",
+  "BlueprintCore:createProjectIDAndDeploymentRequestWithSig",
+  "BlueprintCore:createProjectIDAndProposalRequestWithSig",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "root_cause": "Signature-based functions recover a signer from a digest that contains no nonce and never mark the digest as used, allowing the same signature to be replayed multiple times.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Signature already used",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays a previously used victim signature in updateWorkerDeploymentConfigWithSig to cause victim loss, matching the claimed signature-replay flaw that the fix closes by marking signature digests as used."
+ }
+}

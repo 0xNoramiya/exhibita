@@ -1,0 +1,138 @@
+{
+ "report_id": "9006",
+ "verdict": "CONFIRMED",
+ "title": "Missing access control in `withdrawTopUpBalance()` allows anyone to drain all user top-up funds held by BlueprintCore",
+ "claimed_severity": "High",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "victim_loss=100, attacker_gain=100 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 100000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 100000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 100000000000000000000,
+  "exhibit_measured:attacker_gain": 100000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "9001",
+  0.0
+ ],
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "Payment::payWithERC20 is publicly callable with an arbitrary fromAddress, allowing anyone to pull tokens from any user who has approved the contract.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 720589,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 100000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 100000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 100000000000000000000,
+   "exhibit_measured:attacker_gain": 100000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only sender can transfer",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L03",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 86.47,
+ "tokens": 192566,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 153940,
+  "completion_tokens": 38626,
+  "median_tokens_per_s": 986.848715731568,
+  "p90_tokens_per_s": 1138.9660432557741,
+  "median_ttft_s": 2.7100735810017795,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 67.24
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The report claims an attacker can drain a victim's ERC20 allowance via withdrawTopUpBalance passing the victim to payWithERC20, and the exploit directly calls payWithERC20 with the victim as fromAddress, exploiting the same arbitrary-fromAddress allowance-drain flaw to cause the claimed fund loss."
+ },
+ "finished_at": 1797576982.3227649
+}

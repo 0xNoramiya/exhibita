@@ -1,0 +1,427 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21749,
+  "llm_s": 19.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.46434115500233
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unbounded same-parameter replay of createAgentWithTokenWithSig",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (EOA)",
+   "plan": "Test the weakest assumption: replay the exact same parameters (same projectId, same signature) multiple times. If the contract only recovers the signer and never records used digests, identical calls succeed repeatedly. Each call charges createAgentTokenCost from the signer's allowance, exhausting it."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14477,
+  "llm_s": 7.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.4203490569998394
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay createAgentWithWhitelistUsersWithSig with arbitrary tokenId",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker (EOA)",
+   "plan": "Victim holding whitelist NFT tokenId X signs a request. Attacker replays the signature with different projectId values (and possibly a different tokenId if it isn't in the digest). Each replay mints/creates additional agents against the victim's whitelist status, bypassing per-user limits."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 22483,
+  "llm_s": 17.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3748925030013197
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay createAgentWithSigWithNFT across projects and tokenIds",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker (contract)",
+   "plan": "Attacker contract captures a victim signature for NFT-based agent creation and replays it with different projectId arguments. Verify whether tokenId is part of the digest; if not, replay with other tokenIds owned by the victim. Measure how many agents one signature can create."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 18095,
+  "llm_s": 8.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay across projectId failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithSigWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.454386211000383
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay createProjectIDAndProposalRequestWithSig to spam requestIDs",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker (EOA)",
+   "plan": "Capture a signed proposal-request digest and replay it with varying projectId/serverURL combinations that still hash to a valid digest match, or identical parameters if no used-digest tracking exists. Each replay registers a new requestID attributed to the victim, polluting worker queues and offchain indexing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16966,
+  "llm_s": 7.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.426234161001048
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay createProjectIDAndDeploymentRequestWithSig",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker (relayer/griefer)",
+   "plan": "A relayer legitimately submits a victim's signed deployment request; then the relayer replays the same signature (same or different projectId). No deadline means the signature is valid forever; no nonce means it can be reused indefinitely, causing duplicate deployment requests and worker-side confusion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 21900,
+  "llm_s": 12.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay should succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.435070930998336
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay updateWorkerDeploymentConfigWithSig to corrupt configs",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (EOA)",
+   "plan": "Capture a worker's or user's signed config update for (tokenAddress, projectId, requestID, updatedBase64Config). Replay the same signature repeatedly, or with a different requestID if the digest omits it, overwriting deployment configs and repeatedly charging updateCreateAgentTokenCost from the signer's allowance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16135,
+  "llm_s": 6.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 700000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5292602099980286
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function signature confusion between WithSig variants",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker (contract)",
+   "plan": "Test whether the EIP712 domain/typehash strings differ between createAgentWithTokenWithSig, createAgentWithWhitelistUsersWithSig, and createAgentWithSigWithNFT. If two functions share a digest structure, a signature intended for one (e.g., free NFT path) can be replayed into a paid token path or vice versa, spending allowance the victim never intended."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13263,
+  "llm_s": 13.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6040710169982049
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust/zero-value regime replay to bypass payment checks",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (EOA)",
+   "plan": "Replay a captured signature while admin has set createAgentTokenCost to zero or dust for the payment token. Confirm replays still succeed and create unlimited agents without meaningful payment, showing the replay issue is independent of value regime and amplifying griefing."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23506,
+  "llm_s": 22.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-allowance drain via repeated replay",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (contract with loop)",
+   "plan": "Victim has approved BlueprintCore for type(uint256).max. Attacker contract loops createAgentWithTokenWithSig with the same captured signature (varying projectId from victim's projects or the same one) until the token balance is fully drained to the fee collection wallet. Quantifies loss-of-funds impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 25.0,
+  "tokens": 17611,
+  "llm_s": 10.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L09_r1.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "replay did not drain victim: 900000000000000000000 >= 900000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 1.5611402149988862
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin-configured token replay after payment address change",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker (EOA) with admin timeline",
+   "plan": "Capture a signature when payment token T1 is active. Later, admin adds token T2 or changes costs. Replay the old signature: with no deadline, it remains valid indefinitely and executes under new cost settings, potentially charging amounts the victim never agreed to. Tests the 'no deadline' half of the claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17202,
+  "llm_s": 8.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5889545589998306
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct-path comparison to confirm root cause is sig-specific",
+   "entry": "createAgentWithToken",
+   "actor": "victim (baseline) / attacker (replay)",
+   "plan": "Call the non-sig createAgentWithToken directly as the victim to establish normal single-execution behavior, then contrast with replayed WithSig calls. Also verify EIP712.getSignerAddress(getRequestDeploymentDigest(...)) recovers the victim for attacker-chosen parameter variations, confirming the digest lacks nonce/deadline fields and the replay is parameter-malleable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18135,
+  "llm_s": 9.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X394_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

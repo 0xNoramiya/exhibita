@@ -1,0 +1,46 @@
+{
+ "report_id": "295",
+ "claimed_severity": "High",
+ "title": "Attacker will cause DoS in functions relying on `BlueprintCore::createAgent` due to frontrunning and projectId collision",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithToken",
+  "createAgentWithTokenWithSig",
+  "createAgentWithNFT",
+  "createAgentWithWhitelistUsers",
+  "createAgentWithWhitelistUsersWithSig",
+  "createAgentWithSigWithNFT"
+ ],
+ "preconditions": [
+  "projectId values must be unique and are supplied by the caller",
+  "the victim's agent-creation transaction is visible in the public mempool before execution"
+ ],
+ "attacker_capabilities": [
+  "any EOA",
+  "ability to front-run a pending transaction from the mempool"
+ ],
+ "attack_steps": [
+  "Victim submits a transaction calling an agent-creation function with a chosen projectId.",
+  "Attacker observes the pending transaction in the mempool and front-runs it, calling the same createAgent function with the same projectId and the attacker as owner.",
+  "The attacker's transaction succeeds and registers the projectId with the attacker as owner.",
+  "The victim's transaction reverts with 'projectId already exists', so the victim cannot create the agent."
+ ],
+ "claimed_impact": "An attacker can front-run a user's agent creation to claim the projectId first, permanently preventing the legitimate user from creating their agent with that projectId.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "function test_createAgentDoS() public {\n        address user = makeAddr(\"user\");\n        address attacker = makeAddr(\"attacker\");\n\n        string memory base64Proposal = \"test base64 proposal\";\n        string memory serverURL = \"app.crestal.network\";\n\n        // Setup\n        blueprint.addPaymentAddress(address(mockToken));\n        blueprint.setCreateAgentTokenCost(address(mockToken), 0);\n        blueprint.setUpdateCreateAgentTokenCost(address(mockToken), 0);\n\n        // 1. An attacker front runs the users agent creation\n        vm.prank(attacker);\n        blueprint.createAgentWithToken(projectId, base64Proposal, workerAddress, serverURL, address(mockToken));\n\n        // 2. Since the project is already created the actual user can't create their agent anymore and it's owned by the attacker\n        vm.prank(user);\n        blueprint.createAgentWithToken(projectId, base64Proposal, workerAddress, serverURL, address(mockToken));\n    }",
+ "report_functions": [
+  "addPaymentAddress",
+  "createAgent",
+  "createAgentWithNFT",
+  "createAgentWithSigWithNFT",
+  "createAgentWithToken",
+  "createAgentWithTokenWithSig",
+  "createAgentWithWhitelistUsers",
+  "createAgentWithWhitelistUsersWithSig",
+  "setCreateAgentTokenCost",
+  "setUpdateCreateAgentTokenCost"
+ ]
+}

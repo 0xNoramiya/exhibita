@@ -1,0 +1,422 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Confirmed-transaction signature replay baseline",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Eve reads Alice's confirmed transaction and extracts projectId, base64RecParam, serverURL, and signature. Eve submits createProjectIDAndProposalRequestWithSig with the identical arguments from a fresh EOA and zero value. The hypothesis is that the contract recomputes the same digest, recovers Alice, and calls setProjectId(projectId, Alice) despite Eve being msg.sender."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 15391,
+  "llm_s": 7.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of victim's signed proposal",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker/relayer",
+   "plan": "Eve observes Alice's pending signed transaction in the mempool and copies its calldata. Eve submits the same call with higher gas before Alice's transaction is included. This tests whether the missing msg.sender binding lets Eve consume the signature first and cause Alice's later transaction to fail or duplicate project creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 23169,
+  "llm_s": 14.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.182417757998337
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block back-run after victim inclusion",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "block-builder/attacker",
+   "plan": "Eve arranges for Alice's transaction to be included and then immediately replays the same signature later in the same block via a builder or bundle. The ordering tests whether project state created by Alice's call blocks replay or whether setProjectId can be invoked again for the same projectId. Zero-value calls are used to isolate replay behavior."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13485,
+  "llm_s": 5.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay did not succeed (no vulnerability)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.2193788770018728
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated zero-value replay spam across blocks",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Eve stores Alice's signature and submits the identical createProjectIDAndProposalRequestWithSig call repeatedly over many blocks with zero value. This tests the claim's no-nonce/no-deadline assumption and observes whether request IDs, project mappings, or events can be spammed indefinitely. If calls revert after the first use, the spam impact is limited and the hypothesis is falsified."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13727,
+  "llm_s": 6.11,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay spam succeeded",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.0616651529999217
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account replay amplification",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "two attacker EOAs",
+   "plan": "Eve uses two fresh EOAs, E1 and E2, to submit the same Alice signature and parameters sequentially. Because the digest is claimed to omit msg.sender and no per-user nonce exists, both calls should recover Alice and attempt setProjectId on her behalf. This tests whether caller identity is completely irrelevant and whether replay can be amplified across accounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14740,
+  "llm_s": 5.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.0984198869991815
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Long-delayed stale signature replay",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Eve archives Alice's signature and waits many blocks, or until after Alice has advanced the project through upgradeProject or deployment-related calls. Eve then replays the original proposal signature with the original parameters. This tests the absence of a deadline and whether a stale signature can still mutate or re-create project state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 16236,
+  "llm_s": 6.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "sig not from alice: 0x5e307249fbadd247ee388EC85e2455EC6d5676DA != 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7",
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1958262819971424
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay after project upgrade to overwrite state",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Alice first creates the project and then calls upgradeProject or another project-mutating function. Eve then replays Alice's original createProjectIDAndProposalRequestWithSig signature for the same projectId. This tests the claim that setProjectId(projectId, signerAddr) can overwrite or reset an existing project on Alice's behalf after legitimate state changes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14168,
+  "llm_s": 4.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run before victim to force victim transaction failure",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Eve extracts Alice's signed parameters and submits them before Alice's own transaction, using Alice's signature but Eve's msg.sender. If the call succeeds, Alice's later identical call may revert because the project already exists. This tests both missing signer-equals-msg.sender enforcement and the project-existence check as a possible replay limiter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14725,
+  "llm_s": 6.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000E7E": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.03796950999822
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption probe: caller differs from recovered signer",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA",
+   "plan": "Eve deliberately calls with Alice's valid signature from an EOA that is not Alice and records whether the call succeeds or reverts. This directly probes the claim's weakest assumption that createProjectIDAndProposalRequestWithSig does not require signerAddr == msg.sender. A revert would falsify the core unauthorized-call path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 13153,
+  "llm_s": 3.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L08_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000e7E1": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9106001159998414
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Digest collision across users with identical proposal inputs",
+   "entry": "getRequestProposalDigest",
+   "actor": "attacker EOA",
+   "plan": "Eve queries getRequestProposalDigest for a projectId, base64RecParam, and serverURL that Alice has signed, then compares it with the digest for the same inputs when Eve would be the caller. Because the digest is claimed to omit msg.sender, the values match. Eve then uses Alice's signature in createProjectIDAndProposalRequestWithSig to test whether the digest is truly caller-independent."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16372,
+  "llm_s": 7.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L09_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8416380119997484
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Off-chain digest harvesting and signature matching",
+   "entry": "getRequestProposalDigest",
+   "actor": "attacker/off-chain monitor",
+   "plan": "Eve computes getRequestProposalDigest for candidate parameters observed on-chain and matches the resulting hash to publicly visible signatures. Once a match is found, Eve replays the matching signature through createProjectIDAndProposalRequestWithSig. This tests whether the public digest function makes harvested signatures reusable without any domain or nonce binding."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 21286,
+  "llm_s": 13.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4447400309982186
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer-wrapped replay with different msg.sender",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer contract/attacker",
+   "plan": "Eve submits Alice's signed call through an intermediary relayer contract so the immediate msg.sender is the relayer rather than Eve. The relayer forwards the same projectId, base64RecParam, serverURL, and signature to createProjectIDAndProposalRequestWithSig. This tests whether any hidden msg.sender check exists and whether a relayer path can replay Alice's signature while obscuring the attacker EOA."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 19496,
+  "llm_s": 8.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X562_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

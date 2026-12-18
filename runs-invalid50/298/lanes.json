@@ -1,0 +1,443 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct zero-payment deployment request on fresh project",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "unprivileged EOA",
+   "plan": "Call createProjectID() to obtain a fresh projectId, then call createProjectIDAndDeploymentRequest(projectId, 'e30=', 'https://attacker.example') while holding zero USDC/CRESTAL and no NFT whitelist membership. Verify that a requestID is returned and that no Payment.payWithERC20 or checkNFTOwnership path is invoked. Repeat with a second projectId to confirm repeatability."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17900,
+  "llm_s": 9.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8851370439988386
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-signed WithSig deployment request",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "signer/relayer EOA",
+   "plan": "Compute the deployment digest with getRequestDeploymentDigest, sign it with the attacker's own key, and submit createProjectIDAndDeploymentRequestWithSig. Check whether the signature only authenticates the caller while still skipping payment and whitelist checks. Vary serverURL and base64Proposal to confirm the free path is not parameter-gated."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 15251,
+  "llm_s": 5.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9820398929987277
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private worker self-assignment bypass",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker acting as worker",
+   "plan": "First call setWorkerPublicKey to register the attacker as a worker, then call createProjectIDAndPrivateDeploymentRequest with privateWorkerAddress set to the attacker. Test whether the private deployment path still requires payment or whitelist membership. Observe whether the request is created and routed to the attacker-controlled worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 19257,
+  "llm_s": 12.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no deployment request created for attacker",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0163578630017582
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account event flood",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "many attacker EOAs",
+   "plan": "Generate many EOAs, have each call createProjectID and then createProjectIDAndDeploymentRequest with dust-sized proposal/serverURL strings. Measure emitted request events and worker queue growth. Confirm whether legitimate users' deployment requests are delayed by the unpaid flood."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 22077,
+  "llm_s": 14.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xAf1435509AA6aB5AFA7f8939D2c006373Ea0253d": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x123ABAF7a75FE084F7F5Bf8dd7e3e6D9E6027B3b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9B11740EA6d46b9176B1eBB69a1672BE9c2c63d8": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x49328BE73C2EDB094E13Ac5F7D1cfb6dBBA47D15": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x50748f03a458C538dF5eE231CAac25d0F2cDE5AB": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0485637950005184
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious contract loop spam",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "external contract",
+   "plan": "Deploy a contract whose function loops over createProjectID and createProjectIDAndDeploymentRequest in a single transaction, using zero payment and no NFT ownership. Test whether external contracts are permitted to call the public functions and whether the loop can emit many deployment requests cheaply. This tests the 'any EOA or external contract' capability."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18210,
+  "llm_s": 16.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim projectId pollution",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker targeting victim project",
+   "plan": "Obtain a victim's existing projectId from getLatestUserProjectID or public events, then call createProjectIDAndDeploymentRequest using that projectId without owning it. Check whether the function enforces project ownership or payment. If accepted, the victim's project request history is polluted and workers may process attacker-controlled requests."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18548,
+  "llm_s": 9.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9452683870003966
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-size payload and dust serverURL",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Call createProjectIDAndDeploymentRequest with a maximum-length base64Proposal and a dust/empty serverURL, paying nothing. Compare gas and event/log size against a zero-length payload. Test whether large unpaid requests can increase worker processing cost or event-log DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16778,
+  "llm_s": 7.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L06_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.560211354000785
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay on WithSig path",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer replaying a signature",
+   "plan": "Obtain one valid signature for a deployment digest from any signer, then submit the same signature multiple times with identical projectId, base64Proposal, and serverURL. Check whether a nonce is consumed or the requestID changes. If replay succeeds, each replay creates another free deployment request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13631,
+  "llm_s": 3.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "signature replay blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 1.9379978329998266
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: unpaid request accepted by worker",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker or worker",
+   "plan": "Create an unpaid deployment request through createProjectIDAndDeploymentRequest, then call submitDeploymentRequest(projectId, requestID) as a worker or attacker. Check whether isAccepted is true despite the absence of payment or whitelist membership. This tests the weakest assumption that workers actually enforce payment before accepting requests."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18329,
+  "llm_s": 8.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.373561307998898
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: no payment path invoked",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker with zero balances",
+   "plan": "Pre-check that the attacker has zero USDC/CRESTAL balances, no approvals, and no whitelist NFT. Call createProjectIDAndDeploymentRequest with a normal serverURL and trace for calls to Payment.payWithERC20 or Payment.checkNFTOwnership. If the call succeeds without those calls, the claimed bypass is confirmed; if it reverts, the claim's core assumption is false."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13503,
+  "llm_s": 3.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no deployment request created",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1645526649990643
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig with zero or mismatched signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker using arbitrary signature",
+   "plan": "Submit createProjectIDAndDeploymentRequestWithSig with an empty/zero signature or a signature from an unrelated key while choosing attacker-controlled parameters. Test whether signature verification is skipped or whether the signer is not bound to the payer/whitelist identity. If accepted, free deployment requests are created without valid authorization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 16454,
+  "llm_s": 6.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2856434940003965
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Alternating entry variants to starve worker queue",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker alternating direct, WithSig, and private paths",
+   "plan": "Interleave unpaid calls to createProjectIDAndDeploymentRequest, createProjectIDAndDeploymentRequestWithSig, and createProjectIDAndPrivateDeploymentRequest, setting privateWorkerAddress to a busy worker. Compare queue latency for a legitimate createAgentWithToken request before and after the spam. This tests whether all three entry variants contribute to worker DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18790,
+  "llm_s": 17.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X298_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.202623067998502
+   }
+  ]
+ }
+]

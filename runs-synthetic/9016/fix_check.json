@@ -1,0 +1,35 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(bytes32 => bool) private usedDeploymentDigests;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -410,4 +412,7 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(!usedDeploymentDigests[digest], \"Signature already used\");\n+        usedDeploymentDigests[digest] = true;\n+\n         requestID =\n             createCommonProjectIDAndDeploymentRequest(signerAddr, projectId, base64Proposal, dummyAddress, serverURL);\n@@ -505,4 +510,7 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(!usedDeploymentDigests[digest], \"Signature already used\");\n+        usedDeploymentDigests[digest] = true;\n+\n         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);\n     }\n@@ -552,4 +560,7 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(!usedDeploymentDigests[digest], \"Signature already used\");\n+        usedDeploymentDigests[digest] = true;\n+\n         // check whitelist user\n         require(whitelistUsers[signerAddr] != Status.Init, \"User is not in whitelist\");\n@@ -577,4 +588,7 @@\n         // get signer address\n         address signerAddr = getSignerAddress(digest, signature);\n+\n+        require(!usedDeploymentDigests[digest], \"Signature already used\");\n+        usedDeploymentDigests[digest] = true;\n \n         requestID =\n@@ -683,4 +697,7 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(!usedDeploymentDigests[digest], \"Signature already used\");\n+        usedDeploymentDigests[digest] = true;\n+\n         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);\n     }\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgentWithSigWithNFT",
+  "BlueprintCore:createAgentWithTokenWithSig",
+  "BlueprintCore:createAgentWithWhitelistUsersWithSig",
+  "BlueprintCore:createProjectIDAndDeploymentRequestWithSig",
+  "BlueprintCore:updateWorkerDeploymentConfigWithSig"
+ ],
+ "root_cause": "updateWorkerDeploymentConfigWithSig reuses the deployment-request EIP-712 digest without replay protection, so a signature from createAgentWithTokenWithSig can be replayed to authorize a fee-bearing config update.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Signature already used",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Signature already used",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims forged deployment proofs via submitProofOfDeployment enable fee-bearing updates, but the exploit instead replays a createAgentWithTokenWithSig EIP-712 signature in updateWorkerDeploymentConfigWithSig without ever calling submitProofOfDeployment."
+ }
+}

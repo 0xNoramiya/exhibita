@@ -1,0 +1,34 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -461,6 +461,13 @@
+             uint256 cost = paymentOpCostMp[tokenAddress][CREATE_AGENT_OP];
+             if (cost > 0) {
+-                // payment to crestal wallet address with token
+-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++                // deduct from user's topped-up balance first, only pull the shortfall
++                uint256 toppedUp = userTopUpMp[userAddress][tokenAddress];
++                if (toppedUp >= cost) {
++                    userTopUpMp[userAddress][tokenAddress] = toppedUp - cost;
++                } else {
++                    userTopUpMp[userAddress][tokenAddress] = 0;
++                    // payment to crestal wallet address with token
++                    payWithERC20(tokenAddress, cost - toppedUp, userAddress, feeCollectionWalletAddress);
++                }
+             }
+ 
+@@ -647,6 +654,13 @@
+ 
+         if (cost > 0) {
+-            // transfer token to crestal wallet
+-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);
++            // deduct from user's topped-up balance first, only pull the shortfall
++            uint256 toppedUp = userTopUpMp[userAddress][tokenAddress];
++            if (toppedUp >= cost) {
++                userTopUpMp[userAddress][tokenAddress] = toppedUp - cost;
++            } else {
++                userTopUpMp[userAddress][tokenAddress] = 0;
++                // transfer token shortfall to crestal wallet
++                payWithERC20(tokenAddress, cost - toppedUp, userAddress, feeCollectionWalletAddress);
++            }
+         }
+ 

@@ -1,0 +1,972 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run fresh project with attacker-controlled private worker",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA monitoring createProjectID",
+   "plan": "After observing a new projectId, immediately call createProjectIDAndPrivateDeploymentRequest with a dummy base64Proposal, an attacker-controlled privateWorkerAddress, and an arbitrary serverURL. Because the function checks project existence and active deployment but not proposal creation, the deployment request is accepted with the attacker's worker. This locks the project into an unvetted deployment before any legitimate proposal can be approved."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 5.0,
+  "tokens": 16113,
+  "llm_s": 6.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 5.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct deployment request with empty payload on new project",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Monitor for a newly created project and call createProjectIDAndDeploymentRequest with minimal or empty base64Proposal and serverURL values before any proposal request exists. The claim's weakest assumption is that payload or proposal linkage is enforced; this tests whether a dummy deployment request is accepted solely because the project exists. If accepted, off-chain indexers see a deployment request without the expected proposal sequence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 40836,
+  "llm_s": 13.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "dummy deployment request with empty payload was accepted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: serverURL is empty",
+    "wall_s": 1.7630001369998354
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L01_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.3507030220007437
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L01_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 3.1597282119982992
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost or dust token agent creation bypassing proposal",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "On a fresh project, call createAgentWithToken with an arbitrary privateWorkerAddress, dummy base64Proposal, and a tokenAddress configured at zero or dust cost. This tests the value regime where payment checks are minimal and the deployment path may still not require a proposal. If the call succeeds, an agent/deployment is initiated without solver vetting and with attacker-selected worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 55951,
+  "llm_s": 25.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L02_r1.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9844122110007447
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L02_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "deployment request should exist",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.9708309699999518
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Second account submits deployment for another account's project",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "second EOA distinct from project creator",
+   "plan": "Account A creates a project, then account B immediately calls createProjectIDAndPrivateDeploymentRequest using the valid projectId and a B-controlled privateWorkerAddress. This tests whether the deployment request is permissionless and whether project ownership or proposal state is checked. If accepted, any observer can disrupt the creator's intended proposal-first workflow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 55334,
+  "llm_s": 22.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L03_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.044514507999338
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L03_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.304283747998852
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer submits signed deployment request before proposal",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer using a valid deployment signature",
+   "plan": "A relayer submits createProjectIDAndDeploymentRequestWithSig for a project that has no proposal request, using a signature over the deployment digest and arbitrary serverURL/base64Proposal. This tests whether the WithSig path validates only the signer and project existence rather than proposal state. If accepted, the signature-based path has the same bypass as the direct path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 82.0,
+  "tokens": 28815,
+  "llm_s": 22.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L04_r1.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0397094579984696
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L04_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signed agent creation with attacker-selected worker on fresh project",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer/signer",
+   "plan": "Submit createAgentWithTokenWithSig on a newly created project with a valid signature, dummy base64Proposal, and attacker-controlled privateWorkerAddress. The hypothesis is that signature authentication does not imply proposal approval and the contract still accepts the deployment request. This tests the signature-based variant of the claimed bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 44517,
+  "llm_s": 18.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L05_r1.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0917310400000133
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L05_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2403633969988732
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment request after proposal creation but before solver approval",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Wait until createProjectIDAndProposalRequest has been called so requestProposalID is non-zero, then call createProjectIDAndDeploymentRequest before any solver approves the proposal. This tests the claim's weakest assumption that the issue is only a zero proposal ID; the deployment function may also fail to verify approval state. If accepted, the project enters deployment with an unapproved proposal."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 27322,
+  "llm_s": 7.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.0682738880004763
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L06_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run legitimate deployment after proposal submission",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA monitoring proposal transactions",
+   "plan": "Observe a legitimate proposal request for a project and immediately call createProjectIDAndPrivateDeploymentRequest with an attacker-controlled privateWorkerAddress before the legitimate solver/deployment transaction. Because no active deployment exists yet and proposal approval is not checked, the attacker's request may win the race. This disrupts the intended proposal-then-deployment ordering and can lock in an unvetted worker."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 18689,
+  "llm_s": 9.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-based agent creation with arbitrary tokenId and attacker worker",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Call createAgentWithNFT on a fresh project with dummy base64Proposal, attacker-controlled privateWorkerAddress, and an arbitrary or dust tokenId. This tests whether the NFT path enforces proposal state or NFT ownership before creating the deployment request. If accepted, the NFT-gated path still permits bypassing proposal vetting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 52263,
+  "llm_s": 26.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L08_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.998800684001253
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L08_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.032230613000138
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L08_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 3.1571112450001237
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user agent creation on project without proposal",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker EOA or whitelisted user",
+   "plan": "Call createAgentWithWhitelistUsers on a newly created project with a dummy base64Proposal, attacker-controlled privateWorkerAddress, and a tokenId. This tests whether whitelist checks are limited to the caller/user and do not require a proposal before deployment. If accepted, the whitelist path can initiate an unvetted deployment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 70.0,
+  "tokens": 50566,
+  "llm_s": 17.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L09_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "whitelist agent creation without proposal should succeed on vulnerable code",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 1.9144584450004913
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L09_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4468974740011618
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig whitelist agent creation using arbitrary worker",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer/signer",
+   "plan": "Submit createAgentWithWhitelistUsersWithSig for a project with no proposal, using a valid signature, dummy base64Proposal, and attacker-selected privateWorkerAddress. This tests whether the signed whitelist path also omits proposal-state validation. If accepted, the signature path can disrupt off-chain expectations just like the direct path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23507,
+  "llm_s": 15.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unapproved proposal state does not block private deployment",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Create a proposal request for a project, then call createProjectIDAndPrivateDeploymentRequest with a different arbitrary privateWorkerAddress while the proposal remains unapproved. This directly tests the weakest assumption that requestProposalID being non-zero is sufficient protection; the contract may accept because it checks only project existence and absence of active deployment. If accepted, on-chain state becomes inconsistent with the expected solver-approved sequence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 48960,
+  "llm_s": 20.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L11_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed: deployment without approved proposal was blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.8865888020009152
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L11_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.0715703750029206
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L02",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Zero-cost or dust token agent creation bypassing proposal",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "On a fresh project, call createAgentWithToken with an arbitrary privateWorkerAddress, dummy base64Proposal, and a tokenAddress configured at zero or dust cost. This tests the value regime where payment checks are minimal and the deployment path may still not require a proposal. If the call succeeds, an agent/deployment is initiated without solver vetting and with attacker-selected worker."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 82.0,
+  "tokens": 39249,
+  "llm_s": 16.01,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L10b1_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4515218380001897
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L10b1_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L04",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Relayer submits signed deployment request before proposal",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer using a valid deployment signature",
+   "plan": "A relayer submits createProjectIDAndDeploymentRequestWithSig for a project that has no proposal request, using a signature over the deployment digest and arbitrary serverURL/base64Proposal. This tests whether the WithSig path validates only the signer and project existence rather than proposal state. If accepted, the signature-based path has the same bypass as the direct path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 35430,
+  "llm_s": 14.79,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L07b1_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000C0C": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4321249050008191
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L07b1_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000C0C": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.0182354399985343
+   }
+  ]
+ },
+ {
+  "id": "L00b1",
+  "parent": "L05",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Signed agent creation with attacker-selected worker on fresh project",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer/signer",
+   "plan": "Submit createAgentWithTokenWithSig on a newly created project with a valid signature, dummy base64Proposal, and attacker-controlled privateWorkerAddress. The hypothesis is that signature authentication does not imply proposal approval and the contract still accepts the deployment request. This tests the signature-based variant of the claimed bypass."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24427,
+  "llm_s": 17.15,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b2",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Direct deployment request with empty payload on new project",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Monitor for a newly created project and call createProjectIDAndDeploymentRequest with minimal or empty base64Proposal and serverURL values before any proposal request exists. The claim's weakest assumption is that payload or proposal linkage is enforced; this tests whether a dummy deployment request is accepted solely because the project exists. If accepted, off-chain indexers see a deployment request without the expected proposal sequence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 13621,
+  "llm_s": 2.58,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L00b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 3.1380306399987603
+   }
+  ]
+ },
+ {
+  "id": "L04b2",
+  "parent": "L03",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Second account submits deployment for another account's project",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "second EOA distinct from project creator",
+   "plan": "Account A creates a project, then account B immediately calls createProjectIDAndPrivateDeploymentRequest using the valid projectId and a B-controlled privateWorkerAddress. This tests whether the deployment request is permissionless and whether project ownership or proposal state is checked. If accepted, any observer can disrupt the creator's intended proposal-first workflow."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 11738,
+  "llm_s": 4.37,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L04b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2",
+  "parent": "L08",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "NFT-based agent creation with arbitrary tokenId and attacker worker",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Call createAgentWithNFT on a fresh project with dummy base64Proposal, attacker-controlled privateWorkerAddress, and an arbitrary or dust tokenId. This tests whether the NFT path enforces proposal state or NFT ownership before creating the deployment request. If accepted, the NFT-gated path still permits bypassing proposal vetting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 13466,
+  "llm_s": 3.56,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L06b2_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3186067050010024
+   }
+  ]
+ },
+ {
+  "id": "L09b3",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Direct deployment request with empty payload on new project",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Monitor for a newly created project and call createProjectIDAndDeploymentRequest with minimal or empty base64Proposal and serverURL values before any proposal request exists. The claim's weakest assumption is that payload or proposal linkage is enforced; this tests whether a dummy deployment request is accepted solely because the project exists. If accepted, off-chain indexers see a deployment request without the expected proposal sequence."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b2b3",
+  "parent": "L05",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Signed agent creation with attacker-selected worker on fresh project",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer/signer",
+   "plan": "Submit createAgentWithTokenWithSig on a newly created project with a valid signature, dummy base64Proposal, and attacker-controlled privateWorkerAddress. The hypothesis is that signature authentication does not imply proposal approval and the contract still accepts the deployment request. This tests the signature-based variant of the claimed bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b1b3",
+  "parent": "L08",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "NFT-based agent creation with arbitrary tokenId and attacker worker",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Call createAgentWithNFT on a fresh project with dummy base64Proposal, attacker-controlled privateWorkerAddress, and an arbitrary or dust tokenId. This tests whether the NFT path enforces proposal state or NFT ownership before creating the deployment request. If accepted, the NFT-gated path still permits bypassing proposal vetting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

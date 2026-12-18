@@ -1,0 +1,145 @@
+{
+ "report_id": "534",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Using block.timestamp for Unique ID Generation Leads to Collisions",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 0,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce0": 900000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 900000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run"
+ ],
+ "duplicate_of": "190",
+ "duplicate_similarity": 0.5829,
+ "nearest": [
+  "190",
+  0.5829
+ ],
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createProjectID"
+ ],
+ "fix_root_cause": "createProjectID derives the project ID solely from predictable block.timestamp, msg.sender, and chainid, allowing an attacker to precompute and squat a victim's ID in the same block.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1767752,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 0,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce0": 900000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 900000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "blueprint.createProjectID",
+   "blueprint.createAgentWithToken",
+   "blueprint.createProjectID",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "blueprint.createProjectID",
+   "blueprint.createProjectID",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectID",
+   "blueprint.createProjectID"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "victim2 createProjectID should be blocked by attacker squatting",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L05",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 95.41,
+ "tokens": 274096,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 2
+  },
+  "prompt_tokens": 161026,
+  "completion_tokens": 113070,
+  "median_tokens_per_s": 904.6000592629317,
+  "p90_tokens_per_s": 1125.3711512466598,
+  "median_ttft_s": 3.6417180270000244,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 157.38
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit repeatedly calls createProjectID in the same block so the timestamp-based ID collides and causes the legitimate operation to revert, matching the claimed timestamp ID-collision DoS flaw fixed by adding a per-sender nonce."
+ },
+ "finished_at": 1797575146.8710136
+}

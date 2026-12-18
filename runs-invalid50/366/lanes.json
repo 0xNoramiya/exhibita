@@ -1,0 +1,435 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 16153,
+  "llm_s": 5.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 2.2514739979997103
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-projectId replay with mutated unbound request fields",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Victim signs a legitimate createAgentWithTokenWithSig request for projectId P1 with proposal, worker, serverURL, and tokenAddress. Attacker keeps the signature but mutates fields that may be omitted from getRequestDeploymentDigest, such as base64Proposal, privateWorkerAddress, or serverURL. If getSignerAddress still recovers the victim, the attacker creates attacker-controlled agents while the victim pays. This tests whether all request parameters are actually bound into the signed digest."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11630,
+  "llm_s": 10.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.125558595998882
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-address substitution across multiple victim allowances",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Victim signs a WithSig request using token T1 and has approved BlueprintV5 for several tokens. Attacker replays the same signature with tokenAddress set to T2 or T3, using normal and dust-cost payment configurations. If tokenAddress is not bound in the digest or not checked against the signature, each replay drains the corresponding victim allowance. This tests the weakest assumption that the signed authorization covers the payment token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15554,
+  "llm_s": 5.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 500000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2427923460018064
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-relayer fresh-EOA replay loop",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer with multiple fresh EOAs",
+   "plan": "Compromised frontend captures the victim's off-chain signature. Attacker uses several fresh relayer EOAs to submit the same signature with different projectIds in separate transactions. Because no used-signature or nonce state is tracked, each relayer submission can execute independently and charge the victim. This tests whether replay protection is tied to msg.sender or relayer identity rather than the signature digest."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 19125,
+  "llm_s": 9.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "replay did not drain victim: 100000000000000000000 != 300000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.95931553599803
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run victim's pending WithSig transaction then replay",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "front-running attacker",
+   "plan": "Victim broadcasts a legitimate createAgentWithTokenWithSig transaction containing their signature. Attacker observes it in the mempool and submits the same call first with higher gas, then submits additional replays with different projectIds. If the contract lacks nonce consumption, the victim's original transaction and the attacker's copies can all execute. This tests call ordering and whether a pending legitimate use invalidates the signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 22019,
+  "llm_s": 12.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.90200963299867
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-allowance single-replay drain",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Victim has approved BlueprintV5 for a high-cost payment token and holds a large balance. Attacker obtains one signature and replays it once with a projectId or payment configuration that triggers the maximum configured token cost. If the signature is not consumed, this single replay can drain the full approved allowance. This tests the maximum-value regime and whether cost parameters are bound to the signed request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16095,
+  "llm_s": 7.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8882413079991238
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-cost repeated replay to exhaust allowance quietly",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Attacker obtains the victim's signature and repeatedly calls createAgentWithTokenWithSig with many distinct projectIds using a dust-cost payment token configuration. Each replay transfers a small amount from the victim's allowance, avoiding a single large transfer. If no nonce or used-signature marker exists, the cumulative drain can reach the full allowance. This tests low-value repeated exploitation and event/rate-limit assumptions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 15471,
+  "llm_s": 5.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "signature replay did not succeed: 0 != 4",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.9772529629990458
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost replay to test nonce tracking without token movement",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Attacker replays the victim's signature using a payment token whose configured create-agent cost is zero. Even though no tokens move, successful calls create unauthorized agents and reveal whether the contract consumes the signature or nonce independently of payment. If the zero-cost path skips nonce updates, the same signature remains reusable for later paid calls. This tests the zero-value regime and the weakest assumption that nonce tracking is unconditional."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15104,
+  "llm_s": 5.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "signature replay failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 1.9936664650012972
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ECDSA malleability bypass of used-signature tracking",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Attacker takes the victim's valid signature and derives an alternate malleable signature for the same digest, checking recovery through getSignerAddress. If the contract tracks only exact signature bytes rather than the digest/nonce, the alternate signature may be accepted as a fresh authorization. Attacker then submits it with a different projectId to charge the victim again. This tests whether replay protection is based on signature encoding instead of a consumed digest or nonce."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20242,
+  "llm_s": 12.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.836839889001567
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function digest replay from deployment-request signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker",
+   "plan": "Victim signs a createProjectIDAndDeploymentRequestWithSig authorization for a legitimate deployment request. Attacker obtains the signature and attempts to reuse it in createAgentWithTokenWithSig with parameters chosen so getRequestDeploymentDigest produces the same digest or an unseparated typehash. If the EIP712 typehash/domain separation is insufficient, getSignerAddress recovers the victim and the token-charging path executes. This tests cross-function replay and whether the digest uniquely identifies the authorized operation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13507,
+  "llm_s": 4.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.934080413000629
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback reentrancy during payment before nonce consumption",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker-controlled callback token",
+   "plan": "Victim has approved a callback-capable token such as ERC777 and signed a WithSig request. Attacker submits the request so Payment.payWithERC20 triggers a token callback during transferFrom. If the callback reenters createAgentWithTokenWithSig with the same signature before any nonce/used flag is written, multiple agent creations can occur in one transaction. This tests call ordering and reentrancy around the payment external call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 21876,
+  "llm_s": 12.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack should succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 1.8019005810019735
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct-path double charge after signature replay",
+   "entry": "createAgentWithToken",
+   "actor": "attacker plus victim",
+   "plan": "Attacker first replays the victim's WithSig authorization for projectId P1. Victim later submits the direct createAgentWithToken path for the same projectId, believing the signature was unused or the operation not yet performed. If the contract does not mark the signature/project as consumed across both paths, both calls charge the victim's allowance. This tests signature-based versus direct-path interaction and whether replay protection is shared across entry points."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 21194,
+  "llm_s": 12.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X366_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "second call should succeed for double charge",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 1.7760608040007355
+   }
+  ]
+ }
+]

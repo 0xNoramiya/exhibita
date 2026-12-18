@@ -1,0 +1,32 @@
+{
+ "report_id": "219",
+ "claimed_severity": "High",
+ "title": "Unauthorized Project Upgrade Vulnerability in upgradeProject Function",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "a valid projectId of an active project must be known to the attacker"
+ ],
+ "attacker_capabilities": [
+  "any EOA",
+  "monitor blockchain events"
+ ],
+ "attack_steps": [
+  "Monitor the blockchain for CreateProjectID events to obtain a valid projectId of an active project",
+  "Call upgradeProject with the targeted projectId",
+  "The project's requestProposalID, requestDeploymentID, and proposedSolverAddr are reset to 0 or dummyAddress, disrupting associated processes"
+ ],
+ "claimed_impact": "Any user can reset any project's state via upgradeProject due to missing access control, invalidating ongoing proposals or deployments and enabling denial of service through repeated resets across projects.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectIDAndProposalRequest",
+  "setProjectId",
+  "upgradeProject"
+ ]
+}

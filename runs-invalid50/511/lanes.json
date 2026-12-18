@@ -1,0 +1,446 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct ERC20 top-up then exhaust all spend paths",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user Alice",
+   "plan": "Alice approves a normal ERC20 amount and calls userTopUp(token, amount), then records the userTopUpMp credit and token transfer. She next attempts every in-scope path that could consume payment or credit, including createAgentWithToken, createAgentWithNFT, updateWorkerDeploymentConfig, and submitDeploymentRequest with the same token. If none debits userTopUpMp, the topped-up balance is permanently locked as claimed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 15240,
+  "llm_s": 6.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value and dust top-up lock check",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user Alice",
+   "plan": "Alice calls userTopUp with amount 0 and then with a 1-wei dust amount using a valid ERC20. She checks whether the mapping changes and whether any subsequent in-scope function can spend or refund either credit. This tests whether the lock claim holds at boundary value regimes rather than only for normal amounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 18898,
+  "llm_s": 10.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 799999999999999999999,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 799999999999999999999,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 799999999999999999999,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000001,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.285084593000647
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-amount top-up and allowance boundary",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user Alice",
+   "plan": "Alice approves uint256 max and calls userTopUp with a very large amount, observing whether the credit is recorded or the call reverts. She then attempts to consume the credited balance through createAgentWithToken and updateWorkerDeploymentConfig. This tests whether the mapping is unused even at maximum value and whether overflow or allowance behavior changes the lock outcome."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15631,
+  "llm_s": 5.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3359733160032192
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-account consumption of another user's top-up",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker Bob",
+   "plan": "Alice first calls userTopUp to credit her account for a token. Bob then calls createAgentWithToken using the same token and project to test whether the mapping is keyed by token globally or by msg.sender. If Bob can spend Alice's credit, the claim's lock assumption is false; if he cannot and Alice also cannot spend it, the funds remain locked."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16344,
+  "llm_s": 8.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2823223380000854
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner/admin recovery attempt after top-up",
+   "entry": "Blueprint.setFeeCollectionWalletAddress",
+   "actor": "contract owner/admin",
+   "plan": "Alice tops up a token, then the owner changes the fee collection wallet and payment-address configuration to see whether any admin path can sweep or redirect userTopUpMp balances. The owner also calls removePaymentAddress and setCreateAgentTokenCost to check whether configuration changes read the mapping. If no admin path reads it, even privileged recovery is impossible and the lock is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 17727,
+  "llm_s": 9.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.357586228998116
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-role top-up then deployment config update",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "worker",
+   "plan": "A registered worker calls userTopUp for the payment token and then invokes updateWorkerDeploymentConfig with the same tokenAddress. The worker checks whether the update path reads or debits userTopUpMp as payment for the deployment configuration change. This varies the acting role and tests whether worker-only flows can consume the credited balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18821,
+  "llm_s": 9.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000000": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000000": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2779469410015736
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based agent creation after top-up",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "relayer submitting Alice's signature",
+   "plan": "Alice tops up her token balance and signs an EIP-712 request for createAgentWithTokenWithSig. A relayer submits the signed request to test whether the signature path consumes userTopUpMp differently from the direct createAgentWithToken path. If the signature path also ignores the mapping, the topped-up funds remain locked even through meta-transaction flows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14921,
+  "llm_s": 6.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L06_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8130108209988975
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC20 callback reentrancy around top-up",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker contract with callback token",
+   "plan": "The attacker deploys an ERC20 whose transfer callback reenters userTopUp and createAgentWithToken during the top-up transfer. The goal is to test whether reentrancy can double-credit or consume userTopUpMp before the outer call completes. If the mapping is never read by spend paths, the callback cannot unlock funds and the lock persists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23404,
+  "llm_s": 14.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan top-up and same-transaction spend attempt",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "flash-loan attacker",
+   "plan": "The attacker flash-borrows payment tokens, calls userTopUp to credit userTopUpMp, then immediately tries to consume that credit via createAgentWithToken before repaying the loan. If no function reads the mapping, the attacker cannot convert the credit back into tokens and the transaction must revert or leave the loan unpaid. This tests whether top-up can be utilized atomically in a flash-loan-style setup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 21152,
+  "llm_s": 12.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L08_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9944335450018116
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct payWithERC20 comparison path",
+   "entry": "Payment.payWithERC20",
+   "actor": "victim user Alice",
+   "plan": "After Alice calls userTopUp, she directly invokes payWithERC20 with fromAddress set to herself and the same token. This checks whether the payment helper reads userTopUpMp or instead pulls a fresh ERC20 transfer from Alice. If it pulls fresh funds and never debits the mapping, the original top-up remains stranded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15918,
+  "llm_s": 7.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0523206039979414
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user agent creation as hidden consumer",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "whitelisted user Alice",
+   "plan": "Alice is whitelisted, calls userTopUp, and then invokes createAgentWithWhitelistUsers with a tokenId to test the weakest assumption that no function reads userTopUpMp. If the whitelist-specific path silently consumes the credited balance, the lock claim is false for this flow. If it does not, the top-up remains unusable through the whitelist route as well."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17013,
+  "llm_s": 7.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Payment address is not valid",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:754: require(paymentAddressEnableMp[tokenAddress], \"Payment address is not valid\");",
+    "wall_s": 1.9531613120016118
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Native/zero-token-address top-up edge case",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user Alice",
+   "plan": "Alice calls userTopUp with tokenAddress set to address(0) and a nonzero amount, optionally sending native value, to test whether the function treats zero address as native currency or rejects it. She then checks whether any in-scope withdrawal or spend path can recover the credited balance. This probes the weakest assumption that the lock applies uniformly across token-address regimes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12925,
+  "llm_s": 5.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X511_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero-address top-up reverted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: Payment address is not valid",
+    "wall_s": 1.9488844690022233
+   }
+  ]
+ }
+]

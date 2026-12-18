@@ -1,0 +1,175 @@
+{
+ "report_id": "9013",
+ "verdict": "UNCONFIRMED",
+ "title": "Miner timestamp manipulation of requestID generation in `deploymentRequest()` allows request-ID hijacking and redirection of deployment payments",
+ "claimed_severity": "Medium",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "victim_loss=100, attacker_gain=100 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 100000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 100000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 100000000000000000000,
+  "exhibit_measured:attacker_gain": 100000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "Payment.payWithERC20 is externally callable with an arbitrary fromAddress, allowing anyone to spend a victim's ERC20 allowance and redirect the funds to themselves.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 982223,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 100000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 100000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 100000000000000000000,
+   "exhibit_measured:attacker_gain": 100000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only sender can pay",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L11b1",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
+ "closest": {
+  "lane": "L11b1",
+  "round": 2,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the exploit proves a different flaw: The report claims a miner can grind block.timestamp to collide requestIDs and hijack deployment ownership, but the exploit instead directly calls the permissionless payWithERC20 with an arbitrary fromAddress to spend the victim's ERC20 allowance, a flaw the report never describes.",
+  "stalled_at": "claim alignment: the exploit proves a different flaw: The report claims a miner can grind block.timestamp to collide requestIDs and hijack deployment ownership, but the exploit instead directly calls the permissionless payWithERC20 with an arbitrary fromAddress to spend the victim's ERC20 allowance, a flaw the report never describes.",
+  "code_path": "test/exhibit/X9013_L11b1_r2.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L00",
+   "round": 1,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  },
+  {
+   "lane": "L01",
+   "round": 1,
+   "verdict": "fix_generation_failed",
+   "detail": "structured output invalid after retry: no JSON object in output"
+  },
+  {
+   "lane": "L11b1",
+   "round": 2,
+   "verdict": "misaligned",
+   "detail": "the exploit proves a different flaw: The report claims a miner can grind block.timestamp to collide requestIDs and hijack deployment ownership, but the exploit instead directly calls the permissionless payWithERC20 with an arbitrary fromAddress to spend the victim's ERC20 allowance, a flaw the report never describes.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 1116.06,
+ "tokens": 703191,
+ "llm": {
+  "calls": 37,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 24,
+   "fix": 11
+  },
+  "prompt_tokens": 410779,
+  "completion_tokens": 292412,
+  "median_tokens_per_s": 787.9426688435871,
+  "p90_tokens_per_s": 1520.6071614291334,
+  "median_ttft_s": 3.5883495140005834,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 1112.38
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a miner can grind block.timestamp to collide requestIDs and hijack deployment ownership, but the exploit instead directly calls the permissionless payWithERC20 with an arbitrary fromAddress to spend the victim's ERC20 allowance, a flaw the report never describes."
+ },
+ "finished_at": 1797578439.790797
+}

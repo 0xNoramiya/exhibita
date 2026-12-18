@@ -1,0 +1,421 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct unprivileged nullification after deployment request",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Alice creates a project and a deployment request so projects[projectId].requestDeploymentID is nonzero. Bob, with no role or ownership, calls upgradeProject(projectId) with zero value. Verify that requestDeploymentID is set to 0 and that Alice's pending deployment flow is broken."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14113,
+  "llm_s": 4.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.137592847000633
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run submitDeploymentRequest to zero active requestID",
+   "entry": "upgradeProject",
+   "actor": "attacker or relayer",
+   "plan": "Alice creates a deployment request and then submits submitDeploymentRequest(projectId, requestID). Bob observes the pending submit and calls upgradeProject(projectId) first with higher gas. Check whether the subsequent submitDeploymentRequest fails or is rejected because requestDeploymentID is now 0."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15286,
+  "llm_s": 7.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.182922216998122
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-project sweep using known project IDs",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Bob collects existing project IDs from events, getLatestUserProjectID, or known deployment transactions. He calls upgradeProject sequentially for each projectId with zero value. Verify whether every project's requestDeploymentID can be wiped in one campaign."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14528,
+  "llm_s": 5.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 2,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2574299670013716
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Self-project reset and request replay",
+   "entry": "upgradeProject",
+   "actor": "attacker controlling own project",
+   "plan": "Bob creates his own project, creates a deployment request, then calls upgradeProject(projectId) to zero requestDeploymentID. He then creates another deployment request for the same projectId. Check whether the reset allows duplicate request IDs, nonce reuse, or replay of prior deployment state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20638,
+  "llm_s": 13.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1950892569984717
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig relayer submits then nullifies",
+   "entry": "upgradeProject",
+   "actor": "relayer",
+   "plan": "Alice signs a createProjectIDAndDeploymentRequestWithSig payload and Bob relays it, creating the deployment request. Bob then calls upgradeProject(projectId) in the next transaction. Verify that the signed creation path does not bind or protect requestDeploymentID from later unprivileged nullification."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16311,
+  "llm_s": 7.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6388558899998316
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request wiped before worker acts",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Alice creates a private deployment request with a privateWorkerAddress. Before the worker submits or updates anything, Bob calls upgradeProject(projectId). Check whether the private request ID and associated worker-facing state are zeroed, preventing the private worker flow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11459,
+  "llm_s": 11.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Nullification blocks subsequent agent creation",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Alice creates a project and deployment request, then intends to call createAgentWithToken or createAgentWithNFT using that projectId. Bob calls upgradeProject(projectId) first. Verify whether the agent creation path fails because requestDeploymentID is now 0."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 18122,
+  "llm_s": 9.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Stale requestID used in updateWorkerDeploymentConfig",
+   "entry": "upgradeProject",
+   "actor": "worker with stale requestID",
+   "plan": "A worker holds requestID for Alice's project. Bob calls upgradeProject(projectId) to zero projects[projectId].requestDeploymentID. The worker then calls updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, updatedBase64Config). Check whether the update is still accepted despite the project-level request ID being nullified."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23387,
+  "llm_s": 13.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proof submission after request nullification",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Alice has an active deployment request and is about to call submitProofOfDeployment(projectId, requestID, proofBase64). Bob calls upgradeProject(projectId) before the proof transaction. Verify whether proof submission fails or stores proof for an orphaned request after requestDeploymentID is zero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 15305,
+  "llm_s": 5.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: hasProject only checks existence",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Bob calls upgradeProject on an existing projectId that has no requestDeploymentID, then on one that does. This tests whether the only gate is project existence rather than ownership or active-request status. If both calls are permitted, the claim's access-control assumption is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12145,
+  "llm_s": 2.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6876706019975245
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: admin-created request still nullifiable",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker against admin/victim project",
+   "plan": "An admin or victim creates a project and deployment request, then Bob with no privileges calls upgradeProject(projectId). Verify whether any project-status or request-status condition prevents the wipe. This directly tests whether requestDeploymentID is protected after creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12311,
+  "llm_s": 2.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Value-regime check on upgradeProject",
+   "entry": "upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Bob calls upgradeProject(projectId) with zero value, then attempts dust and max-value calls if the function accepts value. Verify that nullification succeeds at zero value and that nonzero value either reverts or does not change access. This tests whether value handling creates any unintended guard or bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13579,
+  "llm_s": 5.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X421_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5980763869993098
+   }
+  ]
+ }
+]

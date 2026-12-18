@@ -1,0 +1,30 @@
+{
+ "report_id": "270",
+ "claimed_severity": "Medium",
+ "title": "Unauthorized Project Reset Vulnerability in `upgradeProject` Function",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "A project with the given projectId already exists (hasProject modifier passes)"
+ ],
+ "attacker_capabilities": [
+  "any EOA / any account, no ownership or authorization required"
+ ],
+ "attack_steps": [
+  "Identify an existing projectId by monitoring contract events or querying contract state",
+  "Call upgradeProject(projectId) from any account",
+  "Function resets requestProposalID, requestDeploymentID, and proposedSolverAddr to default values",
+  "Repeat for additional projectIds, potentially batching many resets in one transaction or across blocks"
+ ],
+ "claimed_impact": "Any user can reset critical project data (requestProposalID, requestDeploymentID, proposedSolverAddr) for any existing project, disrupting project progress and forcing legitimate users to restart their workflows.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "upgradeProject"
+ ]
+}

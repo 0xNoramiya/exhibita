@@ -1,0 +1,379 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct zeroing of victim deploymentRequestID via unauthenticated createProjectIDAndProposalRequest",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "Arbitrary EOA Bob (no role), zero value",
+   "plan": "Bob reads Alice's projectId from getLatestUserProjectID(Alice) or ProjectCreated events and confirms getProjectInfo(projectId) shows a nonzero deploymentRequestID. Bob then calls createProjectIDAndProposalRequest(projectId, \"\", \"\") with empty strings and zero value. Re-read getProjectInfo to verify the deploymentRequestID field became 0. Repeat with non-empty base64RecParam/serverURL to see whether the overwrite depends on parameter contents."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11330,
+  "llm_s": 8.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run Alice's deployment request to zero the id before/after submission",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "Attacker searcher/relayer front-running victim Alice",
+   "plan": "Monitor the mempool for Alice's createProjectIDAndDeploymentRequest(projectId, base64Proposal, serverURL) and front-run it with createProjectIDAndProposalRequest(projectId, \"x\", \"y\"). Observe whether Alice's transaction then reverts, overwrites Bob's value, or leaves a stale zero. Check getLatestDeploymentRequestID(Alice) and getProjectInfo ordering effects in both orderings (attacker-first vs attacker-second)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17740,
+  "llm_s": 7.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.010078857001645
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pre-claim predicted projectId before creator initializes it",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "Attacker front-running createProjectID",
+   "plan": "Predict Alice's next projectId from createProjectID's deterministic derivation (or simulate her createProjectID call to observe the return value). Call createProjectIDAndProposalRequest(predictedId, base64RecParam, serverURL) before Alice's createProjectID lands. Check whether Alice's createProjectID reverts on collision or whether the project now exists with attacker-influenced state and deploymentRequestID 0 via getProjectInfo."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 14490,
+  "llm_s": 5.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1172888549990603
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path accepts self-signed, empty, or zero-recovered signature",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "Attacker with own/invalid signature, zero value",
+   "plan": "Compute digest via getRequestProposalDigest(victimProjectId, base64RecParam, serverURL) and attempt the WithSig call with (a) empty signature, (b) 65 zero bytes, and (c) attacker's own signature over an unrelated digest. Use getSignerAddress to see whether ecrecover returns address(0) or msg.sender and whether the contract enforces signer == project owner. Confirm overwrite of deploymentRequestID via getProjectInfo if any variant succeeds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23437,
+  "llm_s": 16.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-account overwrite of attacker's own project to isolate missing ownership check",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "Two attacker-controlled EOAs A and B",
+   "plan": "Account A creates a project via createProjectID and sets a deployment request via createProjectIDAndDeploymentRequest. Account B, a completely unrelated EOA, calls createProjectIDAndProposalRequest on A's projectId. This isolates whether the function checks msg.sender == project owner or merely that projectId exists, by comparing getProjectInfo before and after B's call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 22154,
+  "llm_s": 13.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overwrite did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 2.144589375999203
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Downstream acceptance of zeroed requestID in submitDeploymentRequest",
+   "entry": "submitDeploymentRequest",
+   "actor": "Attacker after zeroing, zero value",
+   "plan": "After zeroing deploymentRequestID via createProjectIDAndProposalRequest, attacker calls submitDeploymentRequest(projectId, bytes32(0)). Record the isAccepted return value and any state changes to test whether a zero requestID bypasses request-existence or ownership checks. Also compare against a random nonzero requestID to distinguish zero-specific behavior from generic missing checks."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13310,
+  "llm_s": 3.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overwrite of existing project did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.9655065769984503
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mass zeroing across enumerated existing projects",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "Attacker looping over many projects, dust/empty params",
+   "plan": "Enumerate projectIds from getLatestUserProjectID over known addresses and from ProjectCreated events, then batch-call createProjectIDAndProposalRequest for each with empty or dust parameters. Measure how many existing deploymentRequestIDs are zeroed and whether any revert halts the loop. This tests whether the flaw scales to a broad integrity wipe of all projects."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16778,
+  "llm_s": 7.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overwrite failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.9196372710030118
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Overwrite proposal-request mapping and clobber latestDeploymentRequestID bookkeeping",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "Attacker, normal value",
+   "plan": "Call createProjectIDAndProposalRequest on victim projectId with non-empty base64RecParam and serverURL to see whether it writes proposalRequestID and/or latestProposalRequestID for msg.sender while also resetting deploymentRequestID. Compare getLatestProposalRequestID(attacker) and getLatestDeploymentRequestID(Alice) before and after. This checks whether the overwrite corrupts both the per-project and per-user request bookkeeping."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15305,
+  "llm_s": 5.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed: attacker could not overwrite existing project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.7506442090016208
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption test: does the call actually overwrite or merely revert/create",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "Attacker, zero value",
+   "plan": "Call createProjectIDAndProposalRequest on a projectId with a known nonzero deploymentRequestID and record the returned requestID plus getProjectInfo before/after to confirm an actual overwrite rather than a revert. Then call the same function on a nonexistent projectId to see whether it creates a new project entry owned by the caller. This distinguishes the claimed overwrite from a project-creation/hijack bug and tests the claim's core assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16370,
+  "llm_s": 7.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overwrite did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.7987238709974918
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay across projectIds to test digest binding",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "Attacker relayer holding a legitimately signed message",
+   "plan": "Obtain a valid signature for one projectId P1 (attacker's own) via the normal flow, then call createProjectIDAndProposalRequestWithSig with victim projectId P2 and the same signature. Compare getRequestProposalDigest(P1,...) and getRequestProposalDigest(P2,...) and getSignerAddress results to determine whether projectId/serverURL are bound in the digest. If validation passes for P2, confirm deploymentRequestID overwrite via getProjectInfo."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23428,
+  "llm_s": 10.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Disrupt private-worker deployment workflow via zeroed requestID",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "Attacker vs project creator and private worker",
+   "plan": "Alice creates a project and a private deployment request with a privateWorkerAddress; Bob then zeroes deploymentRequestID via createProjectIDAndProposalRequest. Bob subsequently calls updateWorkerDeploymentConfig or submitProofOfDeployment with requestID 0 to test whether worker-config and proof paths accept the zeroed id or revert. This demonstrates whether the overwrite causes a denial-of-service in the deployment workflow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15850,
+  "llm_s": 6.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overwrite failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.8345930850009609
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-overwrite upgradeProject and state-integrity behavior",
+   "entry": "upgradeProject",
+   "actor": "Project creator Alice after attacker overwrite",
+   "plan": "Bob zeroes deploymentRequestID via createProjectIDAndProposalRequest, then Alice calls upgradeProject(projectId) (hasProject modifier) and re-reads getProjectInfo. Check whether the upgrade path reads deploymentRequestID and behaves incorrectly, e.g., allows re-creation of a deployment request, resets ownership, or reverts. This validates the claimed integrity destruction through a downstream state transition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15700,
+  "llm_s": 7.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X533_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "overwrite did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.824282834000769
+   }
+  ]
+ }
+]

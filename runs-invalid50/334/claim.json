@@ -1,0 +1,36 @@
+{
+ "report_id": "334",
+ "claimed_severity": "High",
+ "title": "Potential front-running vulnerability in the `createProjectIDAndProposalRequest`, does not verify that the `projectId` belongs to actual owner",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndProposalRequest",
+  "setProjectId",
+  "createCommonProposalRequest"
+ ],
+ "preconditions": [
+  "Attacker can observe a pending transaction containing a projectId before it is mined",
+  "The projectId is not yet registered in the projects mapping"
+ ],
+ "attacker_capabilities": [
+  "any EOA",
+  "mempool monitoring / front-running"
+ ],
+ "attack_steps": [
+  "Monitor the mempool for a victim's pending call to createProjectIDAndProposalRequest",
+  "Extract the projectId from the pending transaction",
+  "Submit a front-running transaction calling createProjectIDAndProposalRequest with the same projectId and attacker-chosen parameters",
+  "setProjectId registers the projectId to the attacker via the newProject modifier, so the victim's later transaction reverts"
+ ],
+ "claimed_impact": "An attacker can front-run a pending project creation, claim the victim's projectId for themselves with their own parameters, and cause the legitimate user's transaction to fail, wasting gas and hijacking the project.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createCommonProposalRequest",
+  "createProjectIDAndProposalRequest",
+  "setProjectId"
+ ]
+}

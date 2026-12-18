@@ -1,0 +1,112 @@
+{
+ "report_id": "110",
+ "verdict": "CONFIRMED",
+ "title": "Project Creators will not be able to deploy their projects if created by `createProjectID`",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "9",
+  0.4304
+ ],
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "fix_root_cause": "createCommonProjectIDAndDeploymentRequest unconditionally calls setProjectId, which is guarded by the newProject modifier and reverts when the project already exists, preventing deployment requests for projects created via createProjectID.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1193658,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectID",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "after probe should revert",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L05",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 77.69,
+ "tokens": 235075,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 149797,
+  "completion_tokens": 85278,
+  "median_tokens_per_s": 936.4954286700039,
+  "p90_tokens_per_s": 1005.6229564700136,
+  "median_ttft_s": 5.274820553000609,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 128.24
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit creates a project via createProjectID then calls createProjectIDAndDeploymentRequest, which reverts because setProjectId's newProject modifier rejects the existing projectId, exactly the DoS the report describes and the fix addresses."
+ },
+ "finished_at": 1797571330.9058073
+}

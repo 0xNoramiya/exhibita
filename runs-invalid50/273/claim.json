@@ -1,0 +1,37 @@
+{
+ "report_id": "273",
+ "claimed_severity": "Medium",
+ "title": "Missing Logic for Private Proposal Requests in `createCommonProposalRequest` Leading to Incomplete Functionality**",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createCommonProposalRequest",
+  "proposalRequest",
+  "createProjectIDAndProposalRequest"
+ ],
+ "preconditions": [
+  "createCommonProposalRequest always passes dummyAddress as solverAddress to proposalRequest",
+  "proposalRequest identifies private requests by checking solverAddress != dummyAddress",
+  "RequestPrivateProposal event is defined but never emitted"
+ ],
+ "attacker_capabilities": [
+  "any user calling the public proposal request entry points"
+ ],
+ "attack_steps": [
+  "User calls a public function such as createProjectIDAndProposalRequest that routes through createCommonProposalRequest",
+  "createCommonProposalRequest hardcodes dummyAddress as the solverAddress when calling proposalRequest",
+  "proposalRequest treats the request as public because solverAddress equals dummyAddress",
+  "Only RequestProposal is emitted; no private proposal request can be created and RequestPrivateProposal is never emitted"
+ ],
+ "claimed_impact": "Users cannot create private proposal requests designating a specific solver, leaving the feature incomplete and causing inconsistent event emission since RequestPrivateProposal is never emitted.",
+ "impact_type": "other",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createCommonProposalRequest",
+  "createProjectIDAndProposalRequest",
+  "proposalRequest",
+  "setProjectId"
+ ]
+}

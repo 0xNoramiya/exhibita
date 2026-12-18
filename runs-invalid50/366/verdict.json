@@ -1,0 +1,175 @@
+{
+ "report_id": "366",
+ "verdict": "UNCONFIRMED",
+ "title": "Signature Replay Attack in BlueprintV5 Contract",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=100 (decimals=18); conditions: victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 100000000000000000000,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 100000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_signature"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgentWithSigWithNFT",
+  "BlueprintCore:createAgentWithTokenWithSig",
+  "BlueprintCore:createAgentWithWhitelistUsersWithSig"
+ ],
+ "fix_root_cause": "The EIP-712 deployment digest does not bind the privateWorkerAddress parameter, allowing a relayer to reuse a victim's signature while substituting themselves as the deployment worker.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1446152,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 100000000000000000000,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 100000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "blueprint.getRequestDeploymentDigest",
+   "mockToken.balanceOf",
+   "blueprint.createAgentWithTokenWithSig",
+   "mockToken.balanceOf",
+   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Invalid private worker address",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": {
+  "lane": "L01",
+  "round": 1,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the exploit proves a different flaw: The report claims a nonce-less signature replay using different projectIds, but the exploit instead relies on the EIP-712 digest failing to bind privateWorkerAddress, allowing the relayer to substitute itself as the deployment worker.",
+  "stalled_at": "claim alignment: the exploit proves a different flaw: The report claims a nonce-less signature replay using different projectIds, but the exploit instead relies on the EIP-712 digest failing to bind privateWorkerAddress, allowing the relayer to substitute itself as the deployment worker.",
+  "code_path": "test/exhibit/X366_L01_r1.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L01",
+   "round": 1,
+   "verdict": "misaligned",
+   "detail": "the exploit proves a different flaw: The report claims a nonce-less signature replay using different projectIds, but the exploit instead relies on the EIP-712 digest failing to bind privateWorkerAddress, allowing the relayer to substitute itself as the deployment worker.",
+   "fix_locations": [
+    "BlueprintCore:createAgentWithSigWithNFT",
+    "BlueprintCore:createAgentWithTokenWithSig",
+    "BlueprintCore:createAgentWithWhitelistUsersWithSig"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 149.29,
+ "tokens": 299550,
+ "llm": {
+  "calls": 18,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 4
+  },
+  "prompt_tokens": 185663,
+  "completion_tokens": 113887,
+  "median_tokens_per_s": 916.9287212440056,
+  "p90_tokens_per_s": 982.2198393322259,
+  "median_ttft_s": 6.97233645599772,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 166.43
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a nonce-less signature replay using different projectIds, but the exploit instead relies on the EIP-712 digest failing to bind privateWorkerAddress, allowing the relayer to substitute itself as the deployment worker."
+ },
+ "finished_at": 1797574103.004713
+}

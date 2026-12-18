@@ -1,0 +1,39 @@
+{
+ "report_id": "594",
+ "claimed_severity": "Medium",
+ "title": "Unauthorized Agent Creation via NFT Ownership Check",
+ "target_contracts": [
+  "Payment",
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "checkNFTOwnership",
+  "createAgentWithNFT"
+ ],
+ "preconditions": [
+  "NFT token id is in unused state (e.g. mapped as Status.Init)",
+  "checkNFTOwnership is a view-only ownership check that does not update on-chain state",
+  "The NFT can be transferred within the same block",
+  "The external NFT contract allows rapid transfers within the same block",
+  "Block ordering / front-running allows the attacker to transfer the NFT to another wallet in the same block"
+ ],
+ "attacker_capabilities": [
+  "holder of a valid NFT token id",
+  "ability to transfer the NFT between addresses within the same block",
+  "control of a second address/wallet"
+ ],
+ "attack_steps": [
+  "NFT owner calls createAgentWithNFT with a valid NFT token id to create a free agent",
+  "In the same transaction block, transfer the NFT from the original owner's wallet to a second address",
+  "From the new address, call createAgentWithNFT again with the same NFT token id",
+  "Repeat the transfer-and-call cycle to create multiple free agents"
+ ],
+ "claimed_impact": "Unlimited free agent creation by reusing the same NFT, diluting the intended agent creation cost structure, flooding the agent registry (DoS), and causing economic losses from misuse of protocol resources without cost recovery.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "checkNFTOwnership",
+  "createAgentWithNFT"
+ ]
+}

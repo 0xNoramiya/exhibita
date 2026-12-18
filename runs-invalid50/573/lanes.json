@@ -1,0 +1,1084 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline two-project proposal request overwrite",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA (single account, normal string params)",
+   "plan": "Create project A and project B via createProjectID(), then call createProjectIDAndProposalRequest for A and for B with distinct base64RecParam/serverURL. Read getLatestProposalRequestID(attacker) and getProjectInfo(A) vs getProjectInfo(B) to confirm the mapping now returns only B's requestID and A's requestID is no longer reachable via the latest getter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 69484,
+  "llm_s": 30.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "A's requestID still retrievable - no loss",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8927190909998899
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X573_L00_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.374436173999129
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X573_L00_r4.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.060366105000867
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path overwrite keyed by recovered signer vs msg.sender",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA as both signer and caller, then as relayer",
+   "plan": "Sign EIP712 proposal digests for project A and project B with the same key, then submit both via createProjectIDAndProposalRequestWithSig, first from the signer address and then from a separate relayer address. Compare which address's latestProposalRequestID slot is written (msg.sender vs recovered signer) to determine whether the overwrite is triggered on the signer, the relayer, or both."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 76880,
+  "llm_s": 35.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L01_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9964969719985675
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X573_L01_r3.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1995180699996126
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer-submitted victim signature clobbers victim's latest record",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "victim signer + attacker relayer (multi-account)",
+   "plan": "Have the victim sign a proposal digest for their own project A, then have the attacker relayer submit it, followed by a second victim-signed request for project B submitted by the same relayer. Check whether latestProposalRequestID[victim] is overwritten by the relayer's second submission and whether the relayer can force the victim's earlier requestID out of the latest slot without the victim's cooperation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 71513,
+  "llm_s": 27.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L02_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "first request still latest",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9487143879996438
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X573_L02_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.054445151999971
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X573_L02_r3.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.148454533999029
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Loop of many projects with dust/empty params to erase history",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, batch/loop, zero-value and empty-string regime",
+   "plan": "Create N projects and submit N proposal requests in one transaction loop, mixing empty base64RecParam and empty serverURL for some entries. Verify that only the final requestID survives in latestProposalRequestID[attacker] and that no on-chain getter exposes the earlier requestIDs, quantifying how many records are dropped per gas."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 65907,
+  "llm_s": 21.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L03_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9959939879990998
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X573_L03_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "getProjectInfo should revert for existing project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.3324897999991663
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X573_L03_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "getProjectInfo should revert for existing project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9645089439982257
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-submission for an earlier project regenerates and orphans its requestID",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, ordered calls A\u2192B\u2192A",
+   "plan": "Submit a proposal request for project A, then for project B, then re-submit for project A with different base64RecParam/serverURL. Check whether the second A submission mints a new requestID and whether the first A requestID's stored proposal data becomes unreachable from latestProposalRequestID, testing the 'loss of historical records' claim under repeated submissions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 67404,
+  "llm_s": 26.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.0186638699997275
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X573_L04_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3263696060021175
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X573_L04_r4.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0168857569988177
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Empty-parameter overwrite corrupts the latest slot",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, zero/dust value regime",
+   "plan": "Submit a valid proposal request for project A, then submit a second request for project B with empty base64RecParam and empty serverURL. Read getLatestProposalRequestID and any associated request data to see whether the latest slot now points to a request with no usable payload, demonstrating a low-cost griefing overwrite rather than mere history loss."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 70.0,
+  "tokens": 50092,
+  "llm_s": 20.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "empty-parameter overwrite should succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: serverURL is empty",
+    "wall_s": 1.8627413810027065
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X573_L05_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.309145762999833
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: per-project requestID may still be retrievable via getProjectInfo",
+   "entry": "getProjectInfo",
+   "actor": "attacker EOA (observer), after two proposal requests",
+   "plan": "After submitting proposal requests for projects A and B, call getProjectInfo(A) and getProjectInfo(B) and inspect the returned requestID array. If each project still retains its own requestID, the claim's 'loss of historical records' is overstated because history is recoverable per projectId even though latestProposalRequestID is overwritten."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 67768,
+  "llm_s": 24.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "historical proposal request ID still retrievable: 0x643a951c4d42021ffe0f820acc1bf9caff49a0efd18db614dbb6f7c9f6f5072b != 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.075589055002638
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X573_L06_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.25080099600018
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X573_L06_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "history recoverable via getProjectInfo - claim overstated",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.063047547999304
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: arbitrary projectId accepted without ownership check",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA passing a victim-owned projectId",
+   "plan": "Call createProjectIDAndProposalRequest with a projectId created by a different address (victim) and attacker-chosen base64RecParam/serverURL. Determine whether the function requires hasProject/ownership, whether it writes latestProposalRequestID[msg.sender] or the project owner's slot, and whether an attacker can attach a bogus proposal request to a victim's project while overwriting their own latest slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 77448,
+  "llm_s": 35.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "attacker could not attach to victim project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 1.9242360410025867
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X573_L07_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "attacker could not attach to victim project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 2.2180135599992354
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-flow contamination: deployment request reads overwritten latest proposal",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA, ordered proposal A \u2192 proposal B \u2192 deployment A",
+   "plan": "Submit proposal requests for A and B, then call createProjectIDAndDeploymentRequest for project A. Check whether the deployment path internally consults latestProposalRequestID[msg.sender] and therefore binds project A's deployment request to project B's proposal requestID, producing cross-project misattribution beyond simple record loss."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 12863,
+  "llm_s": 3.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "cross-contamination: deployment bound to proposal B: 0x6b198bd925b7a59a32882929886b434153e4b4a4f87527fd7c9f7044a1058ea5 != 0x67531e9fd1435aacaea04c8a280086932fab91cb8b33588c6e67c3f26f5f0738",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.9368152070019278
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "upgradeProject after overwrite uses wrong requestID",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA, project A owner",
+   "plan": "Create project A, submit a proposal request for A, then submit a proposal request for project B, then call upgradeProject(A). Inspect whether upgradeProject resolves the active requestID from latestProposalRequestID[msg.sender] and thus upgrades A against B's requestID, testing whether the overwrite has state-integrity consequences rather than only read-side history loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 78657,
+  "llm_s": 40.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L09_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.035971495999547
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X573_L09_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "upgradeProject did not corrupt project B: 0x44a8d7b75330081f044c47b84428c6f3f54e0639d97cd722c06295ede98f68a7 != 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1798432010000397
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment proof/acceptance for the older project after overwrite",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA (project owner) + worker role",
+   "plan": "Submit proposal requests for A and B, then have the worker call submitProofOfDeployment(A, oldRequestID, proof) and the owner call submitDeploymentRequest(A, oldRequestID). Check whether the overwritten latestProposalRequestID causes the older requestID to be rejected or misattributed, and whether submitDeploymentRequest silently accepts against the wrong latest request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 15568,
+  "llm_s": 7.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L10_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "older proposal request ID still retrievable: 0x09013533cccef6dbc7fab3f28b60c0ecad9186fc43114152cd34b04c85bed49e != 0x0000000000000000000000000000000000000000000000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8283402689994546
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist/NFT-gated WithSig paths also overwrite latest proposal slot",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted user signer + relayer, tokenId-bound",
+   "plan": "Whitelist an address via addWhitelistAddress, then submit createAgentWithWhitelistUsersWithSig for project A and project B using the same signer and two tokenIds. Verify whether these gated signature paths also write latestProposalRequestID for the recovered signer and overwrite the earlier project's record, and whether tokenId binding prevents or merely delays the overwrite."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 16822,
+  "llm_s": 7.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X573_L11_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "latestProposalRequestID not overwritten by whitelist WithSig path: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0xeaee243840ecec7f4502ce9fb972bd9b0c2dbed7c148477cc6725ac3fb443d2e",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.959318949997396
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "WithSig path overwrite keyed by recovered signer vs msg.sender",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA as both signer and caller, then as relayer",
+   "plan": "Sign EIP712 proposal digests for project A and project B with the same key, then submit both via createProjectIDAndProposalRequestWithSig, first from the signer address and then from a separate relayer address. Compare which address's latestProposalRequestID slot is written (msg.sender vs recovered signer) to determine whether the overwrite is triggered on the signer, the relayer, or both."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24154,
+  "llm_s": 9.94,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L03",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Loop of many projects with dust/empty params to erase history",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, batch/loop, zero-value and empty-string regime",
+   "plan": "Create N projects and submit N proposal requests in one transaction loop, mixing empty base64RecParam and empty serverURL for some entries. Verify that only the final requestID survives in latestProposalRequestID[attacker] and that no on-chain getter exposes the earlier requestIDs, quantifying how many records are dropped per gas."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24134,
+  "llm_s": 12.1,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L09",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "upgradeProject after overwrite uses wrong requestID",
+   "entry": "upgradeProject",
+   "actor": "attacker EOA, project A owner",
+   "plan": "Create project A, submit a proposal request for A, then submit a proposal request for project B, then call upgradeProject(A). Inspect whether upgradeProject resolves the active requestID from latestProposalRequestID[msg.sender] and thus upgrades A against B's requestID, testing whether the overwrite has state-integrity consequences rather than only read-side history loss."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24138,
+  "llm_s": 10.12,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Baseline two-project proposal request overwrite",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA (single account, normal string params)",
+   "plan": "Create project A and project B via createProjectID(), then call createProjectIDAndProposalRequest for A and for B with distinct base64RecParam/serverURL. Read getLatestProposalRequestID(attacker) and getProjectInfo(A) vs getProjectInfo(B) to confirm the mapping now returns only B's requestID and A's requestID is no longer reachable via the latest getter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 37086,
+  "llm_s": 17.21,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X573_L08b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1922213149991876
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X573_L08b1b2_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "historical record lost",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.976825423000264
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Relayer-submitted victim signature clobbers victim's latest record",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "victim signer + attacker relayer (multi-account)",
+   "plan": "Have the victim sign a proposal digest for their own project A, then have the attacker relayer submit it, followed by a second victim-signed request for project B submitted by the same relayer. Check whether latestProposalRequestID[victim] is overwritten by the relayer's second submission and whether the relayer can force the victim's earlier requestID out of the latest slot without the victim's cooperation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24351,
+  "llm_s": 9.49,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Re-submission for an earlier project regenerates and orphans its requestID",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, ordered calls A\u2192B\u2192A",
+   "plan": "Submit a proposal request for project A, then for project B, then re-submit for project A with different base64RecParam/serverURL. Check whether the second A submission mints a new requestID and whether the first A requestID's stored proposal data becomes unreachable from latestProposalRequestID, testing the 'loss of historical records' claim under repeated submissions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24053,
+  "llm_s": 10.9,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b3",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "WithSig path overwrite keyed by recovered signer vs msg.sender",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker EOA as both signer and caller, then as relayer",
+   "plan": "Sign EIP712 proposal digests for project A and project B with the same key, then submit both via createProjectIDAndProposalRequestWithSig, first from the signer address and then from a separate relayer address. Compare which address's latestProposalRequestID slot is written (msg.sender vs recovered signer) to determine whether the overwrite is triggered on the signer, the relayer, or both."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24135,
+  "llm_s": 10.02,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2b3",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Relayer-submitted victim signature clobbers victim's latest record",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "victim signer + attacker relayer (multi-account)",
+   "plan": "Have the victim sign a proposal digest for their own project A, then have the attacker relayer submit it, followed by a second victim-signed request for project B submitted by the same relayer. Check whether latestProposalRequestID[victim] is overwritten by the relayer's second submission and whether the relayer can force the victim's earlier requestID out of the latest slot without the victim's cooperation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24485,
+  "llm_s": 11.42,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L08b1b2",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Baseline two-project proposal request overwrite",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA (single account, normal string params)",
+   "plan": "Create project A and project B via createProjectID(), then call createProjectIDAndProposalRequest for A and for B with distinct base64RecParam/serverURL. Read getLatestProposalRequestID(attacker) and getProjectInfo(A) vs getProjectInfo(B) to confirm the mapping now returns only B's requestID and A's requestID is no longer reachable via the latest getter."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24064,
+  "llm_s": 13.07,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b3b4",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Baseline two-project proposal request overwrite",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA (single account, normal string params)",
+   "plan": "Create project A and project B via createProjectID(), then call createProjectIDAndProposalRequest for A and for B with distinct base64RecParam/serverURL. Read getLatestProposalRequestID(attacker) and getProjectInfo(A) vs getProjectInfo(B) to confirm the mapping now returns only B's requestID and A's requestID is no longer reachable via the latest getter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b1b2b3b4",
+  "parent": "L04",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Re-submission for an earlier project regenerates and orphans its requestID",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, ordered calls A\u2192B\u2192A",
+   "plan": "Submit a proposal request for project A, then for project B, then re-submit for project A with different base64RecParam/serverURL. Check whether the second A submission mints a new requestID and whether the first A requestID's stored proposal data becomes unreachable from latestProposalRequestID, testing the 'loss of historical records' claim under repeated submissions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b2b3b4",
+  "parent": "L03",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Loop of many projects with dust/empty params to erase history",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "attacker EOA, batch/loop, zero-value and empty-string regime",
+   "plan": "Create N projects and submit N proposal requests in one transaction loop, mixing empty base64RecParam and empty serverURL for some entries. Verify that only the final requestID survives in latestProposalRequestID[attacker] and that no on-chain getter exposes the earlier requestIDs, quantifying how many records are dropped per gas."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

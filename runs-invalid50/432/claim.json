@@ -1,0 +1,38 @@
+{
+ "report_id": "432",
+ "claimed_severity": "High",
+ "title": "Centralized control, single point of failure",
+ "target_contracts": [
+  "Blueprint",
+  "Blueprint.sol"
+ ],
+ "target_functions": [
+  "setNFTContractAddress",
+  "setWhitelistAddresses",
+  "addPaymentAddress"
+ ],
+ "preconditions": [
+  "Critical functions in Blueprint.sol are restricted solely by the onlyOwner modifier",
+  "The owner has authority to modify configurations, manage payment addresses, and control funds"
+ ],
+ "attacker_capabilities": [
+  "Compromise the owner's private key",
+  "Interact with the contract using the compromised owner's credentials"
+ ],
+ "attack_steps": [
+  "Attacker compromises the owner's private key",
+  "Attacker calls onlyOwner-restricted functions with the compromised key",
+  "Attacker modifies critical configurations such as whitelist addresses, payment addresses, and costs",
+  "Attacker locks or disrupts contract functionality",
+  "Attacker redirects payments or withdraws funds from the contract"
+ ],
+ "claimed_impact": "Because all privileged operations rely on onlyOwner, a compromised owner key lets an attacker change whitelist/payment addresses and costs, lock or disrupt functionality, and drain or redirect funds.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "addPaymentAddress",
+  "setNFTContractAddress",
+  "setWhitelistAddresses"
+ ]
+}

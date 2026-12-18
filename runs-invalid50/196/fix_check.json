@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -582,4 +582,23 @@\n     }\n \n+    function _isValidBase64(string memory str) internal pure returns (bool) {\n+        bytes memory data = bytes(str);\n+        if (data.length == 0) {\n+            return false;\n+        }\n+        for (uint256 i = 0; i < data.length; i++) {\n+            uint8 c = uint8(data[i]);\n+            if (\n+                !(\n+                    (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 43 || c == 47\n+                        || c == 61\n+                )\n+            ) {\n+                return false;\n+            }\n+        }\n+        return true;\n+    }\n+\n     function submitProofOfDeployment(bytes32 projectId, bytes32 requestID, string memory proofBase64)\n         public\n@@ -590,4 +609,5 @@\n         require(requestDeploymentStatus[requestID].deployWorkerAddr == msg.sender, \"Wrong worker address\");\n         require(requestDeploymentStatus[requestID].status != Status.GeneratedProof, \"Already submitted proof\");\n+        require(_isValidBase64(proofBase64), \"Invalid proofBase64\");\n \n         // set deployment status into generatedProof\n",
+ "fix_locations": [
+  "BlueprintCore:submitProofOfDeployment"
+ ],
+ "root_cause": "submitProofOfDeployment stores proofBase64 without validating that it is non-empty and contains only Base64 characters, allowing arbitrary malformed strings to be persisted.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported path\u2014claiming a deployment request and submitting an arbitrary unvalidated proofBase64 that is stored\u2014and the fix closes exactly that missing Base64 validation flaw."
+ }
+}

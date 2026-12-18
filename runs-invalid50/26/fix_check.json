@@ -1,0 +1,32 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -552,4 +552,8 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        // only the signer themselves may consume their one-time whitelist status,\n+        // otherwise a relayer could replay the signature and burn it\n+        require(msg.sender == signerAddr, \"Only signer can create agent\");\n+\n         // check whitelist user\n         require(whitelistUsers[signerAddr] != Status.Init, \"User is not in whitelist\");\n",
+ "fix_locations": [
+  "BlueprintCore:createAgentWithWhitelistUsersWithSig"
+ ],
+ "root_cause": "createAgentWithWhitelistUsersWithSig lets any caller replay a victim's valid EIP-712 signature, permanently burning the victim's one-time whitelist agent-creation status.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "replay attack failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_front_run": 1,
+   "dos_blocked": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: replay attack failed",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a DoS from NFT token-ID collisions after changing the NFT contract, but the exploit instead replays a victim's EIP-712 signature in createAgentWithWhitelistUsersWithSig to burn their one-time whitelist status."
+ }
+}

@@ -1,0 +1,438 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13998,
+  "llm_s": 2.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset between proposal and deployment request",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest",
+   "actor": "unprivileged attacker EOA",
+   "plan": "A builder creates a proposal request, then the attacker calls upgradeProject(projectId) before the builder submits the deployment request. The subsequent createProjectIDAndDeploymentRequest call operates on a reset project, producing a deployment request that no longer matches the builder's proposal record."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17468,
+  "llm_s": 7.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 2,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8260296560001734
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after signed proposal request submission",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer or attacker EOA",
+   "plan": "A victim signs a proposal request and a relayer submits createProjectIDAndProposalRequestWithSig. The attacker then calls upgradeProject(projectId), clearing the requestProposalID that the signed request just established and desynchronizing off-chain records from on-chain state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12544,
+  "llm_s": 2.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.090581640999517
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after deployment request creation",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest",
+   "actor": "unprivileged attacker EOA",
+   "plan": "A builder successfully creates a deployment request for an existing project. The attacker immediately calls upgradeProject(projectId), clearing requestDeploymentID and proposedSolverAddr before workers consume the request, causing worker assignment and backend tracking to mismatch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12192,
+  "llm_s": 2.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.133523836999302
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker proof submission against a reset project",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "worker",
+   "plan": "The attacker resets a victim project after a deployment request exists. The worker then calls submitProofOfDeployment(projectId, requestID, proofBase64) using the old requestID; hasProject still passes, but the cleared request mapping can orphan the proof or associate it with stale project state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15119,
+  "llm_s": 4.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0212291769985313
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker deployment acceptance after reset",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "worker",
+   "plan": "The attacker calls upgradeProject(projectId) after a builder creates a deployment request but before a worker accepts it. The worker then calls submitDeploymentRequest(projectId, requestID), testing whether acceptance returns false or writes against a project whose requestDeploymentID was cleared."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12712,
+  "llm_s": 23.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker config update on a reset project",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig",
+   "actor": "worker",
+   "plan": "The attacker resets the project after a deployment request is assigned. The worker calls updateWorkerDeploymentConfig with the old requestID and updatedBase64Config; the call may succeed against reset state or revert, either way disrupting the worker/backend configuration flow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 13089,
+  "llm_s": 2.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed signed config update after reset",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer",
+   "plan": "A worker signs an updated deployment config and a relayer submits updateWorkerDeploymentConfigWithSig. Between signature creation and submission, the attacker calls upgradeProject(projectId), so the signed update targets a project whose request identifiers have been cleared."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17310,
+  "llm_s": 7.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0190482100006193
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-funded agent creation on a reset project",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "victim builder",
+   "plan": "The attacker resets a builder's project before the builder calls createAgentWithToken with a normal ERC20 payment. The token transfer and agent request creation proceed against a project with cleared proposal/deployment identifiers, leaving the paid agent request disconnected from the original project record."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15798,
+  "llm_s": 5.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1881868119999126
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-gated agent creation after reset",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "victim builder",
+   "plan": "The attacker calls upgradeProject(projectId) after the builder has prepared an NFT-based agent creation. The builder then calls createAgentWithNFT with a valid tokenId; NFT ownership checks can pass while the project's critical identifiers remain reset, orphaning the agent request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17515,
+  "llm_s": 7.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8185240720013098
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist signature agent creation after reset",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer",
+   "plan": "A whitelisted builder signs a createAgentWithWhitelistUsersWithSig request and a relayer submits it. The attacker resets the project between signing and relay, so the whitelist check and tokenId validation may still pass while the project state has been cleared."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13730,
+  "llm_s": 33.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.23745579000024
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption check via getProjectInfo after reset",
+   "entry": "BlueprintCore.getProjectInfo",
+   "actor": "unprivileged attacker EOA",
+   "plan": "After a victim project exists, the attacker calls upgradeProject(projectId) and then queries getProjectInfo(projectId). This tests the claim's weakest assumption: whether the reset actually zeroes requestProposalID, requestDeploymentID, and proposedSolverAddr while hasProjectNew still allows the project to be observed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 15588,
+  "llm_s": 5.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X90_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "getProjectInfo unexpectedly succeeded on existing project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.23892729399995
+   }
+  ]
+ }
+]

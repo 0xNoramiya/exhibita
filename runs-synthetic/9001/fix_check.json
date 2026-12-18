@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -605,4 +605,5 @@\n         returns (bool isAccepted)\n     {\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker is not registered\");\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest has no worker authorization check, so any unauthenticated address can claim an open deployment request and then submit an arbitrary proof of deployment, blocking honest workers.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "probe before failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: probe before failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit has an unauthenticated attacker contract claim an open Issued deployment request via submitDeploymentRequest and submit a fraudulent proof, blocking honest workers \u2014 the same hijack path the report describes, with the fix closing it via a worker registration check rather than the reentrancy framing."
+ }
+}

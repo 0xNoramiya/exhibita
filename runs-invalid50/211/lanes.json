@@ -1,0 +1,377 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct owner proposal-request spam cycle",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "project owner",
+   "plan": "Create project 123, submit a normal proposal request so requestProposalID becomes non-zero, call upgradeProject(123) to reset it to zero, then submit another proposal request for the same project. Repeat the cycle several times and compare getLatestProposalRequestID and getProjectInfo to confirm multiple proposal requests are accepted for one project."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 14963,
+  "llm_s": 5.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "second proposal request should succeed (vulnerability)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 4.875187216002814
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer-submitted WithSig proposal after reset",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer with project-owner signature",
+   "plan": "Have the project owner sign a proposal request, submit it through the WithSig path, then call upgradeProject(123) and submit a second signed proposal request through the same relayer account. Use normal base64RecParam and serverURL values to test whether the signature path shares the same reset-bypass behavior as the direct path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17606,
+  "llm_s": 7.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 5.111440724998829
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner resets victim project proposal lock",
+   "entry": "upgradeProject",
+   "actor": "non-owner attacker",
+   "plan": "Create a victim project with a non-zero requestProposalID, then have an unrelated account call upgradeProject(victimProjectId) to test whether hasProject alone is sufficient to reset the lock. If the reset succeeds, immediately submit a proposal request for the victim project or observe that the victim's proposal lock has been cleared."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 12654,
+  "llm_s": 2.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 4.799837144000776
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value proposal request after upgrade reset",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "project owner",
+   "plan": "After the initial proposal request and upgradeProject reset, submit a second proposal request with empty base64RecParam and empty serverURL to test whether zero-value request content still bypasses the one-proposal restriction. Then inspect getLatestProposalRequestID and getProjectInfo for tracking inconsistencies."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 11213,
+  "llm_s": 8.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "empty-content second proposal request was blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequest reverted: projectId already exists",
+    "wall_s": 4.949441341999773
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-content proposal request after reset",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "project owner",
+   "plan": "Use a minimal dust-length base64RecParam and short serverURL for the first proposal request, reset via upgradeProject(123), then submit another dust-content proposal request. Check whether the lock is bypassed even when request data is tiny and whether total proposal-request tracking is incremented twice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13359,
+  "llm_s": 3.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.630403558996477
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment-request path after proposal lock reset",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "project owner",
+   "plan": "Submit an initial proposal request, reset requestProposalID with upgradeProject(123), then call createProjectIDAndDeploymentRequest for the same project with normal base64Proposal and serverURL. Test whether the deployment-request entry point can create additional requests without the proposal lock being restored."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23406,
+  "llm_s": 12.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig deployment request after reset and signature reuse",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "signer and relayer",
+   "plan": "Have the project owner sign a deployment request, submit it via the WithSig path, reset the project with upgradeProject(123), and submit the same signed deployment request again through a relayer. This tests whether the EIP-712 digest lacks a nonce or requestProposalID binding that would prevent replay after reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 11535,
+  "llm_s": 8.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "replay after upgradeProject was blocked: no vulnerability",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 1.5727212499987218
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request with worker address after reset",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "project owner and private worker",
+   "plan": "After an initial proposal request and upgradeProject reset, submit a private deployment request for project 123 specifying a privateWorkerAddress. Use normal values and verify whether the private-worker path can be used repeatedly to enqueue multiple requests for the same project despite the proposal lock."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23404,
+  "llm_s": 13.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-funded agent creation after proposal reset",
+   "entry": "createAgentWithToken",
+   "actor": "project owner paying ERC20",
+   "plan": "Create project 123, submit a proposal request, reset with upgradeProject(123), then call createAgentWithToken with a normal token payment and base64Proposal. Test whether agent-creation request paths can be used as additional proposal submissions after the lock reset and whether payment does not restore the one-request restriction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23411,
+  "llm_s": 12.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user agent creation after reset",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted user",
+   "plan": "Use a whitelisted account to submit an agent-creation request for project 123 after the owner has already submitted a proposal request and reset it via upgradeProject. Vary tokenId between a valid NFT and a dust/zero tokenId to test whether whitelist-gated creation bypasses the proposal-request lock."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23414,
+  "llm_s": 13.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same WithSig proposal signature replayed across reset",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer replaying owner signature",
+   "plan": "Obtain one valid owner signature for createProjectIDAndProposalRequestWithSig, submit it, call upgradeProject(123), then resubmit the exact same signature and parameters. This directly tests the weakest assumption that resetting requestProposalID also invalidates prior signed proposal requests."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 16658,
+  "llm_s": 6.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 1.7321331200000714
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Old proposal requestID accepted after multiple resets",
+   "entry": "submitDeploymentRequest",
+   "actor": "solver or worker",
+   "plan": "After cycling proposal requests through upgradeProject several times, retain the first proposal requestID and call submitDeploymentRequest(projectId, oldRequestID) as a solver/worker. Check whether stale requestIDs remain usable or confusing after requestProposalID resets, causing inaccurate tracking and solver review ambiguity."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14199,
+  "llm_s": 4.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X211_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

@@ -1,0 +1,39 @@
+{
+ "report_id": "298",
+ "claimed_severity": "High",
+ "title": "`createProjectIDAndDeploymentRequest()`, `createProjectIDAndDeploymentRequestWithSig()`, `createProjectIDAndPrivateDeploymentRequest()` allow for users to bypass payment for agent creation",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createProjectIDAndPrivateDeploymentRequest"
+ ],
+ "preconditions": [
+  "No special preconditions; the functions are publicly callable (external/public visibility)"
+ ],
+ "attacker_capabilities": [
+  "any EOA or external contract",
+  "no NFT whitelist membership required",
+  "no USDC/CRESTAL payment required"
+ ],
+ "attack_steps": [
+  "Attacker calls createProjectIDAndDeploymentRequest(), createProjectIDAndDeploymentRequestWithSig(), or createProjectIDAndPrivateDeploymentRequest() directly since they are publicly accessible",
+  "Attacker bypasses the requirement to be a whitelisted NFT holder or to pay with USDC/CRESTAL",
+  "Attacker repeats the calls to create arbitrarily many agent deployment requests for free",
+  "The flood of deployment request events overwhelms workers, delaying legitimate users' requests"
+ ],
+ "claimed_impact": "Users can create as many agents as they want without paying or holding an NFT, and spamming deployment requests can overwhelm workers and cause a denial of service for legitimate users.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequest",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createProjectIDAndPrivateDeploymentRequest",
+  "getRequestDeploymentDigest",
+  "getSignerAddress"
+ ]
+}

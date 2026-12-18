@@ -1,0 +1,44 @@
+{
+ "report_id": "105",
+ "claimed_severity": "Medium",
+ "title": "Signatures can be replayed in EIP712-based functions, leading to unauthorized payments and duplicate agent creation",
+ "target_contracts": [
+  "BlueprintCore",
+  "EIP712"
+ ],
+ "target_functions": [
+  "createAgentWithTokenWithSig",
+  "createAgentWithSigWithNFT",
+  "updateWorkerDeploymentConfigWithSig",
+  "getSignerAddress",
+  "getRequestProposalDigest",
+  "getRequestDeploymentDigest"
+ ],
+ "preconditions": [
+  "User has granted the protocol token allowance exceeding the cost of a single transaction",
+  "A valid EIP712 signature from the user exists for one of the affected functions",
+  "Signatures contain no nonce, deadline, or other replay protection"
+ ],
+ "attacker_capabilities": [
+  "Any attacker who can obtain or observe a previously used valid signature",
+  "Ability to resubmit the same signature in a new transaction"
+ ],
+ "attack_steps": [
+  "Obtain a valid signature previously used for createAgentWithTokenWithSig, createAgentWithSigWithNFT (with tokenId = 0), or updateWorkerDeploymentConfigWithSig",
+  "Replay the same signature by calling the corresponding function again",
+  "Signature verification via ECDSA.recover succeeds again because no nonce or used-signature tracking exists",
+  "The call executes again, charging the user's tokens and/or creating duplicate agents"
+ ],
+ "claimed_impact": "Replaying valid EIP712 signatures lets an attacker repeatedly trigger token payments from users and create duplicate agents (including bypassing NFT uniqueness when tokenId = 0), causing financial loss and protocol inconsistency.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithSigWithNFT",
+  "createAgentWithTokenWithSig",
+  "getRequestDeploymentDigest",
+  "getRequestProposalDigest",
+  "getSignerAddress",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

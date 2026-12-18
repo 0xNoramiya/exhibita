@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(bytes32 => address) private projectOwners;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -181,4 +183,7 @@\n         projects[projectId] = project;\n \n+        // set project owner\n+        projectOwners[projectId] = userAddr;\n+\n         // set latest project\n         latestProjectID[userAddr] = projectId;\n@@ -197,4 +202,5 @@\n \n     function upgradeProject(bytes32 projectId) public hasProject(projectId) {\n+        require(projectOwners[projectId] == msg.sender, \"Only project owner can upgrade\");\n         // reset project info\n         projects[projectId].requestProposalID = 0;\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:setProjectId",
+  "BlueprintCore:upgradeProject"
+ ],
+ "root_cause": "The `upgradeProject` function lacks an ownership check, allowing any caller to reset another user's project state.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed: upgradeProject not callable by arbitrary user",
+  "impacts": {}
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed: upgradeProject not callable by arbitrary user",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls upgradeProject from a non-owner to reset a project's state, exactly the missing access-control flaw the report describes, and the ownership-check fix blocks it."
+ }
+}

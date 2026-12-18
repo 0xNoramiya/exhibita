@@ -1,0 +1,400 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 13023,
+  "llm_s": 3.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker-created project B used as mismatched target",
+   "entry": "BlueprintCore.createProjectID then BlueprintCore.submitProofOfDeployment",
+   "actor": "attacker as project creator and authorized worker",
+   "plan": "Have the attacker create project B through createProjectID, while separately holding worker authorization for requestID_A on project A. Submit proof for requestID_A using projectId_B. This tests whether hasProject(projectId_B) is the only project-side check and whether project ownership or request-project binding is absent."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23531,
+  "llm_s": 13.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-owned project B used as mismatched target",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "attacker worker for requestID_A; victim owns project B",
+   "plan": "Have a victim create project B, then have the attacker, who is deployWorkerAddr for requestID_A on project A, submit proof with projectId_B. Check whether the function permits writing requestID_A proof state under a project the attacker does not control. This tests the claim's assumption that any existing projectId is sufficient."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17714,
+  "llm_s": 7.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9533503009988635
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account separation between project creation and worker submission",
+   "entry": "BlueprintCore.createProjectID then BlueprintCore.submitProofOfDeployment",
+   "actor": "two attacker-controlled accounts: project creator and deploy worker",
+   "plan": "Use account 2 to create project B and account 1 to hold deployWorkerAddr authorization for requestID_A. Account 1 then calls submitProofOfDeployment(projectId_B, requestID_A, proofBase64). This tests cross-account mismatch and whether the event falsely associates account 2's project with account 1's request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17263,
+  "llm_s": 7.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L03_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8796223049994296
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig-created deployment request followed by mismatched proof",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig then BlueprintCore.submitProofOfDeployment",
+   "actor": "relayer or signature submitter for requestID_A; attacker as worker",
+   "plan": "Create requestID_A through the WithSig deployment-request path so the attacker is the authorized worker for project A. Then call submitProofOfDeployment with projectId_B and requestID_A. This tests whether signature-based request creation still leaves proof submission vulnerable to project-request mismatch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23539,
+  "llm_s": 8.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request followed by mismatched proof",
+   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest then BlueprintCore.submitProofOfDeployment",
+   "actor": "privateWorkerAddress attacker",
+   "plan": "Create requestID_A via createProjectIDAndPrivateDeploymentRequest with the attacker as privateWorkerAddress for project A. Submit proof for requestID_A using projectId_B. This tests whether the private-worker authorization path also lacks a requestID-to-projectId binding at proof submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17468,
+  "llm_s": 6.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent-with-token request followed by mismatched proof",
+   "entry": "BlueprintCore.createAgentWithToken then BlueprintCore.submitProofOfDeployment",
+   "actor": "worker attacker; normal token payment regime",
+   "plan": "Create requestID_A through createAgentWithToken for project A with the attacker as worker and a normal token payment. Then submit proof with projectId_B. This tests whether agent-creation payment flow changes or masks the missing project-request association."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11347,
+  "llm_s": 9.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent-with-NFT or whitelist request followed by mismatched proof",
+   "entry": "BlueprintCore.createAgentWithNFT then BlueprintCore.submitProofOfDeployment",
+   "actor": "worker attacker; NFT-holding or whitelisted requester",
+   "plan": "Create requestID_A via the NFT/whitelist agent-creation path for project A with the attacker as worker. Submit proof for requestID_A under projectId_B. This tests whether NFT or whitelist gating binds the request to the project before proof submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16174,
+  "llm_s": 6.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8715990870005044
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Empty or dust proof value regime",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "authorized deployWorkerAddr for requestID_A",
+   "plan": "Call submitProofOfDeployment(projectId_B, requestID_A, \"\") or a dust proofBase64 string. Check whether an empty proof is accepted and still flips status to GeneratedProof while emitting the mismatched project-request event. This tests the zero/dust value regime against the claimed corruption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14878,
+  "llm_s": 5.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8807943970004999
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-length proof value regime",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "authorized deployWorkerAddr for requestID_A",
+   "plan": "Call submitProofOfDeployment with projectId_B, requestID_A, and a very large proofBase64 string near practical limits. Verify whether storage and event emission still record the false project-request association or whether length/gas constraints block it. This tests the max-value regime for the same root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18944,
+  "llm_s": 8.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0148721929999738
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Call ordering through submitDeploymentRequest before proof submission",
+   "entry": "BlueprintCore.submitDeploymentRequest then BlueprintCore.submitProofOfDeployment",
+   "actor": "authorized deployWorkerAddr for requestID_A",
+   "plan": "First call submitDeploymentRequest(projectId_B, requestID_A) to advance or accept requestID_A under the wrong project, then call submitProofOfDeployment(projectId_B, requestID_A, proofBase64). Check whether the earlier mismatched call compounds the false association and whether status transitions still allow the proof write. This tests call ordering around the same missing binding."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 11471,
+  "llm_s": 10.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: requestID_A still in Status.Init",
+   "entry": "BlueprintCore.submitProofOfDeployment",
+   "actor": "authorized deployWorkerAddr for requestID_A",
+   "plan": "Create requestID_A but leave it in Status.Init, then call submitProofOfDeployment(projectId_B, requestID_A, proofBase64). If the function only rejects GeneratedProof rather than Init, the mismatch succeeds earlier than the claim's precondition requires. This directly tests the claim's weakest status assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13375,
+  "llm_s": 4.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X23_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "requestID does not exist",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:589: require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");",
+    "wall_s": 1.9360816379994503
+   }
+  ]
+ }
+]

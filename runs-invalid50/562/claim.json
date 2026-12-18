@@ -1,0 +1,43 @@
+{
+ "report_id": "562",
+ "claimed_severity": "Medium",
+ "title": "Signature Replay Enables Unauthorized Project Creation",
+ "target_contracts": [
+  "BlueprintCore",
+  "EIP712"
+ ],
+ "target_functions": [
+  "createProjectIDAndProposalRequestWithSig",
+  "getRequestProposalDigest",
+  "setProjectId",
+  "getSignerAddress"
+ ],
+ "preconditions": [
+  "A legitimate user has previously signed an EIP-712 digest for createProjectIDAndProposalRequestWithSig (e.g., by submitting a valid on-chain transaction), so a valid signature is publicly observable",
+  "The EIP-712 digest for getRequestProposalDigest omits msg.sender, a nonce, and a deadline, so the digest is identical for the same projectId/base64RecParam/serverURL inputs",
+  "The protocol does not track a per-user nonce to invalidate reused signatures",
+  "No check that signerAddr equals msg.sender in createProjectIDAndProposalRequestWithSig"
+ ],
+ "attacker_capabilities": [
+  "any EOA able to read on-chain transaction data",
+  "ability to monitor the blockchain and extract a victim's signature and its parameters",
+  "ability to submit a transaction calling createProjectIDAndProposalRequestWithSig"
+ ],
+ "attack_steps": [
+  "Victim Alice signs the digest computed by getRequestProposalDigest(projectId, base64RecParam, serverURL) and submits a transaction, exposing projectId, base64RecParam, serverURL, and signature on-chain",
+  "Attacker Eve monitors the blockchain and extracts those parameters plus the signature",
+  "Eve calls createProjectIDAndProposalRequestWithSig with the same projectId, base64RecParam, serverURL, and signature",
+  "The contract recomputes the identical digest, recovers signerAddr = Alice, and calls setProjectId(projectId, signerAddr), creating/overwriting the project on Alice's behalf even though Eve is the caller",
+  "Eve repeats the same call indefinitely with the same signature to spam the protocol"
+ ],
+ "claimed_impact": "Attackers can replay a victim's valid signature to create or overwrite projects on the victim's behalf without consent, and because the signature never expires it can be reused infinitely to spam the protocol.",
+ "impact_type": "sig_replay",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectIDAndProposalRequestWithSig",
+  "getRequestProposalDigest",
+  "getSignerAddress",
+  "setProjectId"
+ ]
+}

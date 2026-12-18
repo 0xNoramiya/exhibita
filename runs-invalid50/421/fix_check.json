@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -82,4 +82,7 @@\n     // deployment owner\n     mapping(bytes32 => address) private deploymentOwners;\n+\n+    // project owner\n+    mapping(bytes32 => address) private projectOwners;\n \n     // payment related variables\n@@ -181,4 +184,7 @@\n         projects[projectId] = project;\n \n+        // set project owner\n+        projectOwners[projectId] = userAddr;\n+\n         // set latest project\n         latestProjectID[userAddr] = projectId;\n@@ -197,4 +203,7 @@\n \n     function upgradeProject(bytes32 projectId) public hasProject(projectId) {\n+        // only project owner can upgrade project\n+        require(projectOwners[projectId] == msg.sender, \"Only project owner can upgrade project\");\n+\n         // reset project info\n         projects[projectId].requestProposalID = 0;\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:setProjectId",
+  "BlueprintCore:upgradeProject"
+ ],
+ "root_cause": "upgradeProject() has no access control, so any caller can reset any project's requestProposalID, requestDeploymentID and proposedSolverAddr, nullifying other users' deployment requests.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls upgradeProject on another user's project to nullify its deployment request ID, exactly the missing-access-control flaw the report describes and the fix closes by restricting upgradeProject to the project owner."
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "report_id": "211",
+ "claimed_severity": "High",
+ "title": "Insufficient Proposal Request Locking Allows Multiple Proposal Submissions",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "proposalRequest",
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "Attacker owns/controls a project (e.g. projectId 123)",
+  "projects[projectId].requestProposalID is non-zero after an initial proposal request"
+ ],
+ "attacker_capabilities": [
+  "Project owner (any user with a created project)"
+ ],
+ "attack_steps": [
+  "Create a project with ID 123",
+  "Submit a proposal request, setting projects[123].requestProposalID to a non-zero value",
+  "Call upgradeProject(123), which resets requestProposalID to 0",
+  "Submit another proposal request for the same project",
+  "Repeat the cycle indefinitely"
+ ],
+ "claimed_impact": "The one-proposal-per-project restriction can be bypassed, allowing unlimited proposal request spam, inaccurate tracking of total proposal requests, and confusion for solvers reviewing multiple proposals for the same project.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "proposalRequest",
+  "upgradeProject"
+ ]
+}

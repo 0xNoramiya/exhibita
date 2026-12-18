@@ -1,0 +1,32 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -505,4 +505,6 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(signerAddr == msg.sender || privateWorkerAddress != msg.sender, \"Invalid private worker address\");\n+\n         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);\n     }\n@@ -552,4 +554,6 @@\n         address signerAddr = getSignerAddress(digest, signature);\n \n+        require(signerAddr == msg.sender || privateWorkerAddress != msg.sender, \"Invalid private worker address\");\n+\n         // check whitelist user\n         require(whitelistUsers[signerAddr] != Status.Init, \"User is not in whitelist\");\n@@ -577,4 +581,6 @@\n         // get signer address\n         address signerAddr = getSignerAddress(digest, signature);\n+\n+        require(signerAddr == msg.sender || privateWorkerAddress != msg.sender, \"Invalid private worker address\");\n \n         requestID =\n",
+ "fix_locations": [
+  "BlueprintCore:createAgentWithSigWithNFT",
+  "BlueprintCore:createAgentWithTokenWithSig",
+  "BlueprintCore:createAgentWithWhitelistUsersWithSig"
+ ],
+ "root_cause": "The EIP-712 deployment digest does not bind the privateWorkerAddress parameter, allowing a relayer to reuse a victim's signature while substituting themselves as the deployment worker.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "Invalid private worker address",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: Invalid private worker address",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a nonce-less signature replay using different projectIds, but the exploit instead relies on the EIP-712 digest failing to bind privateWorkerAddress, allowing the relayer to substitute itself as the deployment worker."
+ }
+}

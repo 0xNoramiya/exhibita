@@ -1,0 +1,127 @@
+{
+ "report_id": "9",
+ "verdict": "CONFIRMED",
+ "title": "Miner/Attacker will preempt deployment requests from legitimate workers",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "fix_root_cause": "submitDeploymentRequest allows any address to claim an open deployment request without verifying the caller is a registered worker, enabling a front-running attacker to preempt legitimate workers.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1522835,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.requestDeploymentStatus",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.submitDeploymentRequest",
+   "blueprint.submitDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "legitimate worker could not accept open request",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 83.16,
+ "tokens": 219415,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 150951,
+  "completion_tokens": 68464,
+  "median_tokens_per_s": 1092.258311678281,
+  "p90_tokens_per_s": 1282.3140560374839,
+  "median_ttft_s": 5.456398316000559,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 95.61
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs a legitimate worker's submitDeploymentRequest with a competing call that claims the open request first, causing the legitimate operation to revert, matching the claimed preemption DoS even though the fix blocks it by requiring the caller to be a registered worker."
+ },
+ "finished_at": 1797570860.8951437
+}

@@ -1,0 +1,33 @@
+{
+ "report_id": "190",
+ "claimed_severity": "Medium",
+ "title": "Inability to Create Multiple Projects Simultaneously",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectID",
+  "setProjectId"
+ ],
+ "preconditions": [
+  "A user attempts to create multiple projects within the same block",
+  "Project ID generation relies on block.timestamp, which is identical for all transactions in a single block"
+ ],
+ "attacker_capabilities": [
+  "any user/EOA able to call createProjectID",
+  "ability to submit multiple transactions in the same block"
+ ],
+ "attack_steps": [
+  "User A calls createProjectID more than once within the same block",
+  "Each call derives the same projectId from keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid))",
+  "Subsequent setProjectId calls revert because the newProject(projectId) modifier sees the projectId already exists"
+ ],
+ "claimed_impact": "Users cannot create more than one project at a time; project ID collisions cause subsequent project creation calls to revert.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectID",
+  "setProjectId"
+ ]
+}

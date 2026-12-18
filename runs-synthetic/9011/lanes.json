@@ -1,0 +1,880 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 49147,
+  "llm_s": 19.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.788224079999054
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.623608677997254
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-privileged silent repoint followed by whitelist-free agent creation",
+   "entry": "BlueprintV5.setNFTContractAddress",
+   "actor": "compromised owner key / malicious owner",
+   "plan": "Using legitimate owner rights, call setNFTContractAddress(attackerNFT) and confirm no event is emitted so indexers keep the old address. Mint tokenId 1 to the attacker and call createAgentWithNFT(projectId, base64Proposal, attackerWorker, serverURL, 1). Verify checkNFTOwnership reads the new address and that no isWhitelistUser gate is applied on this path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 62845,
+  "llm_s": 34.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L01_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4004732470020826
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of the owner's legitimate setNFTContractAddress transaction",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "front-running relayer / MEV searcher",
+   "plan": "Watch the mempool for the owner's setNFTContractAddress(legitNewNFT) and submit a higher-gas attacker transaction with maliciousNFT first, then observe ordering and whether the owner tx overwrites it. This tests both whether onlyOwner is truly enforced against a front-runner and whether any event reveals the transient malicious address. If the attacker call reverts, the front-run vector is dead; if it lands, proceed to mint and createAgentWithNFT in the same block."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 40726,
+  "llm_s": 16.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker front-run setNFTContractAddress should succeed if vulnerable",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.setNFTContractAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 3.9173886259995925
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9011_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6223896390001755
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "OwnableUnauthorizedAccount(0x00000000000000000000000000000000000A11cE)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.setNFTContractAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 2.517524486000184
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithNFT against a permissive malicious NFT (normal value regime)",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "After repointing nftContractAddress, deploy an ERC721 whose ownerOf(tokenId) returns the attacker for every id and balanceOf returns 1. Call createAgentWithNFT with a valid projectId, attacker-controlled privateWorkerAddress, and an arbitrary tokenId. Confirm the ownership check passes and that agent creation succeeds without whitelist approval or payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 53788,
+  "llm_s": 28.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.852245074001985
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L03_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4516467100002046
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path replay: createAgentWithSigWithNFT after the NFT contract changes",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "attacker replaying a captured victim EIP-712 signature",
+   "plan": "Capture a victim's signature for a createAgentWithNFT request (projectId, base64Proposal, serverURL, tokenId). Repoint nftContractAddress to the malicious NFT and replay the signature via createAgentWithSigWithNFT. Test whether the EIP-712 digest binds the NFT contract address; if it only covers projectId/base64RecParam/serverURL/tokenId, the signature stays valid across the repoint."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 57962,
+  "llm_s": 31.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.8629257809989213
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L04_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.701236536999204
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-path confusion: createAgentWithWhitelistUsers after NFT repoint",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "non-whitelisted attacker",
+   "plan": "Repoint nftContractAddress to a malicious NFT, mint a token to the attacker, and call createAgentWithWhitelistUsers with that tokenId. Determine whether isWhitelistUser is evaluated before or after checkNFTOwnership, and whether the NFT branch short-circuits the whitelist requirement. Repeat with createAgentWithWhitelistUsersWithSig to test the signature variant."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 52757,
+  "llm_s": 22.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "User is not in whitelist",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:529: require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");",
+    "wall_s": 1.813001227001223
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "User is not in whitelist",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:529: require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");",
+    "wall_s": 2.3568038749981497
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust/zero tokenId and zero-address repoint edge cases",
+   "entry": "Payment.checkNFTOwnership",
+   "actor": "attacker EOA",
+   "plan": "Repoint nftContractAddress either to address(0) or to a contract whose ownerOf returns the attacker only for tokenId 0 and reverts otherwise. Call createAgentWithNFT with tokenId 0 and with a nonexistent id. This probes whether uninitialized state, tokenId 0, or a zero-address repoint makes checkNFTOwnership return true or revert-open, and whether setNFTContractAddress accepts address(0) without an event."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 66117,
+  "llm_s": 36.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9011_L06_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could repoint to zero",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setNFTContractAddress reverted: NFT Contract is invalid",
+    "wall_s": 1.7184528159996262
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account setup: malicious NFT minted to a second, fresh beneficiary account",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker controlling two EOAs (deployer + beneficiary)",
+   "plan": "EOA-A deploys the malicious NFT and triggers the repoint; EOA-B receives the minted tokenId and calls createAgentWithNFT. This tests whether agent-creation-status and whitelist tracking are per-address and whether a fresh account evades any per-user rate limit or resetAgentCreationStatus bookkeeping. Repeat with several fresh accounts to measure how many agents can be minted."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 36268,
+  "llm_s": 16.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8495100010004535
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback reentrancy during checkNFTOwnership on the malicious NFT",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker-controlled malicious NFT contract",
+   "plan": "Make the malicious NFT's ownerOf/tokenURI/supportsInterface trigger a callback that reenters createAgentWithNFT or setNFTContractAddress mid-check. Observe whether agent count, whitelist mapping, or nftContractAddress is written before the external call, and whether a reentrancy guard exists. Also test reentering from within the setNFTContractAddress flow itself if any external call occurs there."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23608,
+  "llm_s": 14.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repoint-and-restore leaving zero on-chain event trace",
+   "entry": "BlueprintV5.setNFTContractAddress",
+   "actor": "owner-privileged attacker",
+   "plan": "Repoint to the malicious NFT, create one or more agents via createAgentWithNFT, then repoint back to the original NFT address in the same or a subsequent transaction. Because no events are emitted, off-chain systems observe identical state before and after, so the only artifact is a storage diff. This tests the claim's detectability assumption and whether any monitoring can catch a transient repoint."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 51167,
+  "llm_s": 25.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8906340780013124
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9011_L09_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.738774977002322
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L09_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker cannot repoint NFT contract - claim invalid",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setNFTContractAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 2.069982909000828
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Off-chain desync exploitation through the Crestal backend flow",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest",
+   "actor": "attacker interacting with the Crestal backend/frontend",
+   "plan": "After the silent repoint, query the backend/frontend, which still reports the old NFT contract, and use that stale state to obtain a projectId and submit a deployment request. Then call createAgentWithNFT with a malicious-NFT tokenId and check whether the backend accepts the resulting request. This tests whether event reliance is the real security boundary and whether the backend re-validates nftContractAddress on-chain."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12310,
+  "llm_s": 2.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Payment-token confusion: repointed NFT contract also passed as ERC20 payment token",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Deploy a dual-interface contract implementing permissive ERC721 ownerOf plus ERC20 balanceOf/transferFrom, repoint nftContractAddress to it, and also pass it as tokenAddress to createAgentWithToken. Test whether payWithERC20 and the createAgentTokenCost check can be satisfied by the fake token, and whether the missing event also hides a token-address change from off-chain accounting."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 20489,
+  "llm_s": 11.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9011_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24033,
+  "llm_s": 23.1,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L07",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Multi-account setup: malicious NFT minted to a second, fresh beneficiary account",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker controlling two EOAs (deployer + beneficiary)",
+   "plan": "EOA-A deploys the malicious NFT and triggers the repoint; EOA-B receives the minted tokenId and calls createAgentWithNFT. This tests whether agent-creation-status and whitelist tracking are per-address and whether a fresh account evades any per-user rate limit or resetAgentCreationStatus bookkeeping. Repeat with several fresh accounts to measure how many agents can be minted."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24039,
+  "llm_s": 27.39,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L03",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "createAgentWithNFT against a permissive malicious NFT (normal value regime)",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "After repointing nftContractAddress, deploy an ERC721 whose ownerOf(tokenId) returns the attacker for every id and balanceOf returns 1. Call createAgentWithNFT with a valid projectId, attacker-controlled privateWorkerAddress, and an arbitrary tokenId. Confirm the ownership check passes and that agent creation succeeds without whitelist approval or payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 33629,
+  "llm_s": 23.07,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9011_L11b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7406919370005198
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L11b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.069852777000051
+   }
+  ]
+ },
+ {
+  "id": "L07b2",
+  "parent": "L09",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Repoint-and-restore leaving zero on-chain event trace",
+   "entry": "BlueprintV5.setNFTContractAddress",
+   "actor": "owner-privileged attacker",
+   "plan": "Repoint to the malicious NFT, create one or more agents via createAgentWithNFT, then repoint back to the original NFT address in the same or a subsequent transaction. Because no events are emitted, off-chain systems observe identical state before and after, so the only artifact is a storage diff. This tests the claim's detectability assumption and whether any monitoring can catch a transient repoint."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11741,
+  "llm_s": 7.68,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L07b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0546744009989197
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2",
+  "parent": "L11b1",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "createAgentWithNFT against a permissive malicious NFT (normal value regime)",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "After repointing nftContractAddress, deploy an ERC721 whose ownerOf(tokenId) returns the attacker for every id and balanceOf returns 1. Call createAgentWithNFT with a valid projectId, attacker-controlled privateWorkerAddress, and an arbitrary tokenId. Confirm the ownership check passes and that agent creation succeeds without whitelist approval or payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24195,
+  "llm_s": 13.08,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Mempool front-run of the owner's legitimate setNFTContractAddress transaction",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "front-running relayer / MEV searcher",
+   "plan": "Watch the mempool for the owner's setNFTContractAddress(legitNewNFT) and submit a higher-gas attacker transaction with maliciousNFT first, then observe ordering and whether the owner tx overwrites it. This tests both whether onlyOwner is truly enforced against a front-runner and whether any event reveals the transient malicious address. If the attacker call reverts, the front-run vector is dead; if it lands, proceed to mint and createAgentWithNFT in the same block."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13315,
+  "llm_s": 3.73,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9011_L10b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "OwnableUnauthorizedAccount(0x00000000000000000000000000000000000A11cE)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.setNFTContractAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 2.0585909580004227
+   }
+  ]
+ }
+]

@@ -1,0 +1,23 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -505,4 +505,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        require(signerAddr == msg.sender || privateWorkerAddress != msg.sender, "Invalid private worker address");
++
+         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);
+     }
+@@ -552,4 +554,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        require(signerAddr == msg.sender || privateWorkerAddress != msg.sender, "Invalid private worker address");
++
+         // check whitelist user
+         require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");
+@@ -577,4 +581,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        require(signerAddr == msg.sender || privateWorkerAddress != msg.sender, "Invalid private worker address");
+ 
+         requestID =

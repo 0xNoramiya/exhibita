@@ -1,0 +1,964 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 62471,
+  "llm_s": 29.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 3.28983842299931
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.281002759002149
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9019_L00_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sybil multi-account spam against same projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "coordinated set of attacker EOAs",
+   "plan": "Many attacker-controlled EOAs each call createProjectIDAndDeploymentRequest once or a few times for the same projectId with minimal non-empty strings and zero value. This tests whether any cap or deduplication is per-sender rather than global. If the deploymentIdList append is global, the aggregate array still grows enough to make getProjectInfo revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 67992,
+  "llm_s": 22.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "second sybil call should succeed to grow deploymentIdList",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 3.302828916002909
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9019_L01_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "second call should succeed to grow deploymentIdList",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.1820463669973833
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9019_L01_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "second call should succeed to grow deploymentIdList",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.4432790680002654
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unauthorized spam on victim projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker non-owner EOA",
+   "plan": "Attacker discovers an existing victim projectId from events or getLatestUserProjectID and repeatedly calls createProjectIDAndDeploymentRequest with that victim projectId. This tests the weakest assumption that the attacker must own or legitimately possess the projectId. If there is no owner/hasProject gate on the append path, the victim's deploymentIdList is inflated and getProjectInfo reverts for the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 74334,
+  "llm_s": 26.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker cannot append to victim project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 3.2218642750012805
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker cannot append to victim project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.363524899999902
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Empty/dust payload validation bypass",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker first tries empty base64Proposal and serverURL strings, then one-byte dust strings, while repeatedly targeting the same projectId. If empty strings are accepted, spam becomes cheaper; if rejected, dust strings still minimize calldata gas while satisfying non-empty validation. This tests the claim's non-empty-string precondition and whether validation prevents low-cost list growth."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 76587,
+  "llm_s": 29.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "DoS did not occur",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: serverURL is empty",
+    "wall_s": 3.1495593519975955
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L03_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "empty strings rejected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: serverURL is empty",
+    "wall_s": 2.5178311169984227
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9019_L03_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "second call reverted - no unbounded growth",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.4732790540001588
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay own WithSig signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker signer/relayer",
+   "plan": "Attacker signs one deployment request for their own projectId and submits the same signature and calldata repeatedly through createProjectIDAndDeploymentRequestWithSig. If the signature digest lacks a nonce or single-use marker, every replay appends another requestID to deploymentIdList. This tests whether the signature-based path shares the unbounded-growth root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 66842,
+  "llm_s": 34.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "replay reverted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.0001509329995315
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L04_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "replay reverted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.295361424003204
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9019_L04_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "requestID already picked by another worker, try a different requestID",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:611: \"requestID already picked by another worker, try a different requestID\"",
+    "wall_s": 1.4982319420014392
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer replays victim WithSig signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer",
+   "plan": "Relayer obtains a victim-signed deployment request from the mempool or off-chain integration and submits it repeatedly for the victim's projectId. If the signature is not bound to a nonce or consumed on first use, each replay appends to the victim's deploymentIdList. Confirm that getProjectInfo for the victim project eventually exceeds block gas when encoding the returned bytes32[]."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 18692,
+  "llm_s": 6.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "replay should succeed if vuln exists",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.0796671169991896
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request shares append path",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker repeatedly calls createProjectIDAndPrivateDeploymentRequest with the same projectId, an arbitrary privateWorkerAddress, minimal non-empty strings, and zero value. This tests whether the private deployment wrapper routes through the same common deployment-request append logic. If it does, deploymentIdList grows without bound through this alternate public entry."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 17149,
+  "llm_s": 6.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "second private deployment request reverted; no unbounded growth",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndPrivateDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.0698369659985474
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Interleave submitDeploymentRequest to test accepted-request pruning",
+   "entry": "createProjectIDAndDeploymentRequest then submitDeploymentRequest",
+   "actor": "attacker/worker",
+   "plan": "Attacker loops: create a deployment request, then immediately call submitDeploymentRequest(projectId, requestID) to mark it accepted. This tests whether accepted or processed requestIDs are removed or deduplicated from deploymentIdList. If they remain in the array, the list still grows and getProjectInfo still becomes gas-DoSable despite lifecycle processing."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 66986,
+  "llm_s": 26.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "deploymentIdList did not grow: 1 <= 1",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.095325160000357
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Interleave proof submission with worker collusion",
+   "entry": "createProjectIDAndDeploymentRequest then submitProofOfDeployment",
+   "actor": "attacker plus colluding worker",
+   "plan": "Attacker creates deployment requests in a loop while a colluding worker submits proofOfDeployment for each requestID. This tests whether completed deployments are pruned from deploymentIdList. If proof completion does not remove entries, the array continues growing and getProjectInfo remains vulnerable to block-gas exhaustion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 84676,
+  "llm_s": 33.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "DoS not demonstrated: getProjectInfo still succeeds",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_worker_collusion": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.0034120439995604
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L08_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "DoS not demonstrated: getProjectInfo still succeeds",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_worker_collusion": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.435213306998776
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Skip proposal prerequisite and spam deployment requests",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls createProjectID() to obtain a projectId, deliberately skips createProjectIDAndProposalRequest, and then loops createProjectIDAndDeploymentRequest for that projectId. This tests whether a prior proposal request is required before deployment requests can append to deploymentIdList. If no prerequisite exists, the attacker has a cheaper path to inflate the list."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 64577,
+  "llm_s": 25.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "spam call failed - no unbounded growth",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9844499889986764
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-signer WithSig spam",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "many signer EOAs",
+   "plan": "Many attacker-controlled signers each sign one deployment request for the same projectId and submit through createProjectIDAndDeploymentRequestWithSig. This tests whether the signature path has any per-signer cap or deduplication that the direct path lacks. If not, the aggregate deploymentIdList grows and getProjectInfo becomes gas-DoSable."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 16904,
+  "llm_s": 5.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L10_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9840424140020332
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Gas-boundary calibration and final DoS",
+   "entry": "createProjectIDAndDeploymentRequest and getProjectInfo",
+   "actor": "attacker EOA",
+   "plan": "On a fork, attacker measures getProjectInfo gas as deploymentIdList length increases and binary-searches the number of appended requestIDs needed for ABI-encoding the bytes32[] return to exceed block gas. Attacker then executes that many createProjectIDAndDeploymentRequest calls for the target projectId. Finally, call getProjectInfo to confirm the view reverts for legitimate integrators."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 80735,
+  "llm_s": 30.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9019_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "DoS not achieved",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9921021399968595
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L11_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "DoS not achieved",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.04739187299856
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23910,
+  "llm_s": 11.41,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L01",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Sybil multi-account spam against same projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "coordinated set of attacker EOAs",
+   "plan": "Many attacker-controlled EOAs each call createProjectIDAndDeploymentRequest once or a few times for the same projectId with minimal non-empty strings and zero value. This tests whether any cap or deduplication is per-sender rather than global. If the deploymentIdList append is global, the aggregate array still grows enough to make getProjectInfo revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23997,
+  "llm_s": 10.13,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Unauthorized spam on victim projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker non-owner EOA",
+   "plan": "Attacker discovers an existing victim projectId from events or getLatestUserProjectID and repeatedly calls createProjectIDAndDeploymentRequest with that victim projectId. This tests the weakest assumption that the attacker must own or legitimately possess the projectId. If there is no owner/hasProject gate on the append path, the victim's deploymentIdList is inflated and getProjectInfo reverts for the victim."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23992,
+  "llm_s": 9.7,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Sybil multi-account spam against same projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "coordinated set of attacker EOAs",
+   "plan": "Many attacker-controlled EOAs each call createProjectIDAndDeploymentRequest once or a few times for the same projectId with minimal non-empty strings and zero value. This tests whether any cap or deduplication is per-sender rather than global. If the deploymentIdList append is global, the aggregate array still grows enough to make getProjectInfo revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24046,
+  "llm_s": 10.58,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2",
+  "parent": "L00",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 28502,
+  "llm_s": 7.44,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L06b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.9081026630010456
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9019_L06b1b2_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Unauthorized spam on victim projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker non-owner EOA",
+   "plan": "Attacker discovers an existing victim projectId from events or getLatestUserProjectID and repeatedly calls createProjectIDAndDeploymentRequest with that victim projectId. This tests the weakest assumption that the attacker must own or legitimately possess the projectId. If there is no owner/hasProject gate on the append path, the victim's deploymentIdList is inflated and getProjectInfo reverts for the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 36336,
+  "llm_s": 11.99,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9019_L10b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker cannot append to victim project",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.9414466859998356
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b3",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23913,
+  "llm_s": 11.87,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9019_L07b3_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b3",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Unauthorized spam on victim projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker non-owner EOA",
+   "plan": "Attacker discovers an existing victim projectId from events or getLatestUserProjectID and repeatedly calls createProjectIDAndDeploymentRequest with that victim projectId. This tests the weakest assumption that the attacker must own or legitimately possess the projectId. If there is no owner/hasProject gate on the append path, the victim's deploymentIdList is inflated and getProjectInfo reverts for the victim."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23992,
+  "llm_s": 9.92,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2b3",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Empty/dust payload validation bypass",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker first tries empty base64Proposal and serverURL strings, then one-byte dust strings, while repeatedly targeting the same projectId. If empty strings are accepted, spam becomes cheaper; if rejected, dust strings still minimize calldata gas while satisfying non-empty validation. This tests the claim's non-empty-string precondition and whether validation prevents low-cost list growth."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24072,
+  "llm_s": 9.89,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b3b4",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Sybil multi-account spam against same projectId",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "coordinated set of attacker EOAs",
+   "plan": "Many attacker-controlled EOAs each call createProjectIDAndDeploymentRequest once or a few times for the same projectId with minimal non-empty strings and zero value. This tests whether any cap or deduplication is per-sender rather than global. If the deploymentIdList append is global, the aggregate array still grows enough to make getProjectInfo revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L05b1b2b3b4",
+  "parent": "L03",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Empty/dust payload validation bypass",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker first tries empty base64Proposal and serverURL strings, then one-byte dust strings, while repeatedly targeting the same projectId. If empty strings are accepted, spam becomes cheaper; if rejected, dust strings still minimize calldata gas while satisfying non-empty validation. This tests the claim's non-empty-string precondition and whether validation prevents low-cost list growth."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L06b1b2b4",
+  "parent": "L04",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Replay own WithSig signature",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker signer/relayer",
+   "plan": "Attacker signs one deployment request for their own projectId and submits the same signature and calldata repeatedly through createProjectIDAndDeploymentRequestWithSig. If the signature digest lacks a nonce or single-use marker, every replay appends another requestID to deploymentIdList. This tests whether the signature-based path shares the unbounded-growth root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

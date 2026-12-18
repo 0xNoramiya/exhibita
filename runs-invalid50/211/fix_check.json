@@ -1,0 +1,32 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -98,4 +98,6 @@\n \n     mapping(address => mapping(address => uint256)) public userTopUpMp;\n+\n+    mapping(bytes32 => address) private projectOwners;\n \n     event CreateProjectID(bytes32 indexed projectID, address walletAddress);\n@@ -180,4 +182,5 @@\n         // set project info into mapping\n         projects[projectId] = project;\n+        projectOwners[projectId] = userAddr;\n \n         // set latest project\n@@ -197,4 +200,5 @@\n \n     function upgradeProject(bytes32 projectId) public hasProject(projectId) {\n+        require(projectOwners[projectId] == msg.sender, \"Only project owner can upgrade\");\n         // reset project info\n         projects[projectId].requestProposalID = 0;\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:setProjectId",
+  "BlueprintCore:upgradeProject"
+ ],
+ "root_cause": "upgradeProject lacks an ownership check, allowing any caller to reset a project's requestProposalID/requestDeploymentID and bypass the one-proposal-per-project lock.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "non-owner upgradeProject bypass failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: non-owner upgradeProject bypass failed",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a project owner can bypass the one-proposal lock by resetting requestProposalID via upgradeProject and resubmitting, but the exploit instead relies on an unauthorized caller using a victim signature to invoke upgradeProject, a missing ownership check the report does not describe."
+ }
+}

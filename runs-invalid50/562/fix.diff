@@ -1,0 +1,16 @@
+--- a/src/EIP712.sol
++++ b/src/EIP712.sol
+@@ -8,5 +8,5 @@
+ contract EIP712 is EIP712Upgradeable {
+     bytes32 public constant PROPOSAL_REQUEST_TYPEHASH =
+-        keccak256("ProposalRequest(bytes32 projectId,string base64RecParam,string serverURL)");
++        keccak256("ProposalRequest(bytes32 projectId,string base64RecParam,string serverURL,address sender)");
+     bytes32 public constant DEPLOYMENT_REQUEST_TYPEHASH =
+         keccak256("DeploymentRequest(bytes32 projectId,string base64RecParam,string serverURL)");
+@@ -24,5 +24,5 @@
+         bytes32 structHash = keccak256(
+             abi.encode(
+-                PROPOSAL_REQUEST_TYPEHASH, projectId, keccak256(bytes(base64RecParam)), keccak256(bytes(serverURL))
++                PROPOSAL_REQUEST_TYPEHASH, projectId, keccak256(bytes(base64RecParam)), keccak256(bytes(serverURL)), msg.sender
+             )
+         );

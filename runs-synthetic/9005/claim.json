@@ -1,0 +1,45 @@
+{
+ "report_id": "9005",
+ "claimed_severity": "High",
+ "title": "Front-running of createAgentWithNFT lets an attacker steal NFT-gated agent creation and permanently lock a user's tokenId",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createAgentWithNFT",
+  "createAgent",
+  "resetAgentCreationStatus",
+  "setNFTContractAddress"
+ ],
+ "preconditions": [
+  "Blueprint owner has called setNFTContractAddress so nftContractAddress points to the real NFT contract",
+  "Victim owns tokenId X in the NFT contract and intends to create an agent with it via createAgentWithNFT",
+  "nftTokenIdMap[X] is still Status.Init (not yet used)",
+  "Victim's transaction is visible in the public mempool (no private relay)",
+  "Attacker runs a bot that decodes createAgentWithNFT calldata and resubmits with bumped gas"
+ ],
+ "attacker_capabilities": [
+  "any EOA / malicious mempool observer",
+  "can front-run pending transactions with higher gas price",
+  "can copy and resubmit victim's calldata"
+ ],
+ "attack_steps": [
+  "Victim broadcasts createAgentWithNFT(projectId, base64Proposal, privateWorkerAddress, serverURL, tokenId=X) from their EOA",
+  "Attacker's bot observes the pending transaction, extracts tokenId = X, and broadcasts the same call from the attacker's address with a higher gas price",
+  "Attacker's transaction is included first: nftTokenIdMap[X] is set to Status.Pickup, the deployment request is registered, and deploymentOwners[requestID] is set to the attacker",
+  "Victim's transaction lands later and reverts with 'NFT token id already used'",
+  "tokenId is burned for agent creation; only the owner can reset it via resetAgentCreationStatus(), and the attacker holds the deployment request"
+ ],
+ "claimed_impact": "Any user creating an agent with an NFT can be front-run so the attacker consumes their tokenId and registers the deployment under the attacker's address, permanently locking the victim out of their NFT-gated agent creation until the owner manually calls resetAgentCreationStatus(). At scale, an attacker can grief every NFT-based agent creation in the protocol.",
+ "impact_type": "dos",
+ "has_coded_poc": true,
+ "coded_poc": "import {MockERC721} from \"./MockERC721.sol\";\n\ncontract FrontrunPoC is BlueprintTest {\n    function testFrontrunCreateAgentWithNFT() public {\n        MockERC721 nft = new MockERC721();\n        blueprint.setNFTContractAddress(address(nft));\n\n        address victim = address(0xBEEF);\n        address attacker = address(0xEV1L);\n        nft.mint(victim, 1);\n\n        // victim's intended call (pending in mempool)\n        vm.prank(victim);\n        // attacker front-runs with the same tokenId, higher gas\n        vm.prank(attacker);\n        blueprint.createAgentWithNFT(projectId, \"proposal\", workerAddress, \"https://server\", 1);\n\n        // victim's transaction now reverts: tokenId consumed by attacker\n        vm.prank(victim);\n        vm.expectRevert(\"NFT token id already used\");\n        blueprint.createAgentWithNFT(projectId, \"proposal\", workerAddress, \"https://server\", 1);\n    }\n}",
+ "report_functions": [
+  "checkNFTOwnership",
+  "createAgent",
+  "createAgentWithNFT",
+  "createCommonProjectIDAndDeploymentRequest",
+  "resetAgentCreationStatus",
+  "setNFTContractAddress"
+ ]
+}

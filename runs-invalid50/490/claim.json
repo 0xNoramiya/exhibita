@@ -1,0 +1,33 @@
+{
+ "report_id": "490",
+ "claimed_severity": "High",
+ "title": "Lack of Access Control in `upgradeProject()` Function",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject",
+  "createProjectIDAndProposalRequest"
+ ],
+ "preconditions": [
+  "A projectId exists and has been used for proposal creation or deployment (e.g. requestProposalID set via createProjectIDAndProposalRequest)"
+ ],
+ "attacker_capabilities": [
+  "any EOA / unauthorized caller",
+  "no special role required"
+ ],
+ "attack_steps": [
+  "A user creates a proposal request via createProjectIDAndProposalRequest(), setting projects[projectId].requestProposalID to a new requestId",
+  "An unauthorized user calls upgradeProject with a valid projectId",
+  "The function resets requestProposalID, requestDeploymentID, and proposedSolverAddr to zero/dummy values",
+  "The project's workflow is disrupted and data integrity is lost"
+ ],
+ "claimed_impact": "Any caller can reset a project's proposal ID, deployment ID, and proposed solver address, disrupting project workflows and causing data inconsistency.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectIDAndProposalRequest",
+  "upgradeProject"
+ ]
+}

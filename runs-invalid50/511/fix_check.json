@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -461,6 +461,6 @@\n             uint256 cost = paymentOpCostMp[tokenAddress][CREATE_AGENT_OP];\n             if (cost > 0) {\n-                // payment to crestal wallet address with token\n-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n+                // payment to crestal wallet address with token, using top-up balance first\n+                payWithTopUpOrERC20(tokenAddress, cost, userAddress);\n             }\n \n@@ -647,6 +647,6 @@\n \n         if (cost > 0) {\n-            // transfer token to crestal wallet\n-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n+            // transfer token to crestal wallet, using top-up balance first\n+            payWithTopUpOrERC20(tokenAddress, cost, userAddress);\n         }\n \n@@ -761,3 +761,15 @@\n         emit UserTopUp(msg.sender, feeCollectionWalletAddress, tokenAddress, amount);\n     }\n+\n+    function payWithTopUpOrERC20(address tokenAddress, uint256 amount, address userAddress) internal {\n+        uint256 topUpAmount = userTopUpMp[userAddress][tokenAddress];\n+        if (topUpAmount >= amount) {\n+            userTopUpMp[userAddress][tokenAddress] = topUpAmount - amount;\n+        } else {\n+            if (topUpAmount > 0) {\n+                userTopUpMp[userAddress][tokenAddress] = 0;\n+            }\n+            payWithERC20(tokenAddress, amount - topUpAmount, userAddress, feeCollectionWalletAddress);\n+        }\n+    }\n }\n",
+ "fix_locations": [
+  "BlueprintCore:contract-level",
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon"
+ ],
+ "root_cause": "userTopUp credits userTopUpMp after transferring tokens to the fee wallet, but paid operations always call payWithERC20 directly and never consume that credit, so topped-up funds cannot be used.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "top-up credit was consumed: 1 != 100000000000000000001",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: top-up credit was consumed: 1 != 100000000000000000001",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit demonstrates the reported flaw that userTopUp credits userTopUpMp but paid operations never consume that credit, leaving topped-up funds unusable and causing loss."
+ }
+}

@@ -1,0 +1,1093 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-projectId proposal withSig via Biconomy validation trace",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "smart-account owner signing; relayer submits UserOperation",
+   "plan": "Set projectId=0, use normal base64RecParam/serverURL, and have the smart-account owner sign the EIP-712 proposal digest. Submit the UserOperation through Biconomy so the smart account calls createProjectIDAndProposalRequestWithSig. Inspect whether the bundler validation trace sees block.timestamp from createProjectID() or only the later execution call; a validation rejection supports the claimed DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 65549,
+  "llm_s": 26.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X220_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X220_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2481169880011294
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X220_L00_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withSig should be DoS'd per claim",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 6.189825757002836
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Nonzero projectId proposal withSig through same bundler path",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "project owner with existing projectId; relayer",
+   "plan": "Pre-create a projectId with a direct createProjectID call, then sign the proposal digest using that nonzero projectId and submit the same Biconomy UserOperation. Because the withSig path should not need to derive a new project ID from block.timestamp, this tests the claim's 'all withSig flows' assumption. Compare acceptance against the zero-projectId case."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23467,
+  "llm_s": 12.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct EOA control for zero-projectId proposal withSig",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "EOA signer calling directly without bundler",
+   "plan": "Have the EOA sign the same zero-projectId proposal digest and call createProjectIDAndProposalRequestWithSig directly from a normal transaction. If the call succeeds, the block.timestamp path is executable outside ERC-4337 validation and the issue is limited to bundler validation assumptions. Use this as a control for the Biconomy submissions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 68322,
+  "llm_s": 34.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.133607988998847
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X220_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "dos_blocked": 0,
+     "control_withsig_direct_succeeds": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8597860730005777
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X220_L02_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "control_withsig_direct_succeeds": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.402191605000553
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-projectId deployment withSig under bundler validation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer submitting for smart-account owner",
+   "plan": "Sign a deployment digest with projectId=0, normal base64Proposal, and serverURL, then submit via Biconomy. Check whether the deployment request path calls createProjectID() and whether block.timestamp appears in the bundler validation trace rather than execution. A validation rejection would support the claim for this entry point."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 81255,
+  "llm_s": 38.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not occur - withSig succeeded on-chain",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1714679619981325
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X220_L03_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "DoS did not occur - withSig succeeded on-chain",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 6.164063662999979
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Nonzero projectId deployment withSig bypasses ID derivation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "victim project owner; relayer",
+   "plan": "Use an existing nonzero projectId and sign the deployment digest, then submit through Biconomy. If no block.timestamp is reached, the bundler should accept the UserOperation, showing the claimed DoS is not universal. This specifically tests the weakest assumption that every withSig function derives an ID from timestamp."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 77770,
+  "llm_s": 34.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.181844582002668
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X220_L04_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.820063150000351
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X220_L04_r4.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 6.290493173000868
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-projectId token agent withSig with zero-cost token",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "protocol admin configures zero/dust token cost; relayer submits",
+   "plan": "Configure or select a tokenAddress whose create-agent cost is zero/dust, set projectId=0, and sign the createAgentWithTokenWithSig digest. Submit through Biconomy and observe whether the token payment and timestamp-based project ID derivation occur in execution phase. This varies value regime while keeping the claimed timestamp path reachable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 53147,
+  "llm_s": 29.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0316489759970864
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X220_L05_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7945119970027008
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X220_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "claim refuted: withSig flow executed successfully on-chain",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.3496156180008256
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X220_L05_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "claim refuted: withSig flow executed successfully on-chain",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 6.095159574000718
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious-token callback reenters zero-projectId withSig during execution",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker-controlled token deployer and relayer",
+   "plan": "Deploy a token whose transfer/transferFrom hook reenters createProjectIDAndProposalRequestWithSig with projectId=0. Sign the outer createAgentWithTokenWithSig call with a nonzero projectId so the outer path avoids timestamp, then let the callback trigger the timestamp path during execution. This tests whether a callback can move block.timestamp into a phase the bundler validates."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23471,
+  "llm_s": 13.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted-user agent withSig with zero projectId",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted smart-account owner; relayer",
+   "plan": "Use a whitelisted signer, projectId=0, normal tokenId, and signed whitelist-agent digest, then submit the UserOperation through Biconomy. This isolates whether the whitelist-agent withSig path reaches createProjectID() and block.timestamp during validation. If it reverts before timestamp for whitelist reasons, adjust signer/whitelist state and retry."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23475,
+  "llm_s": 12.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted-user agent withSig with existing projectId and max tokenId",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted victim; relayer",
+   "plan": "Sign for an existing nonzero projectId and a boundary tokenId such as max uint256 or dust, then submit via Biconomy. Since project ID derivation should be skipped, any bundler rejection would need another cause; acceptance weakens the claim that all withSig flows are DoS'd. Compare with a direct call using the same signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 81261,
+  "llm_s": 36.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.90758372900018
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X220_L08_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.4696317200032354
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent withSig zero-projectId via bundler",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "NFT owner signing; relayer",
+   "plan": "Have an NFT owner sign the createAgentWithSigWithNFT digest with projectId=0 and a normal owned tokenId, then submit via Biconomy. Check whether the function derives a project ID with block.timestamp and whether that opcode is visible during validation. This covers the NFT signature path separately from token and whitelist paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 73994,
+  "llm_s": 28.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.248932728998625
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X220_L09_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4112017799998284
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent withSig nonzero projectId multi-account comparison",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "smart-account owner signer and separate relayer as msg.sender",
+   "plan": "Use an existing projectId and a tokenId owned by the smart account, sign as the smart-account owner, and submit through Biconomy so msg.sender is the smart account. Repeat with a direct EOA call to compare. If both succeed, the timestamp-free withSig path is not blocked and the claim's all-flows scope is too broad."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 57212,
+  "llm_s": 25.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.134375005000038
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X220_L10_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X220_L10_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X220_L10_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 6.270600736999768
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker config update withSig has no timestamp derivation",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "worker signer; relayer",
+   "plan": "Create a valid project/request, sign the updatedBase64Config digest for updateWorkerDeploymentConfigWithSig, and submit through Biconomy. Because this function updates an existing request rather than deriving a project ID, it should not touch block.timestamp; acceptance tests the claim's weakest assumption that every listed withSig function uses timestamp. Use normal config and an existing tokenAddress/projectId/requestID."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 38809,
+  "llm_s": 15.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X220_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withSig update succeeded; claimed block.timestamp DoS is false",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.3017207049997523
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Direct EOA control for zero-projectId proposal withSig",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "EOA signer calling directly without bundler",
+   "plan": "Have the EOA sign the same zero-projectId proposal digest and call createProjectIDAndProposalRequestWithSig directly from a normal transaction. If the call succeeds, the block.timestamp path is executable outside ERC-4337 validation and the issue is limited to bundler validation assumptions. Use this as a control for the Biconomy submissions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 54962,
+  "llm_s": 23.68,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X220_L01b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_bundler_validation": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9563787879997108
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X220_L01b1_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_bundler_validation": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4107093829989026
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L04",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Nonzero projectId deployment withSig bypasses ID derivation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "victim project owner; relayer",
+   "plan": "Use an existing nonzero projectId and sign the deployment digest, then submit through Biconomy. If no block.timestamp is reached, the bundler should accept the UserOperation, showing the claimed DoS is not universal. This specifically tests the weakest assumption that every withSig function derives an ID from timestamp."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23938,
+  "llm_s": 10.83,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L05",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Zero-projectId token agent withSig with zero-cost token",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "protocol admin configures zero/dust token cost; relayer submits",
+   "plan": "Configure or select a tokenAddress whose create-agent cost is zero/dust, set projectId=0, and sign the createAgentWithTokenWithSig digest. Submit through Biconomy and observe whether the token payment and timestamp-based project ID derivation occur in execution phase. This varies value regime while keeping the claimed timestamp path reachable."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24292,
+  "llm_s": 10.86,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L04",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Nonzero projectId deployment withSig bypasses ID derivation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "victim project owner; relayer",
+   "plan": "Use an existing nonzero projectId and sign the deployment digest, then submit through Biconomy. If no block.timestamp is reached, the bundler should accept the UserOperation, showing the claimed DoS is not universal. This specifically tests the weakest assumption that every withSig function derives an ID from timestamp."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24652,
+  "llm_s": 11.2,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Direct EOA control for zero-projectId proposal withSig",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "EOA signer calling directly without bundler",
+   "plan": "Have the EOA sign the same zero-projectId proposal digest and call createProjectIDAndProposalRequestWithSig directly from a normal transaction. If the call succeeds, the block.timestamp path is executable outside ERC-4337 validation and the issue is limited to bundler validation assumptions. Use this as a control for the Biconomy submissions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24348,
+  "llm_s": 13.27,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L05",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Zero-projectId token agent withSig with zero-cost token",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "protocol admin configures zero/dust token cost; relayer submits",
+   "plan": "Configure or select a tokenAddress whose create-agent cost is zero/dust, set projectId=0, and sign the createAgentWithTokenWithSig digest. Submit through Biconomy and observe whether the token payment and timestamp-based project ID derivation occur in execution phase. This varies value regime while keeping the claimed timestamp path reachable."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24288,
+  "llm_s": 12.32,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b2b3",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Zero-projectId proposal withSig via Biconomy validation trace",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "smart-account owner signing; relayer submits UserOperation",
+   "plan": "Set projectId=0, use normal base64RecParam/serverURL, and have the smart-account owner sign the EIP-712 proposal digest. Submit the UserOperation through Biconomy so the smart account calls createProjectIDAndProposalRequestWithSig. Inspect whether the bundler validation trace sees block.timestamp from createProjectID() or only the later execution call; a validation rejection supports the claimed DoS."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24055,
+  "llm_s": 11.99,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2b3",
+  "parent": "L09",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "NFT agent withSig zero-projectId via bundler",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "NFT owner signing; relayer",
+   "plan": "Have an NFT owner sign the createAgentWithSigWithNFT digest with projectId=0 and a normal owned tokenId, then submit via Biconomy. Check whether the function derives a project ID with block.timestamp and whether that opcode is visible during validation. This covers the NFT signature path separately from token and whitelist paths."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24112,
+  "llm_s": 11.3,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2b3",
+  "parent": "L01b1",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Direct EOA control for zero-projectId proposal withSig",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "EOA signer calling directly without bundler",
+   "plan": "Have the EOA sign the same zero-projectId proposal digest and call createProjectIDAndProposalRequestWithSig directly from a normal transaction. If the call succeeds, the block.timestamp path is executable outside ERC-4337 validation and the issue is limited to bundler validation assumptions. Use this as a control for the Biconomy submissions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24742,
+  "llm_s": 11.1,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b2b3b4",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Nonzero projectId deployment withSig bypasses ID derivation",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "victim project owner; relayer",
+   "plan": "Use an existing nonzero projectId and sign the deployment digest, then submit through Biconomy. If no block.timestamp is reached, the bundler should accept the UserOperation, showing the claimed DoS is not universal. This specifically tests the weakest assumption that every withSig function derives an ID from timestamp."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L06b1b2b3b4",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Direct EOA control for zero-projectId proposal withSig",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "EOA signer calling directly without bundler",
+   "plan": "Have the EOA sign the same zero-projectId proposal digest and call createProjectIDAndProposalRequestWithSig directly from a normal transaction. If the call succeeds, the block.timestamp path is executable outside ERC-4337 validation and the issue is limited to bundler validation assumptions. Use this as a control for the Biconomy submissions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L07b1b2b3b4",
+  "parent": "L10",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "NFT agent withSig nonzero projectId multi-account comparison",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "smart-account owner signer and separate relayer as msg.sender",
+   "plan": "Use an existing projectId and a tokenId owned by the smart account, sign as the smart-account owner, and submit through Biconomy so msg.sender is the smart account. Repeat with a direct EOA call to compare. If both succeed, the timestamp-free withSig path is not blocked and the claim's all-flows scope is too broad."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

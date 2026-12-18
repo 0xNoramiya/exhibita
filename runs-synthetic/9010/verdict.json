@@ -1,0 +1,162 @@
+{
+ "report_id": "9010",
+ "verdict": "UNCONFIRMED",
+ "title": "Precision loss in BlueprintCore.userTopUp accounting causes per-call truncation of credited deposits",
+ "claimed_severity": "Medium",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "victim_loss=100, attacker_gain=100 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 100000000000000000000,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 100000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 100000000000000000000,
+  "exhibit_measured:attacker_gain": 100000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon",
+  "BlueprintCore:userTopUp",
+  "Payment:payWithERC20"
+ ],
+ "fix_root_cause": "Payment.payWithERC20 is publicly callable with an arbitrary fromAddress, allowing any caller to pull tokens from any user who has approved the contract.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 982232,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 100000000000000000000,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 100000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 100000000000000000000,
+   "exhibit_measured:attacker_gain": 100000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.payWithERC20",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.addPaymentAddress",
+   "blueprint.setCreateAgentTokenCost",
+   "mockToken.mint",
+   "mockToken.approve",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "Only sender can pay",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L03",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": {
+  "lane": "L03",
+  "round": 1,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the exploit proves a different flaw: The report claims per-call integer truncation in userTopUp causing userTopUpMp to diverge from deposited tokens, but the exploit instead calls payWithERC20 with an arbitrary fromAddress to pull a victim's approved tokens directly, a missing-caller-check flaw the report never describes.",
+  "stalled_at": "claim alignment: the exploit proves a different flaw: The report claims per-call integer truncation in userTopUp causing userTopUpMp to diverge from deposited tokens, but the exploit instead calls payWithERC20 with an arbitrary fromAddress to pull a victim's approved tokens directly, a missing-caller-check flaw the report never describes.",
+  "code_path": "test/exhibit/X9010_L03_r1.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L03",
+   "round": 1,
+   "verdict": "misaligned",
+   "detail": "the exploit proves a different flaw: The report claims per-call integer truncation in userTopUp causing userTopUpMp to diverge from deposited tokens, but the exploit instead calls payWithERC20 with an arbitrary fromAddress to pull a victim's approved tokens directly, a missing-caller-check flaw the report never describes.",
+   "fix_locations": [
+    "BlueprintCore:createAgent",
+    "BlueprintCore:updateWorkerDeploymentConfigCommon",
+    "BlueprintCore:userTopUp",
+    "Payment:payWithERC20"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 84.01,
+ "tokens": 194270,
+ "llm": {
+  "calls": 15,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1
+  },
+  "prompt_tokens": 153350,
+  "completion_tokens": 40920,
+  "median_tokens_per_s": 1012.1170915871667,
+  "p90_tokens_per_s": 1195.19901704127,
+  "median_ttft_s": 3.148669116999372,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 70.45
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims per-call integer truncation in userTopUp causing userTopUpMp to diverge from deposited tokens, but the exploit instead calls payWithERC20 with an arbitrary fromAddress to pull a victim's approved tokens directly, a missing-caller-check flaw the report never describes."
+ },
+ "finished_at": 1797577338.5829067
+}

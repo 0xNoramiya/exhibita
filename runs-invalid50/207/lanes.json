@@ -1,0 +1,1035 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same tokenId reused across fresh accounts (per-user status mapping)",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker controlling multiple EOAs",
+   "plan": "Attacker acquires one accepted NFT, calls createAgentWithNFT with tokenId X from account A, then transfers the NFT to fresh account B and calls createAgentWithNFT with the same tokenId X. Repeat across N funded EOAs so each account has a clean agent-creation status for tokenId X, yielding N agents from a single NFT. This tests whether the creation-status mapping is keyed by (user, tokenId) rather than by tokenId globally."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 74079,
+  "llm_s": 31.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token id already used",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:439: require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");",
+    "wall_s": 2.5100631149980472
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token id already used",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:439: require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");",
+    "wall_s": 2.6021747929989942
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 67782,
+  "llm_s": 32.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.434089883001434
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L01_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.1728017540008295
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X207_L01_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1,
+     "unpaid_fees": 300000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7959097390012175
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT flash-loan / lending-protocol round trip",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker using a flash loan or NFT lending market",
+   "plan": "Attacker borrows an accepted NFT from an NFT-lending market or flash-loan wrapper, calls createAgentWithNFT with the borrowed tokenId while ownership is held, then returns the NFT in the same transaction or next block. Repeat by re-borrowing the same tokenId or borrowing many tokenIds, creating unlimited agents with zero permanent NFT outlay."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23413,
+  "llm_s": 14.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Marketplace buy-create-sell cycle with zero net NFT cost",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA and cooperating second account",
+   "plan": "Attacker buys an accepted NFT on a marketplace, calls createAgentWithNFT, then immediately lists or sells the NFT to a second account at the same price. The second account repeats the cycle, so the NFT circulates and each holder creates an agent for the price of gas plus at most one protocol fee. Tests whether the contract has any lock or escrow that would prevent resale after agent creation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23421,
+  "llm_s": 14.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay across tokenIds (digest omits tokenId)",
+   "entry": "BlueprintCore.createAgentWithSigWithNFT",
+   "actor": "relayer / signer",
+   "plan": "A signer signs the EIP-712 digest for (projectId, base64Proposal, serverURL) once; the relayer submits createAgentWithSigWithNFT with tokenId X, then replays the identical signature with tokenIds Y, Z, and so on owned by the signer. If the digest does not bind tokenId, one signature authorizes unlimited agent creations. Tests whether the signature covers the NFT identifier and whether ownership is checked against the recovered signer or the relayer."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 15584,
+  "llm_s": 6.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist path bypasses NFT ownership check",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "whitelisted user",
+   "plan": "Attacker uses a whitelisted address and calls createAgentWithWhitelistUsers with arbitrary tokenIds, including tokenIds they do not own or that were never minted. Tests whether the whitelist branch skips Payment.checkNFTOwnership entirely and whether the tokenId argument is validated at all. If skipped, unlimited agents are created with no NFT and no payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 81521,
+  "llm_s": 34.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "whitelist bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: NFT token not owned by user",
+    "wall_s": 2.505277603002469
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L05_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "whitelist path did not bypass NFT ownership check",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: NFT token not owned by user",
+    "wall_s": 3.019993529000203
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist plus signature replay across tokenIds",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer / whitelisted signer",
+   "plan": "A whitelisted signer signs once; the relayer submits createAgentWithWhitelistUsersWithSig with tokenId X and then replays the same signature with other tokenIds. Tests whether the whitelist signature digest binds tokenId and whether the whitelist check is evaluated against the recovered signer or the relayer. Either gap yields unlimited agents from one signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 67611,
+  "llm_s": 25.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L06_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "signature replay across tokenIds blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: User already created agent",
+    "wall_s": 2.528402249001374
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L06_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "signature replay across tokenIds blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: User already created agent",
+    "wall_s": 3.245469856999989
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X207_L06_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "signature replay across tokenIds blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithSigWithNFT reverted: projectId already exists",
+    "wall_s": 1.7190006880009605
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Permissive or attacker-controlled NFT contract via setNFTContractAddress",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "admin (or attacker if access control is weak)",
+   "plan": "If setNFTContractAddress can be pointed at an attacker-deployed ERC-721 whose ownerOf returns the attacker for every tokenId, then createAgentWithNFT passes for arbitrary tokenIds forever. Test the admin path where the owner sets a permissive collection, and also test whether the setter is genuinely onlyOwner and whether address(0) is rejected. This probes the weakest assumption that the configured NFT contract is a well-behaved, fixed collection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 79051,
+  "llm_s": 32.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5616588779994345
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L07_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2749310720028006
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: ownerOf(tokenId) versus balanceOf(user)",
+   "entry": "Payment.checkNFTOwnership",
+   "actor": "attacker EOA",
+   "plan": "Attacker holds exactly one accepted NFT and calls createAgentWithNFT with many different tokenIds, including tokenIds owned by other users. If checkNFTOwnership only checks balanceOf(userAddress) > 0, every call passes and the attacker never needs to rotate or transfer anything. This directly tests the claim's assumption that ownership is checked per tokenId."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 78762,
+  "llm_s": 32.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker created agent with victim's NFT",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 2.4589943699975265
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L08_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker created agent with victim's NFT",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user",
+    "wall_s": 3.0660971270008304
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-project tokenId reuse",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls createProjectID to obtain a fresh projectId, then createAgentWithNFT with tokenId X; repeat with a new projectId each time and the same tokenId X. Tests whether agent-creation status is scoped per projectId so one NFT yields one agent per project. Also tests whether createProjectID is free and permissionless."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 72928,
+  "llm_s": 31.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "same tokenId cannot be reused across projects",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token id already used",
+    "wall_s": 2.499976560000505
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L09_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "same tokenId cannot be reused across projects",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token id already used",
+    "wall_s": 2.6711054560000775
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero, non-existent, or max tokenId and unset NFT contract",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls createAgentWithNFT with tokenId 0, type(uint256).max, and tokenIds that were never minted, and also before setNFTContractAddress has been called (nftContractAddress == address(0)). Tests whether checkNFTOwnership reverts, returns true on ownerOf failure, or vacuously passes when the NFT contract is unset. Any of these gives free unlimited agent creation with no NFT at all."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 63547,
+  "llm_s": 29.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "no free agent creation with invalid tokenId",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithNFT reverted: Invalid NFT token address",
+    "wall_s": 2.5150084669985517
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X207_L10_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3247752120005316
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC-20 path contrast: cost not pulled or userTopUp balance reuse",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Attacker tops up once via userTopUp and calls createAgentWithToken repeatedly with the same tokenAddress, checking whether the internal balance is decremented or whether payWithERC20 actually transfers from the user. Also test with a payment address whose cost is unset (zero) or a token that returns true without transferring. This tests the same root cause, payment not actually pulled, on the ERC-20 branch rather than the NFT branch."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 52252,
+  "llm_s": 23.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X207_L11_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "payment was pulled twice / userTopUp credit was not reused: 100000000000000000000 != 300000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.494229275998805
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L11_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "cost was actually pulled from the user: 100000000000000000000 != 300000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.6685792680000304
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24416,
+  "llm_s": 12.56,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Permissive or attacker-controlled NFT contract via setNFTContractAddress",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "admin (or attacker if access control is weak)",
+   "plan": "If setNFTContractAddress can be pointed at an attacker-deployed ERC-721 whose ownerOf returns the attacker for every tokenId, then createAgentWithNFT passes for arbitrary tokenIds forever. Test the admin path where the owner sets a permissive collection, and also test whether the setter is genuinely onlyOwner and whether address(0) is rejected. This probes the weakest assumption that the configured NFT contract is a well-behaved, fixed collection."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24302,
+  "llm_s": 11.81,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Same tokenId reused across fresh accounts (per-user status mapping)",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker controlling multiple EOAs",
+   "plan": "Attacker acquires one accepted NFT, calls createAgentWithNFT with tokenId X from account A, then transfers the NFT to fresh account B and calls createAgentWithNFT with the same tokenId X. Repeat across N funded EOAs so each account has a clean agent-creation status for tokenId X, yielding N agents from a single NFT. This tests whether the creation-status mapping is keyed by (user, tokenId) rather than by tokenId globally."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24008,
+  "llm_s": 12.96,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1b2",
+  "parent": "L10",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Zero, non-existent, or max tokenId and unset NFT contract",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls createAgentWithNFT with tokenId 0, type(uint256).max, and tokenIds that were never minted, and also before setNFTContractAddress has been called (nftContractAddress == address(0)). Tests whether checkNFTOwnership reverts, returns true on ownerOf failure, or vacuously passes when the NFT contract is unset. Any of these gives free unlimited agent creation with no NFT at all."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24321,
+  "llm_s": 11.37,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1b2",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Same tokenId reused across fresh accounts (per-user status mapping)",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker controlling multiple EOAs",
+   "plan": "Attacker acquires one accepted NFT, calls createAgentWithNFT with tokenId X from account A, then transfers the NFT to fresh account B and calls createAgentWithNFT with the same tokenId X. Repeat across N funded EOAs so each account has a clean agent-creation status for tokenId X, yielding N agents from a single NFT. This tests whether the creation-status mapping is keyed by (user, tokenId) rather than by tokenId globally."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 36289,
+  "llm_s": 15.23,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L03b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "NFT token id already used",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:439: require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");",
+    "wall_s": 2.6432310169984703
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 36835,
+  "llm_s": 14.08,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X207_L04b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.641855352001585
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b3",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13202,
+  "llm_s": 21.35,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X207_L11b3_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "NFT not locked after agent creation: 0x0000000000000000000000000000000000a77ac4 != 0x0000000000000000000000000000000000A77AC5",
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.793189522002649
+   }
+  ]
+ },
+ {
+  "id": "L10b3",
+  "parent": "L07",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Permissive or attacker-controlled NFT contract via setNFTContractAddress",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "admin (or attacker if access control is weak)",
+   "plan": "If setNFTContractAddress can be pointed at an attacker-deployed ERC-721 whose ownerOf returns the attacker for every tokenId, then createAgentWithNFT passes for arbitrary tokenIds forever. Test the admin path where the owner sets a permissive collection, and also test whether the setter is genuinely onlyOwner and whether address(0) is rejected. This probes the weakest assumption that the configured NFT contract is a well-behaved, fixed collection."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24300,
+  "llm_s": 11.82,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1b2b3",
+  "parent": "L04b1b2",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24427,
+  "llm_s": 11.65,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1b2b4",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b3b4",
+  "parent": "L11b3",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "TokenId rotation across a batch of cheap or free-mint NFTs",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker EOA",
+   "plan": "Attacker mints or buys K low-cost NFTs from the accepted collection and calls createAgentWithNFT once per distinct tokenId, paying the protocol cost at most once (or zero if the NFT path charges nothing). Because ownership is only checked and never escrowed, the NFTs remain in the attacker's wallet and can be resold afterward. Net cost is the NFT acquisition cost, not K times the agent fee."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L02b1b2b3b4",
+  "parent": "L06",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Whitelist plus signature replay across tokenIds",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig",
+   "actor": "relayer / whitelisted signer",
+   "plan": "A whitelisted signer signs once; the relayer submits createAgentWithWhitelistUsersWithSig with tokenId X and then replays the same signature with other tokenIds. Tests whether the whitelist signature digest binds tokenId and whether the whitelist check is evaluated against the recovered signer or the relayer. Either gap yields unlimited agents from one signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

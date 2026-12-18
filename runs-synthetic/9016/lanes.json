@@ -1,0 +1,410 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "submitProofOfDeployment",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13269,
+  "llm_s": 2.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.003629146998719
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Hijack a victim's pending public request",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker front-running victim request",
+   "plan": "Victim creates a deployment request via createProjectIDAndDeploymentRequest; attacker front-runs the legitimate worker by calling submitDeploymentRequest on the same requestID. Attacker then submits a forged proof, blocking the real worker and corrupting the victim's deployment record."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 11253,
+  "llm_s": 4.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.080156498999713
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private request hijack test (weakest assumption check)",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Victim creates a request via createProjectIDAndPrivateDeploymentRequest with a designated privateWorkerAddress. Test whether submitDeploymentRequest checks the private worker assignment or lets any address claim it; if claimable, attacker forges proof on a private request too."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12934,
+  "llm_s": 2.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Forged proof chained into fee-bearing config update",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker as fake deployWorkerAddr",
+   "plan": "After reaching GeneratedProof with a forged proof, attacker calls updateWorkerDeploymentConfig with a token address the victim (deployment owner) has approved. Check whether payment is pulled from the project owner rather than msg.sender, and whether amount is attacker-influenced."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 19830,
+  "llm_s": 8.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated config updates for multi-drain",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker as fake deployWorkerAddr",
+   "plan": "Attacker loops updateWorkerDeploymentConfig many times on the same forged GeneratedProof request, each call pulling updateCreateAgentTokenCost from the victim's deposited/approved balance. Measure whether status or a nonce prevents repetition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 20748,
+  "llm_s": 8.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not call updateWorkerDeploymentConfig",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.9264206379993993
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sig-based config update bypass",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker (signature replay/forge)",
+   "plan": "Attacker crafts or replays a victim's updateWorkerDeploymentConfigWithSig signature. Test whether the EIP-712 digest binds requestID and tokenAddress, and whether the forged-proof request qualifies for the paid update path when signed by the victim who never saw the proof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15031,
+  "llm_s": 4.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.120076490999054
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig deployment request creation then self-claim",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker as relayer for a signer",
+   "plan": "Attacker relays a victim's signed createProjectIDAndDeploymentRequestWithSig, then immediately claims it via submitDeploymentRequest and submits a forged proof. Tests whether the sig path sets any different worker/status validation than the direct path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 20085,
+  "llm_s": 8.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "update drain failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfigWithSig reverted: Only deployment owner can update config",
+    "wall_s": 2.105913141000201
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value / dust value regime on config update",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker as fake deployWorkerAddr",
+   "plan": "Attacker calls updateWorkerDeploymentConfig with a token address holding zero victim balance or dust to probe edge cases: does a failed transfer revert or silently pass, and can zero-cost calls be used to spam state changes or bypass accounting that gates later drains?"
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 11864,
+  "llm_s": 12.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x131f15F1fD1024551542390614B6c7e210A911AF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1414155129969004
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account setup with flash-loan-style token acquisition",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker with flash-loaned tokens",
+   "plan": "Attacker flash-loans tokens, uses createAgentWithToken to create a request, claims it, forges proof, then drives config updates to test whether payment flows can be redirected (e.g., to feeCollectionWallet vs worker) and whether the attacker can profit by controlling both sides of the payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23554,
+  "llm_s": 10.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via malicious ERC20 during payment pull",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker as malicious token deployer",
+   "plan": "Attacker deploys a reentrant ERC20 and gets it added (or uses one already in paymentAddresses). During the payWithERC20 pull inside updateWorkerDeploymentConfig, the token reenters submitProofOfDeployment/updateWorkerDeploymentConfig on the same requestID to double-process state or payments."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23561,
+  "llm_s": 11.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proof string abuse / gas-exhaustion variant",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker EOA",
+   "plan": "Attacker submits an enormous or malformed proofBase64 string to test whether unbounded string storage corrupts getDeploymentProof consumers or lets the attacker front-run with state pollution on many requestIDs. Also test empty string acceptance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14325,
+  "llm_s": 4.11,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0068447909980023
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin/whitelist-gated entry path check (weakest assumption check)",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker vs whitelist user",
+   "plan": "Test whether the claimed permissionless pickup also applies to requests created through gated paths (createAgentWithWhitelistUsers, createAgentWithNFT, createAgentWithToken). If attacker can claim and forge proofs on these fee-paid requests, the drain applies to paying users; if these paths enforce a worker, the claim's scope narrows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22343,
+  "llm_s": 10.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9016_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

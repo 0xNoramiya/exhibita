@@ -1,0 +1,1139 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "addPaymentAddress",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 57968,
+  "llm_s": 19.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "EvmError: MemoryOOG",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: None",
+    "wall_s": 3.4359644960022706
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "unbounded O(n) copy: 46069 <= 50000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1093768920000002
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.8651866910004173
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9007_L00_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.8663482470001327
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Add/remove churn inflation of the append-only array",
+   "entry": "addPaymentAddress / removePaymentAddress",
+   "actor": "owner",
+   "plan": "Alternate addPaymentAddress(addrN) with removePaymentAddress(addrN) for many distinct addresses so each entry is disabled but retained in paymentAddressesMp. Confirm removePaymentAddress only flips paymentAddressEnableMp and never pops, then call getPaymentAddresses() to show the copy cost grows monotonically. This reproduces the claim's stated mechanism directly."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 68200,
+  "llm_s": 28.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.200760004998301
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L01_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.315661671000271
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "getPaymentAddresses should fail after churn",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 3.5389887609999278
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9007_L01_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "EvmError: Revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1
+    },
+    "stalled_at": "blueprint.addPaymentAddress reverted: None",
+    "wall_s": 4.151564136998786
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: removePaymentAddress on a never-added address",
+   "entry": "removePaymentAddress",
+   "actor": "owner",
+   "plan": "Call removePaymentAddress with an address that was never added and inspect whether it reverts, silently flips a flag, or (worst case) appends to the array. Also test removePaymentAddress on an already-removed address to see if repeated calls mutate array length. This probes whether the growth premise holds for edge-case inputs and whether non-add paths can also inflate the array."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 12996,
+  "llm_s": 3.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Gas-threshold calibration of getPaymentAddresses via eth_call",
+   "entry": "getPaymentAddresses",
+   "actor": "attacker (view caller)",
+   "plan": "After seeding N entries, binary-search the gas limit on eth_call to getPaymentAddresses() to determine the exact array length at which the full-array memory copy exceeds the block gas limit. Repeat for increasing N to build a gas-vs-length curve. This quantifies the DoS threshold and confirms the view is permanently uncallable past it."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 81598,
+  "llm_s": 42.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L03_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.430220766000275
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L03_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6401949739993142
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9007_L03_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "after should fail",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.277053937999881
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: does getPaymentAddresses filter or return the full array?",
+   "entry": "getPaymentAddresses",
+   "actor": "any caller",
+   "plan": "Add many addresses, disable most via removePaymentAddress, then call getPaymentAddresses() and measure both returned length and gas. If the function filters by paymentAddressEnableMp or returns only enabled entries, the claim's 'copies entire append-only array' premise is weakened; if it returns all entries including disabled ones, the premise is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 62983,
+  "llm_s": 21.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.21662662000017
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L04_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "array_len": 20,
+     "getPaymentAddresses_gas": 10724,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5952359100010653
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9007_L04_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "array_len": 20,
+     "getPaymentAddresses_gas": 10724,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.197378143999231
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Downstream DoS: createAgentWithToken blocked by enumeration failure",
+   "entry": "createAgentWithToken",
+   "actor": "integrator / end user",
+   "plan": "Simulate an integrator flow that first calls getPaymentAddresses() to discover a supported token, then calls createAgentWithToken(projectId, base64Proposal, worker, serverURL, tokenAddress). After inflating the array past the gas threshold, show the enumeration step reverts and the payment flow cannot proceed. Also check whether createAgentWithToken itself reads paymentAddressesMp internally, which would make the state-changing call revert directly."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23672,
+  "llm_s": 16.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: userTopUp independence from enumeration",
+   "entry": "userTopUp",
+   "actor": "user",
+   "plan": "After inflating paymentAddressesMp, call userTopUp(tokenAddress, amount) with a valid enabled token and normal amount. Determine whether userTopUp only checks paymentAddressEnableMp[tokenAddress] (in which case it still works and the claim's impact is limited to off-chain/view enumeration) or iterates paymentAddressesMp (in which case it reverts). This directly tests the claim's stated impact on userTopUp."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 82508,
+  "llm_s": 39.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUp still works after inflation",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.2594135260005714
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "userTopUp still works after inflation",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.673912794001808
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path DoS: createAgentWithTokenWithSig under inflated array",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "signer + relayer",
+   "plan": "Build the EIP712 digest via getRequestDeploymentDigest, sign it off-chain, and submit through createAgentWithTokenWithSig as a relayer after the array is inflated. Compare gas usage and revert behavior against the direct createAgentWithToken path. This checks whether the WithSig variant shares the same payment-address enumeration/validation and is equally bricked."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 41442,
+  "llm_s": 20.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "WithSig path not bricked by payment-address array inflation",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.3710543230008625
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner inflation via setCreateAgentTokenCost auto-registration",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker (non-owner)",
+   "plan": "Test whether calling setCreateAgentTokenCost on an unregistered token address implicitly pushes it into paymentAddressesMp, or whether createAgentWithToken with a new tokenAddress auto-registers it. If any non-onlyOwner path appends to the array, the claim's 'owner-only' precondition is wrong and an unprivileged attacker could drive the DoS. Otherwise confirm only addPaymentAddress mutates the array."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 69574,
+  "llm_s": 25.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "non-owner setCreateAgentTokenCost did not auto-register",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.setCreateAgentTokenCost reverted: OwnableUnauthorizedAccount",
+    "wall_s": 1.910559968000598
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L08_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.212201629001356
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9007_L08_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2210184749965265
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious ERC777-style token callback during userTopUp",
+   "entry": "userTopUp",
+   "actor": "malicious token contract",
+   "plan": "Deploy a token that invokes a callback (tokensReceived/transfer hook) into the caller during payWithERC20 inside userTopUp. From the callback, re-enter getPaymentAddresses() and other payment-address-dependent views to see whether gas griefing compounds or whether any state-changing reentry into addPaymentAddress is possible (expected to fail onlyOwner). This tests callback-hook exposure around the payment-address state."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 43849,
+  "llm_s": 23.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "callback reentry into addPaymentAddress did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.addPaymentAddress reverted: OwnableUnauthorizedAccount",
+    "wall_s": 1.9111402870003076
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Irreversibility test: initialize/upgradeProject cannot shrink the array",
+   "entry": "initialize / upgradeProject",
+   "actor": "owner",
+   "plan": "Attempt to call BlueprintV5.initialize() again (reinitializer(5)) and upgradeProject(projectId) after inflating paymentAddressesMp, and inspect whether either resets or truncates the array. If no path can shrink it, the claim's 'irreversible without upgrade' statement holds; if reinitialization clears state, the DoS is recoverable and severity drops."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 63970,
+  "llm_s": 34.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9007_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9786187819991028
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L10_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "EvmError: Revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.addPaymentAddress reverted: None",
+    "wall_s": 4.709028580000449
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L10_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "getPaymentAddresses still callable after inflation",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 4.036667160999059
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9007_L10_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "EvmError: Revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.addPaymentAddress reverted: None",
+    "wall_s": 4.766171399998711
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Combined gas regime: max-cost token transfer plus large array lowers DoS threshold",
+   "entry": "setCreateAgentTokenCost / createAgentWithToken",
+   "actor": "owner + user",
+   "plan": "Set createAgentTokenCost to dust and to a max value for a registered token, then call createAgentWithToken under a moderately inflated array to see whether the array copy plus token transfer pushes total gas over the block limit earlier than the view alone. This tests whether state-changing payment flows hit the DoS at a smaller array length than getPaymentAddresses(), and whether dust vs max cost changes the threshold."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23668,
+  "llm_s": 16.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Add/remove churn inflation of the append-only array",
+   "entry": "addPaymentAddress / removePaymentAddress",
+   "actor": "owner",
+   "plan": "Alternate addPaymentAddress(addrN) with removePaymentAddress(addrN) for many distinct addresses so each entry is disabled but retained in paymentAddressesMp. Confirm removePaymentAddress only flips paymentAddressEnableMp and never pops, then call getPaymentAddresses() to show the copy cost grows monotonically. This reproduces the claim's stated mechanism directly."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 59230,
+  "llm_s": 25.98,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L05b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9328866689975257
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L05b1_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.030712977000803
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L04",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: does getPaymentAddresses filter or return the full array?",
+   "entry": "getPaymentAddresses",
+   "actor": "any caller",
+   "plan": "Add many addresses, disable most via removePaymentAddress, then call getPaymentAddresses() and measure both returned length and gas. If the function filters by paymentAddressEnableMp or returns only enabled entries, the claim's 'copies entire append-only array' premise is weakened; if it returns all entries including disabled ones, the premise is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 37603,
+  "llm_s": 14.4,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9007_L11b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1,
+     "array_length_after_all_removed": 10,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.915067840996926
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L10",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Irreversibility test: initialize/upgradeProject cannot shrink the array",
+   "entry": "initialize / upgradeProject",
+   "actor": "owner",
+   "plan": "Attempt to call BlueprintV5.initialize() again (reinitializer(5)) and upgradeProject(projectId) after inflating paymentAddressesMp, and inspect whether either resets or truncates the array. If no path can shrink it, the claim's 'irreversible without upgrade' statement holds; if reinitialization clears state, the DoS is recoverable and severity drops."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24423,
+  "llm_s": 13.11,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Add/remove churn inflation of the append-only array",
+   "entry": "addPaymentAddress / removePaymentAddress",
+   "actor": "owner",
+   "plan": "Alternate addPaymentAddress(addrN) with removePaymentAddress(addrN) for many distinct addresses so each entry is disabled but retained in paymentAddressesMp. Confirm removePaymentAddress only flips paymentAddressEnableMp and never pops, then call getPaymentAddresses() to show the copy cost grows monotonically. This reproduces the claim's stated mechanism directly."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12671,
+  "llm_s": 13.08,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L07b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b2",
+  "parent": "L03",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Gas-threshold calibration of getPaymentAddresses via eth_call",
+   "entry": "getPaymentAddresses",
+   "actor": "attacker (view caller)",
+   "plan": "After seeding N entries, binary-search the gas limit on eth_call to getPaymentAddresses() to determine the exact array length at which the full-array memory copy exceeds the block gas limit. Repeat for increasing N to build a gas-vs-length curve. This quantifies the DoS threshold and confirms the view is permanently uncallable past it."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24491,
+  "llm_s": 13.78,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1b2",
+  "parent": "L04",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: does getPaymentAddresses filter or return the full array?",
+   "entry": "getPaymentAddresses",
+   "actor": "any caller",
+   "plan": "Add many addresses, disable most via removePaymentAddress, then call getPaymentAddresses() and measure both returned length and gas. If the function filters by paymentAddressEnableMp or returns only enabled entries, the claim's 'copies entire append-only array' premise is weakened; if it returns all entries including disabled ones, the premise is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 48030,
+  "llm_s": 27.16,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9007_L02b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "array_len": 10,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7446237900003325
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b3",
+  "parent": "L00",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "addPaymentAddress",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24258,
+  "llm_s": 13.1,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2b3",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Gas-threshold calibration of getPaymentAddresses via eth_call",
+   "entry": "getPaymentAddresses",
+   "actor": "attacker (view caller)",
+   "plan": "After seeding N entries, binary-search the gas limit on eth_call to getPaymentAddresses() to determine the exact array length at which the full-array memory copy exceeds the block gas limit. Repeat for increasing N to build a gas-vs-length curve. This quantifies the DoS threshold and confirms the view is permanently uncallable past it."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24480,
+  "llm_s": 13.1,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b2b3",
+  "parent": "L05b1",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Add/remove churn inflation of the append-only array",
+   "entry": "addPaymentAddress / removePaymentAddress",
+   "actor": "owner",
+   "plan": "Alternate addPaymentAddress(addrN) with removePaymentAddress(addrN) for many distinct addresses so each entry is disabled but retained in paymentAddressesMp. Confirm removePaymentAddress only flips paymentAddressEnableMp and never pops, then call getPaymentAddresses() to show the copy cost grows monotonically. This reproduces the claim's stated mechanism directly."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24471,
+  "llm_s": 12.55,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b3b4",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "addPaymentAddress",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L07b2b3b4",
+  "parent": "L04",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: does getPaymentAddresses filter or return the full array?",
+   "entry": "getPaymentAddresses",
+   "actor": "any caller",
+   "plan": "Add many addresses, disable most via removePaymentAddress, then call getPaymentAddresses() and measure both returned length and gas. If the function filters by paymentAddressEnableMp or returns only enabled entries, the claim's 'copies entire append-only array' premise is weakened; if it returns all entries including disabled ones, the premise is confirmed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L09b2b3b4",
+  "parent": "L08",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Non-owner inflation via setCreateAgentTokenCost auto-registration",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "attacker (non-owner)",
+   "plan": "Test whether calling setCreateAgentTokenCost on an unregistered token address implicitly pushes it into paymentAddressesMp, or whether createAgentWithToken with a new tokenAddress auto-registers it. If any non-onlyOwner path appends to the array, the claim's 'owner-only' precondition is wrong and an unprivileged attacker could drive the DoS. Otherwise confirm only addPaymentAddress mutates the array."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

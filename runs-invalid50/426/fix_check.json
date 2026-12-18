@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -197,4 +197,5 @@\n \n     function upgradeProject(bytes32 projectId) public hasProject(projectId) {\n+        require(latestProjectID[msg.sender] == projectId, \"Only project owner can upgrade project\");\n         // reset project info\n         projects[projectId].requestProposalID = 0;\n",
+ "fix_locations": [
+  "BlueprintCore:upgradeProject"
+ ],
+ "root_cause": "upgradeProject is publicly callable and resets any existing project's requestProposalID, requestDeploymentID, and proposedSolverAddr without verifying the caller owns the project.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls upgradeProject on an existing project and resets its requestProposalID, requestDeploymentID, and proposedSolverAddr without any ownership check, exactly the missing access control the report describes."
+ }
+}

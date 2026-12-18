@@ -1,0 +1,36 @@
+{
+ "report_id": "9",
+ "claimed_severity": "Medium",
+ "title": "Miner/Attacker will preempt deployment requests from legitimate workers",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitDeploymentRequest"
+ ],
+ "preconditions": [
+  "A deployment request exists in a pending/open state (status is neither Pickup nor GeneratedProof)",
+  "A legitimate worker submits a transaction calling submitDeploymentRequest to accept the open request",
+  "The request remains open long enough for the pending transaction to be observed in the mempool",
+  "Network gas price volatility allows a competing transaction with a significantly higher gas price",
+  "Attacker or miner can monitor the mempool in real time"
+ ],
+ "attacker_capabilities": [
+  "any actor / miner able to monitor the mempool",
+  "ability to submit a competing transaction with a higher gas price to front-run"
+ ],
+ "attack_steps": [
+  "Legitimate worker calls submitDeploymentRequest for an open deployment request",
+  "Attacker's monitoring system detects the pending transaction in the mempool",
+  "Attacker immediately submits a competing submitDeploymentRequest transaction with a higher gas price",
+  "Attacker's transaction is mined first, setting the request status to Pickup and assigning the request to the attacker",
+  "Legitimate worker's transaction fails the status check because the request is already picked up"
+ ],
+ "claimed_impact": "Legitimate workers are unable to secure deployment requests they are eligible for, causing potential revenue losses and operational inefficiencies, while attackers gain an unfair advantage by intercepting these requests.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "submitDeploymentRequest"
+ ]
+}

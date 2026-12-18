@@ -1,0 +1,30 @@
+{
+ "report_id": "153",
+ "claimed_severity": "Medium",
+ "title": "Unauthorized Upgrade Function Allows Project State Reset",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "A project exists with a valid projectId (hasProject modifier satisfied)",
+  "The project is in an active state, e.g. requestProposalID or requestDeploymentID is set"
+ ],
+ "attacker_capabilities": [
+  "any caller / any EOA (no authorization required)"
+ ],
+ "attack_steps": [
+  "User creates a project and initiates a proposal or deployment request",
+  "Attacker calls upgradeProject(projectId) with the user's projectId",
+  "Contract resets requestProposalID, requestDeploymentID, and proposedSolverAddr to zero/dummyAddress, invalidating the user's active requests"
+ ],
+ "claimed_impact": "Any caller can reset a project's state (requestProposalID, requestDeploymentID, proposedSolverAddr), invalidating active proposal/deployment requests and causing operational disruption and loss of project configuration for project owners and participants.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "upgradeProject"
+ ]
+}

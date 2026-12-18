@@ -1,0 +1,1161 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 75610,
+  "llm_s": 31.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.50674734399945
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 3.210679017000075
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path createAgentWithTokenWithSig unpaid agent creation",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker signer/relayer",
+   "plan": "Generate the EIP712 deployment digest for the attacker's projectId and sign it with the attacker key, then submit createAgentWithTokenWithSig through a relayer using the false-returning payment token. Confirm the WithSig path reaches the same payWithERC20 call and still creates the deployment request without transferring tokens. This tests whether signature-based entry points preserve the unchecked-return bypass."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 17339,
+  "llm_s": 9.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: SafeERC20FailedOperation",
+    "wall_s": 2.5928282999993826
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unpaid updateWorkerDeploymentConfig after free agent creation",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker/worker account",
+   "plan": "First create an unpaid agent/requestID using createAgentWithToken and the false-returning token, then call updateWorkerDeploymentConfig with the same token and an updated base64 config. Check whether the config update is accepted and the fee wallet remains unpaid. This varies call ordering by chaining create then update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 67995,
+  "llm_s": 30.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.318131813000946
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 3.1851750559981156
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9015_L02_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5014264739984355
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path updateWorkerDeploymentConfigWithSig unpaid config update",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer submitting attacker signature",
+   "plan": "Sign the updated deployment config digest with the attacker/worker key and submit updateWorkerDeploymentConfigWithSig with the false-returning payment token. Verify whether the signature path also calls payWithERC20 and ignores the false return, allowing an unpaid config update. This tests the WithSig variant of the update path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 16237,
+  "llm_s": 8.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_false_return_token": 1
+    },
+    "stalled_at": "IERC20.balanceOf reverted: None",
+    "wall_s": 2.601226874998247
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp false-return token inflates recorded balance",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Call userTopUp(tokenAddress, amount) with the configured token that returns false on transferFrom and with no token balance or allowance. Inspect userTopUpMp[msg.sender][tokenAddress] to see whether it is credited despite no transfer occurring. This directly tests the claim's optional top-up impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 64060,
+  "llm_s": 20.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.userTopUp reverted: SafeERC20FailedOperation",
+    "wall_s": 2.464773191000859
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9015_L04_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.52736121399721
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9015_L04_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.473757346000639
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-balance no-allowance token bypasses allowance check",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with dust token balance",
+   "plan": "Hold a dust amount of the configured payment token but grant zero allowance to the payment contract, then call createAgentWithToken with a nonzero cost. The token's transferFrom should return false due to insufficient allowance, but payWithERC20 ignores the return and the agent creation should proceed. This isolates the allowance-failure regime from the zero-balance regime."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 80645,
+  "llm_s": 42.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "unchecked transferFrom should allow agent creation",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.353718693000701
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L05_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "unchecked transferFrom should allow agent creation",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 3.078439860000799
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-cost token bypass records maximum fee without transfer",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Assume the owner configured a maximum or very large create-agent token cost for the false-returning token. Call createAgentWithToken with zero balance and verify the request is created and the event records the large cost while feeCollectionWalletAddress receives nothing. This tests the max value regime and accounting impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 75959,
+  "llm_s": 41.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_false_return_token": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.123757453999133
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9015_L06_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_noncompliant_token": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4754915599987726
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L06_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_noncompliant_token": 1,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.1634297109994804
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account worker/project separation unpaid deployment",
+   "entry": "createAgentWithToken",
+   "actor": "attacker project creator plus separate worker account",
+   "plan": "Use account A to call createProjectID(), then call createAgentWithToken with account B as privateWorkerAddress and a normal configured cost using the false-returning token. Verify deploymentOwners and the request are assigned to the worker/request pipeline without any token transfer. This tests multi-account role separation and normal-cost regime."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 5.0,
+  "tokens": 14207,
+  "llm_s": 4.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 5.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist/NFT gate assumption test with false token",
+   "entry": "createAgentWithToken",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Attempt createAgentWithToken from an account that is not whitelisted and holds no qualifying NFT, using the false-returning payment token. If the call succeeds, it confirms the permissionless token path; if it reverts, the claim's weakest assumption about open access is incomplete. This tests whether any whitelist or NFT gate blocks the unpaid path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 71944,
+  "llm_s": 31.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.4418641889969877
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9015_L08_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "unpaid createAgentWithToken reverted: SafeERC20 checks return value",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.700833724000404
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9015_L08_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "unpaid createAgentWithToken reverted: SafeERC20 checks return value",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.503184842000337
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reverting token control test for unchecked-return root cause",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Use a configured payment token whose transferFrom reverts on failure rather than returning false, and call createAgentWithToken with zero balance. The call should revert, showing the bypass depends specifically on false-return semantics rather than any failed transfer. This tests the claim's weakest assumption that the token returns false instead of reverting."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 44826,
+  "llm_s": 23.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass should succeed with false-returning token",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_false_return_token": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.132642726002814
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "True-return no-transfer token distinguishes return check from balance check",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Use a non-standard token whose transferFrom returns true but does not actually move tokens, then call createAgentWithToken with the configured cost. If the agent is created, it shows even checking the return value would not fully protect the fee gate; if not, the root cause is specifically the ignored false return. This probes the claim's root-cause boundary."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 55794,
+  "llm_s": 21.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4315261890005786
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9015_L10_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "fee_bypassed_amount": 100000000000000000000,
+     "agent_created_without_payment": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6302894379987265
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated unpaid create/update spam pipeline",
+   "entry": "createAgentWithToken/updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "Loop createProjectID(), createAgentWithToken with the false-returning token, and updateWorkerDeploymentConfig with the same token to generate many unpaid deployment requests and config updates. Verify that each iteration succeeds without feeCollectionWalletAddress receiving tokens and that the pipeline can be spammed at zero cost. This tests repeated call ordering and cumulative impact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 39235,
+  "llm_s": 17.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9015_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "SafeERC20FailedOperation(0xF62849F9A0B5Bf2913b396098F7c7019b51A820a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: SafeERC20FailedOperation",
+    "wall_s": 2.1088739020015055
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1",
+  "parent": "L10",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "True-return no-transfer token distinguishes return check from balance check",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Use a non-standard token whose transferFrom returns true but does not actually move tokens, then call createAgentWithToken with the configured cost. If the agent is created, it shows even checking the return value would not fully protect the fee gate; if not, the root cause is specifically the ignored false return. This probes the claim's root-cause boundary."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25123,
+  "llm_s": 12.74,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 45119,
+  "llm_s": 18.2,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9015_L03b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "fee not collected: 0 != 100000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.4785380819994316
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L03b1_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.0829971629973443
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9015_L03b1_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "unpaid_fee": 100000000000000000000,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.418854220002686
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Unpaid updateWorkerDeploymentConfig after free agent creation",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker/worker account",
+   "plan": "First create an unpaid agent/requestID using createAgentWithToken and the false-returning token, then call updateWorkerDeploymentConfig with the same token and an updated base64 config. Check whether the config update is accepted and the fee wallet remains unpaid. This varies call ordering by chaining create then update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 48943,
+  "llm_s": 17.03,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9015_L07b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.290683135001018
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L07b1_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.7512406960013323
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9015_L07b1_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.357345152002381
+   }
+  ]
+ },
+ {
+  "id": "L09b2",
+  "parent": "L04",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "userTopUp false-return token inflates recorded balance",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Call userTopUp(tokenAddress, amount) with the configured token that returns false on transferFrom and with no token balance or allowance. Inspect userTopUpMp[msg.sender][tokenAddress] to see whether it is credited despite no transfer occurring. This directly tests the claim's optional top-up impact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24440,
+  "llm_s": 12.31,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L06",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Max-cost token bypass records maximum fee without transfer",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Assume the owner configured a maximum or very large create-agent token cost for the false-returning token. Call createAgentWithToken with zero balance and verify the request is created and the event records the large cost while feeCollectionWalletAddress receives nothing. This tests the max value regime and accounting impact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 42043,
+  "llm_s": 18.43,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9015_L11b2_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_noncompliant_token": 1,
+     "amount_fee_bypassed": 1000000000000000000000000000000,
+     "unpaid_agent_creations": 1,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7538568659983866
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1b2",
+  "parent": "L10",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "True-return no-transfer token distinguishes return check from balance check",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Use a non-standard token whose transferFrom returns true but does not actually move tokens, then call createAgentWithToken with the configured cost. If the agent is created, it shows even checking the return value would not fully protect the fee gate; if not, the root cause is specifically the ignored false return. This probes the claim's root-cause boundary."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25188,
+  "llm_s": 12.99,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b3",
+  "parent": "L06",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Max-cost token bypass records maximum fee without transfer",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Assume the owner configured a maximum or very large create-agent token cost for the false-returning token. Call createAgentWithToken with zero balance and verify the request is created and the event records the large cost while feeCollectionWalletAddress receives nothing. This tests the max value regime and accounting impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 24405,
+  "llm_s": 12.49,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X9015_L10b3_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "amount": 100000000000000000000,
+     "broken_invariant": 1,
+     "cond_noncompliant_token": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4079930930020055
+   }
+  ]
+ },
+ {
+  "id": "L09b2b3",
+  "parent": "L03b1",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24557,
+  "llm_s": 13.3,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1b2b3",
+  "parent": "L11b2",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Max-cost token bypass records maximum fee without transfer",
+   "entry": "createAgentWithToken",
+   "actor": "attacker EOA",
+   "plan": "Assume the owner configured a maximum or very large create-agent token cost for the false-returning token. Call createAgentWithToken with zero balance and verify the request is created and the event records the large cost while feeCollectionWalletAddress receives nothing. This tests the max value regime and accounting impact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25435,
+  "llm_s": 13.97,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b2b4",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Unpaid updateWorkerDeploymentConfig after free agent creation",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker/worker account",
+   "plan": "First create an unpaid agent/requestID using createAgentWithToken and the false-returning token, then call updateWorkerDeploymentConfig with the same token and an updated base64 config. Check whether the config update is accepted and the fee wallet remains unpaid. This varies call ordering by chaining create then update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L09b2b3b4",
+  "parent": "L04",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "userTopUp false-return token inflates recorded balance",
+   "entry": "userTopUp",
+   "actor": "attacker EOA",
+   "plan": "Call userTopUp(tokenAddress, amount) with the configured token that returns false on transferFrom and with no token balance or allowance. Inspect userTopUpMp[msg.sender][tokenAddress] to see whether it is credited despite no transfer occurring. This directly tests the claim's optional top-up impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L01b1b2b3b4",
+  "parent": "L03b1",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

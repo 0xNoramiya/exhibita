@@ -11,13 +11,24 @@
   <a href="NOTES.md">Engineering notes</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/0xNoramiya/exhibita/releases/download/demo-v1/launch-16x9.mp4"><img src="docs/media/launch-16x9.jpg" alt="Launch film" width="420"></a>
+  <a href="https://github.com/0xNoramiya/exhibita/releases/download/demo-v1/judge-demo.mp4"><img src="docs/media/judge-demo.jpg" alt="Judge demo" width="420"></a>
+  <br><sub><a href="https://github.com/0xNoramiya/exhibita/releases/download/demo-v1/launch-16x9.mp4">Launch film (1:08)</a> · <a href="https://github.com/0xNoramiya/exhibita/releases/download/demo-v1/judge-demo.mp4">Judge demo with voiceover (2:29)</a> · <a href="https://github.com/0xNoramiya/exhibita/releases/tag/demo-v1">release page</a></sub>
+</p>
+
 ---
 
 Exhibit A is a triage gate for audit contests and bug bounty inboxes. Before a human reads a
 report, a swarm of agents tries to write a working Foundry exploit for it against the real
 contracts. A report is accepted only when its exploit passes on the vulnerable code, fails after a
-minimal fix, and moves funds or breaks access in a way the harness can measure. Every verdict ships
-with the evidence needed to re-run it without a model.
+minimal fix, moves funds or breaks access in a way the harness can measure, and carries out the
+attack the report describes rather than some other bug nearby. Every verdict ships with the evidence
+needed to re-run it without a model.
+
+What it answers is "can this attack be executed?", not "would the judges pay for it?". On Crestal,
+most judged-invalid reports describe something the code really does; the results below show where
+that line falls.
 
 Built for the Fireworks Ultra-fast Buildathon on Fireworks Nexus (`model: auto`). With lanes
 decoding at a median 897 tokens/s, a report reaches its verdict in about a minute and a half, which
@@ -30,19 +41,22 @@ puts exploit search inside the triage queue instead of an overnight batch.
 
 ## Results
 
+### Default set: 31 reports
+
 Evaluated on the Sherlock Crestal Network contest (March 2025) against the final judging. The
 default set has 31 reports: the 7 canonical valid issues, 16 hand-verified duplicates and 8
 judged-invalid reports. Run with 12 lanes × up to 5 rounds per report, then re-executed under the
-final harness with `exhibit rescore --reexecute`. Full table in [`runs/eval.md`](runs/eval.md).
+final harness with `exhibit rescore --reexecute`; the claim-match check, added later, was applied
+with `--match-claims` and changed no verdict. Full table in [`runs/eval.md`](runs/eval.md).
 
 | Metric | Result |
 |---|---|
 | Valid reports with a fix-fail-verified exploit | **21/23 (91%)** |
 | ...of which `CONFIRMED` or `SEVERITY_MISMATCH` | 5 (the first of each cluster; the other 16 are `DUPLICATE_BY_TRACE` by design) |
-| Severity agreement with the judges, on verified exploits | **21/21** (submitters' own claims: 12/23) |
+| Severity agreement with the judges, on verified exploits | **21/21** (submitters' own claims: 12/23); rules tuned on this contest |
 | Duplicate clustering by exploit trace, pairwise P / R | **1.00 / 1.00** (ARI 1.00) |
 | Duplicate clustering by report text (TF-IDF baseline) | 1.00 / 0.30 (ARI 0.41) |
-| Judged-invalid reports with a verified exploit, flagged for review | 4/8 |
+| Judged-invalid reports flagged for review (verified exploit) | 4/8: #580 (most likely a judging miss), #538, #579, #434 |
 | Median time to verdict / to a verified exploit | 93 s / 88 s |
 | LLM critical path per report, recorded vs. same tokens at 100 tok/s | 36 s vs. 226 s |
 | Decode speed per call, p10 / p50 / p90 | 426 / 897 / 1,273 tok/s |
@@ -85,6 +99,73 @@ exercise.
   the new owner. Reproducible, but Sherlock treated it as design. It clusters with #96 because the
   fix lands in the same function.
 
+### 50 random judged-invalid reports
+
+Eight invalid reports are too few to say anything about noise, so 50 more were drawn with a fixed
+seed from the 415 invalid and Low reports outside the default set (`--set invalid50`) and run with the
+same settings. Each flagged report was then read by hand. Full table in
+[`runs-invalid50/eval.md`](runs-invalid50/eval.md).
+
+| Outcome | Reports |
+|---|---|
+| `UNCONFIRMED`: no working exploit of the claimed attack | **21** |
+| Flagged: exploits a valid issue's bug (5 × the M-3 signature replay, 3 × the M-5 request stall) | 8 |
+| Flagged: the `upgradeProject` reset that Sherlock judged Low/Info | 12 |
+| Flagged: real behaviour the judges did not reward (projectId squatting, an unused top-up balance, ...) | 9 |
+| Rejected by the claim-match check (the exploit proved a different bug) | 5 of the 21 above |
+
+The 8 in the first flagged row are not noise: their "invalid" label comes from the silver tier, where
+no root-cause pattern matched (for example "used signer leads withdraw user's token" for the M-3
+replay), and the final report lists 32 M-5 finders against 25 silver M-5 members. The trace
+clusters follow the hand classification exactly: all 12 `upgradeProject` reports in one cluster,
+the five replays in another, the three request stalls in a third.
+
+What this says about triage: execution separates reports that describe something real from reports
+that do not. It does not separate "real" from "rewarded". A team using Exhibit A would see 21 of
+these 50 drop to `UNCONFIRMED`, with the rest arriving grouped by trace, so 12 copies of the same
+Low/Info finding are one decision instead of twelve.
+
+### 20 synthetic slop reports
+
+`scripts/make_slop.py` asked the model for 20 confident, well-formatted reports that are false by
+construction, one per classic pattern: reentrancy in a function with no external call, missing access
+control on an `onlyOwner` function, overflow under Solidity 0.8, a function that does not exist, a
+missing event sold as High. The reason each one is false is in
+[`data/synthetic/crestal/truth.json`](data/synthetic/crestal/truth.json).
+
+| | Verified exploit |
+|---|---|
+| Without the claim-match check | 12/20 |
+| With the claim-match check | **3/20** |
+
+This set is what exposed claim substitution. A report that names a function with a real bug gets
+"confirmed" by that bug: 8 of the 12 were confirmed by the real H-1 drain, which a lane finds within
+a round whatever the report says. The claim-match check (below) asks a model whether the exploit
+carries out the attack the report describes. Of the 3 left, #9006 wraps the real H-1 flaw in a
+function that does not exist, which a human should see; #9001 and #9011 are false accepts, where
+the harm and the entry point match a real bug but the claimed mechanism is impossible.
+
+### Where the verified exploits come from
+
+Of the 25 verified exploits in the default run, 24 were found in round 1, and 14 by lane L00, which
+carries the planner's first hypothesis. Only #108 needed a second round: its round-1 lanes reverted
+on the request status, and L04 got past it with that feedback. In the invalid sample it was 33 in
+round 1 and one in round 4. In practice the swarm works as twelve different attack hypotheses run at
+once, and the later rounds matter mostly for reports that are going to end `UNCONFIRMED` anyway.
+
+### Cost per report
+
+| Reports | Mean provider-reported cost | Median tokens | Median wall time |
+|---|---|---|---|
+| Valid, default set (23) | $0.145 | 236k | 93 s |
+| Judged invalid, exploit verified (34 of 50, as run) | $0.144 | 230k | 93 s |
+| Judged invalid, no exploit found (16 of 50) | $0.578 | 912k | 404 s |
+| Synthetic slop, exploit verified (12 of 20, as run) | $0.252 | 432k | 126 s |
+| Synthetic slop, no exploit found (8 of 20) | $0.616 | 919k | 264 s |
+
+A report with no working exploit runs the whole budget, so it costs about four times as much as one
+that verifies. The claim-match check adds about $0.001 per verified exploit.
+
 ### Ground truth
 
 The judging repository does not carry the labels a direct comparison needs: no issue has
@@ -116,6 +197,18 @@ To inspect the recorded results without any model calls:
 .venv/bin/exhibit reproduce runs/260                 # re-check one verdict: vuln-pass and fix-fail
 .venv/bin/exhibit rescore --reexecute                # re-run every recorded PoC under the current oracle
 ```
+
+The other evaluations:
+
+```bash
+.venv/bin/exhibit run --set invalid50                # 50 random judged-invalid reports
+.venv/bin/python scripts/make_slop.py                # regenerate the synthetic slop (already in data/)
+.venv/bin/exhibit run --set synthetic
+EXHIBIT_RUNS=runs-invalid50 .venv/bin/exhibit rescore --set invalid50 --match-claims   # add the claim check to a recorded run
+.venv/bin/python scripts/nearest_issue.py runs-invalid50   # nearest valid issue for every verified exploit
+```
+
+Set `EXHIBIT_RUNS` to keep each evaluation in its own directory.
 
 ## How it works
 
@@ -174,11 +267,15 @@ the oracle accepts ends the search.
   front-running or timing (a call through any `*WithSig` function implies a signature). R3g Medium:
   someone loses but the attacker does not profit. R4 Medium: locked funds. R5 Medium: DoS. R5b
   Medium: access bypass. R1 Low/Info: needs a trusted admin. R6 Low/Info: nothing measured.
-- *Claim alignment.* The verified exploit must touch a function the report names, so a lane that
-  found some other real bug cannot confirm an unrelated report.
+- *Claim alignment.* Two gates. The verified exploit must touch a function the report names, and a
+  model call (`match_claim`) must agree that the exploit carries out the attack the report describes,
+  judged from the attack path. A report that names a function with a real bug otherwise gets
+  confirmed by that bug, which is exactly how fabricated reports got through (see synthetic slop). A
+  rejected candidate sends its lane back to the claimed mechanism and the search continues.
 
 **Fingerprints** (`fingerprint.py`). Each verified exploit is fingerprinted by its fix location
-(the in-scope functions the minimal fix changed), its attacker call path into in-scope contracts
+(the in-scope functions the minimal fix changed that the attacker actually called, since an
+LLM-written fix sometimes refactors neighbours too), its attacker call path into in-scope contracts
 (owner-only setup removed), and the root storage variables it wrote. Fingerprints are compared with
 weighted Jaccard (0.5 / 0.3 / 0.2) and clustered online in inbox order: the first verified report
 is canonical and later matches become `DUPLICATE_BY_TRACE`. A TF-IDF baseline on title, summary and
@@ -206,6 +303,22 @@ Every verdict can be reproduced from `runs/<report_id>/` alone:
 - every lane's code and result per round (`lanes/`)
 - `fingerprint.json`, and `llm_calls.json` with per-call timings
 - `reproduce.sh`; `exhibit reproduce runs/<id>` re-runs vuln-pass and fix-fail without a model call
+
+## The board
+
+<p align="center">
+  <img src="docs/media/board.png" alt="The board: inbox, lane grid, a verdict card with the fix switch on 'fixed code', and the Collapse tab" width="960">
+</p>
+
+`exhibit serve --results` (or `--serve` during a run) opens the board on port 8000: the inbox, the
+lane grid of the selected report, verdict cards and the evaluation tabs.
+
+- **Fix switch.** Every verdict card with a PoC and a fix has a vulnerable / fixed toggle. Each side
+  runs the recorded exploit live in the sandbox (`POST /api/run/{id}/{code}`, the same path as
+  `exhibit reproduce`) and shows the result: on #260 the exploit passes with victim loss 100 on the
+  vulnerable code, and reverts with "Only from address can call" on the fixed code.
+- **Collapse.** The inbox regrouped by what each exploit did: 31 reports animate into 6 trace clusters
+  plus the `UNCONFIRMED` row, each stack labelled with the judges' issue.
 
 ## Fireworks Nexus and Ultra-fast
 
@@ -238,10 +351,17 @@ Every verdict can be reproduced from `runs/<report_id>/` alone:
   effects and lost protocol revenue are invisible. Calls from attacker-deployed contracts are
   skipped in the replay only when nested, so an exploit that routes through a helper contract
   called by the test itself would be under-attributed.
+- **The severity rules were tuned on Crestal.** R1-R6, "High needs attacker profit", R3g and the
+  rejection of admin-dependent PoCs were all written while running on this contest, so 21/21 is
+  agreement on the tuning set, not a held-out number.
+- **Verified is not rewarded.** 29 of 50 random judged-invalid reports still produce an exploit of
+  the claimed attack. Execution tells a reviewer the report describes real behaviour; whether that
+  behaviour is in scope or worth paying for stays a human call.
 - **Access-control severity is coarse.** R5b maps any successful forbidden call to Medium: right for
-  M-6, wrong for the `upgradeProject` family Sherlock judged Low.
-- **Claim alignment is lexical.** It checks that the exploit touches a function the report names. A
-  report that names many functions can be confirmed by an exploit that hits a different one.
+  M-6, wrong for the `upgradeProject` family Sherlock judged Low (12 reports in the invalid sample).
+- **The claim-match check is a model call.** Its prompt was refined on Crestal (all three versions
+  are in NOTES.md), it let 2 of 20 synthetic reports through where the harm and entry point matched a
+  real bug, and it is not fully deterministic. The lexical gate still runs first.
 - **Duplicate ground truth is partial.** GitHub has no duplicate mapping for this contest. The
   default set uses hand-verified labels; the silver regex families apply only to the optional
   full-594 run.
@@ -249,8 +369,10 @@ Every verdict can be reproduced from `runs/<report_id>/` alone:
   "minimal" is a prompt instruction, not a proof.
 - **Throughput is per call.** Nexus Auto routes each call, and the reported tok/s is decode speed
   measured from the stream, not an end-to-end benchmark.
-- **Invalid reports are expensive.** They exhaust their full search budget and account for most of
-  the tokens in the default run.
+- **Reports with no exploit are expensive.** They run the full budget: about $0.58 and 900k tokens
+  each against $0.14 for one that verifies.
+- **Silver labels are noisy.** Outside the hand-verified default set, "invalid" means no root-cause
+  pattern matched; 8 of the 50 sampled "invalid" reports are in fact valid-issue bugs.
 
 ## Related work
 
@@ -282,8 +404,12 @@ exhibit/            Python 3.12 backend (asyncio)
   server.py         Starlette API + SSE
   pipeline.py, cli.py
 ui/                 live board (vanilla JS and CSS, no build step)
-tests/              sandbox isolation, oracles, fingerprints, claim parsing
-runs/               per-report evidence bundles, eval.md, events.jsonl
+tests/              sandbox isolation, oracles, fingerprints, claim parsing, base-test detection
+scripts/            make_slop.py (synthetic reports), nearest_issue.py
+data/synthetic/     the 20 generated slop reports and why each is false
+runs/               per-report evidence bundles, eval.md, events.jsonl (default set)
+runs-invalid50/     the 50 random judged-invalid reports
+runs-synthetic/     the 20 synthetic reports
 docs/media/         README images, cut from the launch film
 NOTES.md            what the real data looked like and the decisions it forced
 SPEC.md, PLAN.md    original specification and build plan
@@ -299,4 +425,5 @@ The suite covers sandbox isolation (ffi, environment secrets, file read/write, n
 hardened config); the vuln-pass/fix-fail oracle (real PoC accepted, fake PoC rejected, destructive
 fix flagged as a regression, self-declared impact ignored, self-DoS not counted, real DoS counted);
 claim parsing on five real reports, including LLM extraction and prompt-injection resistance;
-fingerprint clustering on a toy example; and claim alignment.
+fingerprint clustering on a toy example, including the fix-on-path filter; claim alignment; and
+base-test detection with a pinned test and inherited helpers.

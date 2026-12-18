@@ -1,0 +1,39 @@
+{
+ "report_id": "220",
+ "claimed_severity": "Medium",
+ "title": "`block.timestamp` is forbidden by Biconomy and will DoS all `withSig` flows",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndProposalRequestWithSig",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createAgentWithTokenWithSig",
+  "createAgentWithWhitelistUsersWithSig",
+  "createAgentWithSigWithNFT",
+  "updateWorkerDeploymentConfigWithSig"
+ ],
+ "preconditions": [
+  "None stated beyond the protocol's withSig functions using block.timestamp in identifier/project ID derivation"
+ ],
+ "attacker_capabilities": [
+  "any user submitting a gasless transaction through Biconomy/ERC-4337 bundler"
+ ],
+ "attack_steps": [
+  "User submits a gasless transaction calling one of the listed withSig functions to Biconomy",
+  "The function's code path uses block.timestamp when computing an identifier or project ID",
+  "Biconomy's bundler rejects the UserOperation because block.timestamp is a forbidden opcode under ERC-4337 validation rules"
+ ],
+ "claimed_impact": "All gasless withSig flows are rejected by Biconomy, denying the protocol's key gasless transaction functionality.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithSigWithNFT",
+  "createAgentWithTokenWithSig",
+  "createAgentWithWhitelistUsersWithSig",
+  "createProjectIDAndDeploymentRequestWithSig",
+  "createProjectIDAndProposalRequestWithSig",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

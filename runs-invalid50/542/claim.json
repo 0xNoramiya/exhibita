@@ -1,0 +1,34 @@
+{
+ "report_id": "542",
+ "claimed_severity": "Medium",
+ "title": "Unauthorized `BlueprintCore::submitDeploymentRequest` Calls Lead to Workflow Disruption",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "A deployment request exists with a requestID whose status is not already Status.Pickup",
+  "The attacker is not an authorized/whitelisted worker"
+ ],
+ "attacker_capabilities": [
+  "any arbitrary caller / any EOA",
+  "no whitelist or role check required"
+ ],
+ "attack_steps": [
+  "Call submitDeploymentRequest with a victim's requestID",
+  "Function sets requestDeploymentStatus[requestID].status = Status.Pickup and deployWorkerAddr = msg.sender (the attacker)",
+  "Legitimate worker's later call to submitDeploymentRequest reverts with 'requestID already picked by another worker, try a different requestID'",
+  "Legitimate worker's call to submitProofOfDeployment reverts with 'Wrong worker address' because deployWorkerAddr is the attacker"
+ ],
+ "claimed_impact": "Any arbitrary caller can hijack a deployment request by marking it as picked up and setting themselves as deployWorkerAddr, blocking the real worker from picking it up or submitting proof of deployment and thereby halting the deployment workflow.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "submitDeploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

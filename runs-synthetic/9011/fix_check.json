@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -436,4 +436,7 @@\n         if (tokenAddress == address(0)) {\n             // create agent with nft\n+            // check whitelist user\n+            require(whitelistUsers[userAddress] == Status.Issued, \"User is not in whitelist\");\n+\n             // check NFT token id is already used or not\n             require(nftTokenIdMap[tokenId] != Status.Pickup, \"NFT token id already used\");\n@@ -448,4 +451,7 @@\n             // update NFT token id status\n             nftTokenIdMap[tokenId] = Status.Pickup;\n+\n+            // mark whitelist user as used\n+            whitelistUsers[userAddress] = Status.Pickup;\n \n             // set deployment owner\n",
+ "fix_locations": [
+  "BlueprintCore:createAgent"
+ ],
+ "root_cause": "The NFT-based agent creation path in createAgent does not enforce whitelist status, allowing any NFT owner to create an agent without being whitelisted.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the report's attack path\u2014calling setNFTContractAddress to point at an attacker-controlled NFT contract and then createAgentWithNFT to create an agent without whitelist approval\u2014and the fix closes that same path by enforcing whitelist status in the NFT-based agent creation."
+ }
+}

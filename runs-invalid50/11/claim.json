@@ -1,0 +1,40 @@
+{
+ "report_id": "11",
+ "claimed_severity": "High",
+ "title": "used signer leads withdraw user’s token",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "updateWorkerDeploymentConfigWithSig",
+  "updateWorkerDeploymentConfigCommon",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "A user has previously called updateWorkerDeploymentConfigWithSig and their signature is visible on-chain",
+  "The user has approved ERC20 token allowance to the contract for the payment token",
+  "paymentOpCostMp[tokenAddress][UPDATE_AGENT_OP] cost is greater than zero"
+ ],
+ "attacker_capabilities": [
+  "any EOA able to read on-chain transaction data",
+  "ability to resubmit/replay a previously used signature in a new transaction"
+ ],
+ "attack_steps": [
+  "Observe a transaction in which a user called updateWorkerDeploymentConfigWithSig",
+  "Reuse the same signature and parameters from that transaction",
+  "Call updateWorkerDeploymentConfigWithSig again with the copied signature",
+  "Contract recovers the original signer address and calls updateWorkerDeploymentConfigCommon",
+  "payWithERC20 transfers the operation cost from the original user to feeCollectionWalletAddress"
+ ],
+ "claimed_impact": "Because the contract does not track or verify whether a signature has already been used, an attacker can replay a user's existing signature to repeatedly charge the user's approved tokens to the fee collection wallet.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "getRequestDeploymentDigest",
+  "getSignerAddress",
+  "payWithERC20",
+  "updateWorkerDeploymentConfigCommon",
+  "updateWorkerDeploymentConfigWithSig"
+ ]
+}

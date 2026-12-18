@@ -1,0 +1,61 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(bytes32 => bool) private usedSignatures;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -187,4 +189,9 @@
+     }
+ 
++    function _checkAndMarkSignature(bytes32 digest) internal {
++        require(!usedSignatures[digest], "Signature already used");
++        usedSignatures[digest] = true;
++    }
++
+     function createProjectID() public returns (bytes32 projectId) {
+         // generate unique project id
+@@ -274,4 +281,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        _checkAndMarkSignature(digest);
+ 
+         // set project id
+@@ -409,4 +418,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        _checkAndMarkSignature(digest);
+ 
+         requestID =
+@@ -505,4 +516,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        _checkAndMarkSignature(digest);
++
+         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);
+     }
+@@ -552,4 +565,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        _checkAndMarkSignature(digest);
++
+         // check whitelist user
+         require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");
+@@ -577,4 +592,6 @@
+         // get signer address
+         address signerAddr = getSignerAddress(digest, signature);
++
++        _checkAndMarkSignature(digest);
+ 
+         requestID =
+@@ -683,4 +700,6 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        _checkAndMarkSignature(digest);
++
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);
+     }

@@ -1,0 +1,425 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct repeated replay of signed worker config update",
+   "entry": "updateWorkerDeploymentConfigWithSig -> payWithERC20",
+   "actor": "attacker as relayer",
+   "plan": "Obtain a victim-signed updateWorkerDeploymentConfigWithSig payload for a normal token amount and valid projectId/requestID. Submit it once, then resubmit the identical calldata from the same attacker account several times. If the contract lacks a used-signature mapping and the digest has no nonce/timestamp, each replay should re-execute the config update and invoke payWithERC20 against the victim's balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14774,
+  "llm_s": 4.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000000": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000000": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6815077900009783
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run gasless relay then replay captured config signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker front-runner",
+   "plan": "Monitor a gasless relay or public mempool for a victim's signed updateWorkerDeploymentConfigWithSig transaction. Submit the same signature with higher gas before the victim's relayed transaction, then replay it again after inclusion. This tests whether ordering or relay submission marks the signature as consumed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16625,
+  "llm_s": 6.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.588388259999192
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block multi-account replay of worker config signature",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "two attacker EOAs",
+   "plan": "Capture one victim signature for updateWorkerDeploymentConfigWithSig with a dust token amount. Submit the identical signature from attacker EOA A and attacker EOA B in the same block or consecutive transactions. If replay protection is per-caller rather than global, both calls can pass and each can trigger payWithERC20 from the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 14313,
+  "llm_s": 4.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Only deployment owner can update config",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:640: require(deploymentOwners[requestID] == userAddress, \"Only deployment owner can update config\");",
+    "wall_s": 2.7010420949991385
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signed proposal request creation for duplicate requestIDs",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker relayer",
+   "plan": "Acquire a victim signature for createProjectIDAndProposalRequestWithSig over fixed projectId, base64RecParam, and serverURL. Submit it repeatedly to create duplicate proposal requestIDs for the same signed parameters. Check whether each replay also triggers the payment path or leaves the victim exposed to repeated downstream charges."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16829,
+  "llm_s": 6.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "signature replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.6038523620009073
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signed token agent creation with normal and max token amounts",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Obtain a victim signature for createAgentWithTokenWithSig using a normal ERC20 payment amount, then replay the same signature multiple times. Each successful replay should attempt duplicate agent creation and charge the victim via payWithERC20. Repeat with a max-value signed amount to test whether the static digest permits draining the approved balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 16336,
+  "llm_s": 5.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "signature replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 2.6974528369992186
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signed NFT agent creation to duplicate tokenId deployment",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker relayer",
+   "plan": "Capture a victim signature for createAgentWithSigWithNFT containing a fixed tokenId and deployment parameters. Submit the signature repeatedly, including after the first agent is created, to test whether tokenId state changes block replay. If no signature-used marker exists, duplicate deployment requests or repeated payment calls may occur before tokenId checks revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 20013,
+  "llm_s": 8.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "replay failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithSigWithNFT reverted: NFT token id already used",
+    "wall_s": 2.5026480209999136
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay whitelisted-user agent creation signature",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker using whitelisted victim signature",
+   "plan": "Have a whitelisted victim sign createAgentWithWhitelistUsersWithSig for a fixed tokenId and serverURL. Replay the signature from a non-whitelisted attacker account multiple times. This tests whether whitelist status is checked against the signer only and whether the same signature can create duplicate agents or charges."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23582,
+  "llm_s": 11.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Replay signed deployment request creation with zero and dust amounts",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "attacker",
+   "plan": "Acquire a victim signature for createProjectIDAndDeploymentRequestWithSig with zero-value or dust-value payment parameters if the signed operation includes payment. Submit the same signature repeatedly to see whether zero/dust calls still succeed and whether the contract marks the signature used. Then escalate to a normal signed amount to measure cumulative victim charges."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19617,
+  "llm_s": 9.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 9600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2585326270000223
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Test state-transition guard after first config update",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker testing weakest assumption",
+   "plan": "Capture a valid victim signature for updateWorkerDeploymentConfigWithSig and submit it once successfully. Immediately resubmit the identical signature after the requestID/config state has changed. This tests the claim's weakest assumption: whether requestID status, config hash, or worker state blocks the second execution even without an explicit nonce."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18804,
+  "llm_s": 8.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.280567648000215
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Test signature exposure assumption via private relay",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker monitoring relay",
+   "plan": "Simulate a victim submitting a signed createProjectIDAndProposalRequestWithSig payload through a private gasless relay rather than public mempool. Attempt to obtain the signature from relay logs, calldata, or front-running. If the signature is not observable before execution, the replay claim's acquisition precondition fails even if the digest is static."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16298,
+  "llm_s": 5.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.396903081998971
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-deployment replay of signed proposal request",
+   "entry": "createProjectIDAndProposalRequestWithSig",
+   "actor": "attacker on second deployment",
+   "plan": "Capture a victim signature valid for one BlueprintCore/EIP712 deployment and submit the same signature to another deployment or fork with identical domain separator. This tests whether the EIP-712 domain includes verifying contract and chainId; if omitted, the static digest enables cross-contract replay and duplicate request creation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 14410,
+  "llm_s": 5.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct call ordering then replay to test used-signature marking",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker worker/relayer",
+   "plan": "First call the direct updateWorkerDeploymentConfig path with the victim's projectId/requestID to change state, then submit the victim's WithSig signature for the same parameters. This tests whether the direct path consumes or invalidates the signed operation. If it does not, the subsequent WithSig replay can still execute and charge the victim via payWithERC20."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15348,
+  "llm_s": 4.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X102_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.456132846999026
+   }
+  ]
+ }
+]

@@ -1,0 +1,202 @@
+{
+ "report_id": "26",
+ "verdict": "UNCONFIRMED",
+ "title": "If NFT contract is changed, some user may not be able to create an agent",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run, victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "cond_front_run": 1,
+  "dos_blocked": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000E71A": 0,
+  "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run",
+  "victim_signature"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createAgentWithWhitelistUsersWithSig"
+ ],
+ "fix_root_cause": "createAgentWithWhitelistUsersWithSig lets any caller replay a victim's valid EIP-712 signature, permanently burning the victim's one-time whitelist agent-creation status.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 2757096,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_front_run": 1,
+   "dos_blocked": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000E71A": 0,
+   "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "CREATE",
+   "MockERC20.mint",
+   "MockERC20.mint",
+   "blueprint.setNFTContractAddress",
+   "blueprint.addWhitelistAddress",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.createProjectIDAndDeploymentRequestWithSig",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.createAgentWithWhitelistUsersWithSig",
+   "blueprint.getRequestDeploymentDigest",
+   "blueprint.createAgentWithWhitelistUsersWithSig",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "MockERC20.mint",
+   "MockERC20.mint",
+   "blueprint.setNFTContractAddress",
+   "blueprint.addWhitelistAddress",
+   "blueprint.createProjectIDAndDeploymentRequestWithSig",
+   "blueprint.createAgentWithWhitelistUsersWithSig",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequestWithSig",
+   "blueprint.createAgentWithWhitelistUsersWithSig"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "replay attack failed",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_front_run": 1,
+   "dos_blocked": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L03",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 21,
+ "closest": {
+  "lane": "L03",
+  "round": 4,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the exploit proves a different flaw: The report claims a DoS from NFT token-ID collisions after changing the NFT contract, but the exploit instead replays a victim's EIP-712 signature in createAgentWithWhitelistUsersWithSig to burn their one-time whitelist status.",
+  "stalled_at": "claim alignment: the exploit proves a different flaw: The report claims a DoS from NFT token-ID collisions after changing the NFT contract, but the exploit instead replays a victim's EIP-712 signature in createAgentWithWhitelistUsersWithSig to burn their one-time whitelist status.",
+  "code_path": "test/exhibit/X26_L03_r4.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L01",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L02",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L03",
+   "round": 2,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L06",
+   "round": 2,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L01",
+   "round": 3,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L02",
+   "round": 3,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L03",
+   "round": 4,
+   "verdict": "misaligned",
+   "detail": "the exploit proves a different flaw: The report claims a DoS from NFT token-ID collisions after changing the NFT contract, but the exploit instead replays a victim's EIP-712 signature in createAgentWithWhitelistUsersWithSig to burn their one-time whitelist status.",
+   "fix_locations": [
+    "BlueprintCore:createAgentWithWhitelistUsersWithSig"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 234.15,
+ "tokens": 938680,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 48,
+   "fix": 2
+  },
+  "prompt_tokens": 614342,
+  "completion_tokens": 324338,
+  "median_tokens_per_s": 1250.8560423559277,
+  "p90_tokens_per_s": 1588.2347004787741,
+  "median_ttft_s": 2.2797025319996465,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 397.32
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims a DoS from NFT token-ID collisions after changing the NFT contract, but the exploit instead replays a victim's EIP-712 signature in createAgentWithWhitelistUsersWithSig to burn their one-time whitelist status."
+ },
+ "finished_at": 1797571088.7108674
+}

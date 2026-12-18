@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -191,5 +191,7 @@\n         // FIXME: typically we shouldn't just use block.timestamp, as this prevents multi-project\n         // creation during a single block - which shouldn't be impossible...\n-        projectId = keccak256(abi.encodePacked(block.timestamp, msg.sender, block.chainid));\n+        projectId = keccak256(\n+            abi.encodePacked(block.timestamp, msg.sender, block.chainid, block.prevrandao, latestProjectID[msg.sender])\n+        );\n \n         setProjectId(projectId, msg.sender);\n",
+ "fix_locations": [
+  "BlueprintCore:createProjectID"
+ ],
+ "root_cause": "createProjectID derives the projectId solely from predictable values (block.timestamp, msg.sender, block.chainid), so an attacker can precompute a victim's projectId and register it first (e.g., via createProjectIDAndProposalRequestWithSig), causing the victim's createProjectID to revert on collision.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "after probe should revert",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: after probe should revert",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The report claims project creation is DoS'd by projectId collisions from predictable block.timestamp-based IDs, and the exploit causes the same collision DoS by front-running a victim's createProjectID via createProjectIDAndProposalRequestWithSig."
+ }
+}

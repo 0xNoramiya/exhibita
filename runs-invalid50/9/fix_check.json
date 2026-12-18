@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -605,4 +605,5 @@\n         returns (bool isAccepted)\n     {\n+        require(workersPublicKey[msg.sender].length > 0, \"Worker public key not set\");\n         require(requestID.length > 0, \"requestID is empty\");\n         require(requestDeploymentStatus[requestID].status != Status.Init, \"requestID does not exist\");\n",
+ "fix_locations": [
+  "BlueprintCore:submitDeploymentRequest"
+ ],
+ "root_cause": "submitDeploymentRequest allows any address to claim an open deployment request without verifying the caller is a registered worker, enabling a front-running attacker to preempt legitimate workers.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "legitimate worker could not accept open request",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: legitimate worker could not accept open request",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit front-runs a legitimate worker's submitDeploymentRequest with a competing call that claims the open request first, causing the legitimate operation to revert, matching the claimed preemption DoS even though the fix blocks it by requiring the caller to be a registered worker."
+ }
+}

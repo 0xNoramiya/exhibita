@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -461,6 +461,13 @@\n             uint256 cost = paymentOpCostMp[tokenAddress][CREATE_AGENT_OP];\n             if (cost > 0) {\n-                // payment to crestal wallet address with token\n-                payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n+                // deduct from user's topped-up balance first, only pull the shortfall\n+                uint256 toppedUp = userTopUpMp[userAddress][tokenAddress];\n+                if (toppedUp >= cost) {\n+                    userTopUpMp[userAddress][tokenAddress] = toppedUp - cost;\n+                } else {\n+                    userTopUpMp[userAddress][tokenAddress] = 0;\n+                    // payment to crestal wallet address with token\n+                    payWithERC20(tokenAddress, cost - toppedUp, userAddress, feeCollectionWalletAddress);\n+                }\n             }\n \n@@ -647,6 +654,13 @@\n \n         if (cost > 0) {\n-            // transfer token to crestal wallet\n-            payWithERC20(tokenAddress, cost, userAddress, feeCollectionWalletAddress);\n+            // deduct from user's topped-up balance first, only pull the shortfall\n+            uint256 toppedUp = userTopUpMp[userAddress][tokenAddress];\n+            if (toppedUp >= cost) {\n+                userTopUpMp[userAddress][tokenAddress] = toppedUp - cost;\n+            } else {\n+                userTopUpMp[userAddress][tokenAddress] = 0;\n+                // transfer token shortfall to crestal wallet\n+                payWithERC20(tokenAddress, cost - toppedUp, userAddress, feeCollectionWalletAddress);\n+            }\n         }\n \n",
+ "fix_locations": [
+  "BlueprintCore:createAgent",
+  "BlueprintCore:updateWorkerDeploymentConfigCommon"
+ ],
+ "root_cause": "userTopUp credits a userTopUpMp balance that is never consumed: createAgent and updateWorkerDeploymentConfigCommon always pull the full fee as a fresh ERC20 transferFrom instead of deducting from the user's topped-up balance, double-charging users and potentially blocking actions.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "attacker should have been charged twice: 100000000000000000000 != 0",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_mistake": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: attacker should have been charged twice: 100000000000000000000 != 0",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported path by topping up via userTopUp and then calling createAgentWithToken, which still pulls a fresh ERC20 payment instead of consuming the credited userTopUpMp balance, causing the claimed double-charge/loss."
+ }
+}

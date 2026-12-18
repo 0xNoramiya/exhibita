@@ -1,0 +1,581 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 30515,
+  "llm_s": 12.64,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidInitialization()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.264152858999296
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-initialize an already-initialized proxy via reinitializer(5) to seize ownership",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "Tests the weakest assumption: that reinitializer(5) is actually reachable after normal initialization. Attacker calls initialize() on a live, already-initialized BlueprintV5 proxy and checks whether the version guard blocks it. If it succeeds, attacker becomes owner and proceeds to upgradeToAndCall with a malicious implementation to drain approved ERC20 balances."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 37291,
+  "llm_s": 21.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.133307918000355
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L01_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4440650590004225
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Split-account takeover: initialize from one EOA, upgrade from another",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker controlling two EOAs",
+   "plan": "Attacker uses EOA-A to call initialize() and become owner, then uses EOA-B to call upgradeToAndCall with a malicious implementation, testing whether ownership checks are correctly enforced on the upgrade path. If upgradeToAndCall is callable by anyone or by the newly-set owner, the malicious implementation drains all approved tokens via transferFrom."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 24183,
+  "llm_s": 11.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L02_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "neither initialize nor upgrade succeeded",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.4764145469998766
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Selfdestruct bricking via upgradeToAndCall after reinitialization",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls initialize() to take ownership, then deploys a minimal implementation containing a selfdestruct function. They call upgradeToAndCall(impl, abi.encodeWithSignature('destroy()')) so the proxy delegatecalls selfdestruct, permanently bricking the proxy and any approved funds. This tests the claim's selfdestruct impact path specifically."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 37057,
+  "llm_s": 17.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.283239387001231
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Drain approvals accumulated through payWithERC20 after reinitialization",
+   "entry": "Payment.payWithERC20",
+   "actor": "attacker EOA + victim approvers",
+   "plan": "Victims have approved BlueprintV5 for ERC20 spending via payWithERC20 in Payment.sol. Attacker reinitializes the proxy via initialize(), then upgrades to a malicious implementation whose function calls transferFrom(victim, attacker, allowance) for each approved token. This tests the claim's core fund-loss path where existing approvals are the asset at risk."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 27708,
+  "llm_s": 9.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18,
+     "front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.1078736780000327
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L04_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.601281650000601
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy during upgradeToAndCall to drain approvals mid-upgrade",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA with callback-capable malicious implementation",
+   "plan": "Attacker reinitializes the proxy, then calls upgradeToAndCall with a malicious implementation whose initialization callback reenters payWithERC20 or transferFrom to drain approved tokens before the upgrade completes. This tests whether upgradeToAndCall's callback/data parameter allows reentrant state manipulation during the delegatecall."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 35840,
+  "llm_s": 33.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.2879477230017073
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value / dust reinitialization probe to confirm missing guard",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls initialize() with zero value and minimal gas to probe whether the reinitializer(5) guard is genuinely absent rather than gated by value or caller checks. If the call succeeds, attacker confirms the root cause and escalates to upgradeToAndCall with a draining implementation. This tests the weakest assumption about guard absence without committing to full exploitation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 36683,
+  "llm_s": 19.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization should succeed if guard is missing",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.6261676300018735
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path setup then reinitialize to drain via WithSig-created approvals",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker EOA + relayer",
+   "plan": "Attacker uses a relayer to submit a createAgentWithTokenWithSig transaction that causes a victim to approve ERC20 spending to BlueprintV5 (or the payment contract). Once approvals exist, attacker calls initialize() to seize ownership and upgrades to a malicious implementation that drains the approved tokens. This tests the WithSig path as an approval-creation vector feeding the reinitializer exploit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 26542,
+  "llm_s": 6.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20: transfer amount exceeds balance",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 1.683890763000818
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L07_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.5384969010010536
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp approval accumulation followed by reinitializer drain",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker EOA + victim users",
+   "plan": "Victims call userTopUp(tokenAddress, amount) which requires ERC20 approval to the BlueprintV5 proxy. Attacker waits for approvals to accumulate, then calls initialize() and upgradeToAndCall with a malicious implementation that transfers all approved tokens to the attacker. This tests the userTopUp entry as the approval source for the claimed fund loss."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 15731,
+  "llm_s": 7.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deployment-race: attacker reinitializes before constructor finishes",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA (front-runner on deployment tx)",
+   "plan": "Attacker front-runs the proxy deployment transaction itself, calling initialize() in the same block before the legitimate deployer's initialization. Attacker then calls upgradeToAndCall with a malicious implementation to drain any approvals or brick the proxy. This tests whether the deployment ordering assumption (initialize not yet called) is exploitable at the deployment boundary."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23562,
+  "llm_s": 15.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Existing-owner reinitialize idempotency test (weakest assumption)",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "legitimate owner / admin",
+   "plan": "Tests the weakest assumption that reinitializer(5) is unprotected by having the legitimate owner call initialize() a second time after the proxy is live and owned. If the call succeeds and resets ownership or state, an attacker could exploit the same path; if it reverts, the claim's reinitializer premise is weakened. This hypothesis validates whether the root cause is actually present on a live proxy."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12787,
+  "llm_s": 4.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-token batch drain via delegatecall loop in malicious implementation",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA with multi-token malicious implementation",
+   "plan": "Attacker reinitializes the proxy, then upgrades to a malicious implementation whose function iterates over a list of ERC20 tokens and calls transferFrom(proxy, attacker, fullAllowance) for each. This tests the maximum-value regime of the claim, draining all approved tokens across multiple payment addresses in a single upgradeToAndCall. It also checks whether getPaymentAddresses() can be used to enumerate targets."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 23677,
+  "llm_s": 15.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9014_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "no drain: initialize/upgrade are properly guarded: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.6424789529992267
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L11_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "no drain: initialize/upgrade are properly guarded: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.5447467909980332
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14935,
+  "llm_s": 5.63,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9014_L08b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.635578694000287
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Re-initialize an already-initialized proxy via reinitializer(5) to seize ownership",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "Tests the weakest assumption: that reinitializer(5) is actually reachable after normal initialization. Attacker calls initialize() on a live, already-initialized BlueprintV5 proxy and checks whether the version guard blocks it. If it succeeds, attacker becomes owner and proceeds to upgradeToAndCall with a malicious implementation to drain approved ERC20 balances."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24187,
+  "llm_s": 11.31,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L03",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Selfdestruct bricking via upgradeToAndCall after reinitialization",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls initialize() to take ownership, then deploys a minimal implementation containing a selfdestruct function. They call upgradeToAndCall(impl, abi.encodeWithSignature('destroy()')) so the proxy delegatecalls selfdestruct, permanently bricking the proxy and any approved funds. This tests the claim's selfdestruct impact path specifically."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23990,
+  "llm_s": 13.41,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

@@ -1,0 +1,35 @@
+{
+ "report_id": "397",
+ "claimed_severity": "High",
+ "title": "Front-Running Vulnerability in submitDeploymentRequest",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitDeploymentRequest"
+ ],
+ "preconditions": [
+  "A deployment request exists with a valid requestID whose status is not Init, Pickup, or GeneratedProof",
+  "The legitimate user's submitDeploymentRequest transaction is pending in the mempool"
+ ],
+ "attacker_capabilities": [
+  "Any EOA / malicious actor able to monitor the mempool",
+  "Ability to submit a transaction with a higher gas price to front-run"
+ ],
+ "attack_steps": [
+  "Legitimate user creates a deployment request, generating a requestID",
+  "Legitimate user calls submitDeploymentRequest for that requestID",
+  "Attacker observes the pending transaction in the mempool",
+  "Attacker submits their own submitDeploymentRequest call with the same projectId and requestID at a higher gas price",
+  "Attacker's transaction is processed first, setting requestDeploymentStatus[requestID].status to Status.Pickup and deployWorkerAddr to the attacker's address",
+  "Legitimate user's transaction reverts on the Status.Pickup check, so they cannot pick up the request"
+ ],
+ "claimed_impact": "A malicious actor can front-run submitDeploymentRequest to claim any deployment request first, preventing legitimate users from picking up their own requests and causing denial of service for every user.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgent",
+  "submitDeploymentRequest"
+ ]
+}

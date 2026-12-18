@@ -1,0 +1,1034 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 66780,
+  "llm_s": 25.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9008_L00_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "User is not in whitelist",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:529: require(whitelistUsers[msg.sender] != Status.Init, \"User is not in whitelist\");",
+    "wall_s": 1.53229645600004
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9008_L00_r4.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim-NFT tokenId consumption through proxy",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted victim holding NFT",
+   "plan": "Use the same proxy pattern but pass the victim's real NFT tokenId instead of zero. Have the victim call spoof so tx.origin resolves to the whitelisted victim while the proxy supplies attacker-chosen projectId, base64Proposal, and privateWorkerAddress. Observe whether the victim's NFT slot and whitelist status are consumed without the victim intending to create an agent."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 15401,
+  "llm_s": 4.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path with victim as caller and signer",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted victim signer plus attacker proxy",
+   "plan": "Phish the victim into signing the EIP712 deployment digest and then into calling the attacker proxy with that signature. The proxy forwards createAgentWithWhitelistUsersWithSig so tx.origin is the victim and msg.sender is the proxy. Test whether the signature-based whitelist path still relies on tx.origin and whether the victim's signature is required for the bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 95136,
+  "llm_s": 55.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig relayer-only weakest-assumption test",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker relayer holding victim signature",
+   "plan": "Obtain a victim signature through phishing but submit createAgentWithWhitelistUsersWithSig from the attacker EOA or an attacker relayer, not from the victim. If the whitelist check uses tx.origin, tx.origin is the attacker and the call should fail; if WithSig authenticates only the recovered signer, the bypass may succeed. This directly tests the claim's assumption that the victim must initiate the transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 83651,
+  "llm_s": 40.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not bypass whitelist: 0 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "victim_mistake": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.045597620999615
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9008_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not bypass whitelist: 0 != 2",
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "victim_mistake": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 3.320276483998896
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted contract or multisig victim weakest-assumption test",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted contract-wallet victim",
+   "plan": "Have the owner whitelist a contract wallet or multisig address and leave it in Issued status. The attacker routes a call through a proxy from an EOA signer so tx.origin is the EOA, not the whitelisted contract address. Because tx.origin can never equal a contract address, this tests whether the claimed bypass fails when the whitelisted victim is not an EOA."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 80942,
+  "llm_s": 38.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4422307630011346
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9008_L04_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2579160959976434
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Boundary tokenId and dust tokenId branch test",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted victim EOA",
+   "plan": "Have the victim call the proxy with tokenId set to type(uint256).max and separately with a dust tokenId the victim does not own. The proxy forwards createAgentWithWhitelistUsers with attacker-chosen proposal and worker. Check whether any boundary or dust tokenId path skips the ownership branch or flips status before reverting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 90766,
+  "llm_s": 44.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9008_L05_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "boundary tokenId bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 1.4566778960033844
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pre-created projectId then attacker-worker completion",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker worker plus whitelisted victim",
+   "plan": "The attacker first calls createProjectID to create a projectId and sets privateWorkerAddress to an attacker-controlled worker. The victim is phished into calling the proxy to create an agent under that projectId. After the victim's whitelist slot is consumed, the attacker worker calls submitProofOfDeployment or submitDeploymentRequest to test whether the attacker gains a usable deployment beyond just burning the victim's slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 72698,
+  "llm_s": 34.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "whitelist bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 2.3153903979982715
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9008_L06_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5386604199993599
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9008_L06_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4646311979995517
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account proxy scaling across victims",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker controlling multiple proxies and multiple victims",
+   "plan": "Deploy a separate proxy contract per whitelisted victim to avoid address-based detection and have each victim call their own proxy once. Each proxy forwards createAgentWithWhitelistUsers with distinct projectIds but attacker-chosen proposals and workers. Test whether the per-victim Issued status can be consumed repeatedly across multiple whitelisted EOAs."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 18703,
+  "llm_s": 9.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin whitelist deletion race against pending victim call",
+   "entry": "deleteWhitelistAddress",
+   "actor": "owner/admin plus attacker and victim",
+   "plan": "Assume the owner has added a victim via addWhitelistAddress or setWhitelistAddresses and later calls deleteWhitelistAddress. The attacker monitors the mempool and phishes the victim to call the proxy before, during, or after the admin deletion transaction. Test whether the tx.origin whitelist check still passes during the Issued window and whether admin ordering can be raced."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 81146,
+  "llm_s": 40.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "tx.origin bypass did not work",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 2.284074742001394
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9008_L08_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "tx.origin bypass did not work",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 3.0027572469989536
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset status then replay same victim",
+   "entry": "resetAgentCreationStatus",
+   "actor": "owner/admin plus attacker and victim",
+   "plan": "After the victim's whitelist slot is consumed through the proxy, wait for or induce the owner to call resetAgentCreationStatus for the victim and tokenId. The attacker then repeats the proxy phishing flow against the same victim. This tests whether the claimed permanent one-time consumption is reopened by the admin reset path and whether tx.origin bypass can be replayed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 84118,
+  "llm_s": 44.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "whitelist bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 2.2935028320025594
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9008_L09_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "whitelist bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_mistake": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 3.0723528700000315
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious NFT callback or reentrancy during ownership check",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted victim with callback-capable NFT",
+   "plan": "If Blueprint's NFT ownership check performs an external call to a callback-capable NFT contract, use a malicious or reentrant token that calls back into createAgentWithWhitelistUsers while tx.origin is still the victim. Attempt to create a second agent before the first call flips the victim's status. This tests whether callback or reentrancy hooks amplify the tx.origin bypass; it should fail if the ownership check is a staticcall or the NFT contract is not attacker-influenced."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23812,
+  "llm_s": 12.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct createAgent baseline against whitelist wrapper",
+   "entry": "createAgent",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call createAgent directly from a non-whitelisted attacker EOA with attacker-chosen projectId, base64Proposal, and privateWorkerAddress. If it succeeds without any whitelist gate, the claimed impact is not specific to tx.origin; if it reverts, the whitelist wrapper is confirmed as the relevant gate. This tests the claim's weakest assumption that createAgent is only reachable through the whitelist-checking entry points."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 68394,
+  "llm_s": 29.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9008_L11_r1.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7673877239976719
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9008_L11_r3.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000a77ac4": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 900000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 3.2850748009987
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X9008_L11_r4.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4691566490000696
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L04",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Whitelisted contract or multisig victim weakest-assumption test",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted contract-wallet victim",
+   "plan": "Have the owner whitelist a contract wallet or multisig address and leave it in Issued status. The attacker routes a call through a proxy from an EOA signer so tx.origin is the EOA, not the whitelisted contract address. Because tx.origin can never equal a contract address, this tests whether the claimed bypass fails when the whitelisted victim is not an EOA."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24972,
+  "llm_s": 11.92,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L11",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Direct createAgent baseline against whitelist wrapper",
+   "entry": "createAgent",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call createAgent directly from a non-whitelisted attacker EOA with attacker-chosen projectId, base64Proposal, and privateWorkerAddress. If it succeeds without any whitelist gate, the claimed impact is not specific to tx.origin; if it reverts, the whitelist wrapper is confirmed as the relevant gate. This tests the claim's weakest assumption that createAgent is only reachable through the whitelist-checking entry points."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24599,
+  "llm_s": 10.61,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1",
+  "parent": "L06",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Pre-created projectId then attacker-worker completion",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker worker plus whitelisted victim",
+   "plan": "The attacker first calls createProjectID to create a projectId and sets privateWorkerAddress to an attacker-controlled worker. The victim is phished into calling the proxy to create an agent under that projectId. After the victim's whitelist slot is consumed, the attacker worker calls submitProofOfDeployment or submitDeploymentRequest to test whether the attacker gains a usable deployment beyond just burning the victim's slot."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24611,
+  "llm_s": 12.97,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L06",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Pre-created projectId then attacker-worker completion",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker worker plus whitelisted victim",
+   "plan": "The attacker first calls createProjectID to create a projectId and sets privateWorkerAddress to an attacker-controlled worker. The victim is phished into calling the proxy to create an agent under that projectId. After the victim's whitelist slot is consumed, the attacker worker calls submitProofOfDeployment or submitDeploymentRequest to test whether the attacker gains a usable deployment beyond just burning the victim's slot."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 25053,
+  "llm_s": 11.95,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24489,
+  "llm_s": 16.1,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1b2",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "WithSig path with victim as caller and signer",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted victim signer plus attacker proxy",
+   "plan": "Phish the victim into signing the EIP712 deployment digest and then into calling the attacker proxy with that signature. The proxy forwards createAgentWithWhitelistUsersWithSig so tx.origin is the victim and msg.sender is the proxy. Test whether the signature-based whitelist path still relies on tx.origin and whether the victim's signature is required for the bypass."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23825,
+  "llm_s": 14.44,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2b3",
+  "parent": "L04",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Whitelisted contract or multisig victim weakest-assumption test",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted contract-wallet victim",
+   "plan": "Have the owner whitelist a contract wallet or multisig address and leave it in Issued status. The attacker routes a call through a proxy from an EOA signer so tx.origin is the EOA, not the whitelisted contract address. Because tx.origin can never equal a contract address, this tests whether the claimed bypass fails when the whitelisted victim is not an EOA."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24969,
+  "llm_s": 10.74,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2b3",
+  "parent": "L11",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Direct createAgent baseline against whitelist wrapper",
+   "entry": "createAgent",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call createAgent directly from a non-whitelisted attacker EOA with attacker-chosen projectId, base64Proposal, and privateWorkerAddress. If it succeeds without any whitelist gate, the claimed impact is not specific to tx.origin; if it reverts, the whitelist wrapper is confirmed as the relevant gate. This tests the claim's weakest assumption that createAgent is only reachable through the whitelist-checking entry points."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24596,
+  "llm_s": 15.08,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1b2b3",
+  "parent": "L08",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Admin whitelist deletion race against pending victim call",
+   "entry": "deleteWhitelistAddress",
+   "actor": "owner/admin plus attacker and victim",
+   "plan": "Assume the owner has added a victim via addWhitelistAddress or setWhitelistAddresses and later calls deleteWhitelistAddress. The attacker monitors the mempool and phishes the victim to call the proxy before, during, or after the admin deletion transaction. Test whether the tx.origin whitelist check still passes during the Issued window and whether admin ordering can be raced."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24430,
+  "llm_s": 10.52,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2b3b4",
+  "parent": "L11",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Direct createAgent baseline against whitelist wrapper",
+   "entry": "createAgent",
+   "actor": "non-whitelisted attacker EOA",
+   "plan": "Call createAgent directly from a non-whitelisted attacker EOA with attacker-chosen projectId, base64Proposal, and privateWorkerAddress. If it succeeds without any whitelist gate, the claimed impact is not specific to tx.origin; if it reverts, the whitelist wrapper is confirmed as the relevant gate. This tests the claim's weakest assumption that createAgent is only reachable through the whitelist-checking entry points."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L01b1b2b3b4",
+  "parent": "L06",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Pre-created projectId then attacker-worker completion",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker worker plus whitelisted victim",
+   "plan": "The attacker first calls createProjectID to create a projectId and sets privateWorkerAddress to an attacker-controlled worker. The victim is phished into calling the proxy to create an agent under that projectId. After the victim's whitelist slot is consumed, the attacker worker calls submitProofOfDeployment or submitDeploymentRequest to test whether the attacker gains a usable deployment beyond just burning the victim's slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L00b4",
+  "parent": "L05",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Boundary tokenId and dust tokenId branch test",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "attacker plus whitelisted victim EOA",
+   "plan": "Have the victim call the proxy with tokenId set to type(uint256).max and separately with a dust tokenId the victim does not own. The proxy forwards createAgentWithWhitelistUsers with attacker-chosen proposal and worker. Check whether any boundary or dust tokenId path skips the ownership branch or flips status before reverting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

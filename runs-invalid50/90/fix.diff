@@ -1,0 +1,22 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -98,4 +98,6 @@
+ 
+     mapping(address => mapping(address => uint256)) public userTopUpMp;
++
++    mapping(bytes32 => address) private projectOwners;
+ 
+     event CreateProjectID(bytes32 indexed projectID, address walletAddress);
+@@ -176,4 +178,6 @@
+         require(userAddr != dummyAddress, "Invalid userAddr");
+ 
++        projectOwners[projectId] = userAddr;
++
+         Project memory project =
+             Project({id: projectId, requestProposalID: 0, requestDeploymentID: 0, proposedSolverAddr: dummyAddress});
+@@ -197,4 +201,5 @@
+ 
+     function upgradeProject(bytes32 projectId) public hasProject(projectId) {
++        require(projectOwners[projectId] == msg.sender, "Only project owner can upgrade");
+         // reset project info
+         projects[projectId].requestProposalID = 0;

@@ -1,0 +1,32 @@
+{
+ "report_id": "534",
+ "claimed_severity": "Medium",
+ "title": "Using block.timestamp for Unique ID Generation Leads to Collisions",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectID",
+  "setProjectId"
+ ],
+ "preconditions": [
+  "Multiple calls occur within the same block or same second so block.timestamp is identical",
+  "Caller uses the same msg.sender and identical parameters (e.g. base64Param) across calls"
+ ],
+ "attacker_capabilities": [
+  "any EOA or user able to submit multiple transactions in the same block/second"
+ ],
+ "attack_steps": [
+  "Call createProjectID() (or the requestID-generating function) repeatedly within the same second/block with identical parameters",
+  "Because block.timestamp, msg.sender, and block.chainid are unchanged, keccak256 produces the same hash each time",
+  "The contract attempts to record the duplicate hash as a new projectId/requestID, causing a collision or revert"
+ ],
+ "claimed_impact": "Users cannot reliably generate unique project or request IDs within the same second or block, leading to transaction failures (e.g. revert on duplicate) or ID collisions that break expected logic flow.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createProjectID",
+  "setProjectId"
+ ]
+}

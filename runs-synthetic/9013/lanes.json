@@ -1,0 +1,640 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 42099,
+  "llm_s": 21.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L00_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3064979820010194
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9013_L00_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.392234554001334
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay collision via createAgentWithTokenWithSig without mempool dependency",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer holding victim's EIP-712 signature",
+   "plan": "Take a victim's signed createAgentWithTokenWithSig payload (projectId, base64Proposal, privateWorkerAddress, serverURL, tokenAddress, signature) observed from a prior tx or off-chain channel. Because the EIP-712 digest likely does not bind block.timestamp or requestID, replay the same signature in a block whose timestamp you grind so the derived requestID collides with a victim request. This tests the weakest assumption that signatures bind the resulting requestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 33275,
+  "llm_s": 19.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L01_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6513014179981838
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9013_L01_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "requestID already picked by another worker, try a different requestID",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:611: \"requestID already picked by another worker, try a different requestID\"",
+    "wall_s": 2.3298576779998257
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Proposal-request ID hijack then chained deployment request poisoning",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "block producer / miner",
+   "plan": "Collide on the proposal requestID produced by createProjectIDAndProposalRequest (or its WithSig variant) so proposalRequest[projectId] and any derived deploymentIdList entries are poisoned by the attacker's tx. Then let the victim's subsequent deployment request inherit the same projectDeploymentId mapping. Check whether the victim's later createProjectIDAndDeploymentRequest or updateWorkerDeploymentConfig resolves against the attacker-written proposal/deployment entry."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 38972,
+  "llm_s": 20.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.566851551000582
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9013_L02_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_loss": 100000000000000000000,
+     "attacker_gain": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.500502491999214
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfigWithSig fee redirection under collided requestID",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "attacker relayer using victim's signed config update",
+   "plan": "Obtain the victim's signed updateWorkerDeploymentConfigWithSig payload and submit it in a block where the requestID resolves to the attacker-controlled deploymentOwners entry created by a timestamp-grinded collision. The ownership check passes against the attacker entry while payWithERC20 pulls the victim's ERC20 fee to feeCollectionWalletAddress for a deployment whose deployWorkerAddr points at the attacker's worker. Measure whether the victim's allowance is consumed and whether the attacker's worker gains control of the config."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 70.0,
+  "tokens": 27393,
+  "llm_s": 43.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID ownership was not hijacked by attacker",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "mockToken.transferFrom reverted: ERC20: transfer amount exceeds balance",
+    "wall_s": 2.4686710919995676
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9013_L03_r2.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x412c1E30d859A0c945F9D2776A0f07336B827396": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3749503069993807
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker worker claims hijacked request at zero cost via submitDeploymentRequest",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker-controlled worker address",
+   "plan": "After the timestamp-grinded collision makes deploymentOwners[requestID] point at the attacker, call submitDeploymentRequest(projectId, requestID) from the attacker worker. Confirm status flips to Pickup and deployWorkerAddr is set to the attacker's worker without any ERC20 fee being paid by the attacker. Cross-check that the victim's paid fee from the earlier updateWorkerDeploymentConfig flow is not refunded or reassigned."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 44005,
+  "llm_s": 23.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not hijack request ownership",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 2.7478100580010505
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reverse-ordering test: victim lands first, attacker overwrites deploymentOwners",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "block producer / miner",
+   "plan": "This tests the claim's assumption that ownership is first-write-wins. Include the victim's tx first at timestamp T so deploymentOwners[requestID] == victim, then include the attacker's colliding createProjectIDAndDeploymentRequest in the same block at the same timestamp T. Check whether the attacker's write reverts, is ignored, or overwrites deploymentOwners, which determines whether hijacking requires front-running or also works as a back-run."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 46291,
+  "llm_s": 21.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker failed to overwrite deploymentOwners",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.3049198830012756
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block same-timestamp determinism test (no grinding required)",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "ordinary attacker (non-miner)",
+   "plan": "Submit two createProjectIDAndDeploymentRequest txs from different senders with identical projectId/base64Proposal/serverURL in the same block so both see the same block.timestamp. If the resulting requestIDs are identical, collision is trivial and requires no miner collusion; if they differ, infer that sender address or a nonce is mixed into the requestID and re-scope the grinding surface. This directly probes the claim's core timestamp-derivation assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 38955,
+  "llm_s": 16.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker call reverted: same-project collision impossible",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.0041369419996045
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createAgentWithNFT whitelist path with dust tokenId collision",
+   "entry": "createAgentWithNFT",
+   "actor": "whitelisted attacker account",
+   "plan": "Use the NFT/whitelist-gated creation path with a dust tokenId (e.g., 0 or an owned cheap NFT) and a timestamp-ground input so the resulting requestID collides with a victim's in-flight deployment request. Check whether the whitelist/NFT ownership check is enforced before or after the requestID is written to deploymentOwners. This tests whether the hijack surface extends to non-token creation paths."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 47580,
+  "llm_s": 22.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID collision did not occur: 0xc3054bac71f631749c5c574deb4a8912a7ab2ae571b056f0c11c22d1de2336a0 != 0x655e11f582490c29dfe06bcb4e768ccd272b3c6b9ceb8897fec2fcd88e56b415",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.207355902002746
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "createProjectIDAndPrivateDeploymentRequest with attacker privateWorkerAddress",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "block producer / miner",
+   "plan": "Grind the timestamp so the attacker's createProjectIDAndPrivateDeploymentRequest produces the same requestID as the victim's pending request, while setting privateWorkerAddress to the attacker's worker. Verify whether deploymentOwners[requestID] and the private worker field are both attacker-controlled. Then let the victim's updateWorkerDeploymentConfig resolve ownership against the attacker entry and redirect fees."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 47496,
+  "llm_s": 23.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID collision should not happen: 0xc497441d1bb1c836f8f2f26aaf82883085d7b511dcf395a83d6452b1a797a63a != 0x2968fe42790c9f5ff5ac8099c8da18f4b56598a59a1ada33e0ac8e5c0d48add4",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.0464538899977924
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account birthday grinding across many projectIds",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker controlling many EOAs",
+   "plan": "Pre-create N projectIds and grind timestamps across multiple attacker accounts to widen the set of producible requestIDs, increasing collision probability within the drift window without needing precise miner control. Submit the colliding attacker tx from whichever account lands the matching requestID first. Check whether deploymentIdList[projectDeploymentId] permits duplicate requestIDs and whether the victim's tx reverts or silently coexists."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12857,
+  "llm_s": 18.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-approval fee drain via victim updateWorkerDeploymentConfig under collision",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "victim (unwitting) with attacker as miner",
+   "plan": "Assume the victim has granted max ERC20 approval to BlueprintV5 and calls updateWorkerDeploymentConfig(tokenAddress, projectId, requestID, config) on a requestID that the attacker has pre-hijacked via timestamp collision. Observe whether payWithERC20 pulls the full configured UPDATE_AGENT_OP cost to feeCollectionWalletAddress while the attacker's worker retains deployWorkerAddr control. Test with max approval and a high setUpdateCreateAgentTokenCost value to bound the loss."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23947,
+  "llm_s": 14.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost / unset fee-collection boundary test of the claim's preconditions",
+   "entry": "createAgentWithToken",
+   "actor": "block producer / miner",
+   "plan": "Run the timestamp-grinded requestID collision while UPDATE_AGENT_OP / CREATE_AGENT_OP cost is zero or feeCollectionWalletAddress is unset, to isolate whether request-ID hijacking and deploymentOwners reassignment still occur without ERC20 fee movement. This tests the claim's stated preconditions and severity boundary: if ownership hijack succeeds at zero cost, the root cause is broader than fund loss; if it fails, the precondition is load-bearing. Also vary tokenAddress to a non-standard ERC20 to see whether payWithERC20 reverts and blocks the hijack path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 13501,
+  "llm_s": 25.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9013_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 25055,
+  "llm_s": 11.9,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Signature replay collision via createAgentWithTokenWithSig without mempool dependency",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer holding victim's EIP-712 signature",
+   "plan": "Take a victim's signed createAgentWithTokenWithSig payload (projectId, base64Proposal, privateWorkerAddress, serverURL, tokenAddress, signature) observed from a prior tx or off-chain channel. Because the EIP-712 digest likely does not bind block.timestamp or requestID, replay the same signature in a block whose timestamp you grind so the derived requestID collides with a victim request. This tests the weakest assumption that signatures bind the resulting requestID."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12773,
+  "llm_s": 5.17,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9013_L10b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Only deployment owner can update config",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/BlueprintCore.sol:640: require(deploymentOwners[requestID] == userAddress, \"Only deployment owner can update config\");",
+    "wall_s": 2.302802143000008
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Proposal-request ID hijack then chained deployment request poisoning",
+   "entry": "createProjectIDAndProposalRequest",
+   "actor": "block producer / miner",
+   "plan": "Collide on the proposal requestID produced by createProjectIDAndProposalRequest (or its WithSig variant) so proposalRequest[projectId] and any derived deploymentIdList entries are poisoned by the attacker's tx. Then let the victim's subsequent deployment request inherit the same projectDeploymentId mapping. Check whether the victim's later createProjectIDAndDeploymentRequest or updateWorkerDeploymentConfig resolves against the attacker-written proposal/deployment entry."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16084,
+  "llm_s": 4.56,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9013_L11b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000a77A": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.362699971999973
+   }
+  ]
+ }
+]

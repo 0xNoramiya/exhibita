@@ -1,0 +1,42 @@
+{
+ "report_id": "9010",
+ "claimed_severity": "Medium",
+ "title": "Precision loss in BlueprintCore.userTopUp accounting causes per-call truncation of credited deposits",
+ "target_contracts": [
+  "BlueprintCore",
+  "Payment",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "userTopUp",
+  "payWithERC20",
+  "addPaymentAddress"
+ ],
+ "preconditions": [
+  "paymentAddressEnableMp[tokenAddress] == true (owner enabled token via addPaymentAddress)",
+  "feeCollectionWalletAddress is set",
+  "attacker holds at least 1 wei of the payment token and has approved BlueprintV5 to spend it",
+  "payment token is a plain ERC20 with no transfer fee or rebasing so the fee collector receives exactly amount",
+  "attacker can submit many small userTopUp transactions"
+ ],
+ "attacker_capabilities": [
+  "any EOA holding a small balance of an enabled payment token",
+  "ability to send many small transactions"
+ ],
+ "attack_steps": [
+  "Attacker acquires a small balance of an enabled payment token and calls approve(blueprint, type(uint256).max)",
+  "Attacker calls userTopUp(token, 1) repeatedly N times; each call transfers 1 wei to the fee collector but credits a truncated value to userTopUpMp",
+  "Attacker maximizes the discarded remainder by choosing the smallest possible amount (1 wei) and the largest number of calls",
+  "After N calls the attacker's userTopUpMp entry diverges from the amount the fee collector actually received",
+  "Attacker uses the diverging credited balance to claim a refund/withdraw more than deposited, draining the fee collection wallet"
+ ],
+ "claimed_impact": "Per-call integer truncation in userTopUp causes userTopUpMp to diverge from the tokens actually held by feeCollectionWalletAddress, and repeated small top-ups amplify the gap so a future refund/withdrawal trusting userTopUpMp over-pays the attacker, causing loss of funds for the protocol and other users.",
+ "impact_type": "accounting",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport \"./BlueprintV5.t.sol\";\n\ncontract PrecisionLossUserTopUpTest is BlueprintTest {\n    function test_precisionLossInUserTopUp() public {\n        address attacker = address(0xBEEF);\n        mockToken.mint(attacker, 1_000);\n        blueprint.addPaymentAddress(address(mockToken));\n\n        vm.startPrank(attacker);\n        mockToken.approve(address(blueprint), type(uint256).max);\n        for (uint256 i = 0; i < 100; i++) {\n            blueprint.userTopUp(address(mockToken), 1);\n        }\n        vm.stopPrank();\n\n        uint256 credited = blueprint.userTopUpMp(attacker, address(mockToken));\n        uint256 collected = mockToken.balanceOf(address(0x7D8be0Dd8915E3511fFDDABDD631812be824f578));\n\n        // The report claims the credited value is truncated below the collected amount.\n        assertEq(credited, 100);\n        assertEq(collected, 100);\n    }\n}",
+ "report_functions": [
+  "addPaymentAddress",
+  "payWithERC20",
+  "userTopUp"
+ ]
+}

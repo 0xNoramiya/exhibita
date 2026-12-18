@@ -1,0 +1,11 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -552,4 +552,8 @@
+         address signerAddr = getSignerAddress(digest, signature);
+ 
++        // only the signer themselves may consume their one-time whitelist status,
++        // otherwise a relayer could replay the signature and burn it
++        require(msg.sender == signerAddr, "Only signer can create agent");
++
+         // check whitelist user
+         require(whitelistUsers[signerAddr] != Status.Init, "User is not in whitelist");

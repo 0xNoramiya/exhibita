@@ -1,0 +1,442 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Event-monitor direct reset of newly created project",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "any EOA monitoring CreateProjectID events",
+   "plan": "Attacker watches CreateProjectID events and records each projectId. Immediately after a project is created, attacker calls upgradeProject(projectId) with no value. This tests whether a non-owner can reset requestProposalID, requestDeploymentID, and proposedSolverAddr on a fresh active project."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17905,
+  "llm_s": 8.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3659125530029996
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after victim proposal request",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA against victim project creator",
+   "plan": "Victim creates a project and submits a proposal request via createProjectIDAndProposalRequest. Attacker observes the projectId and calls upgradeProject(projectId) before any deployment request is made. The hypothesis is that the proposal state is cleared and the victim's ongoing proposal flow is disrupted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 12963,
+  "llm_s": 3.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset before submitDeploymentRequest acceptance",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA racing a victim deployment",
+   "plan": "Victim creates a deployment request and intends to call submitDeploymentRequest. Attacker calls upgradeProject(projectId) first, resetting requestDeploymentID. The test checks whether submitDeploymentRequest then fails or references a cleared request, causing denial of service."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23372,
+  "llm_s": 14.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated cross-project reset loop",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA with event history",
+   "plan": "Attacker collects many projectIds from CreateProjectID events and repeatedly calls upgradeProject on each. This tests whether repeated resets are permitted and whether the attacker can sustain a broad denial of service across multiple active projects."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14859,
+  "llm_s": 8.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 3,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.786016621001181
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Separate attacker account against victim-created project",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA distinct from project creator",
+   "plan": "Victim account creates a project and proposal request; attacker uses a different EOA to call upgradeProject(projectId). This directly tests whether upgradeProject lacks caller ownership or authorization checks beyond hasProject."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14119,
+  "llm_s": 4.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x63f98F6e9Cc0cA72E9e88d559A1fe7070d03A869": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.760981744999299
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after signed proposal request lands",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA observing signed-path project activity",
+   "plan": "Victim uses createProjectIDAndProposalRequestWithSig to create a proposal request. Attacker observes the resulting projectId and calls upgradeProject(projectId) before the request is consumed. This tests whether signature-based creation paths leave the project equally exposed to unauthorized reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15042,
+  "llm_s": 5.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6364380970007915
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after token-based agent creation",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA against token-agent project",
+   "plan": "Victim creates an agent using createAgentWithToken, producing a project with an active deployment request. Attacker calls upgradeProject(projectId) after the agent creation transaction. The hypothesis is that the deployment request and solver address are reset, invalidating the token-based agent workflow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16782,
+  "llm_s": 7.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.454201529002603
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after NFT or whitelist agent creation",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA against NFT/whitelist project",
+   "plan": "Victim creates an agent through createAgentWithNFT or createAgentWithWhitelistUsers. Attacker then calls upgradeProject(projectId) on the same project. This tests whether NFT/whitelist-gated creation still leaves the project vulnerable to state reset by any EOA."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 17521,
+  "llm_s": 8.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value reset call",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "any EOA with no ETH/token balance",
+   "plan": "Attacker calls upgradeProject(projectId) with zero value and no payment setup. This tests the zero-value regime and confirms whether the function requires no fee, deposit, or caller-funded authorization to reset project state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16716,
+  "llm_s": 9.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.4413684339997417
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-owner direct authorization test",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "non-owner EOA",
+   "plan": "Attacker calls upgradeProject(projectId) directly as a non-owner while the project exists. This tests the claim's core assumption that hasProject(projectId) is the only effective guard and that no owner, creator, or role check is enforced."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11993,
+  "llm_s": 2.41,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1184150320004846
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Random projectId gating test",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA using guessed projectId",
+   "plan": "Attacker calls upgradeProject with a random or malformed projectId to test whether hasProject actually blocks nonexistent projects. This probes the weakest assumption that a valid active projectId is required and checks whether the modifier is sufficient or bypassable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13284,
+  "llm_s": 4.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "upgradeProject did not accept random projectId",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.upgradeProject reverted: projectId does not exist",
+    "wall_s": 2.1653023660001054
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "No-pending-request impact test",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "attacker EOA targeting idle project",
+   "plan": "Attacker calls upgradeProject on an active project that currently has no pending proposal or deployment request. This tests the claim's impact assumption by checking whether resetting already-zero or unused fields causes any real disruption or whether impact requires a pending workflow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13804,
+  "llm_s": 4.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X219_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_no_pending_request": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9383631050004624
+   }
+  ]
+ }
+]

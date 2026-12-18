@@ -1,0 +1,33 @@
+{
+ "report_id": "146",
+ "claimed_severity": "Medium",
+ "title": "Anyone Can Call `BlueprintCore::upgradeProject` Even If Not Their Project",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "A project has been created and recorded in the projects mapping",
+  "The project has proposal and deployment data stored in its struct",
+  "The attacker knows a valid project ID"
+ ],
+ "attacker_capabilities": [
+  "any address / any EOA",
+  "knowledge of a valid project ID"
+ ],
+ "attack_steps": [
+  "A legitimate user creates a project and associated deployments",
+  "An attacker calls upgradeProject(projectId) for the target project",
+  "The call resets requestProposalID to 0, requestDeploymentID to 0, and proposedSolverAddr to dummyAddress"
+ ],
+ "claimed_impact": "Any address can reset a project's stored data, severing the link to its proposal and deployment history and clearing the solver assignment, so getProjectInfo returns all zero values.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "getProjectInfo",
+  "upgradeProject"
+ ]
+}

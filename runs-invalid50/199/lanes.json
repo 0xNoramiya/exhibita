@@ -1,0 +1,1009 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run reinitializer(5) on fresh BlueprintV5 before admin initializes",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker (deployer watcher / MEV bot)",
+   "plan": "Monitor mempool/deployment for a new BlueprintV5 proxy and immediately submit initialize() in the same or next block, racing the admin's own initialization transaction. Because initialize() carries reinitializer(5) but no onlyOwner, the first caller becomes owner. Then verify ownership via a subsequent onlyOwner call such as setFeeCollectionWalletAddress."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23239,
+  "llm_s": 7.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X199_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-initialize after V5->V6 upgrade if version counter is not bumped",
+   "entry": "BlueprintV6.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "After the admin upgrades the proxy from BlueprintV5 to BlueprintV6, call initialize() again and check whether the reinitializer guard still blocks (V6 may use reinitializer(6) or a plain initializer). If the upgrade reset or bypassed the version counter, the attacker claims ownership post-upgrade. Confirm by attempting an onlyOwner setter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 75295,
+  "llm_s": 30.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.9923360680004407
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L01_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.2768836700015527
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: reinitializer(5) already consumed blocks the attack",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Assume the admin already called initialize() during deployment; attacker calls initialize() a second time and records whether it reverts. This tests the claim's weakest assumption that initialize() is 're-initializable' at all. If it reverts, the ownership-claim half of the claim is falsified unless storage clash resets the version slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 71865,
+  "llm_s": 28.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize reverted: reinitializer(5) already consumed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.9822610580013134
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize reverted: reinitializer(5) already consumed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.386906617000932
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: V5 deployed directly (no proxy) so no upgrade clash exists",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Check whether BlueprintV5 is deployed as a standalone contract rather than behind an ERC1967/UUPS proxy; if standalone, no upgrade storage clash is possible. Still call initialize() on the direct deployment to see whether the constructor already initialized it or whether it is open to anyone. This isolates the reinit claim from the storage-gap claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 50907,
+  "llm_s": 12.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidInitialization()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.9422269459973904
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X199_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not claim ownership: 0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 != 0x0000000000000000000000000000000000000Bad",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.3475102899974445
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X199_L03_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3376367790006043
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Storage clash: inherited non-gap storage shifts owner slot in V6",
+   "entry": "BlueprintCore.createProjectID()",
+   "actor": "unprivileged attacker",
+   "plan": "After upgrade to V6, call createProjectID() repeatedly so the projectIDs mapping writes into a slot that, under V6's appended/changed layout, overlaps the owner or whitelist storage. Then check whether the attacker address now reads as owner via an onlyOwner-gated call. This directly exercises the missing-storage-gap root cause."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 18068,
+  "llm_s": 8.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Storage clash via unbounded setWorkerPublicKey write",
+   "entry": "BlueprintCore.setWorkerPublicKey(bytes)",
+   "actor": "unprivileged attacker",
+   "plan": "Call setWorkerPublicKey with a large or carefully sized byte array so the dynamic bytes write extends into slots that V6 reinterprets as ownership/whitelist/fee variables. Then probe owner-gated functions to see whether the overwritten slot grants privilege. Vary payload length (dust, normal, max) to find a colliding offset."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 3.0,
+  "tokens": 11349,
+  "llm_s": 10.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "rejected",
+    "score": 3.0,
+    "reason": "forbidden cheatcode vm.store",
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Storage clash corrupts whitelist mapping to bypass createAgentWithWhitelistUsers",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers(...)",
+   "actor": "unprivileged attacker with a second victim account",
+   "plan": "After upgrade, exploit a layout collision so the isWhitelistUser mapping slot overlaps a slot the attacker can write via createProjectID or setWorkerPublicKey. Then call createAgentWithWhitelistUsers with tokenId to mint an agent as if whitelisted. Use a second account as the victim to compare pre/post-upgrade whitelist reads."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24572,
+  "llm_s": 5.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X199_L06_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature path: EIP712 domain/storage clash enables WithSig replay",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(...)",
+   "actor": "relayer submitting a victim's signature",
+   "plan": "After upgrade, if EIP712 storage (domain separator / nonce / signer slot) collides with an inherited non-gap contract's storage, the digest or nonce may be corrupted. Capture a victim's valid signature pre-upgrade and replay it post-upgrade through the WithSig entrypoint. Compare against the direct createProjectIDAndProposalRequest path to isolate the signature-specific effect."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 69189,
+  "llm_s": 25.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "signature replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndProposalRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.0384724120012834
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X199_L07_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3234015710004314
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L07_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 300000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2574412120011402
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X199_L07_r4.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 300000000000000000000,
+     "replay_count": 3,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 600000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 300000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.340912573003152
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-claim chain: reinit then whitelist self and mint agent",
+   "entry": "Blueprint.addWhitelistAddress(address)",
+   "actor": "unprivileged attacker (post-reinit owner)",
+   "plan": "Assuming initialize() succeeds for the attacker, immediately call addWhitelistAddress(attacker) and setNFTContractAddress to a controlled NFT, then createAgentWithWhitelistUsers to mint. This demonstrates concrete impact beyond ownership. Vary tokenId (0, dust, max uint256) to check boundary handling."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24862,
+  "llm_s": 4.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X199_L08_r2.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fee redirection after reinit ownership via setFeeCollectionWalletAddress",
+   "entry": "Blueprint.setFeeCollectionWalletAddress(address)",
+   "actor": "unprivileged attacker (post-reinit owner)",
+   "plan": "After claiming ownership through initialize(), call setFeeCollectionWalletAddress(attacker) and addPaymentAddress(attacker) to redirect protocol fees. Then trigger a payment flow (userTopUp with dust and max amounts) to confirm funds route to the attacker. This tests value-regime sensitivity of the impact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12173,
+  "llm_s": 2.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin-role reinit: privileged actor resets ownership post-upgrade",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "admin / compromised admin key",
+   "plan": "Have the admin call initialize() again after the V5->V6 upgrade to test whether the reinitializer guard permits a privileged reset of owner/state. If it succeeds, this is an admin-triggered storage/ownership reset rather than an unprivileged attack. Compare with the attacker path to separate access-control from reinitializer semantics."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 75717,
+  "llm_s": 34.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.406808361000003
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L10_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.4206300069999998
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker/relayer path: layout shift bypasses hasProject in deployment flow",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfig(...)",
+   "actor": "worker or relayer account",
+   "plan": "After upgrade, call updateWorkerDeploymentConfig (and its WithSig variant) with a projectId/requestID whose mapping slot may have shifted due to missing storage gaps. If the hasProject/hasRequest checks read a colliding slot, the worker can mutate deployment config for a project it does not own. Then call submitDeploymentRequest to observe acceptance."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 54983,
+  "llm_s": 23.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X199_L11_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 1.5947746579986415
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L11_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 2.531670429998485
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Re-initialize after V5->V6 upgrade if version counter is not bumped",
+   "entry": "BlueprintV6.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "After the admin upgrades the proxy from BlueprintV5 to BlueprintV6, call initialize() again and check whether the reinitializer guard still blocks (V6 may use reinitializer(6) or a plain initializer). If the upgrade reset or bypassed the version counter, the attacker claims ownership post-upgrade. Confirm by attempting an onlyOwner setter."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 47620,
+  "llm_s": 18.99,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L09b1_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.4093578739993973
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X199_L09b1_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: reinitializer(5) already consumed blocks the attack",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Assume the admin already called initialize() during deployment; attacker calls initialize() a second time and records whether it reverts. This tests the claim's weakest assumption that initialize() is 're-initializable' at all. If it reverts, the ownership-claim half of the claim is falsified unless storage clash resets the version slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 60161,
+  "llm_s": 26.84,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L04b1_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize reverted: reinitializer(5) already consumed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.2599832779997087
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L03",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Weakest-assumption test: V5 deployed directly (no proxy) so no upgrade clash exists",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Check whether BlueprintV5 is deployed as a standalone contract rather than behind an ERC1967/UUPS proxy; if standalone, no upgrade storage clash is possible. Still call initialize() on the direct deployment to see whether the constructor already initialized it or whether it is open to anyone. This isolates the reinit claim from the storage-gap claim."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 25493,
+  "llm_s": 6.08,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X199_L05b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L05b1_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "owner unchanged (admin still owns)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.247259625000879
+   }
+  ]
+ },
+ {
+  "id": "L00b2",
+  "parent": "L07",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Signature path: EIP712 domain/storage clash enables WithSig replay",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(...)",
+   "actor": "relayer submitting a victim's signature",
+   "plan": "After upgrade, if EIP712 storage (domain separator / nonce / signer slot) collides with an inherited non-gap contract's storage, the digest or nonce may be corrupted. Capture a victim's valid signature pre-upgrade and replay it post-upgrade through the WithSig entrypoint. Compare against the direct createProjectIDAndProposalRequest path to isolate the signature-specific effect."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 14049,
+  "llm_s": 3.02,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L00b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b2",
+  "parent": "L01",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Re-initialize after V5->V6 upgrade if version counter is not bumped",
+   "entry": "BlueprintV6.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "After the admin upgrades the proxy from BlueprintV5 to BlueprintV6, call initialize() again and check whether the reinitializer guard still blocks (V6 may use reinitializer(6) or a plain initializer). If the upgrade reset or bypassed the version counter, the attacker claims ownership post-upgrade. Confirm by attempting an onlyOwner setter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 27061,
+  "llm_s": 47.12,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L06b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialize failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.3890125370016904
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X199_L06b2_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b2",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Weakest-assumption test: reinitializer(5) already consumed blocks the attack",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Assume the admin already called initialize() during deployment; attacker calls initialize() a second time and records whether it reverts. This tests the claim's weakest assumption that initialize() is 're-initializable' at all. If it reverts, the ownership-claim half of the claim is falsified unless storage clash resets the version slot."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 23749,
+  "llm_s": 12.81,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X199_L08b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "initialize reverted: reinitializer(5) already consumed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 2.182313711000461
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X199_L08b2_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b3",
+  "parent": "L07",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Signature path: EIP712 domain/storage clash enables WithSig replay",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(...)",
+   "actor": "relayer submitting a victim's signature",
+   "plan": "After upgrade, if EIP712 storage (domain separator / nonce / signer slot) collides with an inherited non-gap contract's storage, the digest or nonce may be corrupted. Capture a victim's valid signature pre-upgrade and replay it post-upgrade through the WithSig entrypoint. Compare against the direct createProjectIDAndProposalRequest path to isolate the signature-specific effect."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24862,
+  "llm_s": 11.02,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b3",
+  "parent": "L01",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Re-initialize after V5->V6 upgrade if version counter is not bumped",
+   "entry": "BlueprintV6.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "After the admin upgrades the proxy from BlueprintV5 to BlueprintV6, call initialize() again and check whether the reinitializer guard still blocks (V6 may use reinitializer(6) or a plain initializer). If the upgrade reset or bypassed the version counter, the attacker claims ownership post-upgrade. Confirm by attempting an onlyOwner setter."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 11982,
+  "llm_s": 11.27,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X199_L11b3_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b2b3",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Weakest-assumption test: reinitializer(5) already consumed blocks the attack",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Assume the admin already called initialize() during deployment; attacker calls initialize() a second time and records whether it reverts. This tests the claim's weakest assumption that initialize() is 're-initializable' at all. If it reverts, the ownership-claim half of the claim is falsified unless storage clash resets the version slot."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23818,
+  "llm_s": 10.88,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b4",
+  "parent": "L07",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Signature path: EIP712 domain/storage clash enables WithSig replay",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig(...)",
+   "actor": "relayer submitting a victim's signature",
+   "plan": "After upgrade, if EIP712 storage (domain separator / nonce / signer slot) collides with an inherited non-gap contract's storage, the digest or nonce may be corrupted. Capture a victim's valid signature pre-upgrade and replay it post-upgrade through the WithSig entrypoint. Compare against the direct createProjectIDAndProposalRequest path to isolate the signature-specific effect."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L08b2b4",
+  "parent": "L03",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: V5 deployed directly (no proxy) so no upgrade clash exists",
+   "entry": "BlueprintV5.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "Check whether BlueprintV5 is deployed as a standalone contract rather than behind an ERC1967/UUPS proxy; if standalone, no upgrade storage clash is possible. Still call initialize() on the direct deployment to see whether the constructor already initialized it or whether it is open to anyone. This isolates the reinit claim from the storage-gap claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b3b4",
+  "parent": "L01",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Re-initialize after V5->V6 upgrade if version counter is not bumped",
+   "entry": "BlueprintV6.initialize()",
+   "actor": "unprivileged attacker",
+   "plan": "After the admin upgrades the proxy from BlueprintV5 to BlueprintV6, call initialize() again and check whether the reinitializer guard still blocks (V6 may use reinitializer(6) or a plain initializer). If the upgrade reset or bypassed the version counter, the attacker claims ownership post-upgrade. Confirm by attempting an onlyOwner setter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

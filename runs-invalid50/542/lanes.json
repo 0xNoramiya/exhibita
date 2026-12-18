@@ -1,0 +1,463 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct front-run pickup of victim deployment request",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "Attacker monitors pending createProjectIDAndDeploymentRequest transactions and identifies the victim requestID. Before the legitimate worker calls submitDeploymentRequest, attacker calls it with the victim projectId and requestID. The call sets status to Pickup and deployWorkerAddr to attacker, so the worker's later pickup reverts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13845,
+  "llm_s": 4.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.181840484998247
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Hijack then submit bogus deployment proof",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker EOA",
+   "plan": "After attacker has unauthorizedly picked up a victim request, attacker calls submitProofOfDeployment with an arbitrary base64 proof. Because deployWorkerAddr is attacker, the proof path may accept attacker as the worker. This can falsely complete or corrupt the deployment workflow while blocking the real worker's proof."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 11419,
+  "llm_s": 8.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 2.247409391999099
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Victim worker recovery attempt after hijack",
+   "entry": "submitDeploymentRequest",
+   "actor": "legitimate worker",
+   "plan": "Attacker first calls submitDeploymentRequest on a victim request to set Pickup and attacker as deployWorkerAddr. The legitimate worker then attempts submitDeploymentRequest for the same requestID and should revert with the already-picked error. The worker's submitProofOfDeployment should also revert with Wrong worker address, confirming the claimed DoS."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14924,
+  "llm_s": 4.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x6E9972213BF459853FA33E28Ab7219e9157C8d02": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.177241575998778
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request hijack ignoring privateWorkerAddress",
+   "entry": "createProjectIDAndPrivateDeploymentRequest -> submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "A victim creates a private deployment request naming a privateWorkerAddress. Attacker calls submitDeploymentRequest for that requestID without being the named private worker. If submitDeploymentRequest does not enforce privateWorkerAddress, attacker becomes deployWorkerAddr and blocks the intended worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 18977,
+  "llm_s": 9.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "after probe should revert if hijacked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.submitDeploymentRequest reverted: requestID already picked by another worker, try a different requestID",
+    "wall_s": 2.1731548349998775
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-user agent request pickup hijack",
+   "entry": "createAgentWithWhitelistUsers -> submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "A whitelisted victim creates an agent deployment request through createAgentWithWhitelistUsers. Attacker, who is not the intended worker, calls submitDeploymentRequest before the worker. This tests whether creation-time whitelist checks protect the later pickup step."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16526,
+  "llm_s": 7.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001111": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000002222": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000004444": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1906141270010266
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT-paid agent request pickup hijack",
+   "entry": "createAgentWithNFT -> submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "A victim creates an agent deployment request using createAgentWithNFT with normal NFT ownership. Attacker immediately calls submitDeploymentRequest for the resulting requestID before the legitimate worker. The paid creation path still leaves pickup unauthenticated, so attacker can set deployWorkerAddr and block the worker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14453,
+  "llm_s": 4.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.217093441999168
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-paid request hijack with dust or max-cost payment",
+   "entry": "createAgentWithToken -> submitDeploymentRequest",
+   "actor": "attacker EOA",
+   "plan": "A victim creates an agent deployment request via createAgentWithToken, using either dust or max-cost ERC20 payment. Attacker calls submitDeploymentRequest with zero value before the worker. The hijack requires no payment and blocks the worker's pickup and proof submission."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16934,
+  "llm_s": 7.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 800000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1752669230008905
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig relayer path then unauthorized pickup",
+   "entry": "createProjectIDAndDeploymentRequestWithSig -> submitDeploymentRequest",
+   "actor": "relayer/attacker",
+   "plan": "A relayer submits a victim-signed deployment request through createProjectIDAndDeploymentRequestWithSig. Before the legitimate worker acts, attacker calls submitDeploymentRequest for the created requestID. This tests whether the WithSig creation path adds any pickup authorization that the direct path lacks."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17365,
+  "llm_s": 8.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.2213409370015142
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account mass pickup disruption",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker with multiple EOAs/contracts",
+   "plan": "Attacker enumerates deployment requestIDs from events and uses multiple accounts to call submitDeploymentRequest on every request not already in Pickup. Each call sets attacker-controlled deployWorkerAddr for that request. This creates broad workflow disruption across many victim requests with zero-value calls."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16287,
+  "llm_s": 5.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9748239440014004
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback reentrancy during token payment into victim pickup",
+   "entry": "createAgentWithToken -> submitDeploymentRequest",
+   "actor": "attacker contract with malicious ERC20",
+   "plan": "Attacker deploys a malicious ERC20 whose transferFrom executes a callback into BlueprintCore. During createAgentWithToken payment processing, the token callback calls submitDeploymentRequest on an existing victim requestID. This tests whether a callback/reentrancy hook can perform the unauthorized pickup in the same transaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19087,
+  "llm_s": 9.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.1221476680002525
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-hijack worker configuration corruption",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker EOA",
+   "plan": "After attacker becomes deployWorkerAddr through unauthorized submitDeploymentRequest, attacker calls updateWorkerDeploymentConfig for the victim request. If the function trusts deployWorkerAddr, attacker can replace the deployment configuration with arbitrary data. This tests downstream impact beyond simple pickup blocking."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 17986,
+  "llm_s": 8.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "config update bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.updateWorkerDeploymentConfig reverted: Only deployment owner can update config",
+    "wall_s": 2.0158336160020554
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "RequestID discoverability and same-block race assumption",
+   "entry": "submitDeploymentRequest",
+   "actor": "attacker/block builder",
+   "plan": "Attacker watches pending createProjectIDAndDeploymentRequest calldata and attempts to compute the requestID deterministically from projectId and request parameters. Attacker then bundles submitDeploymentRequest immediately after creation in the same block before the worker. This tests the weakest assumption that the attacker can know the requestID and reliably win the pickup race."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19930,
+  "llm_s": 12.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X542_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.145139640000707
+   }
+  ]
+ }
+]

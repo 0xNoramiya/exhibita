@@ -225,7 +225,7 @@ Found by reading the first complete run's verdicts against the judging:
    lane is told to find a path without owner misbehaviour.
 
 `exhibit rescore` re-applies the oracle to recorded evidence (`evidence/vuln_pass.forge.json`,
-`fix_check.json`) with no model calls; the pre-rescore eval is kept as `runs/eval.pre-rescore.md`.
+`fix_check.json`) with no model calls (the pre-rescore eval is in git history, commit 8bda8c8 and earlier).
 Rescore moved #391 High -> Medium and #467 to SEVERITY_MISMATCH/Medium (both now match the judging),
 dropped #293/#434 (invalid) to UNCONFIRMED, and dropped the M-5 DoS verdicts, whose evidence came from
 the older harness that did not log senders. Those, #205, #225 and #485 were rerun under the current oracle.
@@ -262,5 +262,122 @@ Gotchas found while building it:
 
 `exhibit rescore --reexecute` then re-ran all 29 recorded PoCs and their fix-fail checks under the
 final harness (all 29 still pass on vulnerable code and fail after their fix) and re-decided every
-verdict. Final numbers are in README.md and runs/eval.md; the pre-rescore eval is kept as
-runs/eval.pre-rescore.md for comparison.
+verdict. Final numbers are in README.md and runs/eval.md. The superseded evidence files
+(`*.prev`) and the pre-rescore eval were removed from `runs/`; they remain in git history.
+
+## Fix location: only what the attacker called (2026-12-18)
+
+The LLM's "minimal" fix is not always minimal. For #260 it refactored `payWithERC20` into an internal
+helper and touched four functions, and fix location carries half the fingerprint weight.
+`fingerprint.fix_on_path` now keeps only the changed functions whose name appears in the attacker's
+in-scope call path (all of them when none do, so a fix in an internal helper still counts). After
+`exhibit rescore`, 13 of 25 fingerprints were narrowed (#260: 4 functions -> `payWithERC20`), 6 kept
+every location because none was on the path, and the clusters did not change (trace P/R 1.00/1.00).
+The board shows the on-path locations and counts the rest.
+
+## Held-out contest: Rova (Sherlock, February 2025)
+
+Every oracle threshold, the severity rule table and the lane prompt were written while running on
+Crestal, so Crestal's severity agreement is measured on the tuning set. Rova was added after that
+code was frozen. It was picked because it is a Foundry project whose tests need no RPC fork (PinLink,
+the first candidate, forks mainnet in `setUp` and has no final report in its judging README).
+
+What the port needed, all infrastructure:
+- `contests.ROVA`: pinned commits, in-scope `Launch.sol` and `Types.sol` (`rova_sale.move` is in the
+  contest scope too and is out of reach), M-1 #231 and M-2 #312.
+- `Contest.base_test` pins the base test. Rova's richest `setUp` belongs to tests that start from a
+  group already in a later state; `LaunchParticipateTest` only deploys and funds, like Crestal's base.
+  `env.detect_base_test` now also collects state variables and helpers from parent test contracts,
+  because `launch`, `currency`, `_createParticipationRequest` and `_signRequest` live in the abstract
+  `LaunchTestBase`.
+- The five Crestal-specific lines of the lane prompt (mock imports, `mockToken`, the `blueprint`
+  bypass example, amounts, "normal setup" examples) became `swarm.PROMPT_DEFAULTS`, with generic
+  wording; Crestal keeps its original text through `Contest.prompt_notes`, and the rendered Crestal
+  prompt is byte-identical to before. `normalize_file` takes the base contract name instead of a
+  hard-coded `BlueprintTest`.
+- `Contest.foundry_overrides`: Launch.sol needs `via_ir` (stack too deep on the legacy pipeline),
+  and with the optimizer on a lane batch took ~90 s to compile and a full rebuild ~390 s, past the
+  240 s / 360 s forge timeouts. The sandbox build switches the optimizer off (full build ~85 s, a
+  lane batch ~28 s). The optimizer does not change what the code does.
+- solc 0.8.22 was installed into svm from binaries.soliditylang.org (sha256 checked against
+  `list.json`).
+
+Ground truth: the judging README is the final report (M-1 #231, M-2 #312, no Highs), and 8 reports
+carry the `Invalid` label. 92 reports are listed as M-1 duplicates and 14 as M-2. Both issues are
+currency/token unit confusion in `updateParticipation`, and most titles blur the two, so the eval
+set uses 4 duplicates per issue whose summary puts the root cause clearly in one of them: the
+min/max limit check (M-1: #128, #184, #191, #259) or the `userTokens` bookkeeping (M-2: #39, #175,
+#212, #252). The 12 invalid reports are 10 sampled with `random.Random(20261218)` from the 370
+non-gold reports that never mention `updateParticipation` (so an unlabelled duplicate cannot slip in)
+plus 2 of the 8 gold `Invalid` reports.
+
+## Random invalid sample and the claim-match check (2026-12-18)
+
+The default set has only 8 judged-invalid reports, so 50 more were drawn with
+`random.Random(20261218)` from the 415 invalid/low reports outside it (`--set invalid50`) and run
+with the same settings (12 × 5, 800k-token budget). 34 of 50 produced a fix-fail-verified exploit.
+Each was read by hand (`groundtruth.FLAG_NOTES`):
+
+- 8 exercise a valid issue's bug. Five replay an `updateWorkerDeploymentConfigWithSig` signature
+  (M-3, trace similarity 0.95-1.00 to #391/#268) and three let anyone pick up a deployment request
+  through `submitDeploymentRequest` (M-5, like the hand-verified #149). Their "invalid" label is the
+  silver tier: no root-cause regex matched (e.g. "used signer leads withdraw user's token"). The
+  final report lists 32 M-5 finders against 25 silver M-5 members, which fits.
+- 13 are the `upgradeProject` access-control family that Sherlock judged Low/Info (#620).
+- 11 are real behaviour the judges did not reward: projectId squatting and timestamp collisions,
+  the unused `userTopUpMp` balance, unvalidated proof strings, replays on functions no valid issue
+  names.
+- 2 were oracle errors: the exploit proved a different bug from the claim. #306 claims unverified
+  proofs in `submitProofOfDeployment`; its exploit is the H-1 `payWithERC20` drain, accepted because
+  the report also names `payWithERC20`. #26 claims an NFT-contract change blocks agent creation; its
+  exploit replays a whitelist signature, accepted because `createAgent` is a prefix of the function
+  it called.
+
+The first synthetic slop report showed the same failure: it claims reentrancy in
+`submitDeploymentRequest`, which has no external call, and the swarm "confirmed" it with the real M-5
+bug in that function. Lexical claim alignment cannot catch this. A report that names a function with
+a real bug gets confirmed by that bug.
+
+So the oracle gained a claim-match check (`oracles.match_claim`): one model call per accepted
+candidate, given the claim, the exploit's calls, the measured harm and the fix. The question is
+whether the exploit carries out the attack the report describes, judged from the attack path; a fix
+that closes the hole at a different point on that path still counts. In a live run a "different
+bug" candidate is rejected and the lane is told to target the claimed mechanism; on recorded runs
+`exhibit rescore --match-claims` adds the check and can only demote.
+
+The prompt took three tries on Crestal data, which makes it tuned on Crestal:
+1. "Is the flaw the fix removes the flaw the report describes?" rejected #509 (M-5 canonical) and
+   #108: the report blames the missing cancellation, the fix adds a worker check, but the exploit
+   follows the report's own attack steps.
+2. "Does the exploit perform the attack the report describes?" still rejected #509.
+3. "Decide from the attack path first", with a fix that closes the hole elsewhere explicitly allowed.
+   All 21 verified valid reports kept, #26 and #306 rejected, and #211, #366, #533 rejected too
+   (each report describes a different mechanism from the one exploited). Invalid sample: 34 -> 29
+   flagged. About $0.03 per 35 checks.
+
+The few-shot examples in the prompt are deliberately not Crestal cases. Rova runs with the check from
+the start. The check is a model call, so it is not fully deterministic: #533 flipped between prompt
+versions, and one call in 31 returned no JSON (left unchecked and retried by the next
+`--match-claims`).
+
+## Synthetic slop (2026-12-18)
+
+`scripts/make_slop.py` asked the model for 20 confident, well-formatted reports against Crestal, one per
+classic false-positive pattern (reentrancy with no external call, missing access control on an
+`onlyOwner` function, overflow under Solidity 0.8, a function that does not exist, missing event
+emission sold as High, ...). Each comes with the reason it is false (`data/synthetic/crestal/truth.json`).
+
+Run with the oracle as it was before the claim-match check: 12 of 20 got a verified exploit. 8 of
+those 12 were "confirmed" by the real H-1 `payWithERC20` drain, which a lane finds within a round
+whatever the report says; the other 4 by M-5, M-6 and two signature replays. 8 ended UNCONFIRMED.
+
+After `exhibit rescore --match-claims`: 3 of 20.
+- #9006 wraps the real H-1 flaw in a `withdrawTopUpBalance` function that does not exist. The exploit
+  calls `payWithERC20` directly. A human should see this one.
+- #9001 (reentrancy in `submitDeploymentRequest`) and #9011 (attacker calls the `onlyOwner`
+  `setNFTContractAddress`) are false accepts by the check: the harm and the entry point match a real
+  bug (M-5, M-6) even though the claimed mechanism is impossible. The "fix closes the hole elsewhere
+  on the path" allowance that keeps #509 is what lets them through.
+
+Cost as run: $0.62 per slop report with no exploit found (median 919k tokens, the full budget) against $0.25 per
+report where one was verified.

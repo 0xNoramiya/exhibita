@@ -1,0 +1,75 @@
+--- a/src/BlueprintCore.sol
++++ b/src/BlueprintCore.sol
+@@ -82,4 +82,7 @@
+     // deployment owner
+     mapping(bytes32 => address) private deploymentOwners;
++
++    // used signature digests to prevent replay
++    mapping(address => mapping(bytes32 => bool)) private usedSignatureDigests;
+ 
+     // payment related variables
+@@ -187,4 +190,10 @@
+     }
+ 
++    function _useSignature(bytes32 digest, bytes memory signature) internal returns (address signerAddr) {
++        signerAddr = getSignerAddress(digest, signature);
++        require(!usedSignatureDigests[signerAddr][digest], "Signature already used");
++        usedSignatureDigests[signerAddr][digest] = true;
++    }
++
+     function createProjectID() public returns (bytes32 projectId) {
+         // generate unique project id
+@@ -272,6 +281,6 @@
+         bytes32 digest = getRequestProposalDigest(projectId, base64RecParam, serverURL);
+ 
+-        // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        // get signer address and prevent replay
++        address signerAddr = _useSignature(digest, signature);
+ 
+         // set project id
+@@ -407,6 +416,6 @@
+         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);
+ 
+-        // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        // get signer address and prevent replay
++        address signerAddr = _useSignature(digest, signature);
+ 
+         requestID =
+@@ -502,6 +511,6 @@
+         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);
+ 
+-        // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        // get signer address and prevent replay
++        address signerAddr = _useSignature(digest, signature);
+ 
+         requestID = createAgent(signerAddr, projectId, base64Proposal, privateWorkerAddress, serverURL, 0, tokenAddress);
+@@ -549,6 +558,6 @@
+         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);
+ 
+-        // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        // get signer address and prevent replay
++        address signerAddr = _useSignature(digest, signature);
+ 
+         // check whitelist user
+@@ -575,6 +584,6 @@
+         bytes32 digest = getRequestDeploymentDigest(projectId, base64Proposal, serverURL);
+ 
+-        // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        // get signer address and prevent replay
++        address signerAddr = _useSignature(digest, signature);
+ 
+         requestID =
+@@ -680,6 +689,6 @@
+         bytes32 digest = getRequestDeploymentDigest(projectId, updatedBase64Config, "app.crestal.network");
+ 
+-        // get signer address
+-        address signerAddr = getSignerAddress(digest, signature);
++        // get signer address and prevent replay
++        address signerAddr = _useSignature(digest, signature);
+ 
+         updateWorkerDeploymentConfigCommon(tokenAddress, signerAddr, projectId, requestID, updatedBase64Config);

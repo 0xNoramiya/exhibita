@@ -1,0 +1,417 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block EOA double createProjectID via builder bundle",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "EOA attacker",
+   "plan": "Submit two createProjectID transactions from the same EOA in one block using a builder or private bundle. Both calls see the same block.timestamp, msg.sender, and chainid, so the second derives the identical projectId and should revert when setProjectId/newProject checks existence. Record whether the second transaction reverts and whether the first project remains usable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 12900,
+  "llm_s": 2.79,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2250768349986174
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Atomic contract loop calls createProjectID twice",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "attacker contract",
+   "plan": "Deploy a helper contract that calls createProjectID twice in one transaction. Because msg.sender is the helper and block.timestamp is fixed, both calls compute the same ID. Test whether the second call reverts atomically and blocks multi-project creation from contracts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17355,
+  "llm_s": 7.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "fresh legitimate createProjectID was not blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectID reverted: projectId already exists",
+    "wall_s": 2.219819435998943
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Collide createProjectID with createProjectIDAndProposalRequest in same block",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequest",
+   "actor": "EOA attacker",
+   "plan": "Call createProjectID, then immediately call createProjectIDAndProposalRequest with the same derived projectId in the same block. The proposal-request path should hit the existing-project check and revert. Verify whether requestID is not created and whether the first project is unaffected."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 6.0,
+  "tokens": 18191,
+  "llm_s": 9.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed WithSig proposal request for colliding projectId",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer with signer",
+   "plan": "Have a signer create a projectId in one transaction, then have a relayer submit createProjectIDAndProposalRequestWithSig for that same projectId in the same block. Test whether the signature path reaches setProjectId/newProject and reverts on collision, and whether relayer msg.sender changes the collision domain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 19700,
+  "llm_s": 12.15,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000b0b1": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000B0b2": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x981F1baF9dC2f82513a5a7e9D6688c46e2d6E4cC": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.9010343410009227
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block deployment request after createProjectID",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequest",
+   "actor": "EOA attacker",
+   "plan": "Create a project with createProjectID and then call createProjectIDAndDeploymentRequest using the same projectId in the same block. Check whether the deployment-request path reverts at the existing-project modifier before any request state is written."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23396,
+  "llm_s": 13.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayed WithSig deployment request collision",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer with signer",
+   "plan": "Use a signer/relayer pair to submit createProjectIDAndDeploymentRequestWithSig for a projectId already created in the same block. Vary signature nonce and domain inputs to test whether the WithSig path bypasses or still enforces the newProject collision check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 21981,
+  "llm_s": 14.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 2.364079294999101
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request with colliding projectId and worker",
+   "entry": "BlueprintCore.createProjectIDAndPrivateDeploymentRequest",
+   "actor": "EOA attacker plus worker",
+   "plan": "After createProjectID registers an ID, call createProjectIDAndPrivateDeploymentRequest with that same ID and a privateWorkerAddress in the same block. Test whether the worker-specific path reverts on collision and whether worker assignment is skipped."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23401,
+  "llm_s": 12.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token agent creation collision under zero vs normal token cost",
+   "entry": "BlueprintCore.createAgentWithToken",
+   "actor": "EOA attacker",
+   "plan": "Create a projectId and then call createAgentWithToken with the same projectId using a zero-cost token configuration and a normal-cost token configuration. Compare whether the zero-cost path reaches the collision check while the normal-cost path reverts earlier in payment, isolating the DoS surface."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22054,
+  "llm_s": 12.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000001111": 0,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000002222": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.8424502950001624
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrant token callback during WithSig agent creation",
+   "entry": "BlueprintCore.createAgentWithTokenWithSig",
+   "actor": "attacker contract/relayer",
+   "plan": "Use a malicious ERC20 whose transfer callback reenters createProjectID during createAgentWithTokenWithSig for an already-used projectId. Because the callback executes in the same block and same contract sender, test whether the nested createProjectID collides and causes the outer request to revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23410,
+  "llm_s": 15.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "NFT agent creation with colliding projectId and dust tokenId",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "NFT holder",
+   "plan": "After creating a projectId, call createAgentWithNFT with the same projectId and tokenId 0 or a dust tokenId in the same block. Check whether NFT ownership validation occurs before the newProject collision check and whether the call reverts due to collision."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 20537,
+  "llm_s": 12.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_specific_timing": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.7953207659993495
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist WithSig agent creation collision",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsersWithSig",
+   "actor": "whitelisted signer/relayer",
+   "plan": "Have a whitelisted signer authorize and a relayer submit createAgentWithWhitelistUsersWithSig for a projectId already created in the same block. Test whether whitelist status or signature recovery changes the collision behavior and whether the second request reverts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23409,
+  "llm_s": 12.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption test: different senders same block and state-write check",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "two EOAs",
+   "plan": "Submit createProjectID from two different EOAs in the same block and inspect getLatestUserProjectID for each; because msg.sender differs, the IDs should not collide, weakening a cross-user DoS interpretation. Also call createProjectID twice from one EOA and inspect state to verify whether createProjectID itself writes the projectId or only returns it, testing the claim's assumption that the second call reaches setProjectId/newProject."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 13712,
+  "llm_s": 3.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X190_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.624787187000038
+   }
+  ]
+ }
+]

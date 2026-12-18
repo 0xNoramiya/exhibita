@@ -1,0 +1,34 @@
+{
+ "report_id": "447",
+ "claimed_severity": "Medium",
+ "title": "Unrestricted public access to the `createProjectIDAndPrivateDeploymentRequest` function will cause a disruption of deployments for users and fund loss",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "createProjectIDAndPrivateDeploymentRequest",
+  "createCommonProjectIDAndDeploymentRequest"
+ ],
+ "preconditions": [
+  "createProjectIDAndPrivateDeploymentRequest remains public and unvalidated in the deployed contract",
+  "A deployment request is created with privateWorkerAddress set to an untrusted or unregistered address",
+  "Users rely on the resulting requestID for a paid deployment process expecting a legitimate Worker"
+ ],
+ "attacker_capabilities": [
+  "any EOA / arbitrary public caller on Base"
+ ],
+ "attack_steps": [
+  "Malicious actor calls createProjectIDAndPrivateDeploymentRequest(projectId, base64Proposal, maliciousAddress, serverURL) with an untrusted privateWorkerAddress",
+  "Function sets requestDeploymentStatus[requestID].deployWorkerAddr = maliciousAddress and status = Status.Pickup, emitting RequestPrivateDeployment and AcceptDeployment events",
+  "A user in a related flow pays $token expecting the requestID to yield a functional deployment using the malicious privateWorkerAddress",
+  "The untrusted privateWorkerAddress fails to deploy or submits an invalid proof, producing a non-functional deployment and locking the projectId since requestDeploymentID != 0 prevents retries"
+ ],
+ "claimed_impact": "Users lose the $token paid for a deployment because the request is assigned to an untrusted/unregistered worker that fails to deploy or submits an invalid proof, and the transferred tokens go to feeCollectionWalletAddress with no refund functionality.",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createCommonProjectIDAndDeploymentRequest",
+  "createProjectIDAndPrivateDeploymentRequest"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -364,6 +364,8 @@\n         string memory serverURL\n     ) internal returns (bytes32 requestID) {\n-        // set project id\n-        setProjectId(projectId, userAddress);\n+        // set project id only if project does not exist\n+        if (projects[projectId].id == 0) {\n+            setProjectId(projectId, userAddress);\n+        }\n \n         // create deployment request without solver recommendation, so leave solver address as dummyAddress\n",
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "root_cause": "Project IDs are caller-supplied and `createProjectIDAndDeploymentRequest` requires a brand-new project, so an attacker can pre-create a victim's project ID with a proposal request and block the victim's deployment request.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "legit op after should revert due to squatting",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: legit op after should revert due to squatting",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims an attacker can overwrite an already-existing project's deployment request id to 0, but the exploit instead front-runs the victim by pre-creating the project ID with a proposal request so the victim's createProjectIDAndDeploymentRequest reverts\u2014a pre-creation/blocking flaw, not the described overwrite."
+ }
+}

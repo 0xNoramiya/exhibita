@@ -1,0 +1,35 @@
+{
+ "report_id": "306",
+ "claimed_severity": "High",
+ "title": "Unverified Proofs in `submitProofOfDeployment` Allow  Manipulation",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitProofOfDeployment",
+  "createAgentWithNFT",
+  "payWithERC20"
+ ],
+ "preconditions": [
+  "Caller is the designated deployWorkerAddr for the requestID",
+  "requestDeploymentStatus[requestID].status is not Init and not already GeneratedProof",
+  "Project exists for projectId"
+ ],
+ "attacker_capabilities": [
+  "Malicious/assigned worker for a deployment request"
+ ],
+ "attack_steps": [
+  "Worker calls submitProofOfDeployment with a fabricated or manipulated proofBase64 string",
+  "Contract stores the unverified string in deploymentProof[requestID] and sets status to GeneratedProof",
+  "Worker relies on the unverified proof to claim successful deployment, rewards, or to bypass NFT/token-based agent creation limits"
+ ],
+ "claimed_impact": "Because proofBase64 is stored without any on-chain verification, a malicious worker can submit fabricated proofs to falsely report successful deployments, fraudulently claim rewards, corrupt accounting, and bypass agent-creation limits such as the 1 NFT = 1 Agent check.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "createAgentWithNFT",
+  "payWithERC20",
+  "submitProofOfDeployment"
+ ]
+}

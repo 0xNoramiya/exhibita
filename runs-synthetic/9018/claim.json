@@ -1,0 +1,57 @@
+{
+ "report_id": "9018",
+ "claimed_severity": "High",
+ "title": "Storage layout collision between BlueprintV5 and BlueprintCore corrupts user request tracking state on upgrade",
+ "target_contracts": [
+  "BlueprintV5",
+  "BlueprintCore",
+  "Blueprint"
+ ],
+ "target_functions": [
+  "initialize",
+  "getLatestProposalRequestID",
+  "getLatestDeploymentRequestID",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfig",
+  "createProjectIDAndProposalRequest",
+  "createAgentWithToken",
+  "payWithERC20",
+  "_authorizeUpgrade"
+ ],
+ "preconditions": [
+  "Protocol operates behind a UUPS proxy",
+  "Proxy has been upgraded to the BlueprintV5 implementation and initialize() guarded by reinitializer(5) has run",
+  "At least one user has an outstanding entry in latestProposalRequestID / latestDeploymentRequestID or an active requestDeploymentStatus record created under the previous version",
+  "Victim has an in-flight deployment request not yet picked up by a worker (status Issued)"
+ ],
+ "attacker_capabilities": [
+  "Any user, no whitelist needed",
+  "Can observe victim addresses and request IDs via CreateProjectID / RequestProposal / RequestDeployment events",
+  "Can operate a worker account to pick up requests",
+  "Can front-run the victim's updateWorkerDeploymentConfig call"
+ ],
+ "attack_steps": [
+  "Victim creates a project and proposal request under the pre-V5 implementation, populating latestProposalRequestID[victim] and requestDeploymentStatus[requestID] in proxy storage",
+  "Owner upgrades the proxy to BlueprintV5 and calls initialize(); the EIP-712 re-initialization writes into slots overlapping latestProposalRequestID / latestDeploymentRequestID, zeroing or corrupting the victim's tracked IDs",
+  "Attacker observes the RequestDeployment event containing the original requestID and calls submitDeploymentRequest(projectId, requestID)",
+  "Attacker's worker account picks up the request and calls submitProofOfDeployment, marking it GeneratedProof and blocking the victim from updateWorkerDeploymentConfig",
+  "Alternatively, attacker front-runs the victim's updateWorkerDeploymentConfig call since corrupted state no longer proves ownership"
+ ],
+ "claimed_impact": "After the V5 upgrade, the EIP-712 re-initialization overwrites storage slots used by BlueprintCore's request bookkeeping, corrupting users' latest proposal/deployment request IDs and desynchronizing requestDeploymentStatus so arbitrary workers can hijack or brick in-flight requests, causing loss of funds/service and core state machine corruption.",
+ "impact_type": "accounting",
+ "has_coded_poc": true,
+ "coded_poc": "function test_PoC_StorageCollisionAfterV5Upgrade() public {\n    // 1. Victim creates a proposal request (pre-upgrade state simulated via core API)\n    vm.prank(address(0xBEEF));\n    bytes32 reqId = blueprint.createProjectIDAndProposalRequest(\n        projectId, \"cmVjUGFyYW0=\", \"https://server.crestal.network\"\n    );\n    assertEq(blueprint.getLatestProposalRequestID(address(0xBEEF)), reqId);\n\n    // 2. Simulate the V5 upgrade re-initialization writing EIP-712 state\n    //    (in a real deployment this happens through the UUPS proxy)\n    blueprint.initialize(); // reinitializer(5) -> __EIP712_init writes storage\n\n    // 3. Victim's tracked request ID is corrupted by the overlapping write\n       assertNotEq(\n        blueprint.getLatestProposalRequestID(address(0xBEEF)),\n        reqId,\n        \"latestProposalRequestID survived the V5 re-initialization - no collision\"\n    );\n\n    // 4. Attacker picks up the orphaned request\n    vm.prank(workerAddress);\n    blueprint.submitDeploymentRequest(projectId, reqId);\n}",
+ "report_functions": [
+  "_authorizeUpgrade",
+  "createAgentWithToken",
+  "createProjectIDAndProposalRequest",
+  "getLatestDeploymentRequestID",
+  "getLatestProposalRequestID",
+  "initialize",
+  "payWithERC20",
+  "submitDeploymentRequest",
+  "submitProofOfDeployment",
+  "updateWorkerDeploymentConfig"
+ ]
+}

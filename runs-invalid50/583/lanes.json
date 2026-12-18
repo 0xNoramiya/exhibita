@@ -1,0 +1,907 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "BlueprintV5.initialize",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 16394,
+  "llm_s": 7.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X583_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-initialization after storage collision zeroes the _initialized slot",
+   "entry": "BlueprintV5.initialize",
+   "actor": "unprivileged attacker",
+   "plan": "After the owner upgrades BlueprintCore with a new state variable inserted before the existing layout, the child contract's _initialized/_initializing slots may be shifted or zeroed. The attacker then calls initialize() a second time to see whether reinitializer(5) reverts or whether the corrupted version slot allows a fresh initialization. If it succeeds, the attacker can overwrite state that the owner believed was locked."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 48747,
+  "llm_s": 27.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X583_L01_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.initialize reverted: InvalidInitialization",
+    "wall_s": 1.1400948990012694
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L01_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "VERSION slot shift corrupts projectId derivation in createProjectID",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "unprivileged user",
+   "plan": "Call createProjectID() before and after the owner's BlueprintCore upgrade that adds a new variable at the top of the layout. Compare the returned bytes32 projectId and any read of VERSION to detect whether the constant/state VERSION slot now reads the new variable's value. If the projectId is derived from or validated against VERSION, the shift produces colliding or predictable IDs that can be pre-computed by an attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 64501,
+  "llm_s": 28.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X583_L02_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId derivation is independent of VERSION",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3763207560004957
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L02_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId derivation is independent of VERSION",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1346590390021447
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X583_L02_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "hasProject guard bypass via shifted projects mapping",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "unprivileged attacker",
+   "plan": "After the layout shift, the projects mapping slot no longer matches the slot the modifier hasProject reads. The attacker submits a deployment request for a projectId that was never created and observes whether hasProject incorrectly returns true because it reads a different mapping slot. This tests whether the upgrade silently weakens access control on submitDeploymentRequest and submitProofOfDeployment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 93800,
+  "llm_s": 51.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "EIP712 domain separator / nonce slot collision enables WithSig replay",
+   "entry": "BlueprintCore.createProjectIDAndProposalRequestWithSig",
+   "actor": "relayer",
+   "plan": "Submit a valid WithSig request signed by a victim before the upgrade, then replay the same signature after the owner upgrades BlueprintCore so that EIP712's cached domain separator or nonce mapping slot is shifted. If the digest computation reads the corrupted slot, the same signature may validate twice or validate for a different projectId. Compare getRequestProposalDigest outputs pre- and post-upgrade to confirm the collision."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 93884,
+  "llm_s": 55.02,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker public key mapping overwrites project storage after layout shift",
+   "entry": "BlueprintCore.setWorkerPublicKey",
+   "actor": "worker / attacker-controlled worker",
+   "plan": "Register a worker and call setWorkerPublicKey with a crafted publicKey after the BlueprintCore upgrade. If the workerPublicKeys mapping slot now overlaps the projects or projectIDs mapping, the attacker's write corrupts a victim's project record. Verify by reading getProjectInfo for the victim project before and after the attacker's setWorkerPublicKey call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 74904,
+  "llm_s": 33.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X583_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no storage corruption",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.485463286000595
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L05_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no storage corruption",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1691614419978578
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "userTopUp dust payment inflates balance via colliding payment mapping",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker with dust ERC20 balance",
+   "plan": "Approve a dust amount of the payment ERC20 and call userTopUp(tokenAddress, 1) after the owner's BlueprintCore upgrade. If the payment balance mapping slot collides with another mapping (e.g., whitelist or project ownership), the write may credit the attacker with a large or misattributed balance. Compare getPaymentAddresses and any balance reads before and after the dust top-up."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 77087,
+  "llm_s": 39.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L06_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no balance inflation via collision: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1027296659995045
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X583_L06_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no balance inflation via collision: 1 <= 1000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6020373920000566
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner-path setFeeCollectionWalletAddress writes into colliding child slot",
+   "entry": "Blueprint.setFeeCollectionWalletAddress",
+   "actor": "contract owner (privileged)",
+   "plan": "As the owner, call setFeeCollectionWalletAddress after the BlueprintCore upgrade that added a new variable. Because BlueprintCore lacks a storage gap and BlueprintV5 inherits it, the child's fee-collection slot may now overlap the newly added BlueprintCore variable. Read back the fee wallet and the new BlueprintCore variable to confirm whether the owner's legitimate call corrupts protocol state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 75270,
+  "llm_s": 32.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X583_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no storage collision - vulnerability not present in current layout",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.5144966629995906
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L07_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "no storage collision - vulnerability not present in current layout",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1508104739987175
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist mapping collision lets attacker bypass createAgentWithWhitelistUsers",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "unprivileged attacker",
+   "plan": "After the layout shift, call isWhitelistUser(attacker) to see whether the whitelist mapping now reads a zero-initialized or attacker-influenced slot. If it returns true, immediately call createAgentWithWhitelistUsers with an arbitrary tokenId to mint an agent without being whitelisted. This tests whether the upgrade converts a privileged gate into an open one."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 78040,
+  "llm_s": 37.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X583_L08_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 1.2357277579976653
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X583_L08_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsers reverted: User is not in whitelist",
+    "wall_s": 1.6367300359997898
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Missing storage gap causes Blueprint.setNFTContractAddress to collide with new BlueprintCore variable",
+   "entry": "Blueprint.setNFTContractAddress",
+   "actor": "contract owner (privileged)",
+   "plan": "After the owner upgrades BlueprintCore to add a new uint256 at the top of its layout, the owner calls setNFTContractAddress on the Blueprint child. Because BlueprintCore has no reserved storage gap, the child's nftContractAddress slot may now alias the new BlueprintCore variable. Read the new variable and the NFT contract address to confirm the write corrupts the newly added state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 70782,
+  "llm_s": 39.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L09_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X583_L09_r4.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: BlueprintCore is not upgradeable, so the real vector is a BlueprintV5 UUPS upgrade with reordered inheritance",
+   "entry": "BlueprintV5.initialize",
+   "actor": "contract owner (privileged)",
+   "plan": "The claim assumes the owner can 'upgrade BlueprintCore', but BlueprintCore has no proxy and no Initializable inheritance, so that step is impossible as described. Test the closest real vector: the owner upgrades the BlueprintV5 UUPS implementation to a version whose inheritance order or base layout differs, then calls initialize() (reinitializer 5). Check whether the new implementation's storage layout shifts BlueprintCore's existing slots and corrupts live state."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23494,
+  "llm_s": 15.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: Solidity appends rather than prepends, so test end-of-layout collision instead of top-of-layout",
+   "entry": "BlueprintCore.upgradeProject",
+   "actor": "unprivileged attacker",
+   "plan": "Solidity appends new state variables to the end of a contract's layout; inserting a variable 'at the top' is not a normal compiler behavior, so the claim's exact mechanism is questionable. Test the realistic variant: the owner adds a new variable at the end of BlueprintCore, which now lands after BlueprintV5's own inherited slots or before them depending on inheritance order. Call upgradeProject and getProjectInfo to see whether the appended variable aliases a BlueprintV5 slot and corrupts project state."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 18329,
+  "llm_s": 10.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X583_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "VERSION slot shift corrupts projectId derivation in createProjectID",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "unprivileged user",
+   "plan": "Call createProjectID() before and after the owner's BlueprintCore upgrade that adds a new variable at the top of the layout. Compare the returned bytes32 projectId and any read of VERSION to detect whether the constant/state VERSION slot now reads the new variable's value. If the projectId is derived from or validated against VERSION, the shift produces colliding or predictable IDs that can be pre-computed by an attacker."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23949,
+  "llm_s": 12.4,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L05",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Worker public key mapping overwrites project storage after layout shift",
+   "entry": "BlueprintCore.setWorkerPublicKey",
+   "actor": "worker / attacker-controlled worker",
+   "plan": "Register a worker and call setWorkerPublicKey with a crafted publicKey after the BlueprintCore upgrade. If the workerPublicKeys mapping slot now overlaps the projects or projectIDs mapping, the attacker's write corrupts a victim's project record. Verify by reading getProjectInfo for the victim project before and after the attacker's setWorkerPublicKey call."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23962,
+  "llm_s": 12.44,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1",
+  "parent": "L07",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Owner-path setFeeCollectionWalletAddress writes into colliding child slot",
+   "entry": "Blueprint.setFeeCollectionWalletAddress",
+   "actor": "contract owner (privileged)",
+   "plan": "As the owner, call setFeeCollectionWalletAddress after the BlueprintCore upgrade that added a new variable. Because BlueprintCore lacks a storage gap and BlueprintV5 inherits it, the child's fee-collection slot may now overlap the newly added BlueprintCore variable. Read back the fee wallet and the new BlueprintCore variable to confirm whether the owner's legitimate call corrupts protocol state."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23894,
+  "llm_s": 10.9,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L01",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Re-initialization after storage collision zeroes the _initialized slot",
+   "entry": "BlueprintV5.initialize",
+   "actor": "unprivileged attacker",
+   "plan": "After the owner upgrades BlueprintCore with a new state variable inserted before the existing layout, the child contract's _initialized/_initializing slots may be shifted or zeroed. The attacker then calls initialize() a second time to see whether reinitializer(5) reverts or whether the corrupted version slot allows a fresh initialization. If it succeeds, the attacker can overwrite state that the owner believed was locked."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23790,
+  "llm_s": 11.28,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L08",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Whitelist mapping collision lets attacker bypass createAgentWithWhitelistUsers",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "unprivileged attacker",
+   "plan": "After the layout shift, call isWhitelistUser(attacker) to see whether the whitelist mapping now reads a zero-initialized or attacker-influenced slot. If it returns true, immediately call createAgentWithWhitelistUsers with an arbitrary tokenId to mint an agent without being whitelisted. This tests whether the upgrade converts a privileged gate into an open one."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23934,
+  "llm_s": 10.57,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b2",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "VERSION slot shift corrupts projectId derivation in createProjectID",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "unprivileged user",
+   "plan": "Call createProjectID() before and after the owner's BlueprintCore upgrade that adds a new variable at the top of the layout. Compare the returned bytes32 projectId and any read of VERSION to detect whether the constant/state VERSION slot now reads the new variable's value. If the projectId is derived from or validated against VERSION, the shift produces colliding or predictable IDs that can be pre-computed by an attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 36163,
+  "llm_s": 15.62,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X583_L00b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "projectId derivation is independent of VERSION",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.195758238001872
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2b3",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "VERSION slot shift corrupts projectId derivation in createProjectID",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "unprivileged user",
+   "plan": "Call createProjectID() before and after the owner's BlueprintCore upgrade that adds a new variable at the top of the layout. Compare the returned bytes32 projectId and any read of VERSION to detect whether the constant/state VERSION slot now reads the new variable's value. If the projectId is derived from or validated against VERSION, the shift produces colliding or predictable IDs that can be pre-computed by an attacker."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23955,
+  "llm_s": 11.06,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L05",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Worker public key mapping overwrites project storage after layout shift",
+   "entry": "BlueprintCore.setWorkerPublicKey",
+   "actor": "worker / attacker-controlled worker",
+   "plan": "Register a worker and call setWorkerPublicKey with a crafted publicKey after the BlueprintCore upgrade. If the workerPublicKeys mapping slot now overlaps the projects or projectIDs mapping, the attacker's write corrupts a victim's project record. Verify by reading getProjectInfo for the victim project before and after the attacker's setWorkerPublicKey call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23970,
+  "llm_s": 11.94,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b3",
+  "parent": "L06",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "userTopUp dust payment inflates balance via colliding payment mapping",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker with dust ERC20 balance",
+   "plan": "Approve a dust amount of the payment ERC20 and call userTopUp(tokenAddress, 1) after the owner's BlueprintCore upgrade. If the payment balance mapping slot collides with another mapping (e.g., whitelist or project ownership), the write may credit the attacker with a large or misattributed balance. Compare getPaymentAddresses and any balance reads before and after the dust top-up."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 19996,
+  "llm_s": 9.03,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X583_L01b3_r4.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 1000000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6618840579976677
+   }
+  ]
+ }
+]

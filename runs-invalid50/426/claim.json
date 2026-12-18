@@ -1,0 +1,28 @@
+{
+ "report_id": "426",
+ "claimed_severity": "High",
+ "title": "BlueprintCore::upgradeProject lacks any access control",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "upgradeProject"
+ ],
+ "preconditions": [
+  "A project with the given projectId exists and has non-empty information (requestProposalID, requestDeploymentID, proposedSolverAddr set)"
+ ],
+ "attacker_capabilities": [
+  "any user / any EOA, no special role required"
+ ],
+ "attack_steps": [
+  "Call upgradeProject(projectId) with the target projectId",
+  "Function resets projects[projectId].requestProposalID to 0, requestDeploymentID to 0, and proposedSolverAddr to dummyAddress"
+ ],
+ "claimed_impact": "Any user can reset the Project struct data for any existing projectId, causing loss of critical on-chain records and data corruption since related storage is left unchanged.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "upgradeProject"
+ ]
+}

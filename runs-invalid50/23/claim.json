@@ -1,0 +1,33 @@
+{
+ "report_id": "23",
+ "claimed_severity": "Medium",
+ "title": "Project-RequestID Validation Issue",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "submitProofOfDeployment"
+ ],
+ "preconditions": [
+  "At least two existing projects, each with its own requestID (projectId_A -> requestID_A, projectId_B -> requestID_B)",
+  "Attacker is the authorized deployWorkerAddr for requestID_A",
+  "requestID_A has a status other than Status.Init and not already Status.GeneratedProof"
+ ],
+ "attacker_capabilities": [
+  "authorized worker for a deployment request (deployWorkerAddr of requestID_A)"
+ ],
+ "attack_steps": [
+  "Attacker calls submitProofOfDeployment with projectId_B (an unrelated project they do not own a request for), requestID_A (the request they are the worker for), and an arbitrary proofBase64 string",
+  "All existing requires pass (hasProject(projectId_B), requestID exists, msg.sender == deployWorkerAddr, not already GeneratedProof)",
+  "Transaction succeeds, setting requestDeploymentStatus[requestID_A].status to GeneratedProof and storing deploymentProof[requestID_A]",
+  "GeneratedProofOfDeployment is emitted with the mismatched projectId_B / requestID_A association"
+ ],
+ "claimed_impact": "The function accepts a requestID that does not belong to the supplied projectId, so GeneratedProofOfDeployment events and stored proof state record false project-request associations, corrupting deployment history and potentially misleading frontends and project management logic. No direct fund loss is claimed.",
+ "impact_type": "accounting",
+ "has_coded_poc": true,
+ "coded_poc": "// Test Case to Demonstrate the Issue\nfunction testSubmitProofWithWrongProject() public {\n    // Setup Project A\n    bytes32 projectId_A = createProjectID();\n    bytes32 requestID_A = createDeploymentRequest(projectId_A, ...);\n    \n    // Setup Project B\n    bytes32 projectId_B = createProjectID();\n    bytes32 requestID_B = createDeploymentRequest(projectId_B, ...);\n    \n    // Attacker (worker for requestID_A) can submit proof with wrong project\n    submitProofOfDeployment(projectId_B, requestID_A, \"proof\");\n    // Transaction succeeds despite mismatched association\n}",
+ "report_functions": [
+  "createProjectID",
+  "submitProofOfDeployment"
+ ]
+}

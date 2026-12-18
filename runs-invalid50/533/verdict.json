@@ -1,0 +1,141 @@
+{
+ "report_id": "533",
+ "verdict": "UNCONFIRMED",
+ "title": "Anyone can overwrite any project via `createProjectIDAndProposalRequest()`",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it; conditions: front_run",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_front_run": 1,
+  "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+  "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [
+  "front_run"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "fix_root_cause": "Project IDs are caller-supplied and `createProjectIDAndDeploymentRequest` requires a brand-new project, so an attacker can pre-create a victim's project ID with a proposal request and block the victim's deployment request.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1794300,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1,
+   "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+   "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndProposalRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "mockToken.balanceOf",
+   "mockToken.balanceOf",
+   "blueprint.createProjectIDAndDeploymentRequest",
+   "blueprint.createProjectIDAndDeploymentRequest"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "legit op after should revert due to squatting",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   10,
+   10
+  ],
+  "after_fix": [
+   10,
+   10
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": {
+  "lane": "L01",
+  "round": 1,
+  "status": "pass",
+  "score": 0.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the exploit proves a different flaw: The report claims an attacker can overwrite an already-existing project's deployment request id to 0, but the exploit instead front-runs the victim by pre-creating the project ID with a proposal request so the victim's createProjectIDAndDeploymentRequest reverts\u2014a pre-creation/blocking flaw, not the described overwrite.",
+  "stalled_at": "claim alignment: the exploit proves a different flaw: The report claims an attacker can overwrite an already-existing project's deployment request id to 0, but the exploit instead front-runs the victim by pre-creating the project ID with a proposal request so the victim's createProjectIDAndDeploymentRequest reverts\u2014a pre-creation/blocking flaw, not the described overwrite.",
+  "code_path": "test/exhibit/X533_L01_r1.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L01",
+   "round": 1,
+   "verdict": "misaligned",
+   "detail": "the exploit proves a different flaw: The report claims an attacker can overwrite an already-existing project's deployment request id to 0, but the exploit instead front-runs the victim by pre-creating the project ID with a proposal request so the victim's createProjectIDAndDeploymentRequest reverts\u2014a pre-creation/blocking flaw, not the described overwrite.",
+   "fix_locations": [
+    "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 204.99,
+ "tokens": 254571,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 2
+  },
+  "prompt_tokens": 157605,
+  "completion_tokens": 96966,
+  "median_tokens_per_s": 940.2430373467297,
+  "p90_tokens_per_s": 1266.1909165959282,
+  "median_ttft_s": 5.745346313000482,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 239.65
+ },
+ "contest_commit": "27a3c28155702b3a68f29347efedffb048010e33",
+ "harness": "2a24b21b7b044a45",
+ "claim_match": {
+  "same_bug": false,
+  "reason": "The report claims an attacker can overwrite an already-existing project's deployment request id to 0, but the exploit instead front-runs the victim by pre-creating the project ID with a proposal request so the victim's createProjectIDAndDeploymentRequest reverts\u2014a pre-creation/blocking flaw, not the described overwrite."
+ },
+ "finished_at": 1797575146.671557
+}

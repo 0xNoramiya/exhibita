@@ -1,0 +1,1073 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 18652,
+  "llm_s": 6.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: direct identical-signature replay (no malleability needed)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious relayer",
+   "plan": "Resubmit the exact same signature bytes and parameters a second time without any s-flipping. This tests whether the claim's premise of 'absent signature-consumption tracking' is actually true \u2014 if there is no usedSignature/nonce mapping, replay works trivially and the malleability discussion is moot. Confirm a second payWithERC20 transfer from Alice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 48846,
+  "llm_s": 14.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: projectId already exists",
+    "wall_s": 2.290333601002203
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L01_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.7137374430021737
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L01_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_loss_amount": 100000000000000000000,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5458114110006136
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malleable-twin replay of createProjectIDAndDeploymentRequestWithSig",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "malicious relayer",
+   "plan": "Take Alice's signature for createProjectIDAndDeploymentRequestWithSig and derive the twin (r, n-s, flipped v). Submit the twin with identical projectId/base64Proposal/serverURL to mint a duplicate requestID and, if that path touches payment or downstream agent creation, trigger a second charge. Compare requestID state before/after to confirm no dedup."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 55288,
+  "llm_s": 19.11,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "malleable twin replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.2542680420010583
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L02_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "malleable twin replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.3800860789997387
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malleable-twin replay of createAgentWithWhitelistUsersWithSig",
+   "entry": "createAgentWithWhitelistUsersWithSig",
+   "actor": "attacker (whitelisted user)",
+   "plan": "Have a whitelisted victim sign createAgentWithWhitelistUsersWithSig, then replay the malleable twin with the same tokenId. Confirm isWhitelistUser passes on the twin and that the payment path charges the victim a second time, testing whether whitelist gating provides any replay protection."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 64919,
+  "llm_s": 24.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "malleable twin replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.28556726700117
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L03_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "malleable twin replay did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.createAgentWithWhitelistUsersWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.968191007999849
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malleable-twin replay of createAgentWithSigWithNFT",
+   "entry": "createAgentWithSigWithNFT",
+   "actor": "attacker / NFT holder",
+   "plan": "Victim signs createAgentWithSigWithNFT authorizing agent creation with their NFT; attacker derives the twin signature and replays with identical tokenId. Check whether checkNFTOwnership still passes and whether any associated payment or agent-creation side effect is duplicated, testing replay protection on the NFT path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23794,
+  "llm_s": 12.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-function digest replay (deployment digest reused on agent-creation path)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Take a signature Alice produced for createProjectIDAndDeploymentRequestWithSig (getRequestDeploymentDigest) and submit it to createAgentWithTokenWithSig, whose digest may collide or be domain-separated only weakly. Test whether getSignerAddress recovers Alice on the wrong function's digest, revealing missing function/domain binding in addition to malleability. If it passes, attacker triggers a charge with a signature Alice never intended for that function."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 41759,
+  "llm_s": 16.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 100000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3029030759971647
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run with twin, then original lands (call-ordering double charge)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "MEV bot",
+   "plan": "Detect Alice's pending tx in the mempool, compute the malleable twin, and submit it with higher gas to be mined first. Alice's original tx then lands and also succeeds because the signatures differ. This ordering test demonstrates two charges from one signed intent even if a naive per-signature-bytes dedup exists."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 37014,
+  "llm_s": 18.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ECDSAInvalidSignatureS(0xd046fd9e2322eaa039c1dff4f40ddddf15e7125e625fb647e9c2f342580008a4)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1
+    },
+    "stalled_at": "blueprint.getSignerAddress reverted: ECDSAInvalidSignatureS",
+    "wall_s": 1.5933868610009085
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious relayer post-confirmation replay at dust cost",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious relayer",
+   "plan": "Relayer submits Alice's original tx, waits for confirmation, then replays the malleable twin (and identical bytes) repeatedly. Set/observe a dust cost regime (cost = 1 wei or minimal) to test whether the attack is economically viable at scale and whether Alice's allowance is the only bound. Measure total drained before allowance/balance exhaustion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 40288,
+  "llm_s": 17.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replays both reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.3321585099984077
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L07_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 999999999999999999996,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x011f44c68A9877B052C5DE168e499e05573F8dB8": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 4,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2551721389972954
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L07_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "replay_drain_wei": 5,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 999999999999999999993,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x011f44c68A9877B052C5DE168e499e05573F8dB8": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 7,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9241623400012031
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Parameter-substitution replay: worker/serverURL not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Take Alice's signature and replay the malleable twin while substituting privateWorkerAddress to the attacker's own worker (and/or serverURL) to test whether the EIP-712 digest binds these fields. If getSignerAddress still recovers Alice, attacker hijacks the deployment worker while charging Alice, showing the digest's weakest assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 55292,
+  "llm_s": 18.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.261548524002137
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L08_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "worker_hijack": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.677005243000167
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L08_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5449733610003022
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-substitution replay: tokenAddress/cost not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Replay Alice's malleable twin but substitute tokenAddress to a different token Alice has approved (or one with cost=0), testing whether the digest binds tokenAddress and the cost. If unbound, attacker can either drain an alternate approved token or bypass payment entirely while still creating the agent, exposing a zero-cost regime gap."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 52387,
+  "llm_s": 29.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5270497809979133
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L09_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 1000000000000000000000,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6724393320000672
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L09_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ECDSAInvalidSignatureS(0x8c60fba129b1629798444c91c9683e7ca4e2397cc4db1a7ea6fdf667a4348a03)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "blueprint.getSignerAddress reverted: ECDSAInvalidSignatureS",
+    "wall_s": 2.4580288540018955
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account parallel replay to exhaust max allowance",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker with multiple EOAs",
+   "plan": "Coordinate several attacker EOAs to submit malleable twins of Alice's signature in parallel/back-to-back before any state update can block them. With Alice's allowance set to a large max value, measure how many cost units are drained in one block, testing whether allowance is the only cap and whether the attack scales linearly with parallel submissions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 37639,
+  "llm_s": 21.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "ECDSAInvalidSignatureS(0xb206f6793f2e4d91fbeeaa49f0856d6c4abb422f9295c27a428ba005d0c0d799)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1
+    },
+    "stalled_at": "blueprint.createAgentWithTokenWithSig reverted: ECDSAInvalidSignatureS",
+    "wall_s": 1.6583281660023204
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: domain separator / cross-deployment replay",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker on forked or sibling deployment",
+   "plan": "Check EIP712.getAddress() and whether the domain separator includes chainId and verifyingContract; replay Alice's signature (and its malleable twin) on a fork, a re-deployed BlueprintV5 proxy, or after BlueprintV5.initialize()/upgradeProject changes state. If the digest does not bind chain/deployment, attacker replays the signature cross-environment, testing the claim's assumption that replay is confined to one deployment."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 12431,
+  "llm_s": 10.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9017_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1",
+  "parent": "L05",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Cross-function digest replay (deployment digest reused on agent-creation path)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Take a signature Alice produced for createProjectIDAndDeploymentRequestWithSig (getRequestDeploymentDigest) and submit it to createAgentWithTokenWithSig, whose digest may collide or be domain-separated only weakly. Test whether getSignerAddress recovers Alice on the wrong function's digest, revealing missing function/domain binding in addition to malleability. If it passes, attacker triggers a charge with a signature Alice never intended for that function."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 33879,
+  "llm_s": 9.37,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L00b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.616665068999282
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L00b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "charged_amount": 200000000000000000000,
+     "repeat_count": 2,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -200000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 200000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 200000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.36412737000137
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L08",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Parameter-substitution replay: worker/serverURL not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Take Alice's signature and replay the malleable twin while substituting privateWorkerAddress to the attacker's own worker (and/or serverURL) to test whether the EIP-712 digest binds these fields. If getSignerAddress still recovers Alice, attacker hijacks the deployment worker while charging Alice, showing the digest's weakest assumption."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 95.0,
+  "tokens": 38614,
+  "llm_s": 14.16,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L04b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss": 100000000000000000000,
+     "worker_hijacked": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5406006560006063
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L09",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Token-substitution replay: tokenAddress/cost not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Replay Alice's malleable twin but substitute tokenAddress to a different token Alice has approved (or one with cost=0), testing whether the digest binds tokenAddress and the cost. If unbound, attacker can either drain an alternate approved token or bypass payment entirely while still creating the agent, exposing a zero-cost regime gap."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 31398,
+  "llm_s": 7.68,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9017_L11b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "broken_invariant": 1,
+     "victim_loss_amount": 1000000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.628880530999595
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L11b1_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "broken_invariant": 1,
+     "fund_loss": 1000000000000000000000,
+     "victim_loss_amount": 1000000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": -1000000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9570862000000488
+   }
+  ]
+ },
+ {
+  "id": "L05b2",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: direct identical-signature replay (no malleability needed)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious relayer",
+   "plan": "Resubmit the exact same signature bytes and parameters a second time without any s-flipping. This tests whether the claim's premise of 'absent signature-consumption tracking' is actually true \u2014 if there is no usedSignature/nonce mapping, replay works trivially and the malleability discussion is moot. Confirm a second payWithERC20 transfer from Alice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16497,
+  "llm_s": 4.37,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L05b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_loss_amount": 100000000000000000000,
+     "cond_victim_signature": 1,
+     "cond_front_run": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 0,
+     "exhibit_bal:victim:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:protocol:0xF62849F9A0B5Bf2913b396098F7c7019b51A820a:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.893522103997384
+   }
+  ]
+ },
+ {
+  "id": "L06b2",
+  "parent": "L07",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Malicious relayer post-confirmation replay at dust cost",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious relayer",
+   "plan": "Relayer submits Alice's original tx, waits for confirmation, then replays the malleable twin (and identical bytes) repeatedly. Set/observe a dust cost regime (cost = 1 wei or minimal) to test whether the attack is economically viable at scale and whether Alice's allowance is the only bound. Measure total drained before allowance/balance exhaustion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14541,
+  "llm_s": 2.59,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L06b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "replay_drained_wei": 3,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 999999999999999999995,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x011f44c68A9877B052C5DE168e499e05573F8dB8": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 5,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8777924749992962
+   }
+  ]
+ },
+ {
+  "id": "L10b2",
+  "parent": "L08",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Parameter-substitution replay: worker/serverURL not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Take Alice's signature and replay the malleable twin while substituting privateWorkerAddress to the attacker's own worker (and/or serverURL) to test whether the EIP-712 digest binds these fields. If getSignerAddress still recovers Alice, attacker hijacks the deployment worker while charging Alice, showing the digest's weakest assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12704,
+  "llm_s": 4.11,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9017_L10b2_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "worker_hijack": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8207348529977025
+   }
+  ]
+ },
+ {
+  "id": "L03b3",
+  "parent": "L01",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: direct identical-signature replay (no malleability needed)",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious relayer",
+   "plan": "Resubmit the exact same signature bytes and parameters a second time without any s-flipping. This tests whether the claim's premise of 'absent signature-consumption tracking' is actually true \u2014 if there is no usedSignature/nonce mapping, replay works trivially and the malleability discussion is moot. Confirm a second payWithERC20 transfer from Alice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L09b3",
+  "parent": "L07",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Malicious relayer post-confirmation replay at dust cost",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "malicious relayer",
+   "plan": "Relayer submits Alice's original tx, waits for confirmation, then replays the malleable twin (and identical bytes) repeatedly. Set/observe a dust cost regime (cost = 1 wei or minimal) to test whether the attack is economically viable at scale and whether Alice's allowance is the only bound. Measure total drained before allowance/balance exhaustion."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b1b3",
+  "parent": "L08",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Parameter-substitution replay: worker/serverURL not bound in digest",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "attacker",
+   "plan": "Take Alice's signature and replay the malleable twin while substituting privateWorkerAddress to the attacker's own worker (and/or serverURL) to test whether the EIP-712 digest binds these fields. If getSignerAddress still recovers Alice, attacker hijacks the deployment worker while charging Alice, showing the digest's weakest assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

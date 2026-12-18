@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/BlueprintCore.sol\n+++ b/src/BlueprintCore.sol\n@@ -364,6 +364,8 @@\n         string memory serverURL\n     ) internal returns (bytes32 requestID) {\n-        // set project id\n-        setProjectId(projectId, userAddress);\n+        // set project id if it does not exist\n+        if (projects[projectId].id == 0) {\n+            setProjectId(projectId, userAddress);\n+        }\n \n         // create deployment request without solver recommendation, so leave solver address as dummyAddress\n",
+ "fix_locations": [
+  "BlueprintCore:createCommonProjectIDAndDeploymentRequest"
+ ],
+ "root_cause": "createCommonProjectIDAndDeploymentRequest unconditionally calls setProjectId, which is guarded by the newProject modifier and reverts when the project already exists, preventing deployment requests for projects created via createProjectID.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "after probe should revert",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: after probe should revert",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit creates a project via createProjectID then calls createProjectIDAndDeploymentRequest, which reverts because setProjectId's newProject modifier rejects the existing projectId, exactly the DoS the report describes and the fix addresses."
+ }
+}

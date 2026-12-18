@@ -1,0 +1,845 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 51058,
+  "llm_s": 21.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L00_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "counter did not wrap to zero: 1 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.39871235100145
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "counter did not wrap to zero: 1 != 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1192729319991486
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig replay at wrapped counter to reproduce victim requestID",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer or attacker holding a victim-signed deployment request",
+   "plan": "Capture a victim-signed deployment request from mempool or prior calldata and wait until the global counter is at the wrap boundary. Replay the same signed parameters through createProjectIDAndDeploymentRequestWithSig so the wrapped counter derives the victim requestID. Verify whether the signature path increments the same counter and whether the collision overwrites the victim deployment status and worker address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 82.0,
+  "tokens": 50798,
+  "llm_s": 19.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "WithSig replay did not succeed; counter-wrap collision absent",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequestWithSig reverted: projectId already exists",
+    "wall_s": 2.2414647080004215
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9003_L01_r2.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6231372320035007
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L01_r3.t.sol",
+    "status": "pass",
+    "score": 82.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.271926124001766
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Private deployment request collision overwrites private worker assignment",
+   "entry": "createProjectIDAndPrivateDeploymentRequest",
+   "actor": "permissionless attacker EOA",
+   "plan": "After driving totalDeploymentRequest to the wrap boundary, call createProjectIDAndPrivateDeploymentRequest with the victim projectId and a privateWorkerAddress controlled by the attacker. Choose base64Proposal/serverURL to collide with an existing victim requestID. Check whether the collision replaces the victim deployWorkerAddr with the attacker private worker and changes the request status."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 13106,
+  "llm_s": 24.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L02_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent-with-token path increments counter and collides with victim deployment",
+   "entry": "createAgentWithToken",
+   "actor": "attacker with a zero-cost or dust-cost payment token",
+   "plan": "Use a tokenAddress whose create-agent cost is zero or dust so the payment path is cheap, and wait for the counter wrap boundary. Submit createAgentWithToken with the victim projectId and matching proposal/serverURL parameters to reproduce the victim requestID. Verify whether the agent-creation path shares totalDeploymentRequest and overwrites the victim deployment request status."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 53723,
+  "llm_s": 24.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attack failed: createAgentWithToken reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_counter_wrap": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 2.193952181998611
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attack failed: createAgentWithToken reverted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_counter_wrap": 1
+    },
+    "stalled_at": "blueprint.createAgentWithToken reverted: projectId already exists",
+    "wall_s": 2.1189243150001857
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Agent-with-NFT path as alternate collision entry",
+   "entry": "createAgentWithNFT",
+   "actor": "attacker holding or borrowing an eligible NFT",
+   "plan": "At the wrap boundary, call createAgentWithNFT with the victim projectId, attacker-controlled privateWorkerAddress, and parameters selected to match the victim requestID. Use a normal tokenId or a borrowed NFT to satisfy ownership checks. Check whether the NFT path still increments the global counter and can overwrite requestDeploymentStatus for the victim request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 15787,
+  "llm_s": 5.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelisted-account path does not prevent counter-wrap collision",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker account",
+   "plan": "Use a whitelisted account to call createAgentWithWhitelistUsers after the counter reaches the wrap boundary, targeting the victim projectId and requestID parameters. Because the whitelist only gates the caller, test whether the shared counter still wraps and the deployment request is overwritten. Confirm whether the whitelisted path can become the recorded deployWorkerAddr for the victim request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 39922,
+  "llm_s": 10.1,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "Invalid NFT token address",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/Payment.sol:16: require(nftTokenAddress != address(0), \"Invalid NFT token address\");",
+    "wall_s": 2.3290343129992834
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X9003_L05_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "projectId already exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:154: require(projects[projectId].id == 0, \"projectId already exists\");",
+    "wall_s": 1.6925494050010457
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID collision did not occur: 0xa3eec2fdc23336cd663ceefedca84cce0611d4134fb5ed2bea1bcb04dbd17e69 != 0x7b76867791e2d3d35c407e82e005f44b9e73fbd356cb28cc9247302417ce9a81",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1565985929992166
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Forged proof submission after hijacking deployWorkerAddr",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker recorded as deployWorkerAddr",
+   "plan": "First overwrite the victim request through a wrapped-counter collision so the attacker becomes deployWorkerAddr. Then call submitProofOfDeployment with the victim projectId, collided requestID, and an attacker-chosen proofBase64. Check whether Status.GeneratedProof is recorded against the victim request and whether the proof is accepted without additional worker authorization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 58479,
+  "llm_s": 28.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "hijack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.358107338000991
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L06_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "hijack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 2.1142159680020995
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Redirect deployment configuration on hijacked request",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "attacker recorded as deployWorkerAddr",
+   "plan": "After the collision makes the attacker the worker for the victim requestID, call updateWorkerDeploymentConfig with the victim tokenAddress/projectId/requestID and an attacker-controlled updatedBase64Config. Verify whether the function authorizes the attacker as the recorded worker and mutates the victim deployment configuration. Check whether the original victim worker can no longer update the request."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23688,
+  "llm_s": 16.94,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based config update after request hijack",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer or attacker with a signature bound to the hijacked request",
+   "plan": "Use the collided requestID and an attacker-obtained or replayed signature to call updateWorkerDeploymentConfigWithSig. Test whether the signature check binds the signer to the original worker or only to projectId/requestID/config. If the collision changes the recorded worker first, verify whether the signature path still allows the attacker to redirect the deployment config."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 55533,
+  "llm_s": 24.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L08_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "attacker did not hijack deployWorkerAddr: 0x4d6585D89F889F29f77fd7Dd71864269BA1B31df != 0x00000000000000000000000000000000000a77Ac",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.2435979189976933
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L08_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "attacker did not hijack deployWorkerAddr: 0x4d6585D89F889F29f77fd7Dd71864269BA1B31df != 0x00000000000000000000000000000000000a77Ac",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.734704677000991
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Counter reachability test against the weakest claim assumption",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "multi-account attacker spammer",
+   "plan": "Attempt to drive totalDeploymentRequest from a normal value to type(uint256).max using many accounts and repeated minimal non-empty base64Proposal/serverURL calls. Measure gas cost, per-call increment behavior, and whether any public path increments the counter without a corresponding request. This tests the claim's weakest assumption that the wrap boundary is practically reachable through permissionless spam."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 49938,
+  "llm_s": 17.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "counter reached max: 5 != 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.4093602759967325
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L09_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "counter reached max: 5 != 115792089237316195423570985008687907853269984665640564039457584007913129639935",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.6584466749991407
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "RequestID reproduction test against sender/project binding",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA using a different sender than the victim",
+   "plan": "Create a victim request at a low counter, record its requestID, then simulate or reach the wrap boundary and submit the same projectId/base64Proposal/serverURL from a different attacker address. Compare the derived requestID with the victim requestID to test whether the ID includes msg.sender, nonce, or other sender-specific data. If the ID is sender-bound, the collision hypothesis fails unless a WithSig path can reproduce the victim signer context."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 38494,
+  "llm_s": 16.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not submit same projectId",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.4336949749995256
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run pending victim request at wrap boundary",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker monitoring mempool and front-running",
+   "plan": "Observe a pending victim deployment request while totalDeploymentRequest is near type(uint256).max. Front-run it with a wrapping request and a second colliding request using the victim projectId and matching parameters. Check whether the victim transaction then reverts, overwrites the attacker's status, or leaves the attacker as deployWorkerAddr for the collided requestID."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 41583,
+  "llm_s": 22.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9003_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "collision/overwrite did not occur",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1
+    },
+    "stalled_at": "blueprint.createProjectIDAndDeploymentRequest reverted: projectId already exists",
+    "wall_s": 1.4521710189983423
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02b1",
+  "parent": "L06",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Forged proof submission after hijacking deployWorkerAddr",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker recorded as deployWorkerAddr",
+   "plan": "First overwrite the victim request through a wrapped-counter collision so the attacker becomes deployWorkerAddr. Then call submitProofOfDeployment with the victim projectId, collided requestID, and an attacker-chosen proofBase64. Check whether Status.GeneratedProof is recorded against the victim request and whether the proof is accepted without additional worker authorization."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 38105,
+  "llm_s": 14.8,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9003_L02b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_specific_timing": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.6531497100004344
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L10",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "RequestID reproduction test against sender/project binding",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker EOA using a different sender than the victim",
+   "plan": "Create a victim request at a low counter, record its requestID, then simulate or reach the wrap boundary and submit the same projectId/base64Proposal/serverURL from a different attacker address. Compare the derived requestID with the victim requestID to test whether the ID includes msg.sender, nonce, or other sender-specific data. If the ID is sender-bound, the collision hypothesis fails unless a WithSig path can reproduce the victim signer context."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 41389,
+  "llm_s": 21.3,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X9003_L04b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID not reproduced: 0x7391cb0c5d0106ef3668df9f3b4bfa924afd83617a151ab5bbf2d9c2491b5b27 != 0xbc8f5326f741a72f509a3b890ef1971ab98185761ff00f9326310ff583dbffb9",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7066698229973554
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L11",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Front-run pending victim request at wrap boundary",
+   "entry": "createProjectIDAndDeploymentRequest",
+   "actor": "attacker monitoring mempool and front-running",
+   "plan": "Observe a pending victim deployment request while totalDeploymentRequest is near type(uint256).max. Front-run it with a wrapping request and a second colliding request using the victim projectId and matching parameters. Check whether the victim transaction then reverts, overwrites the attacker's status, or leaves the attacker as deployWorkerAddr for the collided requestID."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24274,
+  "llm_s": 12.57,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "WithSig replay at wrapped counter to reproduce victim requestID",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer or attacker holding a victim-signed deployment request",
+   "plan": "Capture a victim-signed deployment request from mempool or prior calldata and wait until the global counter is at the wrap boundary. Replay the same signed parameters through createProjectIDAndDeploymentRequestWithSig so the wrapped counter derives the victim requestID. Verify whether the signature path increments the same counter and whether the collision overwrites the victim deployment status and worker address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 18645,
+  "llm_s": 8.1,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L10b2_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "victim_loss_amount": 100000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x7D8be0Dd8915E3511fFDDABDD631812be824f578": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.5458117559974198
+   }
+  ]
+ },
+ {
+  "id": "L11b2",
+  "parent": "L02b1",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Forged proof submission after hijacking deployWorkerAddr",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker recorded as deployWorkerAddr",
+   "plan": "First overwrite the victim request through a wrapped-counter collision so the attacker becomes deployWorkerAddr. Then call submitProofOfDeployment with the victim projectId, collided requestID, and an attacker-chosen proofBase64. Check whether Status.GeneratedProof is recorded against the victim request and whether the proof is accepted without additional worker authorization."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24624,
+  "llm_s": 11.51,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L05",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Whitelisted-account path does not prevent counter-wrap collision",
+   "entry": "createAgentWithWhitelistUsers",
+   "actor": "whitelisted attacker account",
+   "plan": "Use a whitelisted account to call createAgentWithWhitelistUsers after the counter reaches the wrap boundary, targeting the victim projectId and requestID parameters. Because the whitelist only gates the caller, test whether the shared counter still wraps and the deployment request is overwritten. Confirm whether the whitelisted path can become the recorded deployWorkerAddr for the victim request."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13470,
+  "llm_s": 2.52,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X9003_L07b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "requestID collision did not occur: 0xa3eec2fdc23336cd663ceefedca84cce0611d4134fb5ed2bea1bcb04dbd17e69 != 0x7b76867791e2d3d35c407e82e005f44b9e73fbd356cb28cc9247302417ce9a81",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7165608989998873
+   }
+  ]
+ },
+ {
+  "id": "L02b1b3",
+  "parent": "L10b2",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "WithSig replay at wrapped counter to reproduce victim requestID",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer or attacker holding a victim-signed deployment request",
+   "plan": "Capture a victim-signed deployment request from mempool or prior calldata and wait until the global counter is at the wrap boundary. Replay the same signed parameters through createProjectIDAndDeploymentRequestWithSig so the wrapped counter derives the victim requestID. Verify whether the signature path increments the same counter and whether the collision overwrites the victim deployment status and worker address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L04b1b3",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "WithSig replay at wrapped counter to reproduce victim requestID",
+   "entry": "createProjectIDAndDeploymentRequestWithSig",
+   "actor": "relayer or attacker holding a victim-signed deployment request",
+   "plan": "Capture a victim-signed deployment request from mempool or prior calldata and wait until the global counter is at the wrap boundary. Replay the same signed parameters through createProjectIDAndDeploymentRequestWithSig so the wrapped counter derives the victim requestID. Verify whether the signature path increments the same counter and whether the collision overwrites the victim deployment status and worker address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b2b3",
+  "parent": "L06",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Forged proof submission after hijacking deployWorkerAddr",
+   "entry": "submitProofOfDeployment",
+   "actor": "attacker recorded as deployWorkerAddr",
+   "plan": "First overwrite the victim request through a wrapped-counter collision so the attacker becomes deployWorkerAddr. Then call submitProofOfDeployment with the victim projectId, collided requestID, and an attacker-chosen proofBase64. Check whether Status.GeneratedProof is recorded against the victim request and whether the proof is accepted without additional worker authorization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

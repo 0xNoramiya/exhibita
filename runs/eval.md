@@ -1,6 +1,6 @@
 # Exhibit A evaluation: crestal
 
-Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 12, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797533156.1523566, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 565.2}`
+Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149", "185", "201", "205", "213", "225", "230", "256", "260", "268", "277", "278", "293", "391", "406", "420", "434", "442", "446", "456", "467", "485", "509", "526", "538", "576", "579", "580"], "lanes": 12, "rounds": 5, "model": "auto", "base_url": "https://api.fireworks.ai/inference/v1", "started_at": 1797533156.1523566, "commit": "27a3c28155702b3a68f29347efedffb048010e33", "wall_s": 565.2, "rescored": true}`
 
 31 reports (23 valid: canonicals + duplicates, 8 judged invalid/low). Verdicts: CONFIRMED 3, DUPLICATE_BY_TRACE 19, SEVERITY_MISMATCH 3, UNCONFIRMED 6.
 
@@ -8,9 +8,9 @@ Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149"
 
 | Metric | Value |
 |---|---|
-| Recall on valid issues (CONFIRMED or SEVERITY_MISMATCH) | 22% (5/23) |
-| Recall, any fix-fail-verified exploit (incl. DUPLICATE_BY_TRACE) | 91% (21/23) |
-| False confirmation rate on invalid reports | 50% (4/8) flagged: #434, #538, #579, #580 |
+| Valid reports with a fix-fail-verified exploit | 91% (21/23) |
+| ...of which first in their trace cluster (CONFIRMED or SEVERITY_MISMATCH) | 5; the other 16 are DUPLICATE_BY_TRACE |
+| Judged-invalid reports flagged for review (verified exploit) | 4/8: #580 (most likely a judging miss), #538, #579, #434 (see Flagged for review) |
 | Severity agreement with final judging (verified exploits) | 100% (21/21) |
 | Baseline: submitter-claimed severity vs final judging | 12/23 |
 | Duplicate clustering, trace-based (pairwise P / R, ARI) | 1.00 / 1.00, ARI 1.00 (n=21) |
@@ -22,6 +22,41 @@ Run: `{"contest": "crestal", "set": "default", "ids": ["96", "108", "112", "149"
 | Total tokens (prompt + completion) | 6,356,449 + 3,285,246 in 602 calls |
 | Provider-reported cost (calls that reported it) | $4.54 (511/602 calls) |
 | Models served by Nexus Auto | deepseek-v4p1-flash-1214-ultrafast (555), glm-5p3 (46), glm-5p3-flash (1) |
+
+## Flagged for review
+
+Judged-invalid reports with a verified exploit. Exhibit A never marks a report invalid, so each of these goes to a human with its evidence bundle.
+
+**valid-bug** (1): exercises a valid issue's bug (likely a judging or label miss)
+
+- #580: describes the H-1 bug (payWithERC20 drains approvals) and clusters with #260: most likely a judging miss
+
+**judged-low** (2): real, but judged Low/Info
+
+- #538: upgradeProject lets anyone reset another user's project fields; judged Low/Info (#620)
+- #579: upgradeProject lets anyone reset another user's project fields; judged Low/Info (#620)
+
+**not-rewarded** (1): reproduced behaviour the judges did not reward
+
+- #434: an NFT used once stays marked used after transfer, blocking the new owner; judged as design
+
+## Cost by report class
+
+| Class | Reports | Median tokens | Median completion tokens | Mean cost | Total cost | Median wall s |
+|---|---|---|---|---|---|---|
+| valid | 23 | 236,496 | 85,834 | $0.145 | $3.33 | 93 |
+| invalid | 8 | 254,613 | 104,634 | $0.152 | $1.22 | 99 |
+| invalid, flagged | 4 | 221,301 | 72,206 | $0.132 | $0.53 | 78 |
+| invalid, UNCONFIRMED | 4 | 537,258 | 175,510 | $0.172 | $0.69 | 176 |
+
+## Round of the verified exploit
+
+| Round | Verified exploits |
+|---|---|
+| 1 | 24 |
+| 2 | 1 |
+
+Winning lane: L00 14, L01 4, L05 2, L03 2, L04 1, L02 1, L10 1. L00 carries the planner's first hypothesis.
 
 ## Per valid issue family
 

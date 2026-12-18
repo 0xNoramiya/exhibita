@@ -1,0 +1,31 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/EIP712.sol\n+++ b/src/EIP712.sol\n@@ -8,5 +8,5 @@\n contract EIP712 is EIP712Upgradeable {\n     bytes32 public constant PROPOSAL_REQUEST_TYPEHASH =\n-        keccak256(\"ProposalRequest(bytes32 projectId,string base64RecParam,string serverURL)\");\n+        keccak256(\"ProposalRequest(bytes32 projectId,string base64RecParam,string serverURL,address sender)\");\n     bytes32 public constant DEPLOYMENT_REQUEST_TYPEHASH =\n         keccak256(\"DeploymentRequest(bytes32 projectId,string base64RecParam,string serverURL)\");\n@@ -24,5 +24,5 @@\n         bytes32 structHash = keccak256(\n             abi.encode(\n-                PROPOSAL_REQUEST_TYPEHASH, projectId, keccak256(bytes(base64RecParam)), keccak256(bytes(serverURL))\n+                PROPOSAL_REQUEST_TYPEHASH, projectId, keccak256(bytes(base64RecParam)), keccak256(bytes(serverURL)), msg.sender\n             )\n         );\n",
+ "fix_locations": [
+  "EIP712:contract-level",
+  "EIP712:getRequestProposalDigest"
+ ],
+ "root_cause": "The EIP-712 proposal digest does not bind the caller (msg.sender), so a signature valid for one caller can be replayed by another to create a project on the signer's behalf.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "project not created for alice: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0x0000000000000000000000000000000000000000000000000000000000001234",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_front_run": 1
+  }
+ },
+ "base_tests_before": [
+  10,
+  10
+ ],
+ "base_tests_after": [
+  10,
+  10
+ ],
+ "detail": "PoC fails on fixed code: project not created for alice: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0x0000000000000000000000000000000000000000000000000000000000001234",
+ "files": {
+  "src/EIP712.sol": "// SPDX-License-Identifier: MIT\n\npragma solidity ^0.8.26;\n\nimport \"@openzeppelin/contracts-upgradeable/utils/cryptography/EIP712Upgradeable.sol\";\nimport \"@openzeppelin/contracts/utils/cryptography/ECDSA.sol\";\n\ncontract EIP712 is EIP712Upgradeable {\n    bytes32 public constant PROPOSAL_REQUEST_TYPEHASH =\n        keccak256(\"ProposalRequest(bytes32 projectId,string base64RecParam,string serverURL,address sender)\");\n    bytes32 public constant DEPLOYMENT_REQUEST_TYPEHASH =\n        keccak256(\"DeploymentRequest(bytes32 projectId,string base64RecParam,string serverURL)\");\n\n    function getAddress() public view returns (address) {\n        (,,,, address verifyingContract,,) = eip712Domain();\n        return verifyingContract;\n    }\n\n    function getRequestProposalDigest(bytes32 projectId, string memory base64RecParam, string memory serverURL)\n        public\n        view\n        returns (bytes32)\n    {\n        bytes32 structHash = keccak256(\n            abi.encode(\n                PROPOSAL_REQUEST_TYPEHASH, projectId, keccak256(bytes(base64RecParam)), keccak256(bytes(serverURL)), msg.sender\n            )\n        );\n\n        return _hashTypedDataV4(structHash);\n    }\n\n    function getRequestDeploymentDigest(bytes32 projectId, string memory base64RecParam, string memory serverURL)\n        public\n        view\n        returns (bytes32)\n    {\n        bytes32 structHash = keccak256(\n            abi.encode(\n                DEPLOYMENT_REQUEST_TYPEHASH, projectId, keccak256(bytes(base64RecParam)), keccak256(bytes(serverURL))\n            )\n        );\n\n        return _hashTypedDataV4(structHash);\n    }\n\n    function getSignerAddress(bytes32 hash, bytes memory signature) public pure returns (address) {\n        address signerAddr = ECDSA.recover(hash, signature);\n        require(signerAddr != address(0), \"Invalid signature\");\n        return signerAddr;\n    }\n}\n"
+ }
+}

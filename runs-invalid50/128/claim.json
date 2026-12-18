@@ -1,0 +1,37 @@
+{
+ "report_id": "128",
+ "claimed_severity": "Medium",
+ "title": "Attacker will disrupt deployment process for users",
+ "target_contracts": [
+  "BlueprintCore"
+ ],
+ "target_functions": [
+  "deploymentRequest"
+ ],
+ "preconditions": [
+  "A project exists with a valid projectId and associated requestProposalID and requestDeploymentID fields",
+  "The intended workflow requires a proposal to be created and approved by a solver before a deployment request",
+  "Deployment functions only check project existence and absence of an active deployment, not that a proposal was created",
+  "Off-chain front-end and monitoring/indexing services expect the standard proposal-then-deployment sequence"
+ ],
+ "attacker_capabilities": [
+  "any EOA able to monitor the blockchain for newly created projects",
+  "knowledge of a valid projectId and a valid solverAddress",
+  "ability to call the deployment request function directly"
+ ],
+ "attack_steps": [
+  "Monitor the blockchain for newly created projects",
+  "Call the deployment request function directly with a valid projectId and an arbitrary solverAddress, bypassing the proposal stage",
+  "Contract accepts the request because it does not check that requestProposalID is non-zero",
+  "Deployment is initiated without a properly selected or vetted solver",
+  "If a legitimate proposal is later submitted, on-chain state becomes inconsistent with off-chain expectations"
+ ],
+ "claimed_impact": "Users may suffer business process disruption and potential financial loss because deployments can be initiated without proper proposal vetting, leading to erroneous agent creation and unapproved payments.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "deploymentRequest",
+  "submitProofOfDeployment"
+ ]
+}

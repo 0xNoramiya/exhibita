@@ -1,0 +1,381 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "createAgentWithToken",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12718,
+  "llm_s": 4.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Fee collection Wallet Address is invalid",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "src/Blueprint.sol:86: require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");",
+    "wall_s": 1.832660677999229
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-relayed agent creation after fee wallet zeroing",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "relayer with user signature",
+   "plan": "Owner sets the fee wallet to address(0). A relayer submits createAgentWithTokenWithSig using a valid user signature and tokenAddress whose cost is nonzero. Check whether the signature path reaches payWithERC20 with address(0) and whether the relayer or signer bears the revert/loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13439,
+  "llm_s": 4.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Fee collection Wallet Address is invalid",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "src/Blueprint.sol:86: require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");",
+    "wall_s": 1.9199213740030245
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-wallet top-up with dust and max amounts",
+   "entry": "userTopUp",
+   "actor": "user",
+   "plan": "After the owner sets the fee collection wallet to address(0), call userTopUp with a dust amount and then with a large amount using an approved token. Compare whether both revert identically, whether zero-amount top-ups bypass the transfer, and whether any accounting state changes before the failed transfer."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12902,
+  "llm_s": 3.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero fee wallet was rejected (no vulnerability)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setFeeCollectionWalletAddress reverted: Fee collection Wallet Address is invalid",
+    "wall_s": 2.245401434996893
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct worker config update bricked by zero fee wallet",
+   "entry": "updateWorkerDeploymentConfig",
+   "actor": "worker or project owner",
+   "plan": "Owner zeroes the fee wallet, then a worker calls updateWorkerDeploymentConfig for an existing project with a nonzero update cost. Verify whether the function attempts payWithERC20 to address(0) and whether the config update is blocked before or after state mutation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15261,
+  "llm_s": 7.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero fee wallet accepted",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setFeeCollectionWalletAddress reverted: Fee collection Wallet Address is invalid",
+    "wall_s": 2.331513904999156
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based worker config update through relayer",
+   "entry": "updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer with worker signature",
+   "plan": "Owner sets fee wallet to address(0). A relayer submits updateWorkerDeploymentConfigWithSig with a valid signature and nonzero token cost. Test whether the signature path differs from the direct path in ordering, revert behavior, or whether the relayer can trigger repeated failed transfers."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23662,
+  "llm_s": 14.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost regime tests the cost>0 precondition",
+   "entry": "setCreateAgentTokenCost",
+   "actor": "owner then user",
+   "plan": "Owner sets the create-agent token cost to zero for a payment token, then sets the fee collection wallet to address(0). A user calls createAgentWithToken with that token. Check whether payWithERC20 is still invoked with amount zero and whether a zero-value transfer to address(0) reverts or succeeds, testing the claim's assumption that cost must be nonzero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15495,
+  "llm_s": 6.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "zero-cost createAgentWithToken did not revert",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setFeeCollectionWalletAddress reverted: Fee collection Wallet Address is invalid",
+    "wall_s": 2.171453933999146
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Permissive ERC20 transfer to zero burns or locks without revert",
+   "entry": "createAgentWithToken",
+   "actor": "owner then user",
+   "plan": "Use an enabled payment token whose transfer(address(0), amount) does not revert, such as a burn-on-zero or permissive mock token. Owner zeroes the fee wallet, then a user calls createAgentWithToken with nonzero cost. Check whether the call succeeds while fees are permanently burned or locked, testing the claim's assumption that transfers to zero revert or lock."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16576,
+  "llm_s": 8.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Fee collection Wallet Address is invalid",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "src/Blueprint.sol:86: require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");",
+    "wall_s": 2.3465423790003115
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct Payment.payWithERC20 call to zero drains approved victims",
+   "entry": "payWithERC20",
+   "actor": "attacker",
+   "plan": "An attacker directly calls the public Payment.payWithERC20 with a victim's approved token, amount, fromAddress equal to the victim, and toAddress equal to address(0). This tests whether the root cause is broader than the setter and whether any caller can route approved funds to zero without going through Blueprint fee logic."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 13671,
+  "llm_s": 4.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.5296059399988735
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reinitializer after zeroing tests repair and reset behavior",
+   "entry": "initialize",
+   "actor": "owner or attacker",
+   "plan": "Owner sets fee collection wallet to address(0), then calls BlueprintV5.initialize() under reinitializer(5). Check whether initialize overwrites the fee wallet, leaves it zero, or can be front-run to set a different wallet. This tests whether the bricked state is recoverable through initialization and whether initialize itself lacks a zero-address guard."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13974,
+  "llm_s": 5.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "setFeeCollectionWalletAddress(0) should succeed if vulnerable",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "blueprint.setFeeCollectionWalletAddress reverted: Fee collection Wallet Address is invalid",
+    "wall_s": 2.6455640610001865
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ordering: zero fee wallet before adding payment address and cost",
+   "entry": "addPaymentAddress",
+   "actor": "owner",
+   "plan": "Owner first calls setFeeCollectionWalletAddress(address(0)), then calls addPaymentAddress and setCreateAgentTokenCost for a new token. Check whether addPaymentAddress or setCreateAgentTokenCost validates the current fee wallet or allows configuration to complete while payments are already bricked. Then trigger a paid path to confirm the ordering effect."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 22390,
+  "llm_s": 15.77,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Fee collection Wallet Address is invalid",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "src/Blueprint.sol:86: require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");",
+    "wall_s": 2.746963836998475
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Compromised owner front-runs pending user payment transactions",
+   "entry": "setFeeCollectionWalletAddress",
+   "actor": "compromised owner",
+   "plan": "A compromised owner key calls setFeeCollectionWalletAddress(address(0)) immediately before pending user transactions for createAgentWithToken or userTopUp. Observe whether those transactions revert and consume gas, and whether the owner can repeatedly toggle the fee wallet to grief specific users. This tests the griefing and ordering impact of the missing guard."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 12479,
+  "llm_s": 3.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Fee collection Wallet Address is invalid",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/Blueprint.sol:86: require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");",
+    "wall_s": 2.6999777420023747
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Recovery after resetting fee wallet to a valid address",
+   "entry": "setFeeCollectionWalletAddress",
+   "actor": "owner",
+   "plan": "Owner sets the fee wallet to address(0), triggers failed createAgentWithToken and userTopUp calls, then resets the fee wallet to a valid nonzero address. Check whether paid flows resume cleanly or whether failed calls left stuck requestIDs, consumed nonces, or lost approvals. This tests the claim's permanence and recoverability assumptions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 16431,
+  "llm_s": 7.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9012_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Fee collection Wallet Address is invalid",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "src/Blueprint.sol:86: require(_feeCollectionWalletAddress != address(0), \"Fee collection Wallet Address is invalid\");",
+    "wall_s": 2.640085557002749
+   }
+  ]
+ }
+]

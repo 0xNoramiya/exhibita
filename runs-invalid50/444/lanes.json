@@ -1,0 +1,1122 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Forced ETH via selfdestruct: can any path drain an unsolicited balance?",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker (third party forcing balance)",
+   "plan": "Deploy a helper that selfdestructs to the Blueprint address so address(this).balance > 0 without any payable entrypoint. Then probe every public function (userTopUp, createAgentWithToken, payWithERC20) for any code path that forwards ETH or lets the owner redirect it. Confirms whether the 'no withdrawal' lock is truly irreversible even for forced balances."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 75483,
+  "llm_s": 48.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X444_L00_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2345204279990867
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X444_L00_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8637830799998483
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC20 top-up lock: userTopUp tokens with no exit path",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user",
+   "plan": "Call userTopUp with a normal ERC20 amount (and separately a max/dust amount) to move tokens into the contract. Then enumerate all functions that could move those tokens out (payWithERC20, fee collection, worker payout) to see whether the balance is truly stranded. Tests the claim's ERC20 analogue of the ETH lock."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 63407,
+  "llm_s": 23.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "tokens are not locked in the contract: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.1655361539997102
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X444_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "tokens are not locked in the contract: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8486414440012595
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X444_L01_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.940126785000757
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: is payWithERC20 a hidden withdrawal primitive?",
+   "entry": "Payment.payWithERC20",
+   "actor": "owner or arbitrary caller",
+   "plan": "Check whether payWithERC20(erc20, amount, fromAddress, toAddress) is externally callable and whether fromAddress can be set to the Blueprint contract itself. If so, call it with toAddress = owner to sweep accumulated ERC20 balance, directly falsifying the 'no withdrawal function' assumption. Vary amount across dust and full balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 71756,
+  "llm_s": 37.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2400404479994904
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X444_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "locked_funds": 100000000000000000000,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2390078849966812
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X444_L02_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "locked_funds": 100000000000000000000,
+     "broken_invariant": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 100000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9471545560008963
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fee-wallet redirect then fee-triggering call",
+   "entry": "Blueprint.setFeeCollectionWalletAddress",
+   "actor": "owner (privileged)",
+   "plan": "Set _feeCollectionWalletAddress to an owner-controlled address, then trigger a fee-charging path (createAgentWithToken or createAgentWithNFT) so any accumulated ETH/ERC20 is routed to the new wallet. Tests whether admin setters constitute an indirect withdrawal mechanism for locked funds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 74975,
+  "llm_s": 35.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 400000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0945857490005437
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X444_L03_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1,
+     "admin_action": 1,
+     "victim_mistake": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 400000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.07938666300106
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X444_L03_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not receive locked funds: 100000000000000000000 != 500000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "cond_victim_mistake": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8797986030003813
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-cost / cost-reset to expose balance sweep on agent creation",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "owner",
+   "plan": "Set the create-agent token cost to 0 (and separately to max) for a chosen payment address, then invoke createAgentWithToken to observe whether the contract pays out or retains the pre-existing balance. Also test setUpdateCreateAgentTokenCost to see if update flows release funds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 74128,
+  "llm_s": 31.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6427912790022674
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X444_L04_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8112129959990853
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reinitializer(5) takeover to reset owner and sweep balance",
+   "entry": "BlueprintV5.initialize",
+   "actor": "attacker (uninitialized proxy)",
+   "plan": "If BlueprintV5.initialize is callable on the deployed proxy, reinitialize to set owner/fee wallet to the attacker. Then use owner-only setters (setFeeCollectionWalletAddress) plus a fee-triggering call to extract any accumulated balance. Tests whether the lock claim is invalidated by an upgrade/reinit path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 12206,
+  "llm_s": 2.72,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path fee accumulation and refund check",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig",
+   "actor": "signer / relayer",
+   "plan": "Submit a valid EIP-712 signature via the WithSig path with normal and dust payment amounts, then inspect whether the requestID carries an escrowed balance that can be refunded or released. Compare against the direct (non-sig) path to see if signatures unlock a payout the direct path lacks."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 80716,
+  "llm_s": 42.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no funds locked in contract: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.421747691998462
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X444_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no funds locked in contract: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.7910322759998962
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-role payout via submitDeploymentRequest",
+   "entry": "BlueprintCore.submitDeploymentRequest",
+   "actor": "worker",
+   "plan": "Have a registered worker submit a deployment request acceptance after funds have accumulated, and check whether acceptance transfers ETH/ERC20 to the worker or payment address. Vary ordering: submitProofOfDeployment before vs after submitDeploymentRequest to detect any balance-moving branch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 73524,
+  "llm_s": 32.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no ERC20 payout to worker: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.054265556998871
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X444_L07_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no ERC20 payout to worker: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.8032096540009661
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Whitelist-gated agent creation with NFT tokenId and multi-account setup",
+   "entry": "BlueprintCore.createAgentWithWhitelistUsers",
+   "actor": "whitelisted user + owner + worker",
+   "plan": "Whitelist a fresh account, set a non-zero create cost, and call createAgentWithWhitelistUsers with a valid tokenId while the contract already holds a balance. Then use resetAgentCreationStatus to re-enable creation and repeat, observing whether repeated flows drain or further lock funds. Also test the WithSig variant for divergent behavior."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23366,
+  "llm_s": 15.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateWorkerDeploymentConfig paths as balance-movers",
+   "entry": "BlueprintCore.updateWorkerDeploymentConfigWithSig",
+   "actor": "relayer / worker",
+   "plan": "Call updateWorkerDeploymentConfig (direct) and updateWorkerDeploymentConfigWithSig with a tokenAddress pointing at a contract-held token, checking whether the update path transfers tokens or ETH out of Blueprint. Vary tokenAddress between a real ERC20, the zero address, and an attacker-controlled token to probe for a sweep."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23354,
+  "llm_s": 15.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust and max-value regimes on createAgentWithNFT",
+   "entry": "BlueprintCore.createAgentWithNFT",
+   "actor": "attacker (normal user)",
+   "plan": "Send dust and then max amounts through createAgentWithNFT (and createAgentWithSigWithNFT) while tracking address(this).balance before/after. Tests whether any branch refunds excess or forwards value, which would contradict the 'permanently locked' impact for those value regimes."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 75.0,
+  "tokens": 46409,
+  "llm_s": 28.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_forced_eth": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0977150079997955
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: can ETH actually reach the contract at all?",
+   "entry": "BlueprintCore.createProjectID",
+   "actor": "unprivileged user",
+   "plan": "Attempt plain ETH transfers (empty calldata), a call with unknown selector, and msg.value on every listed function to determine whether any payable or receive/fallback path exists. If none accept ETH, the precondition address(this).balance > 0 is only reachable via selfdestruct/coinbase, materially weakening the claim's severity and exploitability."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 67590,
+  "llm_s": 25.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X444_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.03995567200036
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X444_L11_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "empty calldata rejected ETH - fund_lock precondition unreachable",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "fallback reverted: None",
+    "wall_s": 1.9945319149992429
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X444_L11_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "empty calldata rejected ETH - fund_lock precondition unreachable",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "fallback reverted: None",
+    "wall_s": 1.6388866230008716
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Weakest-assumption test: is payWithERC20 a hidden withdrawal primitive?",
+   "entry": "Payment.payWithERC20",
+   "actor": "owner or arbitrary caller",
+   "plan": "Check whether payWithERC20(erc20, amount, fromAddress, toAddress) is externally callable and whether fromAddress can be set to the Blueprint contract itself. If so, call it with toAddress = owner to sweep accumulated ERC20 balance, directly falsifying the 'no withdrawal function' assumption. Vary amount across dust and full balance."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24253,
+  "llm_s": 15.66,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L03",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Fee-wallet redirect then fee-triggering call",
+   "entry": "Blueprint.setFeeCollectionWalletAddress",
+   "actor": "owner (privileged)",
+   "plan": "Set _feeCollectionWalletAddress to an owner-controlled address, then trigger a fee-charging path (createAgentWithToken or createAgentWithNFT) so any accumulated ETH/ERC20 is routed to the new wallet. Tests whether admin setters constitute an indirect withdrawal mechanism for locked funds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 55209,
+  "llm_s": 23.73,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X444_L09b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "victim_mistake": 1,
+     "broken_invariant": 1,
+     "locked_funds": 500000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 400000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.169130481997854
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X444_L09b1_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "victim_mistake": 1,
+     "broken_invariant": 1,
+     "locked_funds": 500000000000000000000,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 400000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7803232229998684
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L04",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Zero-cost / cost-reset to expose balance sweep on agent creation",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "owner",
+   "plan": "Set the create-agent token cost to 0 (and separately to max) for a chosen payment address, then invoke createAgentWithToken to observe whether the contract pays out or retains the pre-existing balance. Also test setUpdateCreateAgentTokenCost to see if update flows release funds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24221,
+  "llm_s": 18.6,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2",
+  "parent": "L00",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Forced ETH via selfdestruct: can any path drain an unsolicited balance?",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker (third party forcing balance)",
+   "plan": "Deploy a helper that selfdestructs to the Blueprint address so address(this).balance > 0 without any payable entrypoint. Then probe every public function (userTopUp, createAgentWithToken, payWithERC20) for any code path that forwards ETH or lets the owner redirect it. Confirms whether the 'no withdrawal' lock is truly irreversible even for forced balances."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24186,
+  "llm_s": 12.15,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: is payWithERC20 a hidden withdrawal primitive?",
+   "entry": "Payment.payWithERC20",
+   "actor": "owner or arbitrary caller",
+   "plan": "Check whether payWithERC20(erc20, amount, fromAddress, toAddress) is externally callable and whether fromAddress can be set to the Blueprint contract itself. If so, call it with toAddress = owner to sweep accumulated ERC20 balance, directly falsifying the 'no withdrawal function' assumption. Vary amount across dust and full balance."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24512,
+  "llm_s": 11.75,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2",
+  "parent": "L03",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Fee-wallet redirect then fee-triggering call",
+   "entry": "Blueprint.setFeeCollectionWalletAddress",
+   "actor": "owner (privileged)",
+   "plan": "Set _feeCollectionWalletAddress to an owner-controlled address, then trigger a fee-charging path (createAgentWithToken or createAgentWithNFT) so any accumulated ETH/ERC20 is routed to the new wallet. Tests whether admin setters constitute an indirect withdrawal mechanism for locked funds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24496,
+  "llm_s": 16.42,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2b3",
+  "parent": "L04",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Zero-cost / cost-reset to expose balance sweep on agent creation",
+   "entry": "Blueprint.setCreateAgentTokenCost",
+   "actor": "owner",
+   "plan": "Set the create-agent token cost to 0 (and separately to max) for a chosen payment address, then invoke createAgentWithToken to observe whether the contract pays out or retains the pre-existing balance. Also test setUpdateCreateAgentTokenCost to see if update flows release funds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24227,
+  "llm_s": 13.66,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2b3",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "ERC20 top-up lock: userTopUp tokens with no exit path",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user",
+   "plan": "Call userTopUp with a normal ERC20 amount (and separately a max/dust amount) to move tokens into the contract. Then enumerate all functions that could move those tokens out (payWithERC20, fee collection, worker payout) to see whether the balance is truly stranded. Tests the claim's ERC20 analogue of the ETH lock."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23881,
+  "llm_s": 11.66,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05b1b2b3",
+  "parent": "L06",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Signature-path fee accumulation and refund check",
+   "entry": "BlueprintCore.createProjectIDAndDeploymentRequestWithSig",
+   "actor": "signer / relayer",
+   "plan": "Submit a valid EIP-712 signature via the WithSig path with normal and dust payment amounts, then inspect whether the requestID carries an escrowed balance that can be refunded or released. Compare against the direct (non-sig) path to see if signatures unlock a payout the direct path lacks."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24024,
+  "llm_s": 13.99,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2b3b4",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Forced ETH via selfdestruct: can any path drain an unsolicited balance?",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "attacker (third party forcing balance)",
+   "plan": "Deploy a helper that selfdestructs to the Blueprint address so address(this).balance > 0 without any payable entrypoint. Then probe every public function (userTopUp, createAgentWithToken, payWithERC20) for any code path that forwards ETH or lets the owner redirect it. Confirms whether the 'no withdrawal' lock is truly irreversible even for forced balances."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L08b1b2b3b4",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "ERC20 top-up lock: userTopUp tokens with no exit path",
+   "entry": "BlueprintCore.userTopUp",
+   "actor": "victim user",
+   "plan": "Call userTopUp with a normal ERC20 amount (and separately a max/dust amount) to move tokens into the contract. Then enumerate all functions that could move those tokens out (payWithERC20, fee collection, worker payout) to see whether the balance is truly stranded. Tests the claim's ERC20 analogue of the ETH lock."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L05b1b2b3b4",
+  "parent": "L02",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: is payWithERC20 a hidden withdrawal primitive?",
+   "entry": "Payment.payWithERC20",
+   "actor": "owner or arbitrary caller",
+   "plan": "Check whether payWithERC20(erc20, amount, fromAddress, toAddress) is externally callable and whether fromAddress can be set to the Blueprint contract itself. If so, call it with toAddress = owner to sweep accumulated ERC20 balance, directly falsifying the 'no withdrawal function' assumption. Vary amount across dust and full balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

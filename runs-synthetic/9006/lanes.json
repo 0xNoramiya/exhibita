@@ -1,0 +1,385 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "adapt the report's coded PoC",
+   "entry": "withdrawTopUpBalance",
+   "actor": "as in the report",
+   "plan": "Port the report's own PoC into the harness format, keeping its logic."
+  },
+  "adapt_poc": true,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 13043,
+  "llm_s": 3.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "Payment address is not valid",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "src/BlueprintCore.sol:754: require(paymentAddressEnableMp[tokenAddress], \"Payment address is not valid\");",
+    "wall_s": 2.2372928350014263
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated drain loop exploiting non-decrementing userTopUpMp",
+   "entry": "withdrawTopUpBalance",
+   "actor": "unprivileged attacker EOA",
+   "plan": "After a single successful withdrawTopUpBalance(token, A, victim), attacker calls it again with the same A and again with smaller amounts. Because the claim asserts userTopUpMp is never decremented, the >= check should keep passing until the victim's allowance or balance hits zero. Loop in one transaction or across blocks and confirm cumulative transferred amount exceeds userTopUpMp[victim][token]."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12834,
+  "llm_s": 3.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawTopUpBalance entrypoint does not exist / reverted",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.1901552750023257
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: exact-allowance approval may be consumed by userTopUp",
+   "entry": "userTopUp",
+   "actor": "victim (with attacker as second account)",
+   "plan": "Victim approves exactly A tokens to the contract (not max) and calls userTopUp(token, A). If userTopUp pulls tokens via transferFrom, the allowance drops to zero and the claimed drain path fails. Attacker then calls withdrawTopUpBalance(token, A, victim) and we check whether it reverts on insufficient allowance. This directly tests whether the residual-allowance precondition holds for typical exact-approval users."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12885,
+  "llm_s": 2.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawTopUpBalance drain did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.0043098229980387
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: payWithERC20 called directly, bypassing withdrawTopUpBalance",
+   "entry": "payWithERC20",
+   "actor": "unprivileged attacker EOA",
+   "plan": "payWithERC20 is listed as a public function, so attacker calls payWithERC20(token, amount, victim, attacker) directly without going through withdrawTopUpBalance. If payWithERC20 lacks its own caller/authorization check, the userTopUpMp check is irrelevant and any victim allowance is drainable. This tests whether the root cause is broader than the missing access control in withdrawTopUpBalance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 12242,
+  "llm_s": 2.28,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 100000000000000000000,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 100000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2131212839994987
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-token sweep across all payment addresses",
+   "entry": "getPaymentAddresses",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker enumerates getPaymentAddresses() and, for each token, checks userTopUpMp[victim][token] and the victim's allowance. For every token with a positive credit and live allowance, attacker calls withdrawTopUpBalance(token, amount, victim). This tests the claim's impact statement that any token for which the victim left an allowance can be drained, not just the top-up token."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12581,
+  "llm_s": 2.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawTopUpBalance not callable / vuln absent",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 1.8807063099993684
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value boundary: amount = userTopUpMp[victim][token] and type(uint256).max",
+   "entry": "withdrawTopUpBalance",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker first calls withdrawTopUpBalance(token, userTopUpMp[victim][token], victim) to drain the exact credited amount, then probes with type(uint256).max and with userTopUpMp[victim][token]+1. This tests whether the >= comparison is strict, whether any arithmetic in payWithERC20 or safeTransferFrom overflows, and whether the check can be bypassed to pull more than the credited balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13283,
+  "llm_s": 3.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawTopUpBalance exact-amount call failed (function missing)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.02235609499985
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust and zero-amount probing",
+   "entry": "withdrawTopUpBalance",
+   "actor": "unprivileged attacker EOA",
+   "plan": "Attacker calls withdrawTopUpBalance(token, 0, victim) and withdrawTopUpBalance(token, 1, victim). A zero-amount call tests whether the >= check trivially passes and whether payWithERC20(0) still emits events or mutates allowance/state; a 1-wei call tests whether the function works for dust and whether the credit is decremented by any amount. This isolates whether the accounting bug exists independently of the drain size."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12811,
+  "llm_s": 2.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "zero-amount withdrawTopUpBalance not callable",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.065617801999906
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via ERC777/ERC1363 token callback during payWithERC20",
+   "entry": "payWithERC20",
+   "actor": "unprivileged attacker EOA using a callback-capable token",
+   "plan": "If a payment-enabled token invokes a hook (ERC777 tokensReceived or ERC1363 onTransferReceived) on the recipient attacker during safeTransferFrom, attacker reenters withdrawTopUpBalance(token, amount, victim) from inside the hook. Because the claim says userTopUpMp is never decremented, reentrancy should allow multiple pulls within a single transaction before any state update. This tests whether a state update exists that reentrancy could bypass and amplifies the drain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23670,
+  "llm_s": 12.32,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account accounting invariant test (attacker controls A and B)",
+   "entry": "withdrawTopUpBalance",
+   "actor": "two attacker-controlled accounts A and B",
+   "plan": "Account A approves max and calls userTopUp(token, X), crediting userTopUpMp[A][token] = X. Account B then calls withdrawTopUpBalance(token, X, A) repeatedly to see whether A's credit is consumed and whether B can pull more than X total from A's allowance. This isolates the non-decrementing accounting bug from the missing access control, using only attacker-owned funds."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12527,
+  "llm_s": 2.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawTopUpBalance not callable",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.1714641390026372
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Ordering attack: back-run victim's userTopUp in the same block",
+   "entry": "userTopUp",
+   "actor": "unprivileged attacker EOA / block builder bundle",
+   "plan": "Attacker watches the mempool for a victim's userTopUp(token, amount) and submits withdrawTopUpBalance(token, amount, victim) immediately after it in the same block or bundle. The victim has no time to revoke the allowance or move funds between the top-up and the drain. This tests the practical exploitability window and whether the drain works when the credit was created in the same block."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 12983,
+  "llm_s": 3.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "drain failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.111652616000356
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Privileged-caller and paymentAddressEnableMp gating test",
+   "entry": "withdrawTopUpBalance",
+   "actor": "admin / worker / owner",
+   "plan": "Test whether withdrawTopUpBalance is intended to be role-gated by having the owner, an admin, and a registered worker each call it with a victim as fromAddress. Also have the admin call removePaymentAddress(token) so paymentAddressEnableMp[token] is false, then attempt the drain. This tests two weakest assumptions: that the function is meant to be privileged, and that the paymentAddressEnableMp precondition is actually enforced."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 13570,
+  "llm_s": 3.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L10_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawTopUpBalance not callable / drain failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "0xbba9649e reverted: None",
+    "wall_s": 2.09928101100013
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-path / relayer replay to reach payWithERC20",
+   "entry": "createAgentWithTokenWithSig",
+   "actor": "unprivileged attacker EOA acting as relayer",
+   "plan": "Attacker harvests a victim's EIP712 signature from a prior legitimate WithSig call (createAgentWithTokenWithSig, createProjectIDAndProposalRequestWithSig, or createAgentWithWhitelistUsersWithSig) and replays it to trigger an internal payWithERC20 pull from the victim. This tests whether the EIP712 digest binds a nonce, fromAddress, and amount, or whether a replayed signature can be used as an alternative entry to drain the victim's live allowance. Compare against the direct withdrawTopUpBalance path to see which requires fewer preconditions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 17556,
+  "llm_s": 9.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X9006_L11_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_victim_extra_approval": 1,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 900000000000000000000,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 100000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.7944995910002035
+   }
+  ]
+ }
+]

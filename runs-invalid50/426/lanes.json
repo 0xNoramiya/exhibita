@@ -1,0 +1,476 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct unauthorized reset of victim project fields",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "Identify an existing projectId whose Project struct has non-empty requestProposalID, requestDeploymentID, and proposedSolverAddr. From a fresh unprivileged EOA, call upgradeProject(projectId) with zero value. Verify that requestProposalID and requestDeploymentID become zero and proposedSolverAddr becomes dummyAddress while related request storage remains unchanged."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13937,
+  "llm_s": 4.39,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L00_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0515738850008347
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run deployment request after proposal creation",
+   "entry": "upgradeProject",
+   "actor": "attacker relayer",
+   "plan": "Monitor a victim transaction that creates a proposal request for a projectId. Before the victim submits the deployment request, call upgradeProject(projectId) from an unrelated account. Check whether the reset requestProposalID/requestDeploymentID corrupts the victim's intended proposal-to-deployment linkage."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 22964,
+  "llm_s": 15.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L01_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.207721278002282
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset between proposal and deployment request ordering",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "Let a victim call createProjectIDAndProposalRequest to populate requestProposalID. Insert an upgradeProject(projectId) call before the victim calls createProjectIDAndDeploymentRequest. Observe whether the later deployment flow loses the proposal linkage or writes inconsistent Project state."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15278,
+  "llm_s": 6.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.044936078997125
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after deployment request before submitDeploymentRequest",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "After a victim creates a deployment request via createProjectIDAndDeploymentRequest, call upgradeProject(projectId) before submitDeploymentRequest(projectId, requestID). Test whether submitDeploymentRequest still accepts or processes the request even though requestDeploymentID was zeroed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13655,
+  "llm_s": 4.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L03_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1361672790008015
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reset after proof submission to corrupt final project record",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "Allow a victim to submit proof of deployment for a projectId. Then call upgradeProject(projectId) from an unrelated EOA. Check that getProjectInfo shows zeroed request IDs and dummyAddress while the deployment proof remains stored, demonstrating inconsistent on-chain records."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14794,
+  "llm_s": 6.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0653271349983697
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account self-project reset with unrelated second account",
+   "entry": "upgradeProject",
+   "actor": "two EOAs",
+   "plan": "Account A creates a project and populates its Project fields through normal proposal/deployment calls. Account B, which has no relationship to the project, calls upgradeProject(projectId). Confirm that account B can reset account A's project without any role or ownership check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14292,
+  "llm_s": 5.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L05_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000A11ce1": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.055601063002541
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Worker-role reset of unrelated project",
+   "entry": "upgradeProject",
+   "actor": "worker",
+   "plan": "Register or use a worker address with a public key via setWorkerPublicKey. From that worker account, call upgradeProject(projectId) on a project created by another user. Check whether any worker-specific authorization is enforced or whether the reset succeeds unconditionally."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 18236,
+  "llm_s": 8.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L06_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0860092109978723
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig-created project then direct unauthorized reset",
+   "entry": "upgradeProject",
+   "actor": "relayer",
+   "plan": "Use a victim's signature with createProjectIDAndProposalRequestWithSig to establish a project and proposal request. Then have the relayer call upgradeProject(projectId) directly, without any signature. Compare this direct reset path against the signature-gated creation path to confirm the missing access control."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 13013,
+  "llm_s": 3.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.064257648999046
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Owner call confirms missing role restriction rather than owner-only behavior",
+   "entry": "upgradeProject",
+   "actor": "owner",
+   "plan": "Have the contract owner call upgradeProject(projectId) on an arbitrary populated project. Then repeat the same call from a non-owner EOA. Verify whether both succeed identically, showing that upgradeProject has no effective access-control distinction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15912,
+  "llm_s": 7.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L08_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000B0b": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x0000000000000000000000000000000000000A77": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9399924739991548
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak precondition test with only requestProposalID populated",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "Create a project and populate only requestProposalID via createProjectIDAndProposalRequest, leaving other fields at defaults. Call upgradeProject(projectId) from an unrelated account. Test whether the claimed precondition of non-empty requestProposalID, requestDeploymentID, and proposedSolverAddr is actually required for the reset."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 16674,
+  "llm_s": 7.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:protocol:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.009126703997026
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak hasProject modifier test on existing but empty project",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "Create a projectId that exists but has default/empty Project fields. Call upgradeProject(projectId) from an unprivileged EOA. Check whether hasProject(projectId) alone permits the call and whether dummyAddress is written even when the claimed non-empty precondition is false."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 15250,
+  "llm_s": 6.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x2e234DAe75C793f67A35089C9d99245E1C58470b:0x00000000000000000000000000000000000a77Ac": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.782504049999261
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Post-reset storage consistency verification",
+   "entry": "upgradeProject",
+   "actor": "any EOA",
+   "plan": "Before reset, record getProjectInfo, request IDs, deployment proof, and related request storage for a populated project. Call upgradeProject(projectId) from an unrelated account, then re-read all related storage. Confirm whether only Project struct fields are zeroed/dummied and whether related records remain, validating the claimed data-corruption impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 14504,
+  "llm_s": 6.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X426_L11_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.919128733999969
+   }
+  ]
+ }
+]

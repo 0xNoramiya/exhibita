@@ -1,0 +1,37 @@
+{
+ "report_id": "26",
+ "claimed_severity": "Medium",
+ "title": "If NFT contract is changed, some user may not be able to create an agent",
+ "target_contracts": [
+  "BlueprintCore",
+  "Blueprint"
+ ],
+ "target_functions": [
+  "createAgent",
+  "setNFTContractAddress"
+ ],
+ "preconditions": [
+  "Alice has already created an agent paying with an NFT from contract 0x1234 with token ID 4, setting nftTokenIdMap[4] to Status.Pickup",
+  "The protocol owner changes the payment NFT contract to a new address (e.g. 0x2345) via setNFTContractAddress",
+  "Bob owns token ID 4 on the new NFT contract 0x2345 and has never used it for payment"
+ ],
+ "attacker_capabilities": [
+  "No attacker required; scenario arises from owner changing the NFT contract address and a legitimate user attempting to create an agent"
+ ],
+ "attack_steps": [
+  "Alice calls createAgent with tokenAddress == address(0) using NFT contract 0x1234 and token ID 4, which sets nftTokenIdMap[4] = Status.Pickup",
+  "Owner calls setNFTContractAddress to switch the payment NFT contract to 0x2345",
+  "Bob calls createAgent with tokenAddress == address(0) using his NFT token ID 4 on contract 0x2345",
+  "The require(nftTokenIdMap[tokenId] != Status.Pickup) check reverts because token ID 4 is already marked Pickup from the previous NFT contract, so Bob cannot create an agent"
+ ],
+ "claimed_impact": "A user who legitimately owns an unused NFT on the new NFT contract may be unable to create an agent because the token ID was already recorded as used from a different NFT contract.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "checkNFTOwnership",
+  "createAgent",
+  "createCommonProjectIDAndDeploymentRequest",
+  "setNFTContractAddress"
+ ]
+}

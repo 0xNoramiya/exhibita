@@ -1,0 +1,44 @@
+{
+ "report_id": "9011",
+ "claimed_severity": "High",
+ "title": "Missing event emission in setNFTContractAddress allows silent NFT contract replacement, misleading off-chain systems and leading to unauthorized agent creation",
+ "target_contracts": [
+  "Blueprint",
+  "BlueprintV5"
+ ],
+ "target_functions": [
+  "setNFTContractAddress",
+  "createAgentWithNFT",
+  "checkNFTOwnership"
+ ],
+ "preconditions": [
+  "Attacker holds an address that is not whitelisted",
+  "Attacker can call setNFTContractAddress (report assumes no access control)",
+  "Attacker controls a malicious NFT contract and can mint tokens on it",
+  "Off-chain systems (Crestal backend/frontend) rely on Blueprint events to track the NFT contract address",
+  "Attacker can monitor the mempool or front-run a legitimate owner transaction"
+ ],
+ "attacker_capabilities": [
+  "any EOA / non-whitelisted address",
+  "ability to deploy and mint on a malicious NFT contract",
+  "mempool monitoring or front-running"
+ ],
+ "attack_steps": [
+  "Deploy a malicious NFT contract controlled by the attacker",
+  "Call setNFTContractAddress(maliciousNFT) on BlueprintV5",
+  "Because no event is emitted, off-chain systems do not detect the change and keep using the old NFT contract address",
+  "Mint an NFT to the attacker on the malicious contract",
+  "Call createAgentWithNFT with the tokenId; checkNFTOwnership now reads the malicious nftContractAddress so the check passes",
+  "Attacker creates an agent without being whitelisted"
+ ],
+ "claimed_impact": "Missing event emission in setNFTContractAddress lets an attacker silently repoint the NFT contract to a malicious one, mint themselves an NFT, and call createAgentWithNFT to create agents without whitelist approval, misleading off-chain systems and potentially causing loss of funds.",
+ "impact_type": "access_control",
+ "has_coded_poc": true,
+ "coded_poc": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\nimport {BlueprintTest} from \"./BlueprintV5.t.sol\";\nimport {Vm} from \"forge-std/Vm.sol\";\n\ncontract PoC is BlueprintTest {\n    function test_missingEventOnSetNFTContractAddress() public {\n        address maliciousNFT = address(0x1234);\n        vm.recordLogs();\n        // The test contract is the owner after initialize()\n        blueprint.setNFTContractAddress(maliciousNFT);\n        Vm.Log[] memory logs = vm.getRecordedLogs();\n        // No event is emitted\n        assertEq(logs.length, 0);\n        assertEq(blueprint.nftContractAddress(), maliciousNFT);\n    }\n}",
+ "report_functions": [
+  "checkNFTOwnership",
+  "createAgentWithNFT",
+  "initialize",
+  "setNFTContractAddress"
+ ]
+}

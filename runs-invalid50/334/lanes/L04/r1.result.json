@@ -1,0 +1,98 @@
+{
+ "lane": "L04",
+ "status": "fail",
+ "reason": "attacker could not claim projectId before NFT ownership check",
+ "compile_errors": "",
+ "logs": [
+  "exhibit_addr:blueprint: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+  "exhibit_addr:mockToken: 0x2e234DAe75C793f67A35089C9d99245E1C58470b",
+  "token_decimals: 18",
+  "exhibit_role:attacker: 0x00000000000000000000000000000000000a77Ac"
+ ],
+ "impacts": {
+  "token_decimals": 18
+ },
+ "strings": {},
+ "addresses": {
+  "blueprint": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+  "mockToken": "0x2e234dae75c793f67a35089c9d99245e1c58470b"
+ },
+ "sstores": [],
+ "attackers": [
+  "0x00000000000000000000000000000000000a77ac"
+ ],
+ "probe_calls": [],
+ "acc_calls": [],
+ "calls": [
+  {
+   "depth": 0,
+   "target": "0x7fa9385be102ac3eac297483dd6233d62b3e1496",
+   "fn": "ExhibitHarness.test_exhibit",
+   "success": false,
+   "kind": "CALL",
+   "revert": "0xeeaa9e6f"
+  },
+  {
+   "depth": 1,
+   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
+   "fn": "CREATE",
+   "success": true,
+   "kind": "CREATE",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.setNFTContractAddress",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
+   "fn": "MockERC20.mint",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x7fa9385be102ac3eac297483dd6233d62b3e1496",
+   "fn": "ExhibitHarness.exhibitMark",
+   "success": true,
+   "kind": "CALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x2e234dae75c793f67a35089c9d99245e1c58470b",
+   "fn": "mockToken.balanceOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  },
+  {
+   "depth": 1,
+   "target": "0x5615deb798bb3e4dfa0139dfa1b3d433cc23b72f",
+   "fn": "blueprint.createAgentWithNFT",
+   "success": false,
+   "kind": "CALL",
+   "revert": "NFT token not owned by user"
+  },
+  {
+   "depth": 2,
+   "target": "0xf62849f9a0b5bf2913b396098f7c7019b51a820a",
+   "fn": "IERC721.ownerOf",
+   "success": true,
+   "kind": "STATICCALL",
+   "revert": null
+  }
+ ],
+ "gas": 432422,
+ "wall_s": 2.0868390359974,
+ "raw_path": "runs-invalid50/334/lanes/L04/r1/L04.forge.json",
+ "score": 15.0,
+ "why": "runs, reverted: attacker could not claim projectId before NFT ownership check",
+ "stalled_at": "blueprint.createAgentWithNFT reverted: NFT token not owned by user"
+}
