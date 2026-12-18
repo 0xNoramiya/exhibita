@@ -1,0 +1,43 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reduce-then-cancel underflow: updateParticipation overwrites userTokens with currency-denominated refund instead of token delta",
+   "entry": "updateParticipation (followed by cancelParticipation)",
+   "actor": "Any participating user (self-funded, no special role), direct call path with a valid participation signature",
+   "plan": "With the launch group ACTIVE and a payment currency whose decimals match the sale token (e.g. MOVE, 8 decimals) at price >1 (e.g. 1.5 MOVE/token), the attacker first calls participate for the max request (10,000e8 tokens costing 15,000e8 MOVE) to establish a baseline userTokens of 10,000e8. The attacker then calls updateParticipation to halve the request to 5,000e8, so the contract computes refundCurrencyAmount = 7,500e8 and writes userTokens = 10,000e8 - 7,500e8 = 2,500e8 while newInfo.tokenAmount is 5,000e8, breaking the invariant userTokens == sum of tokenAmounts. Finally the attacker calls cancelParticipation (same launchParticipationId, direct path), where the contract computes userTokens - info.tokenAmount = 2,500e8 - 5,000e8, underflowing and reverting, permanently locking the user's funded payment currency and DOSing cancellation. As a sensitivity check on the claim's weakest assumption (that refundCurrencyAmount exceeds the token delta), also probe price <=1 regimes to confirm whether the same overwrite instead overstates userTokens and creates an over-refund/accounting-inflation variant rather than an underflow."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 21677,
+  "llm_s": 12.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X312_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -750000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -750000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 750000000000000000000,
+     "exhibit_raw:victim_loss": 750000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 750000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4354413309993106
+   }
+  ]
+ }
+]

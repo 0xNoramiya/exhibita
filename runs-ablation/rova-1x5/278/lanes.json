@@ -1,0 +1,76 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Fresh deployment missing CoinStore causes first signed participation deposit to revert",
+   "entry": "initialize",
+   "actor": "unprivileged depositor (victim) after deployer/admin initialization",
+   "plan": "Deploy @rova_sale_addr as a fresh account, call initialize(_withdrawalAddress, _launchId, _initialAdmin, _tokenDecimals) without any prior CoinStore<AptosCoin> registration, and verify the contract address still has no AptosCoin CoinStore. Then have an unprivileged user submit a valid signed participate(request, signature) for an ACTIVE launch group using a normal APT deposit amount, so the deposit path attempts to credit @rova_sale_addr. Confirm whether the transaction aborts specifically because aptos_account::deposit_coins cannot create/use a missing CoinStore, reverting the participation and blocking deposits. This also tests the claim\u2019s weakest assumption: that initialize truly omits coin registration and that the in-scope participation path actually routes funds through deposit_coins to the contract address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 82102,
+  "llm_s": 29.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X278_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "claim: participate should revert due to missing CoinStore",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1814596230033203
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X278_L00_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "claim: participate should revert due to missing CoinStore",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.391024174998165
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X278_L00_r5.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "claim: participate should revert due to missing CoinStore",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3774810149989207
+   }
+  ]
+ }
+]

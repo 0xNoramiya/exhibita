@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -5,4 +5,6 @@\n import {AccessControlEnumerableUpgradeable} from\n     \"@openzeppelin/contracts-upgradeable/access/extensions/AccessControlEnumerableUpgradeable.sol\";\n+import {AccessControlUpgradeable} from \"@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol\";\n+import {IAccessControl} from \"@openzeppelin/contracts/access/IAccessControl.sol\";\n import {PausableUpgradeable} from \"@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol\";\n import {ReentrancyGuardUpgradeable} from \"@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol\";\n@@ -206,4 +208,20 @@\n         launchId = _launchId;\n         tokenDecimals = _tokenDecimals;\n+    }\n+\n+    /// @notice Prevent the last WITHDRAWAL_ROLE member from renouncing the role\n+    function renounceRole(bytes32 role, address account) public override(AccessControlUpgradeable, IAccessControl) {\n+        if (role == WITHDRAWAL_ROLE && account == msg.sender && getRoleMemberCount(role) <= 1) {\n+            revert InvalidRequest();\n+        }\n+        super.renounceRole(role, account);\n+    }\n+\n+    /// @notice Prevent the last WITHDRAWAL_ROLE member from being revoked\n+    function revokeRole(bytes32 role, address account) public override(AccessControlUpgradeable, IAccessControl) {\n+        if (role == WITHDRAWAL_ROLE && getRoleMemberCount(role) <= 1 && hasRole(role, account)) {\n+            revert InvalidRequest();\n+        }\n+        super.revokeRole(role, account);\n     }\n \n",
+ "fix_locations": [
+  "Launch:contract-level",
+  "Launch:initialize"
+ ],
+ "root_cause": "The last member of WITHDRAWAL_ROLE can renounce or be revoked, leaving the role unassigned and permanently bricking withdrawals because the role admin is itself.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: InvalidRequest()",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The report claims a last withdrawal-role member can remove themselves and leave the role unassigned, and the exploit does exactly that via renounceRole, bricking withdrawal-role operations."
+ }
+}

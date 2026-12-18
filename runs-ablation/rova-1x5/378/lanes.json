@@ -1,0 +1,76 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker self-signs a CancelParticipationRequest that reuses the victim's launchParticipationId/userId while setting userAddress to the attacker's own address",
+   "entry": "cancelParticipation",
+   "actor": "malicious EOA (attacker)",
+   "plan": "After the victim's participate() tx yields a launchParticipationId and userId (both readable from getParticipationInfo / event logs), the attacker constructs a CancelParticipationRequest with the victim's launchId, launchGroupId, launchParticipationId and userId, but sets request.userAddress = attacker and signs the EIP-712 digest with the attacker's own key. The attacker submits cancelParticipation(request, attackerSig) directly (no flash loan or second account needed), so the signature check passes against request.userAddress and the userId/participation lookup resolves to the victim's record. This directly tests the claim's weakest assumption: that the contract binds the participation's stored userAddress to request.userAddress (or msg.sender) before canceling, rather than only validating that the supplied signature matches the attacker-controlled userAddress field."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 83999,
+  "llm_s": 27.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not cancel victim participation",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidSignature",
+    "wall_s": 1.2475699390051886
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X378_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not cancel victim participation",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidSignature",
+    "wall_s": 1.4074251940037357
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X378_L00_r5.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not cancel victim participation",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidSignature",
+    "wall_s": 1.2705629390038666
+   }
+  ]
+ }
+]

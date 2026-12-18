@@ -28,7 +28,9 @@ needed to re-run it without a model.
 
 What it answers is "can this attack be executed?", not "would the judges pay for it?". On Crestal,
 most judged-invalid reports describe something the code really does; the results below show where
-that line falls.
+that line falls. What it saves is reading: on the default set, 31 reports became 12 decisions, 6
+verified findings with their duplicates attached and 6 reports with no working exploit; in a random
+sample of 50 judged-invalid reports, 12 copies of the same `upgradeProject` finding arrived as one.
 
 Built for the Fireworks Ultra-fast Buildathon on Fireworks Nexus (`model: auto`). With lanes
 decoding at a median 897 tokens/s, a report reaches its verdict in about a minute and a half, which
@@ -51,6 +53,7 @@ with `--match-claims` and changed no verdict. Full table in [`runs/eval.md`](run
 
 | Metric | Result |
 |---|---|
+| Reports to decisions (one per verified trace cluster, one per report with no exploit) | **31 → 12** |
 | Valid reports with a fix-fail-verified exploit | **21/23 (91%)** |
 | ...of which `CONFIRMED` or `SEVERITY_MISMATCH` | 5 (the first of each cluster; the other 16 are `DUPLICATE_BY_TRACE` by design) |
 | Severity agreement with the judges, on verified exploits | **21/21** (submitters' own claims: 12/23); rules tuned on this contest |
@@ -123,7 +126,8 @@ the five replays in another, the three request stalls in a third.
 What this says about triage: execution separates reports that describe something real from reports
 that do not. It does not separate "real" from "rewarded". A team using Exhibit A would see 21 of
 these 50 drop to `UNCONFIRMED`, with the rest arriving grouped by trace, so 12 copies of the same
-Low/Info finding are one decision instead of twelve.
+Low/Info finding are one decision instead of twelve. In total the 50 reports became 29 decisions:
+8 trace clusters and 21 reports with no exploit.
 
 ### 20 synthetic slop reports
 
@@ -161,9 +165,12 @@ inherited test helpers, an optimizer override for the build). Full table in
 | Judged-invalid reports flagged for review | 4/12 | 4/8 |
 | ...of which the oracle was wrong | **3** | 0 |
 | Duplicate clustering by trace, pairwise P / R | 0.43 / 1.00 | 1.00 / 1.00 |
+| Reports to decisions | 22 → 13 (inflated by the M-1/M-2 merge below) | 31 → 12 |
 | Cost | $9.75 | $4.54 |
 
-Recall and severity held up. Two things did not:
+The claim-match check ran from the start in both Rova runs: every verified exploit carries its
+result, and in the rerun it vetoed 10 candidate exploits across 6 reports. Recall and severity held
+up. Two things did not:
 
 - **The trust model is Crestal's.** R1 knows one kind of trusted party, an admin calling the contract.
   Rova also trusts a withdrawal address and an off-chain signer that co-signs every user action.
@@ -186,29 +193,32 @@ from the rerun, and the first run is kept in [`runs-rova-first/`](runs-rova-firs
 In the default run 24 of 25 verified exploits came from round 1, and 14 from lane L00, which carries
 the planner's first hypothesis. The one round-2 win was not learning either: ten of #108's twelve
 round-1 lanes had a working DoS exploit, but the fix-proposal call returned no JSON twice. So I ran
-the same 31 reports with the swarm cut down two ways:
+the same reports with the swarm cut down, on Crestal and on held-out Rova:
 
-| Same 31 reports | 12 lanes × 5 rounds | 12 lanes × 1 round | 1 lane × 5 rounds |
+| | 12 lanes × 5 rounds | 12 lanes × 1 round | 1 lane × 5 rounds |
 |---|---|---|---|
-| Valid reports with a verified exploit | 21/23 | 20/23 | 21/23 |
-| Judged-invalid reports flagged | 4/8 | 4/8 | 4/8 |
-| Severity agreement | 21/21 | 19/20 | 21/21 |
-| Verified exploits found after round 1 | 1 of 25 | n/a | 7 of 25 |
-| Tokens | 9.6M | 7.3M | 1.9M |
-| Provider-reported cost | $4.54 (511 of 602 calls reported) | $4.10 | $1.10 |
-| Median wall time per report | 93 s | 85 s | 59 s |
+| **Crestal** (tuned on), valid reports verified | 21/23 | 20/23 | 21/23 |
+| Crestal, judged-invalid reports flagged | 4/8 | 4/8 | 4/8 |
+| Crestal, severity agreement | 21/21 | 19/20 | 21/21 |
+| Crestal, verified exploits found after round 1 | 1 of 25 | n/a | 7 of 25 |
+| Crestal, tokens / provider-reported cost | 9.6M / $4.54 (511 of 602 calls reported) | 7.3M / $4.10 | 1.9M / $1.10 |
+| Crestal, median time to a verified exploit | 88 s | 85 s | 56 s |
+| **Rova** (held out), valid reports verified | **8/10** | not run | **3/10** |
+| Rova, judged-invalid reports flagged | 4/12 | not run | 0/12 |
+| Rova, tokens / cost | 13.5M / $9.75 | not run | 2.0M / $1.19 |
 
-One lane with feedback matched the full swarm at a quarter of the cost. All 7 of its late wins
-started with a compile error in round 1. Four were fixed by the next round; #112 and #467 then passed
-without moving any balance and needed the "no measured impact" feedback; #278 was rejected once for
-relying on the trusted admin and found a path without it in round 4. Twelve lanes get there in round
-1 by covering more attempts at once, and pay for it. Breadth and iteration substitute for each other here, so the default of 12 × 5
-buys wall-clock speed on the reports that verify, not recall. Each configuration ran once; the
-12 × 1 misses (#278, and #434 not flagged) are round-1 exploits the 12 × 5 run found, so the
-one-report differences are run-to-run variance.
+On Crestal one lane with feedback matched the full swarm with a fifth of the tokens, and reached its
+exploits sooner: a round of one lane is one ~6 s generation and a one-file compile (median 11 s),
+while a round of twelve waits for the slowest of twelve generations and an 11-file batch compile
+(median 22 s). All 7 of its late wins started with a compile error in round 1; #112 and #467 then
+needed the "no measured impact" feedback, and #278 was rejected once for relying on the trusted admin.
 
-Rounds matter more on code the prompt was not written against. On Rova 43% of round-1 lane files
-failed to compile (22% on Crestal), and 6 of its 12 verified exploits came after round 1.
+On Rova the same single lane verified 3 of 10. Rova is code the lane prompt was never written
+against: 43% of round-1 lane files failed to compile there (22% on Crestal), and the single lane was
+still producing compile errors in round 4 on 12 of the 19 reports it had not finished. Twelve lanes get past that because one
+of them usually compiles. So the default stays 12 × 5. A single lane is the right setting for a
+codebase the prompt already fits, and the cheap one; breadth is what a new codebase needs. Each
+configuration ran once, so one-report differences (12 × 1 missing #278) are run-to-run variance.
 
 ### Cost per report
 
@@ -297,8 +307,8 @@ reaches `vm.envString`), on a minimal read-only filesystem. `foundry.toml` is ha
 timeout that kills the process group. Tests confirm that `vm.ffi`, `vm.envString`, file reads and
 writes, forks and raw TCP all fail.
 
-**Swarm** (`swarm.py`). Defaults to 16 lanes × 8 rounds, configurable up to 64 lanes; the eval used
-12 × 5. A planner proposes distinct hypotheses (entry function, actor, ordering, values), and one
+**Swarm** (`swarm.py`). Defaults to 12 lanes × 5 rounds, the configuration every result here was
+measured at; `--lanes` and `--rounds` change it. A planner proposes distinct hypotheses (entry function, actor, ordering, values), and one
 lane adapts the report's own PoC when there is one. Each round, every live lane writes a complete
 `exploit()`. All files compile in a single solc job (about 10 s), then each lane runs in its own
 sandbox (about 1.2 s). Lanes are scored on distance to success (compiled, reached the target,
@@ -329,7 +339,9 @@ the oracle accepts ends the search.
   model call (`match_claim`) must agree that the exploit carries out the attack the report describes,
   judged from the attack path. A report that names a function with a real bug otherwise gets
   confirmed by that bug, which is exactly how fabricated reports got through (see synthetic slop). A
-  rejected candidate sends its lane back to the claimed mechanism and the search continues.
+  rejected candidate sends its lane back to the claimed mechanism and the search continues. The
+  model can veto, never confirm: it only sees exploits the deterministic checks already accepted,
+  it can only turn one into a rejection, and if the call fails the exploit stands.
 
 **Fingerprints** (`fingerprint.py`). Each verified exploit is fingerprinted by its fix location
 (the in-scope functions the minimal fix changed that the attacker actually called, since an
@@ -427,6 +439,11 @@ lane grid of the selected report, verdict cards and the evaluation tabs.
 - **The claim-match check is a model call.** Its prompt was refined on Crestal (all three versions
   are in NOTES.md), it let 2 of 20 synthetic reports through where the harm and entry point matched a
   real bug, and it is not fully deterministic. The lexical gate still runs first.
+- **The contests may be in the models' training data.** Crestal (March 2025) and Rova (February
+  2025) are public, with reports, judging and fixes on GitHub, and probably predate the training
+  cutoff of the models Nexus Auto served. Rova answers the tuning question, not the memorisation
+  one: a lane may recall a known bug rather than find it. The exploit still has to run, pass, fail
+  on the fix and move funds, but the recall numbers would need a contest from after the cutoff.
 - **Duplicate ground truth is partial.** GitHub has no duplicate mapping for this contest. The
   default set uses hand-verified labels; the silver regex families apply only to the optional
   full-594 run.

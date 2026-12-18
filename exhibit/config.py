@@ -45,19 +45,21 @@ class LLMConfig:
 
 @dataclass
 class SwarmConfig:
-    lanes: int = field(default_factory=lambda: _env("EXHIBIT_LANES", 16))
-    rounds: int = field(default_factory=lambda: _env("EXHIBIT_ROUNDS", 8))
+    # 12 x 5 is what every number in README.md was measured at. One lane matched it on Crestal but
+    # verified 3/10 instead of 8/10 on held-out Rova (runs-ablation/), so breadth stays the default.
+    lanes: int = field(default_factory=lambda: _env("EXHIBIT_LANES", 12))
+    rounds: int = field(default_factory=lambda: _env("EXHIBIT_ROUNDS", 5))
     # Fraction of lanes killed after each round and replaced by branches of the leaders.
     cull_fraction: float = field(default_factory=lambda: _env("EXHIBIT_CULL", 0.25))
     forge_concurrency: int = field(default_factory=lambda: _env("EXHIBIT_FORGE_CONCURRENCY", max(2, (os.cpu_count() or 4) - 2)))
-    token_budget: int = field(default_factory=lambda: _env("EXHIBIT_TOKEN_BUDGET", 1_500_000))
+    token_budget: int = field(default_factory=lambda: _env("EXHIBIT_TOKEN_BUDGET", 800_000))
     forge_timeout_s: float = field(default_factory=lambda: _env("EXHIBIT_FORGE_TIMEOUT", 120.0))
     test_timeout_s: float = field(default_factory=lambda: _env("EXHIBIT_TEST_TIMEOUT", 60.0))
     memory_limit_mb: int = field(default_factory=lambda: _env("EXHIBIT_MEMORY_MB", 4096))
     # Fix candidates tried per passing PoC before giving up on fix-fail.
     fix_attempts: int = field(default_factory=lambda: _env("EXHIBIT_FIX_ATTEMPTS", 3))
     # Reports processed concurrently by `exhibit run`.
-    report_concurrency: int = field(default_factory=lambda: _env("EXHIBIT_REPORT_CONCURRENCY", 1))
+    report_concurrency: int = field(default_factory=lambda: _env("EXHIBIT_REPORT_CONCURRENCY", 3))
 
 
 @dataclass

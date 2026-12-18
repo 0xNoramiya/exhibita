@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -352,6 +352,8 @@\n             // Calculate refund amount\n             uint256 refundCurrencyAmount = prevInfo.currencyAmount - newCurrencyAmount;\n+            // Calculate token amount reduction\n+            uint256 tokenDelta = prevInfo.tokenAmount - request.tokenAmount;\n             // Validate user new requested token amount is greater than min token amount per user\n-            if (userTokenAmount - refundCurrencyAmount < settings.minTokenAmountPerUser) {\n+            if (userTokenAmount - tokenDelta < settings.minTokenAmountPerUser) {\n                 revert MinUserTokenAllocationNotReached(\n                     request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount\n@@ -359,5 +361,5 @@\n             }\n             // Update total tokens requested for user for launch group\n-            userTokens.set(request.userId, userTokenAmount - refundCurrencyAmount);\n+            userTokens.set(request.userId, userTokenAmount - tokenDelta);\n             // Transfer payment currency from contract to user\n             IERC20(request.currency).safeTransfer(msg.sender, refundCurrencyAmount);\n@@ -365,6 +367,8 @@\n             // Calculate additional payment amount\n             uint256 additionalCurrencyAmount = newCurrencyAmount - prevInfo.currencyAmount;\n+            // Calculate token amount increase\n+            uint256 tokenDelta = request.tokenAmount - prevInfo.tokenAmount;\n             // Validate user new requested token amount is within launch group user allocation limits\n-            if (userTokenAmount + additionalCurrencyAmount > settings.maxTokenAmountPerUser) {\n+            if (userTokenAmount + tokenDelta > settings.maxTokenAmountPerUser) {\n                 revert MaxUserTokenAllocationReached(\n                     request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount\n@@ -372,5 +376,5 @@\n             }\n             // Update total tokens requested for user for launch group\n-            userTokens.set(request.userId, userTokenAmount + additionalCurrencyAmount);\n+            userTokens.set(request.userId, userTokenAmount + tokenDelta);\n             // Transfer payment currency from user to contract\n             IERC20(request.currency).safeTransferFrom(msg.sender, address(this), additionalCurrencyAmount);\n",
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "root_cause": "updateParticipation adjusts the user's tracked token total using currency refund/additional amounts instead of the token amount delta, corrupting userTokens accounting and causing underflow in later cancellation/refund paths.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "userTokens should be corrupted to 250: 500000000000000000000 != 250000000000000000000",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: userTokens should be corrupted to 250: 500000000000000000000 != 250000000000000000000",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the claimed updateParticipation accounting attack by reducing a participation and then calling cancelParticipation, causing the reported user-fund loss through the same incorrect userTokens update that the fix corrects."
+ }
+}

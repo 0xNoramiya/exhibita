@@ -1,0 +1,37 @@
+{
+ "report_id": "666",
+ "claimed_severity": "High",
+ "title": "Incorrect token allocation adjustment in updateParticipation will cause financial loss for protocol users as attackers bypass allocation limits",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "Launch group is in ACTIVE status",
+  "User has an existing participation (prevLaunchParticipationId)",
+  "Launch group has finalizesAtParticipation = false",
+  "Attacker passes KYC"
+ ],
+ "attacker_capabilities": [
+  "KYC-verified participant",
+  "Ability to call updateParticipation on own participation",
+  "Ability to participate with minimum token allocation"
+ ],
+ "attack_steps": [
+  "Attacker participates with the minimum token allocation at a low token price",
+  "Token price increases due to market conditions",
+  "Attacker calls updateParticipation to reduce the token amount",
+  "Protocol incorrectly computes a larger token refund than actual because currency amounts are subtracted from token amounts",
+  "Attacker bypasses the minTokenAmountPerUser restriction",
+  "Attacker repeats the process to drain allocated tokens beyond protocol limits"
+ ],
+ "claimed_impact": "Incorrect token accounting lets attackers bypass allocation limits and claim up to 100% of launch tokens while paying minimal funds, causing direct financial loss to protocol users plus reputational and legal risk.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "report_id": "191",
+ "claimed_severity": "Medium",
+ "title": "Incorrect check in `Launch::updateParticipation(...)` for min and max token amounts",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "Protocol token price is not 1:1 with the currency token (e.g., 2 USDC per protocol token)",
+  "User has an existing participation with a currencyAmount and corresponding userTokenAmount",
+  "settings.minTokenAmountPerUser and/or settings.maxTokenAmountPerUser are configured"
+ ],
+ "attacker_capabilities": [
+  "Any user with an existing participation in a launch group who can call updateParticipation"
+ ],
+ "attack_steps": [
+  "User initially deposits 100 USDC, receiving 50 protocol tokens at a price of 2 USDC per token, with a minimum allocation of 40 tokens",
+  "User calls updateParticipation to reduce their position by the USDC equivalent of 10 protocol tokens, leaving a new position of 40 protocol tokens",
+  "Contract computes refundCurrencyAmount as 20 USDC ((50*2) - (40*2))",
+  "Contract subtracts the refund currency amount (20 USDC) from userTokenAmount (50 tokens) in the min allocation check, yielding 50 - 20 < 40",
+  "The check fails and the transaction reverts, blocking the legitimate update"
+ ],
+ "claimed_impact": "The min/max token allocation checks mix currency amount with protocol token amount, so limits can be breached or legitimate updates revert, causing a denial-of-service.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

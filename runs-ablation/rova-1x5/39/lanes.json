@@ -1,0 +1,108 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Downward update mints overstated token position via refundCurrencyAmount subtraction",
+   "entry": "updateParticipation",
+   "actor": "attacker (participant with signed update request)",
+   "plan": "Attacker first calls participate requesting 2000 launchpad tokens, paying 1000 currency tokens at the 2:1 price, so userTokens = 2000 and prevInfo.tokenAmount = 2000. The attacker then obtains a signer-signed UpdateParticipationRequest for the same launchGroupId/userId/currency requesting 1000 tokens, making newCurrencyAmount = 500 and refundCurrencyAmount = 500. In the decrease branch, the contract is claimed to compute the new position as userTokenAmount - refundCurrencyAmount (2000 - 500 = 1500) instead of subtracting the 1000-token delta, so the attacker receives a 500-currency refund while getUserTokensByLaunchGroup still reports 1500 tokens. Verify the overstated position is honored at finalizeWinners/finalization, letting the attacker claim 1500 tokens for only 500 currency paid net \u2014 a 1000-token gain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 99458,
+  "llm_s": 43.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3483429859988973
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X39_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1482590390005498
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X39_L00_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "broken_invariant": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2229114299989305
+   },
+   {
+    "round": 5,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

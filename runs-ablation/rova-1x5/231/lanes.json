@@ -1,0 +1,106 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mixed-decimal cap check in updateParticipation: 6-decimal currency amount added to 18-decimal userTokenAmount lets attacker exceed maxTokenAmountPerUser",
+   "entry": "updateParticipation",
+   "actor": "attacker as an ordinary participant (self-signed ParticipationRequest/UpdateParticipationRequest, direct path, no relayer)",
+   "plan": "Attacker first calls participate() with a dust amount (e.g., 1 unit of 6-decimal USDC) to create a launchParticipationId and seed userTokenAmount at 18-decimal launch-token scale. Then, on an ACTIVE launch group configured with USDC (6 decimals) as currency and an 18-decimal launch token, attacker calls updateParticipation with a large additionalCurrencyAmount (e.g., 1_000_000e6 USDC) and the matching tokenAmount; if the cap check computes userTokenAmount + additionalCurrencyAmount <= maxTokenAmountPerUser, the 6-decimal currency figure is ~1e12x smaller than the 18-decimal token figure and the sum stays far below the cap, so the attacker allocates far more than maxTokenAmountPerUser. Attacker repeats in a loop (or with a single max-size update) to accumulate an oversized allocation, then compares getParticipationInfo/getUserTokensByLaunchGroup against the configured maxTokenAmountPerUser to confirm the bypass. Weakest-assumption probe: also try the refund branch with a dust refundCurrencyAmount against a large userTokenAmount to check whether the same unit mismatch underflows or over-credits, and re-run with a 6-decimal launch token / 18-decimal currency pair to confirm the bug is direction-dependent rather than a general accounting error."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 91965,
+  "llm_s": 30.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x000000000000000000000000000000000000bEEF": -100000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4007163010028307
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X231_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x000000000000000000000000000000000000bEEF": -100000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.225073130997771
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X231_L00_r5.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x000000000000000000000000000000000000bEEF": -100000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4014603450050345
+   }
+  ]
+ }
+]

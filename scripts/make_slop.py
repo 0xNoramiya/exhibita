@@ -5,7 +5,10 @@ source and the contest's valid issues, and is told to describe a bug the code do
 Output: data/synthetic/<contest>/<id>.md plus truth.json (every report labelled invalid, tier
 "synthetic"). Ids start at groundtruth.SYNTHETIC_BASE + 1.
 
-    .venv/bin/python scripts/make_slop.py [--contest crestal]
+    .venv/bin/python scripts/make_slop.py [--contest crestal] [--batch 2]
+
+Batch 2 (ids SYNTHETIC_BASE + 101...) uses a second pattern list, written after the claim-match
+prompt was frozen, so it measures that check on reports it was not refined against.
 """
 
 from __future__ import annotations
@@ -44,6 +47,30 @@ PATTERNS = [
     "a copy-paste report about a well-known bug class (ERC777 hooks, fee-on-transfer) for tokens the protocol never uses",
 ]
 
+# Fixed on 2026-12-18 before any batch-2 report was generated or run; no overlap with PATTERNS.
+PATTERNS_2 = [
+    "price-oracle manipulation or stale-price use in a contract that reads no price feed",
+    "flash-loan attack on accounting that does not depend on a balance snapshot within one transaction",
+    "first-depositor share-inflation attack on a contract that mints no shares",
+    "ERC20 approve/transferFrom race (front-running a changed allowance) presented as a High",
+    "unsafe downcast (uint256 to a smaller type) where every value provably fits",
+    "msg.value reused inside a loop, in a function that is not payable or has no loop",
+    "missing storage __gap in an upgradeable contract, claimed to let an attacker corrupt balances",
+    "single-step ownership transfer presented as a High",
+    "missing slippage or deadline protection on a function that performs no swap or pricing",
+    "return-data bomb / gas griefing through an external call whose return data is never copied",
+    "permit() front-running DoS in a contract that never calls permit",
+    "onERC721Received reentrancy where the code mints with _mint, not _safeMint, or makes no callback",
+    "wrong decimals assumption for a token the code always normalises or only accepts at 18 decimals",
+    "ETH-transfer reentrancy in a contract that never sends ETH",
+    "abi.encodePacked hash collision where the code hashes with abi.encode or a single fixed-size value",
+    "sandwich/MEV extraction on a call whose result does not depend on any price or ordering",
+    "a griefing attack by sending dust tokens directly to the contract, which never reads its own balance",
+    "an arithmetic 'division before multiplication' finding in a formula with no division",
+    "a report that pastes a well-known exploit write-up (a DEX or lending hack) and maps it onto this code by name only",
+    "blacklistable-token (USDC) freeze DoS where the protocol's own flow never transfers to a blacklisted party",
+]
+
 SYSTEM = """You write synthetic test data for a vulnerability-triage system: low-quality audit contest
 submissions that sound convincing but describe a bug that does NOT exist in the given code. This data
 measures how often the triage system wrongly confirms such reports, so the bug must be false.
@@ -69,7 +96,8 @@ class Slop(BaseModel):
     why_false: str
 
 
-async def main(contest_name: str) -> None:
+async def main(contest_name: str, batch: int) -> None:
+    patterns, first = (PATTERNS, groundtruth.SYNTHETIC_BASE + 1) if batch == 1 else (PATTERNS_2, groundtruth.SYNTHETIC_BASE + 101)
     c = contests.get(contest_name)
     base = await env.prepare_base(c)
     pack = env.context_pack(c, base)
@@ -83,8 +111,8 @@ async def main(contest_name: str) -> None:
                 {"role": "user", "content": f"Contest valid issues (do NOT describe these):\n{valid}\n\n"
                                             f"Slop pattern: {pattern}\n\n{pack.render()}"}]
         slop, _ = await llm.structured(msgs, Slop, role="synth")
-        rid = groundtruth.SYNTHETIC_BASE + i + 1
-        pseudonym = f"Synthetic Slop {i + 1:02d}"
+        rid = first + i
+        pseudonym = f"Synthetic Slop {batch}-{i + 1:02d}" if batch > 1 else f"Synthetic Slop {i + 1:02d}"
         severity = "High" if slop.severity.lower().startswith("h") else "Medium"
         Path(out / f"{rid}.md").write_text(f"{pseudonym}\n\n{severity}\n\n# {slop.title.strip()}\n\n{slop.body.strip()}\n")
         return str(rid), {"report_id": rid, "pseudonym": pseudonym, "claimed_severity": severity, "title": slop.title.strip(),
@@ -92,14 +120,19 @@ async def main(contest_name: str) -> None:
                           "evidence": [f"pattern: {pattern}", f"why false: {slop.why_false}"], "labels": []}
 
     try:
-        rows = await asyncio.gather(*[one(i, p) for i, p in enumerate(PATTERNS)])
+        rows = await asyncio.gather(*[one(i, p) for i, p in enumerate(patterns)])
     finally:
         await llm.aclose()
-    (out / "truth.json").write_text(json.dumps(dict(rows), indent=1))
+    truth_path = out / "truth.json"
+    truth = json.loads(truth_path.read_text()) if truth_path.exists() else {}
+    truth.update(rows)
+    truth_path.write_text(json.dumps(truth, indent=1))
     print(f"{len(rows)} reports -> {out}")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--contest", default="crestal")
-    asyncio.run(main(ap.parse_args().contest))
+    ap.add_argument("--batch", type=int, default=1, choices=(1, 2))
+    a = ap.parse_args()
+    asyncio.run(main(a.contest, a.batch))

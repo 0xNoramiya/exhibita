@@ -1,0 +1,75 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Price-increase updateParticipation: currency refund subtracted from token balance to inflate refund and underflow token accounting",
+   "entry": "updateParticipation",
+   "actor": "KYC-verified participant (attacker)",
+   "plan": "Attacker calls participate with the minimum token allocation at the initial low token price, then waits for the launch group's token price to increase (or for the manager to set a higher price) so that the stored currency amount and the newly computed currency amount diverge from token units. Attacker then calls updateParticipation with a reduced token amount (down to or below minTokenAmountPerUser) and a valid signature, so the contract subtracts the currency refund value directly from the stored token amount instead of converting it, producing an inflated refund and a token balance that no longer matches currency paid. Attacker repeats the participate/update cycle across multiple participations (or multiple KYC accounts) to accumulate excess token allocation beyond per-user limits and later claim/withdraw the surplus, draining tokens the protocol owes to other participants."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 102941,
+  "llm_s": 51.06,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X666_L00_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1646524569950998
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X666_L00_r5.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.2121019379992504
+   }
+  ]
+ }
+]

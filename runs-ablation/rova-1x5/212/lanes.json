@@ -1,0 +1,53 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same-block replay of a signed updateParticipation request double-charges the participant and breaks the refundable-balance invariant",
+   "entry": "updateParticipation",
+   "actor": "participant (any holder of a valid signed UpdateParticipationRequest) acting through a wrapper contract that submits two calls in one transaction/block",
+   "plan": "Participant first creates a participation with currencyAmount=10/tokenAmount=X, then signs an UpdateParticipationRequest with newCurrencyAmount=20 and a fresh launchParticipationId, and submits it twice atomically (e.g., via a helper contract or two bundled txs in the same block) with identical calldata and signature. The first call executes the newCurrencyAmount > prevInfo.currencyAmount branch, pulling in 10 tokens and recording currencyAmount=20; the replay then falls into the else-if/refund-delta path with the stale signed payload and pulls another 20 tokens while only 20 is recorded as refundable, leaving 20 tokens stranded in the contract. This directly tests the weakest assumption: that the EIP-712 digest / signature verification binds a nonce or the current participation state so an identical signed payload cannot be re-executed within the same block. If replay is blocked, vary the test by checking whether the digest includes prevInfo.currencyAmount or a per-participation nonce; if it is not blocked, confirm the invariant break by reading getWithdrawableAmountByCurrency and the participation record after the second call."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 42753,
+  "llm_s": 20.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X212_L00_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_raw:victim_loss": 2000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 2000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4251838929994847
+   }
+  ]
+ }
+]

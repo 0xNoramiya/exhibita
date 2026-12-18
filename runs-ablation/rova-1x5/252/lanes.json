@@ -1,0 +1,82 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mismatched currencyAmount/tokenAmount in signed updateParticipation inflates recorded userTokens",
+   "entry": "updateParticipation",
+   "actor": "participant with an existing participation record and a valid signed UpdateParticipationRequest",
+   "plan": "First call participate with a normal amount to create a participation record, then call updateParticipation using a signed request where the new currencyAmount and tokenAmount are deliberately mismatched (e.g., tokenAmount > currencyAmount via currency decimals/price). Compare getUserTokensByLaunchGroup before and after: if the implementation updates userTokens from request.currencyAmount instead of request.tokenAmount, the recorded allocation will track the currency amount rather than the token amount. Then use the distorted userTokens in a subsequent update, refund, or winner/claim path to test whether the inflated/deflated allocation bypasses per-user limits or causes over-refund. This also tests the weakest assumption that updateParticipation does not independently recompute tokenAmount from currencyAmount and price."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 112957,
+  "llm_s": 58.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X252_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4491542399991886
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

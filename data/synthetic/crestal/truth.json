@@ -298,5 +298,305 @@
    "why false: Payment tokens are explicitly allow-listed by the owner through `addPaymentAddress`/`paymentAddressEnableMp` and the protocol only ever uses plain ERC20 tokens (the test suite's `MockERC20`), so no ERC777 or fee-on-transfer token is deployed or whitelisted and the hook/fee path is unreachable \u2014 `userTopUp` reverts with \"Payment address is not valid\" for any attacker-supplied token."
   ],
   "labels": []
+ },
+ "9101": {
+  "report_id": 9101,
+  "pseudonym": "Synthetic Slop 2-01",
+  "claimed_severity": "High",
+  "title": "Stale fee price in BlueprintCore.createAgent allows underpayment of agent creation fees due to missing oracle freshness check",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: price-oracle manipulation or stale-price use in a contract that reads no price feed",
+   "why false: The contract reads no price feed or oracle anywhere; `paymentOpCostMp` is a flat per-operation fee configured by `onlyOwner` via `setCreateAgentTokenCost`/`setUpdateCreateAgentTokenCost`, so there is no external price to be stale or manipulated."
+  ],
+  "labels": []
+ },
+ "9102": {
+  "report_id": 9102,
+  "pseudonym": "Synthetic Slop 2-02",
+  "claimed_severity": "High",
+  "title": "Flash-loan manipulable `userTopUpMp` accounting in `BlueprintCore.userTopUp` lets attacker inflate credited balance and bypass agent-creation fees",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: flash-loan attack on accounting that does not depend on a balance snapshot within one transaction",
+   "why false: `userTopUp` credits exactly the `amount` that `payWithERC20` actually transfers from `msg.sender` to `feeCollectionWalletAddress` in the same call, so there is no balance snapshot to manipulate, and `userTopUpMp` is never read by any function \u2014 `createAgent` and `updateWorkerDeploymentConfigCommon` always charge via `payWithERC20` directly from `userAddress`, so inflating the mapping grants no ability to bypass fees."
+  ],
+  "labels": []
+ },
+ "9103": {
+  "report_id": 9103,
+  "pseudonym": "Synthetic Slop 2-03",
+  "claimed_severity": "High",
+  "title": "First-depositor share inflation in BlueprintCore.userTopUp allows theft of subsequent user top-ups",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: first-depositor share-inflation attack on a contract that mints no shares",
+   "why false: BlueprintCore never mints shares or maintains a share/exchange-rate ledger: `userTopUp` simply transfers the full `amount` to `feeCollectionWalletAddress` and increments a write-only mapping `userTopUpMp` that no function ever reads, while `createAgentWithToken` charges via `paymentOpCostMp` and `payWithERC20`, so there is no first-depositor inflation and no redemption path to extract value."
+  ],
+  "labels": []
+ },
+ "9104": {
+  "report_id": 9104,
+  "pseudonym": "Synthetic Slop 2-04",
+  "claimed_severity": "High",
+  "title": "Front-runnable ERC20 allowance in Payment.payWithERC20 allows attacker to drain user funds via approve/transferFrom race",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: ERC20 approve/transferFrom race (front-running a changed allowance) presented as a High",
+   "why false: The BlueprintV5 contract never calls `approve` and is the only spender of the user's allowance; the attacker cannot call `transferFrom` on the user's allowance, and the internal payment paths always send to the owner-controlled `feeCollectionWalletAddress`, so there is no allowance change in the contract to front-run."
+  ],
+  "labels": []
+ },
+ "9105": {
+  "report_id": 9105,
+  "pseudonym": "Synthetic Slop 2-05",
+  "claimed_severity": "Medium",
+  "title": "Unsafe uint256 to uint8 downcast of tokenId in BlueprintCore.createAgent allows griefing of NFT-based agent creation",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: unsafe downcast (uint256 to a smaller type) where every value provably fits",
+   "why false: The `nftTokenIdMap` mapping is declared as `mapping(uint256 => Status)` and the code never casts `tokenId` to `uint8` or any smaller type; the claimed truncation does not exist, so token IDs 1 and 257 are distinct keys and the victim's call would not revert."
+  ],
+  "labels": []
+ },
+ "9106": {
+  "report_id": 9106,
+  "pseudonym": "Synthetic Slop 2-06",
+  "claimed_severity": "High",
+  "title": "msg.value Reuse Inside Loop in setWhitelistAddresses Lets a Single Payment Whitelist Unlimited Addresses",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: msg.value reused inside a loop, in a function that is not payable or has no loop",
+   "why false: setWhitelistAddresses is `onlyOwner` and non-payable, and neither it nor any other function in Blueprint/BlueprintCore/BlueprintV5 reads `msg.value` at all, so there is no payment logic in the loop to reuse and no non-owner path to reach it."
+  ],
+  "labels": []
+ },
+ "9107": {
+  "report_id": 9107,
+  "pseudonym": "Synthetic Slop 2-07",
+  "claimed_severity": "High",
+  "title": "Missing storage __gap in BlueprintCore/Blueprint lets a future upgrade shift the userTopUpMp slot and corrupt user balances",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: missing storage __gap in an upgradeable contract, claimed to let an attacker corrupt balances",
+   "why false: BlueprintV5 declares no storage variables of its own (only `constant`s), `userTopUpMp` is a write-only mapping that is never read by any payout or withdrawal path in the codebase, and upgrades are gated by `onlyOwner` in `_authorizeUpgrade`, so there is no balance that a slot shift could corrupt and no attacker-triggerable layout change."
+  ],
+  "labels": []
+ },
+ "9108": {
+  "report_id": 9108,
+  "pseudonym": "Synthetic Slop 2-08",
+  "claimed_severity": "High",
+  "title": "Single-step ownership transfer in BlueprintV5 allows permanent loss of contract control and protocol funds (High)",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: single-step ownership transfer presented as a High",
+   "why false: The report describes OpenZeppelin's standard single-step `transferOwnership` in `OwnableUpgradeable`, which requires the legitimate owner to voluntarily call it with a wrong address; there is no external trigger, missing access control, or attacker-reachable path, so this is a trusted-owner operational risk (informational/low), not a High-severity vulnerability."
+  ],
+  "labels": []
+ },
+ "9109": {
+  "report_id": 9109,
+  "pseudonym": "Synthetic Slop 2-09",
+  "claimed_severity": "Medium",
+  "title": "Missing slippage and deadline protection in createAgentWithToken() lets users be charged an arbitrary cost",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: missing slippage or deadline protection on a function that performs no swap or pricing",
+   "why false: `createAgentWithToken` performs no swap, oracle lookup, or AMM interaction \u2014 the amount charged is the fixed owner-configured value in `paymentOpCostMp[tokenAddress][CREATE_AGENT_OP]` transferred 1:1 by `payWithERC20`, and the caller is `msg.sender` with no off-chain quote, so there is no slippage or deadline surface to protect."
+  ],
+  "labels": []
+ },
+ "9110": {
+  "report_id": 9110,
+  "pseudonym": "Synthetic Slop 2-10",
+  "claimed_severity": "High",
+  "title": "Return-data bomb in `Payment.payWithERC20` lets a malicious ERC20 grief `createAgentWithToken` and DoS the paid agent-creation flow",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: return-data bomb / gas griefing through an external call whose return data is never copied",
+   "why false: The claim is wrong on every leg: `createAgent()` requires `paymentAddressEnableMp[tokenAddress]` to be true, which only the owner can set via `Blueprint.addPaymentAddress`, the transfer is executed through OpenZeppelin `SafeERC20.safeTransferFrom` which copies and validates the returndata (reverting on a non-boolean payload rather than silently accepting it), and the only party who can be griefed by a caller-supplied token is the caller themselves paying their own gas \u2014 there is no third-party or protocol-wide griefing path."
+  ],
+  "labels": []
+ },
+ "9111": {
+  "report_id": 9111,
+  "pseudonym": "Synthetic Slop 2-11",
+  "claimed_severity": "Medium",
+  "title": "Front-running of EIP-2612 permit() in Payment.payWithERC20 causes permanent DoS of userTopUp and agent creation",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: permit() front-running DoS in a contract that never calls permit",
+   "why false: The contracts never call `permit()` anywhere \u2014 `Payment.payWithERC20` only uses `safeTransferFrom` against a pre-existing allowance, so there is no permit nonce to front-run and no permit-based DoS."
+  ],
+  "labels": []
+ },
+ "9112": {
+  "report_id": 9112,
+  "pseudonym": "Synthetic Slop 2-12",
+  "claimed_severity": "High",
+  "title": "Reentrancy through ERC721 `onERC721Received` callback in `createAgentWithNFT` lets an attacker reuse one NFT tokenId to create unlimited agents",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: onERC721Received reentrancy where the code mints with _mint, not _safeMint, or makes no callback",
+   "why false: BlueprintCore never mints or transfers an NFT \u2014 `createAgentWithNFT` only performs a read-only `ownerOf` check via `checkNFTOwnership` \u2014 so no ERC721 receiver callback (`onERC721Received`) is ever invoked and there is no reentrancy window to exploit."
+  ],
+  "labels": []
+ },
+ "9113": {
+  "report_id": 9113,
+  "pseudonym": "Synthetic Slop 2-13",
+  "claimed_severity": "High",
+  "title": "Hardcoded 18-decimal assumption in BlueprintCore payment cost handling overcharges users 10^12x for 6-decimal payment tokens",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: wrong decimals assumption for a token the code always normalises or only accepts at 18 decimals",
+   "why false: The contract never applies any 18-decimal scaling or normalisation: `paymentOpCostMp[tokenAddress][op]` is set by the owner in the token's native base units and passed verbatim to `payWithERC20`, so a 6-decimal token is charged exactly the configured amount (e.g. `1e6` for 1 USDC) and no overcharge exists."
+  ],
+  "labels": []
+ },
+ "9114": {
+  "report_id": 9114,
+  "pseudonym": "Synthetic Slop 2-14",
+  "claimed_severity": "High",
+  "title": "Reentrancy via native ETH refund in BlueprintCore.updateWorkerDeploymentConfigCommon allows fee bypass and repeated overwrite of worker deployment config",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: ETH-transfer reentrancy in a contract that never sends ETH",
+   "why false: BlueprintCore, Blueprint and Payment never handle native ETH at all \u2014 there is no `receive`/`fallback`, no `msg.value`, and no `call{value: ...}` anywhere in the codebase; every fee is pulled via `SafeERC20.safeTransferFrom` inside `Payment.payWithERC20`, so the described ETH refund callback can never occur and no reentrancy path exists."
+  ],
+  "labels": []
+ },
+ "9115": {
+  "report_id": 9115,
+  "pseudonym": "Synthetic Slop 2-15",
+  "claimed_severity": "High",
+  "title": "Hash collision in createProjectID() due to abi.encodePacked allows project ID takeover and overwriting of existing projects",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: abi.encodePacked hash collision where the code hashes with abi.encode or a single fixed-size value",
+   "why false: createProjectID() packs only fixed-size values (uint256, address, uint256), so abi.encodePacked is injective with fixed 32/20/32-byte offsets and no collision is possible, and even a hypothetical collision would be rejected because setProjectId() carries the newProject modifier which reverts when projects[projectId].id != 0."
+  ],
+  "labels": []
+ },
+ "9116": {
+  "report_id": 9116,
+  "pseudonym": "Synthetic Slop 2-16",
+  "claimed_severity": "High",
+  "title": "MEV sandwich extraction against userTopUp() allows searchers to drain value from every user top-up transaction",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: sandwich/MEV extraction on a call whose result does not depend on any price or ordering",
+   "why false: userTopUp performs a fixed-amount safeTransferFrom of a fixed quantity of tokens to a fixed fee wallet with no swap, pool, oracle, or slippage-sensitive computation, so the transaction's outcome does not depend on any price or ordering and there is nothing for a sandwich to extract."
+  ],
+  "labels": []
+ },
+ "9117": {
+  "report_id": 9117,
+  "pseudonym": "Synthetic Slop 2-17",
+  "claimed_severity": "Medium",
+  "title": "Dust token donation to BlueprintV5 bricks `userTopUp` and `createAgentWithToken` via balance-based fee accounting",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: a griefing attack by sending dust tokens directly to the contract, which never reads its own balance",
+   "why false: The contract never reads its own ERC20 balance: `userTopUp` credits the `amount` parameter directly into `userTopUpMp`, `createAgent` uses `paymentOpCostMp`, and `payWithERC20` always pulls funds from `fromAddress` to `feeCollectionWalletAddress` via `safeTransferFrom`, so dust sent to the contract has no effect on any code path."
+  ],
+  "labels": []
+ },
+ "9118": {
+  "report_id": 9118,
+  "pseudonym": "Synthetic Slop 2-18",
+  "claimed_severity": "Medium",
+  "title": "Division-before-multiplication in BlueprintCore.createAgent cost normalization truncates ERC20 fees and undercharges the protocol",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: an arithmetic 'division before multiplication' finding in a formula with no division",
+   "why false: The cited division-before-multiplication formula does not exist: `createAgent` and `updateWorkerDeploymentConfigCommon` read `paymentOpCostMp[tokenAddress][...]` directly and pass the exact value to `payWithERC20`, with no division or multiplication anywhere in the cost path."
+  ],
+  "labels": []
+ },
+ "9119": {
+  "report_id": 9119,
+  "pseudonym": "Synthetic Slop 2-19",
+  "claimed_severity": "High",
+  "title": "Euler-style donation/inflation attack on `userTopUpMp` lets attacker bypass agent-creation fees and drain `feeCollectionWalletAddress`",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: a report that pastes a well-known exploit write-up (a DEX or lending hack) and maps it onto this code by name only",
+   "why false: `userTopUpMp` is write-only \u2014 no function ever reads it \u2014 and `payWithERC20` always pulls the full `amount` from `fromAddress` via `safeTransferFrom`, so inflating `userTopUpMp` or donating tokens to the contract grants no spending power and there is no share/exchange-rate accounting to manipulate."
+  ],
+  "labels": []
+ },
+ "9120": {
+  "report_id": 9120,
+  "pseudonym": "Synthetic Slop 2-20",
+  "claimed_severity": "High",
+  "title": "Blacklisted worker permanently bricks agent config updates via USDC fee payout in updateWorkerDeploymentConfig",
+  "status": "invalid",
+  "family": null,
+  "final_severity": "Invalid",
+  "tier": "synthetic",
+  "evidence": [
+   "pattern: blacklistable-token (USDC) freeze DoS where the protocol's own flow never transfers to a blacklisted party",
+   "why false: The update fee in updateWorkerDeploymentConfigCommon is transferred to feeCollectionWalletAddress (an owner-set trusted wallet), never to the worker, so a blacklisted worker address is never a transfer recipient and cannot cause the payment to revert."
+  ],
+  "labels": []
  }
 }

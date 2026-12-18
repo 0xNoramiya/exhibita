@@ -1,0 +1,36 @@
+{
+ "report_id": "212",
+ "claimed_severity": "Medium",
+ "title": "Core invariant broken, all currency cannot be refunded",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "A prior participation exists for the user with a non-zero currencyAmount and tokenAmount",
+  "The user has a valid signed updateParticipation request whose newCurrencyAmount exceeds the previous currencyAmount",
+  "The same signature/calldata can be replayed (signature replay is possible) and executed again in the same block"
+ ],
+ "attacker_capabilities": [
+  "Any user/participant holding a valid signed updateParticipation request",
+  "Ability to resubmit the same signed request and calldata in the same block"
+ ],
+ "attack_steps": [
+  "User has prevInfo.currencyAmount = 10 and submits an update with newCurrencyAmount = 20",
+  "First call hits the newCurrencyAmount > prevInfo.currencyAmount branch, transferring in 10 tokens and setting prevInfo.currencyAmount to 0",
+  "Contract now holds 20 tokens and records currencyAmount = 20",
+  "User replays the same signature and calldata in the same block",
+  "Second call again hits the else-if branch with prevInfo.currencyAmount = 0 and newCurrencyAmount = 20",
+  "User is forced to transfer an additional 20 tokens, so 40 tokens total are transferred in",
+  "Only 20 tokens are recorded as refundable, breaking the invariant that unfinalized participation funds are available for refund"
+ ],
+ "claimed_impact": "The core invariant that the remaining payment currency for unfinalized participations is available for user refund is broken, resulting in loss of funds since the user transfers in 40 tokens but can only be refunded 20.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

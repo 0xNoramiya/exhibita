@@ -451,3 +451,25 @@ the re-executed and rescored default run), one run each:
 measured impact and fixed that from the feedback, and #278 was first rejected as admin-dependent.
 So the loop does work, and twelve parallel round-1 attempts are its substitute. 12 × 1 missing #278
 and flagging #293 rather than #434 are round-1 events in the other runs, i.e. sampling variance.
+
+### The same ablation on held-out Rova (`runs-ablation/rova-1x5`)
+
+The first review read the Crestal table as "make one lane the default". Before doing that I ran
+1 × 5 on Rova: 3/10 valid reports verified (12 × 5: 8/10), 0/12 invalid flagged, 2.0M tokens,
+$1.19. Round 1 had 9 compile errors in 22 reports; round 2 had 13, round 4 had 12 of the 19 reports
+still running. A single lane that cannot get its file to compile against an unfamiliar codebase
+spends its rounds on that, and twelve lanes get past it because one usually compiles. The
+defaults in `config.py` are now 12 × 5, 800k tokens, 3 reports at a time: the evaluated
+configuration. They had been 16 × 8 and 1.5M, which no result here was measured at.
+
+Why one lane was faster on Crestal (median 56 s to a verified exploit against 88 s): a 1-lane
+round is one generation (median 6.1 s) and a one-file compile (median 10.7 s); a 12-lane round
+waits for the slowest of twelve generations and an 11-file batch compile (median 22-24 s).
+
+## Run metadata: which Exhibit A code produced a run (2026-12-18)
+
+`run.json` "commit" is the contest repo's commit. Runs now also record `exhibit_commit` (this repo's
+HEAD, "+dirty" if `exhibit/` had uncommitted changes). For the runs before that field: the claim-match
+check landed in cb9ddf6 (08:13 UTC on 2026-12-18); `runs-ablation/12x1` started at 08:17, both Rova runs
+and `runs-ablation/1x5` after 10:30, so all of them ran with it. Every verified exploit in both Rova
+runs carries a `claim_match` result, and the rerun's events show 10 candidates vetoed across 6 reports.

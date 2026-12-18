@@ -1,0 +1,97 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unit-mismatch bypass of maxTokenAmountPerUser via increase branch of updateParticipation",
+   "entry": "updateParticipation",
+   "actor": "any user holding an existing participation (signer of the UpdateParticipationRequest), acting as attacker",
+   "plan": "Create a launch group where the payment currency is not 1:1 with the project token (e.g., 6-decimal currency vs 18-decimal token, or a price ratio far from 1), with settings.maxTokenAmountPerUser set to a small value. The attacker first participates with a dust token amount, then calls updateParticipation with a much larger requested tokenAmount so that additionalCurrencyAmount (currency units) is added directly to userTokenAmount (token units) in the max-limit check. Because the currency amount is scaled by the price ratio, the summed value stays below maxTokenAmountPerUser even though the true requested token amount far exceeds it, letting the attacker accumulate tokens above the configured cap. Confirm by reading getUserTokensByLaunchGroup and the stored participation tokenAmount against maxTokenAmountPerUser after the update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 91555,
+  "llm_s": 38.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X259_L00_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.2304746260051616
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X259_L00_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -100000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3501154580008006
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X259_L00_r5.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -100000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2649934309956734
+   }
+  ]
+ }
+]

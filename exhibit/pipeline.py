@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import shutil
+import subprocess
 import time
 import traceback
 from pathlib import Path
@@ -42,6 +43,15 @@ def finished(runs_dir: Path, rid: str) -> bool:
     return not str(v.get("stop_reason", "")).startswith(("error:", "stopped:"))
 
 
+def exhibit_commit() -> str:
+    """This repo's HEAD, with "+dirty" when tracked files differ: "commit" in run meta is the contest's."""
+    root = Path(__file__).resolve().parent.parent
+    git = ["git", "-C", str(root)]
+    head = subprocess.run([*git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run([*git, "diff", "--quiet", "HEAD", "--", "exhibit"]).returncode != 0
+    return (head or "unknown") + ("+dirty" if dirty else "")
+
+
 async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] | None = None,
                   runs_dir: Path = RUNS_DIR, resume: bool = False) -> dict:
     c = contests.get(contest_name)
@@ -71,7 +81,8 @@ async def run_set(contest_name: str, set_name: str, cfg: Config, ids: list[str] 
     harness_hash = json.loads((base / ".exhibit-built").read_text()).get("harness", "")
     llm = LLM(cfg.llm)
     meta = {"contest": c.name, "set": set_name, "ids": ids, "lanes": cfg.swarm.lanes, "rounds": cfg.swarm.rounds,
-            "model": cfg.llm.model, "base_url": cfg.llm.base_url, "started_at": time.time(), "commit": c.code_commit}
+            "model": cfg.llm.model, "base_url": cfg.llm.base_url, "started_at": time.time(), "commit": c.code_commit,
+            "exhibit_commit": exhibit_commit()}
     bus.emit("run_start", **meta)
     for rid in ids:
         meta_r = gt.get(rid, {})

@@ -1,0 +1,17 @@
+--- a/src/Launch.sol
++++ b/src/Launch.sol
+@@ -333,7 +333,14 @@
+             revert ParticipationUpdatesNotAllowed(request.launchGroupId, request.prevLaunchParticipationId);
+         }
++        // Validate previous participation exists and is active
++        if (prevInfo.tokenAmount == 0 || prevInfo.currencyAmount == 0) {
++            revert InvalidRequest();
++        }
+ 
+         // Validate participation exists and user, requested currency match
+         ParticipationInfo storage newInfo = launchGroupParticipations[request.newLaunchParticipationId];
++        if (newInfo.userId != bytes32(0)) {
++            revert ParticipationAlreadyExists(request.newLaunchParticipationId);
++        }
+         if (request.currency != prevInfo.currency) {
+             revert CurrencyMismatch(prevInfo.currency, request.currency);

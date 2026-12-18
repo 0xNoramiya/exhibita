@@ -1,0 +1,76 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Unit-mismatch min check blocks legitimate reduction in updateParticipation",
+   "entry": "updateParticipation",
+   "actor": "Existing participant (direct call or WithSig signature path)",
+   "plan": "Configure a launch group with a 2 USDC per protocol-token price, minTokenAmountPerUser=40, and a participant holding 100 USDC / 50 tokens. Submit an updateParticipation request that reduces the position by 10 protocol tokens (20 USDC refund) while leaving exactly 40 tokens. Because the contract subtracts refundCurrencyAmount (20) from userTokenAmount (50) in the min check, it evaluates 50-20<40 and reverts, demonstrating a legitimate-update DoS; repeat at the max boundary to test whether the same unit mix can also permit a limit breach."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 90320,
+  "llm_s": 45.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X191_L00_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "probe before failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transferFrom reverted: ERC20InsufficientAllowance",
+    "wall_s": 1.2434917720020167
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X191_L00_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.236649482998473
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X191_L00_r5.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 100000000000000000000 [1e20])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.6564125920049264
+   }
+  ]
+ }
+]

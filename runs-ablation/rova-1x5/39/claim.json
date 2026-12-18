@@ -1,0 +1,44 @@
+{
+ "report_id": "39",
+ "claimed_severity": "High",
+ "title": "Launch.sol :: updateParticipation() uses `refundCurrencyAmount` instead of `request.tokenAmount` to update the user's position, leading to incorrect accounting.",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation",
+  "participate",
+  "_processRefund"
+ ],
+ "preconditions": [
+  "Launch group is ACTIVE and not paused",
+  "Launch group does not finalize at participation and the previous participation is not finalized",
+  "User has an existing participation with a recorded currencyAmount and tokenAmount",
+  "User submits a signed UpdateParticipationRequest for the same launch group, currency, and userId"
+ ],
+ "attacker_capabilities": [
+  "Any user with an existing participation (with a valid signer-signed update request)",
+  "Ability to call updateParticipation with a smaller or larger requested tokenAmount"
+ ],
+ "attack_steps": [
+  "User participates with 2000 launchpad tokens, paying 1000 currency tokens at a 2:1 price",
+  "User calls updateParticipation requesting 1000 launchpad tokens, so newCurrencyAmount = 500 and refundCurrencyAmount = 500",
+  "Contract computes the new position as userTokenAmount - refundCurrencyAmount (2000 - 500 = 1500) instead of 2000 - 1000 = 1000",
+  "User receives the 500 currency token refund while the recorded launchpad token balance remains overstated at 1500",
+  "Symmetrically, in the newCurrencyAmount > prevInfo.currencyAmount branch the position is increased by additionalCurrencyAmount (currency) rather than the token delta"
+ ],
+ "claimed_impact": "The user's recorded launchpad token position is updated using currency amounts instead of token amounts, so the accounting is wrong and a malicious user can obtain more launchpad tokens while paying less currency; incorrect accounting in _processRefund could also underflow and block refunds.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "_calculateCurrencyAmount",
+  "_processRefund",
+  "_validateCurrency",
+  "_validateRequest",
+  "_validateRequestSignature",
+  "_validateTimestamp",
+  "participate",
+  "updateParticipation"
+ ]
+}

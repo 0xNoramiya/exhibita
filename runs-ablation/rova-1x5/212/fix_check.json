@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -333,7 +333,14 @@\n             revert ParticipationUpdatesNotAllowed(request.launchGroupId, request.prevLaunchParticipationId);\n         }\n+        // Validate previous participation exists and is active\n+        if (prevInfo.tokenAmount == 0 || prevInfo.currencyAmount == 0) {\n+            revert InvalidRequest();\n+        }\n \n         // Validate participation exists and user, requested currency match\n         ParticipationInfo storage newInfo = launchGroupParticipations[request.newLaunchParticipationId];\n+        if (newInfo.userId != bytes32(0)) {\n+            revert ParticipationAlreadyExists(request.newLaunchParticipationId);\n+        }\n         if (request.currency != prevInfo.currency) {\n             revert CurrencyMismatch(prevInfo.currency, request.currency);\n",
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "root_cause": "updateParticipation does not verify that the previous participation is still active (non-zero token/currency amounts) or that the new participation ID is unused, allowing a signed update request to be replayed and double-charging the user.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: InvalidRequest()",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays the same signed updateParticipation request to double-charge the user, matching the claimed replay attack and broken refund invariant, and the fix blocks it by requiring an active previous participation and unused new participation ID."
+ }
+}

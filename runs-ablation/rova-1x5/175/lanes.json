@@ -1,0 +1,88 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signed updateParticipation decrease miscomputes userTokenAmount from refundCurrencyAmount",
+   "entry": "updateParticipation",
+   "actor": "attacker with an existing launch participation and valid signed UpdateParticipationRequest",
+   "plan": "Attacker first calls participate with 1000 tokens and pays 100 payment-currency units (price 0.1/token), establishing an existing participation in an ACTIVE launch group with finalizesAtParticipation=false. Attacker then submits a valid signed updateParticipation request decreasing the token amount to 500 and setting newCurrencyAmount=50, so the contract computes refundCurrencyAmount=100-50=50 and updates userTokenAmount to 1000-50=950 instead of 500. This over-allocates 450 extra tokens while only 50 net payment units remain, which the attacker can later realize via finalization/claim paths. This also tests the weakest assumption that newCurrencyAmount is independently user-chosen and not cross-checked against the requested token delta or per-token price."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 81860,
+  "llm_s": 24.86,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.231887726993591
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X175_L00_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.3689295450021746
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L00_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.3547124190008617
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X175_L00_r5.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 950000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 50000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 950000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.310248721994867
+   }
+  ]
+ }
+]

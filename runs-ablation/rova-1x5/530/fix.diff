@@ -1,0 +1,30 @@
+--- a/src/Launch.sol
++++ b/src/Launch.sol
+@@ -5,4 +5,6 @@
+ import {AccessControlEnumerableUpgradeable} from
+     "@openzeppelin/contracts-upgradeable/access/extensions/AccessControlEnumerableUpgradeable.sol";
++import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
++import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
+ import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
+ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
+@@ -206,4 +208,20 @@
+         launchId = _launchId;
+         tokenDecimals = _tokenDecimals;
++    }
++
++    /// @notice Prevent the last WITHDRAWAL_ROLE member from renouncing the role
++    function renounceRole(bytes32 role, address account) public override(AccessControlUpgradeable, IAccessControl) {
++        if (role == WITHDRAWAL_ROLE && account == msg.sender && getRoleMemberCount(role) <= 1) {
++            revert InvalidRequest();
++        }
++        super.renounceRole(role, account);
++    }
++
++    /// @notice Prevent the last WITHDRAWAL_ROLE member from being revoked
++    function revokeRole(bytes32 role, address account) public override(AccessControlUpgradeable, IAccessControl) {
++        if (role == WITHDRAWAL_ROLE && getRoleMemberCount(role) <= 1 && hasRole(role, account)) {
++            revert InvalidRequest();
++        }
++        super.revokeRole(role, account);
+     }
+ 

@@ -1,0 +1,32 @@
+{
+ "report_id": "259",
+ "claimed_severity": "High",
+ "title": "Wrongly checking the limits with currency amount instead of request amount.",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "A participation already exists for the user with a previous currencyAmount and tokenAmount",
+  "The payment currency amount is not 1:1 with the requested project token amount",
+  "settings.minTokenAmountPerUser and settings.maxTokenAmountPerUser are configured"
+ ],
+ "attacker_capabilities": [
+  "any user who has an existing participation and can call updateParticipation"
+ ],
+ "attack_steps": [
+  "Call updateParticipation with a new token amount that decreases the currency amount",
+  "The contract computes refundCurrencyAmount in currency units and subtracts it directly from userTokenAmount (token units) when checking minTokenAmountPerUser",
+  "Alternatively, when the currency amount increases, the contract adds additionalCurrencyAmount (currency units) directly to userTokenAmount when checking maxTokenAmountPerUser",
+  "Because currency and request token amounts are not 1:1, the min/max limit checks are performed against mismatched units"
+ ],
+ "claimed_impact": "The minTokenAmountPerUser and maxTokenAmountPerUser limits are enforced using currency amounts instead of requested token amounts, so the limits are inaccurate for users calling updateParticipation.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

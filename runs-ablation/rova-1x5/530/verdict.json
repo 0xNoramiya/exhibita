@@ -1,0 +1,138 @@
+{
+ "report_id": "530",
+ "verdict": "UNCONFIRMED",
+ "title": "Self-Role Updation Should Not Be Allowed",
+ "claimed_severity": "Invalid",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "Launch:contract-level",
+  "Launch:initialize"
+ ],
+ "fix_root_cause": "The last member of WITHDRAWAL_ROLE can renounce or be revoked, leaving the role unassigned and permanently bricking withdrawals because the role admin is itself.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 1015381,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "launch.setWithdrawalAddress",
+   "launch.renounceRole",
+   "launch.hasRole",
+   "launch.setWithdrawalAddress",
+   "launch.withdraw",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.setWithdrawalAddress"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L00",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 4,
+ "lanes": 1,
+ "closest": {
+  "lane": "L00",
+  "round": 4,
+  "status": "pass",
+  "score": 87.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+  "stalled_at": "claim alignment: the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+  "code_path": "test/exhibit/X530_L00_r4.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L00",
+   "round": 3,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L00",
+   "round": 4,
+   "verdict": "misaligned",
+   "detail": "the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+   "fix_locations": [
+    "Launch:contract-level",
+    "Launch:initialize"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 250.08,
+ "tokens": 125637,
+ "llm": {
+  "calls": 10,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 4,
+   "fix": 3,
+   "match": 1
+  },
+  "prompt_tokens": 81253,
+  "completion_tokens": 44384,
+  "median_tokens_per_s": 1218.67870087941,
+  "p90_tokens_per_s": 2123.902972579245,
+  "median_ttft_s": 4.081786172995635,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 57.02
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The report claims a last withdrawal-role member can remove themselves and leave the role unassigned, and the exploit does exactly that via renounceRole, bricking withdrawal-role operations."
+ },
+ "finished_at": 1797612969.7019994
+}

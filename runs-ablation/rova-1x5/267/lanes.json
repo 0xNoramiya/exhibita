@@ -1,0 +1,76 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run initialize() to bind WITHDRAWAL_ROLE and withdrawal address to attacker before legitimate deployment",
+   "entry": "initialize",
+   "actor": "attacker (unprivileged front-runner / MEV searcher)",
+   "plan": "The claim assumes the withdrawal address is a hardcoded compile-time constant, but the in-scope initializer takes _withdrawalAddress as a caller-supplied parameter, so the weakest assumption is that deployment atomically and correctly sets it. Monitor the mempool for the legitimate deployment/initialize transaction and submit initialize(attackerControlledAddress, launchId, attackerAdmin, tokenDecimals) with higher gas first, or call it immediately if the proxy is deployed uninitialized. Once the attacker is the initial withdrawal address and role holder, call withdraw(currency, amount) to sweep all currency balances to the attacker address, and note that setWithdrawalAddress can only be invoked by WITHDRAWAL_ROLE, so the legitimate team cannot repair the binding. Also test the variant where the deployer simply passes a wrong/zero _withdrawalAddress, confirming that withdraw sends funds to that unintended address and that role recovery is impossible."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 86914,
+  "llm_s": 42.18,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X267_L00_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X267_L00_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "initialize hijack failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "Launch.initialize reverted: InvalidInitialization",
+    "wall_s": 1.2689109560014913
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X267_L00_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker gained no funds: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1926967059989693
+   },
+   {
+    "round": 5,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

@@ -1,0 +1,76 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-update via aggregate total bypasses minTokenAmountPerUser",
+   "entry": "updateParticipation",
+   "actor": "attacker (user with multiple participations)",
+   "plan": "Attacker creates two participations in the same launchGroupId, each at or above minTokenAmountPerUser, so the user's total tokens for the group exceed the minimum. The attacker then calls updateParticipation with a signature valid for one participation, requesting a dust or near-zero new token amount. If the minTokenAmountPerUser check compares the user's aggregate getUserTokensByLaunchGroup total (or the new amount plus other participations' amounts) rather than the individual participation's new amount, the update succeeds. Verify via getParticipationInfo that the participation now holds an amount below minTokenAmountPerUser, and confirm the same update would revert if it were the user's only participation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 86190,
+  "llm_s": 36.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.3833663559998968
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X128_L00_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.5867218220009818
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X128_L00_r5.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.3748293160024332
+   }
+  ]
+ }
+]

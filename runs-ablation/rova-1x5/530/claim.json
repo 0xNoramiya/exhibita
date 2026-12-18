@@ -1,0 +1,29 @@
+{
+ "report_id": "530",
+ "claimed_severity": "Invalid",
+ "title": "Self-Role Updation Should Not Be Allowed",
+ "target_contracts": [
+  "rova_sale"
+ ],
+ "target_functions": [],
+ "preconditions": [
+  "Caller is a member of a role (e.g. withdrawal role)",
+  "The system does not restrict role members from modifying their own role entries",
+  "The caller is the last remaining member of their role category"
+ ],
+ "attacker_capabilities": [
+  "any role member (including the last withdrawal role member)",
+  "no external oversight or approval required"
+ ],
+ "attack_steps": [
+  "Caller invokes manage_role with addr_to_manage set to their own address",
+  "Caller sets is_add to false to remove themselves from the role vector",
+  "Function processes the removal without verifying whether the action is permissible",
+  "If the caller was the last member of the role category, the role becomes unassigned"
+ ],
+ "claimed_impact": "Removing the last member of a role category (particularly the withdrawal role) leaves the role unassigned, making it impossible to update the withdrawal address or add new members to the withdrawal role.",
+ "impact_type": "fund_lock",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": []
+}

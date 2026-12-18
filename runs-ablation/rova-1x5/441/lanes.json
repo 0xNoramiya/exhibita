@@ -1,0 +1,79 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Test weakest assumption: shared nonReentrant guard blocks callback reentry into participate/cancelParticipation; probe for guard bypass or stale-state read via unguarded path",
+   "entry": "cancelParticipation(CancelParticipationRequest,bytes)",
+   "actor": "attacker (malicious ERC20 deployer holding a participation; also test whether MANAGER_ROLE registration precondition is attacker-reachable)",
+   "plan": "Deploy a malicious ERC20 whose transfer/transferFrom invokes a callback, register it as the launch group currency (verifying whether this actually requires MANAGER_ROLE, i.e., whether the claim's precondition is reachable by an attacker), then participate and call cancelParticipation so the refund safeTransfer fires the callback. In the callback, first attempt to reenter participate() and cancelParticipation() to confirm the shared nonReentrant guard reverts (the claim's weakest assumption), then attempt reentry into any state-touching path not covered by that guard (e.g., claimRefund, updateParticipation, or an operator/withdrawal path) and read getParticipationInfo/getUserTokensByLaunchGroup mid-callback to see whether info.tokenAmount and info.currencyAmount are still non-zero. If any unguarded call succeeds while state is stale, measure whether it can inflate allocation, double-count tokens sold, or double-refund; if all reentry reverts, the claim's High severity is unsupported and the CEI ordering is only a defense-in-depth issue."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 99607,
+  "llm_s": 34.97,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.22506794599758
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.4594175829988671
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X441_L00_r5.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.2999108120056917
+   }
+  ]
+ }
+]

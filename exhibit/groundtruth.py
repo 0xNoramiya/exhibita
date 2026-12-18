@@ -225,6 +225,7 @@ EVAL_SETS: dict[str, dict[str, list[int]]] = {
                       234, 270, 273, 283, 284, 295, 298, 306, 334, 348, 351, 366, 394, 397, 421, 426, 432, 439, 444, 447,
                       490, 511, 533, 534, 542, 558, 562, 573, 583, 594],
         "synthetic": list(range(SYNTHETIC_BASE + 1, SYNTHETIC_BASE + 21)),
+        "synthetic2": list(range(SYNTHETIC_BASE + 101, SYNTHETIC_BASE + 121)),
         "smoke": [260, 391, 467, 576, 185],
         "canonical": [205, 225, 260, 391, 467, 509, 576],
     },

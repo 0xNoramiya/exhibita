@@ -1,0 +1,34 @@
+{
+ "report_id": "278",
+ "claimed_severity": "High",
+ "title": "Unregistered CoinStore prevents fund deposits - Rove-Movement-Contract",
+ "target_contracts": [
+  "Rova Sale",
+  "rova_sale"
+ ],
+ "target_functions": [
+  "initialize",
+  "withdraw"
+ ],
+ "preconditions": [
+  "The contract account @rova_sale_addr has not registered a CoinStore<AptosCoin> resource",
+  "The contract address is newly created or has never interacted with AptosCoin"
+ ],
+ "attacker_capabilities": [
+  "any user attempting to deposit funds via fund()"
+ ],
+ "attack_steps": [
+  "Contract is deployed and init_module runs without calling coin::register<AptosCoin> for @rova_sale_addr",
+  "A user calls fund() to deposit AptosCoin",
+  "aptos_account::deposit_coins(@rova_sale_addr, coin) aborts because no CoinStore<AptosCoin> exists at the contract address",
+  "The deposit transaction reverts"
+ ],
+ "claimed_impact": "All fund deposit transactions to the contract revert because the contract address lacks a registered CoinStore<AptosCoin>, so the contract cannot receive or store AptosCoin.",
+ "impact_type": "dos",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "initialize",
+  "withdraw"
+ ]
+}

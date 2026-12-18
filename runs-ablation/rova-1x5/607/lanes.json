@@ -1,0 +1,90 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Verify withdraw is blocked while paused despite admin privileges",
+   "entry": "withdraw",
+   "actor": "admin with DEFAULT_ADMIN_ROLE and WITHDRAWAL_ROLE",
+   "plan": "Confirm the admin holds both DEFAULT_ADMIN_ROLE and WITHDRAWAL_ROLE, then call pause() to set the paused state. Attempt withdraw(currency, amount) while paused and check whether the whenNotPaused modifier causes a revert. This directly tests the claim's weakest assumption that withdraw lacks a paused check, and also checks the claimed set_pause(admin,true) entry point against the actual pause() function."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 77356,
+  "llm_s": 23.44,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X607_L00_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw should succeed while paused (vulnerability)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.1929919780013734
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X607_L00_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw should succeed while paused (vulnerability)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.1773021780027193
+   },
+   {
+    "round": 5,
+    "file": "test/exhibit/X607_L00_r5.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xaA10a84CE7d9AE517a52c6d5cA153b369Af99ecF": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.255974760002573
+   }
+  ]
+ }
+]
