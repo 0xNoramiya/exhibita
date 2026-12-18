@@ -1,0 +1,391 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Inflate userTokens with high currency-to-token ratio update",
+   "entry": "updateParticipation",
+   "actor": "participant self-submitting signed request",
+   "plan": "Participate in an ACTIVE launch group with a normal amount to create a participation record. Then submit a signed update whose currencyAmount is much larger than its tokenAmount due to price or decimal conversion. If updateParticipation adjusts userTokens by currencyAmount, getUserTokensByLaunchGroup and max-allocation checks will reflect an inflated token allocation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 19657,
+  "llm_s": 9.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1334121750041959
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Deflate userTokens via update then over-refund on cancel",
+   "entry": "updateParticipation -> cancelParticipation",
+   "actor": "participant",
+   "plan": "Create a participation record, then update to a smaller participation where currencyAmount exceeds tokenAmount. The claimed bug subtracts currencyAmount from userTokens, potentially understating or reverting the recorded allocation. Immediately cancelParticipation and compare the refund and token accounting against the true tokenAmount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22554,
+  "llm_s": 13.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max allocation bypass using currencyAmount-vs-tokenAmount mismatch",
+   "entry": "updateParticipation",
+   "actor": "participant near allocation cap",
+   "plan": "Participate up to the per-user token cap, then submit an update crafted so currencyAmount stays below the cap while tokenAmount would exceed it, or vice versa depending on price and decimals. If the cap check and userTokens update use currencyAmount, the attacker can exceed the intended token allocation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20014,
+  "llm_s": 11.58,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2048288010046235
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-currency update leaves userTokens unchanged while reducing tokenAmount",
+   "entry": "updateParticipation",
+   "actor": "participant",
+   "plan": "Participate normally, then update with currencyAmount=0 and a nonzero tokenAmount reduction if validation permits it. If the function subtracts currencyAmount from userTokens, the recorded token allocation does not decrease as intended. Then cancel or claimRefund to test for over-refund or fund loss."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22551,
+  "llm_s": 13.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust update loop slowly corrupts userTokens",
+   "entry": "updateParticipation",
+   "actor": "participant",
+   "plan": "Participate with a normal amount, then perform many tiny updates where currencyAmount is dust such as 1 wei but tokenAmount is large due to decimals or price. Each update mutates userTokens by the dust currency amount instead of the token amount. After the loop, cancel or refund and check whether the cumulative mismatch creates an over- or under-refund."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22561,
+  "llm_s": 15.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value update with callback-capable currency token",
+   "entry": "updateParticipation",
+   "actor": "participant using callback-capable currency",
+   "plan": "Participate with the maximum allowed amount, then submit an update with currencyAmount near the maximum currency config amount while tokenAmount is small. If the currency token has a transfer callback, attempt reentry into update, cancel, or claimRefund during the transfer; nonReentrant is expected to block it, but verify whether userTokens was already mutated by currencyAmount before the callback. Compare with a normal update to isolate the accounting bug."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22582,
+  "llm_s": 14.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan-funded update and refund amplification",
+   "entry": "updateParticipation -> cancelParticipation/claimRefund",
+   "actor": "attacker with flash loan",
+   "plan": "Flash-borrow a large amount of the launch currency, participate, and update with a currencyAmount that is inflated relative to tokenAmount. If userTokens is credited with currencyAmount, cancel or claimRefund to extract more than the borrowed amount and repay the flash loan. This tests whether the accounting mismatch is monetizable in one transaction or block."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22569,
+  "llm_s": 13.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account sybil update corrupts aggregate tokens sold",
+   "entry": "updateParticipation",
+   "actor": "attacker controlling two accounts",
+   "plan": "Use account A to participate normally and account B to participate with a different currency or decimal configuration. Update A's participation with a large currencyAmount and small tokenAmount and update B with the inverse. Compare getTokensSoldByLaunchGroup and per-user tokens to see whether aggregate accounting diverges and can affect winner selection."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 12818,
+  "llm_s": 31.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L07_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "AccessControlUnauthorizedAccount(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.setLaunchGroupCurrency reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.1665529259989853
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer-submitted signed update after victim participation",
+   "entry": "updateParticipation",
+   "actor": "relayer submitting participant-signed request",
+   "plan": "Victim participates and signs an update request; relayer submits it in a chosen order relative to another update or status change. Because updateParticipation trusts the signed request but applies currencyAmount to userTokens, the relayer can choose a request with a mismatched amount to corrupt the victim's recorded allocation. Check whether the victim's later cancel or refund is based on the corrupted userTokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22574,
+  "llm_s": 13.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Update before finalizeWinners to influence winner allocation",
+   "entry": "updateParticipation -> finalizeWinners",
+   "actor": "participant plus honest operator",
+   "plan": "Participant creates a record, then updates with a currencyAmount and tokenAmount mismatch to inflate or deflate userTokens. Operator later calls finalizeWinners with that participation id. If winner allocation or token accounting reads userTokens, the corrupted value can change the winner's allocation or cause inconsistent tokens sold."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 20322,
+  "llm_s": 10.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 790000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 210000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 790000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2007812560041202
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Currency config or decimals change between participate and update",
+   "entry": "setLaunchGroupCurrency -> updateParticipation",
+   "actor": "participant after manager config change",
+   "plan": "Participate under one currency config, then have the manager change currency decimals or price, or enable a second currency, before the participant updates. Submit an update where currencyAmount and tokenAmount differ by the new conversion. This tests whether updateParticipation uses stale or current conversion and whether userTokens is adjusted by currencyAmount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 14340,
+  "llm_s": 43.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L10_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.1674173749997863
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption control: 1:1 currency and cap-boundary path",
+   "entry": "updateParticipation",
+   "actor": "participant",
+   "plan": "Use a launch group where currencyAmount equals tokenAmount at 1:1 decimals and price and perform a normal update; if userTokens changes by the same amount, the claimed bug is not observable and the mismatch assumption is false. Then repeat with a cap-boundary update where currencyAmount is under the cap but tokenAmount is over it, testing whether the max check uses currencyAmount rather than tokenAmount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 19754,
+  "llm_s": 10.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X252_L11_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1605879979979363
+   }
+  ]
+ }
+]

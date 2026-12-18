@@ -1,0 +1,655 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline: last WITHDRAWAL_ROLE member self-removes via manage_role",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "last remaining WITHDRAWAL_ROLE member",
+   "plan": "Call manage_role with addr_to_manage = msg.sender and is_add = false. Then attempt setWithdrawalAddress and withdraw to confirm both revert with missing-role. Verify getRoleMemberCount(WITHDRAWAL_ROLE) == 0 and that no residual member remains in the enumerable set."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 45070,
+  "llm_s": 26.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L00_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.258566525997594
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "renounceRole self-removal bypasses any manage_role last-member guard",
+   "entry": "renounceRole(bytes32 role, address account)",
+   "actor": "last remaining WITHDRAWAL_ROLE member",
+   "plan": "If the contract inherits OZ AccessControlEnumerable, renounceRole lets an account remove itself without going through manage_role. Call renounceRole(WITHDRAWAL_ROLE, msg.sender) and check whether any guard that exists on manage_role is skipped, leaving the role empty."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 30964,
+  "llm_s": 12.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1639440009967075
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L01_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1149628569983179
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin-driven removal of the last withdrawal member",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "DEFAULT_ADMIN_ROLE holder",
+   "plan": "Have the admin call manage_role(lastWithdrawalMember, false) rather than the member removing itself. Check whether the admin path enforces a last-member check that the self-removal path might not, and whether the role vector becomes empty identically."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 33012,
+  "llm_s": 15.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "admin could not revoke last withdrawal member",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.revokeRole reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.2050277900052606
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L02_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1798461840007803
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: admin can re-grant the emptied role",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "DEFAULT_ADMIN_ROLE holder",
+   "plan": "After the last WITHDRAWAL_ROLE member removes themselves, have the admin call manage_role(newAddr, true) to restore the role. If this succeeds, the claimed permanent fund lock is disproven because the admin retains role-admin authority over WITHDRAWAL_ROLE."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 41576,
+  "llm_s": 21.0,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3057587319999584
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: does a last-member guard exist at all",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "sole WITHDRAWAL_ROLE member",
+   "plan": "Attempt self-removal when the caller is the only member and observe whether the call reverts with a custom last-member error or succeeds. Repeat with a second member present to isolate whether any guard is conditional on member count."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 32056,
+  "llm_s": 21.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L04_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2200356509929406
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L04_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.121418618997268
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Last MANAGER_ROLE member self-removes, freezing launch group lifecycle",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "last remaining MANAGER_ROLE member",
+   "plan": "Self-remove as the sole MANAGER_ROLE holder while a launch group is ACTIVE. Then attempt setLaunchGroupStatus, setLaunchGroupSettings, and createLaunchGroup to confirm all revert. Check whether participants' funds become stuck because the group can never reach COMPLETED."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 33724,
+  "llm_s": 13.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "AccessControlUnauthorizedAccount(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0x0000000000000000000000000000000000000000000000000000000000000000)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.revokeRole reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.1379388540008222
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L05_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xaA10a84CE7d9AE517a52c6d5cA153b369Af99ecF": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2147517139965203
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Last OPERATOR_ROLE member self-removes, blocking batch refunds",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "last remaining OPERATOR_ROLE member",
+   "plan": "Self-remove as the sole OPERATOR_ROLE holder after a launch group reaches COMPLETED. Attempt batchRefund and finalizeWinners to confirm they revert. Verify whether individual claimRefund still works, which would bound the real impact versus the claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 45216,
+  "llm_s": 25.54,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Last DEFAULT_ADMIN_ROLE self-removes via renounceRole",
+   "entry": "renounceRole(bytes32 role, address account)",
+   "actor": "sole DEFAULT_ADMIN_ROLE holder",
+   "plan": "Call renounceRole(DEFAULT_ADMIN_ROLE, msg.sender) as the only admin. Then attempt pause, unpause, and manage_role(add) to confirm the admin role is unrecoverable. This tests whether the root cause extends to the role-admin role itself, making any emptied role permanently unassignable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 38572,
+  "llm_s": 20.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L07_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "before probe failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.grantRole reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.1102101930009667
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account handoff ordering leaves the role vector empty",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "two colluding WITHDRAWAL_ROLE members (A and B)",
+   "plan": "Member A adds B, B removes A, then B removes itself in a single sequence. Query getRoleMemberCount and getRoleMember to confirm the enumerable set is fully drained. Also test the reverse ordering (B removes self first) to see whether the intermediate state differs."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 38678,
+  "llm_s": 17.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L08_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2033969600015553
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L08_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1155645510007162
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Value-regime sweep after role is emptied: dust vs max withdraw",
+   "entry": "withdraw(address currency, uint256 amount)",
+   "actor": "former WITHDRAWAL_ROLE member (now roleless)",
+   "plan": "After self-removal, call withdraw with amount = 0, 1 wei (dust), and the full getWithdrawableAmountByCurrency balance. Confirm all revert with role check. Then check whether any alternative path (admin rescue, upgrade, sweep) can move the funds, to validate or refute the fund_lock claim."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 20021,
+  "llm_s": 10.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Griefing ordering: self-removal front-runs a pending setWithdrawalAddress",
+   "entry": "setWithdrawalAddress(address _withdrawalAddress)",
+   "actor": "WITHDRAWAL_ROLE member racing a co-member or admin",
+   "plan": "Member A submits setWithdrawalAddress; before inclusion, member B (the last member) self-removes, or A self-removes in the same block. Observe whether the pending update reverts and whether the withdrawal address is left stale with no role holder able to fix it. Also test removing a co-member mid-flight to shrink the set to zero."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22636,
+  "llm_s": 13.95,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Genesis state: sole withdrawal member from initialize self-removes immediately",
+   "entry": "initialize(address _withdrawalAddress, bytes32 _launchId, address _initialAdmin, uint8 _tokenDecimals)",
+   "actor": "_withdrawalAddress as sole WITHDRAWAL_ROLE member right after initialization",
+   "plan": "Inspect whether initialize grants WITHDRAWAL_ROLE only to _withdrawalAddress with no second member. Immediately after init, have that address call manage_role(self, false) before any admin adds another member, leaving the role empty from genesis. Then verify whether _initialAdmin can still re-grant and whether any funds are already deposited."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 21601,
+  "llm_s": 12.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X530_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "renounceRole self-removal bypasses any manage_role last-member guard",
+   "entry": "renounceRole(bytes32 role, address account)",
+   "actor": "last remaining WITHDRAWAL_ROLE member",
+   "plan": "If the contract inherits OZ AccessControlEnumerable, renounceRole lets an account remove itself without going through manage_role. Call renounceRole(WITHDRAWAL_ROLE, msg.sender) and check whether any guard that exists on manage_role is skipped, leaving the role empty."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 13326,
+  "llm_s": 4.19,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L09b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.1775515219997033
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L04",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Weakest-assumption test: does a last-member guard exist at all",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "sole WITHDRAWAL_ROLE member",
+   "plan": "Attempt self-removal when the caller is the only member and observe whether the call reverts with a custom last-member error or succeeds. Repeat with a second member present to isolate whether any guard is conditional on member count."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23101,
+  "llm_s": 11.37,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L08",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Multi-account handoff ordering leaves the role vector empty",
+   "entry": "manage_role(address addr_to_manage, bool is_add)",
+   "actor": "two colluding WITHDRAWAL_ROLE members (A and B)",
+   "plan": "Member A adds B, B removes A, then B removes itself in a single sequence. Query getRoleMemberCount and getRoleMember to confirm the enumerable set is fully drained. Also test the reverse ordering (B removes self first) to see whether the intermediate state differs."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 21326,
+  "llm_s": 10.88,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X530_L11b1_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

@@ -1,0 +1,147 @@
+{
+ "report_id": "254",
+ "verdict": "SEVERITY_MISMATCH",
+ "title": "Signature Replay Vulnerability: Cancel Request Can Be Used for Unauthorized Refunds.",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R3",
+ "measured_impact": "victim_loss=1,000, attacker_gain=1,000 (decimals=18); conditions: victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 1000000000000000000000,
+  "exhibit_raw:victim_loss": 1000000000000000000000,
+  "exhibit_raw:attacker_gain": 1000000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 1000000000000000000000,
+  "exhibit_measured:attacker_gain": 1000000000000000000000,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_signature"
+ ],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "39",
+  0.475
+ ],
+ "fix_locations": [
+  "Launch:claimRefund"
+ ],
+ "fix_root_cause": "CancelParticipationRequest and ClaimRefundRequest have identical field layouts, so keccak256(abi.encode(request)) produces the same hash and a cancel signature can be replayed as a claim refund signature.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 2663729,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 1000000000000000000000,
+   "exhibit_raw:victim_loss": 1000000000000000000000,
+   "exhibit_raw:attacker_gain": 1000000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "launch.tokenDecimals",
+   "launch.getLaunchGroupCurrencyConfig",
+   "launch.tokenDecimals",
+   "currency.approve",
+   "launch.participate",
+   "launch.setLaunchGroupStatus",
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.claimRefund",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "InvalidSignature()",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L02",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
+ "closest": null,
+ "rejected_candidates": [
+  {
+   "lane": "L00",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L10",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  }
+ ],
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 417.72,
+ "tokens": 470723,
+ "llm": {
+  "calls": 28,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 24,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 277722,
+  "completion_tokens": 193001,
+  "median_tokens_per_s": 1029.70584939513,
+  "p90_tokens_per_s": 1583.8134057159193,
+  "median_ttft_s": 5.841274780003005,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 256.19
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls claimRefund and succeeds by replaying a cancel-participation signature as a refund signature, exactly the cross-struct signature replay the report describes and the fix closes by adding a request-type discriminator."
+ },
+ "finished_at": 1797596176.9797616
+}

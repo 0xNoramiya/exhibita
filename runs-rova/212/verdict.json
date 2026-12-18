@@ -1,0 +1,150 @@
+{
+ "report_id": "212",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Core invariant broken, all currency cannot be refunded",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R3g",
+ "measured_impact": "victim_loss=1,000 (decimals=18); conditions: victim_extra_approval, victim_signature",
+ "impacts": {
+  "token_decimals": 18,
+  "cond_victim_signature": 1,
+  "cond_victim_extra_approval": 1,
+  "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+  "exhibit_raw:victim_loss": 1000000000000000000000,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 1000000000000000000000,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [
+  "victim_extra_approval",
+  "victim_signature"
+ ],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.8154,
+ "nearest": [
+  "39",
+  0.8154
+ ],
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation does not verify that the previous participation is still active (nonzero token/currency amount), so a signed update request can be replayed after the previous participation has been zeroed out, causing the user to transfer additional currency that is not recorded.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3704959,
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_victim_extra_approval": 1,
+   "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+   "exhibit_raw:victim_loss": 1000000000000000000000,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 1000000000000000000000,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "currency.approve",
+   "launch.participate",
+   "launch.updateParticipation",
+   "launch.updateParticipation",
+   "currency.balanceOf",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1,
+   "cond_victim_extra_approval": 1
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L02",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 292.84,
+ "tokens": 267585,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 145077,
+  "completion_tokens": 122508,
+  "median_tokens_per_s": 1003.9192935986167,
+  "p90_tokens_per_s": 1072.6000794703102,
+  "median_ttft_s": 5.04181140899891,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "llm_wall_s_sum": 151.33
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit replays the same signed updateParticipation request twice, forcing the user to transfer extra currency that is not recorded, exactly the replay/refund-invariant attack the report describes."
+ },
+ "finished_at": 1797595759.0633416
+}

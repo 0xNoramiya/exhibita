@@ -1,0 +1,11 @@
+--- a/src/Launch.sol
++++ b/src/Launch.sol
+@@ -332,4 +332,8 @@
+         if (settings.finalizesAtParticipation || prevInfo.isFinalized) {
+             revert ParticipationUpdatesNotAllowed(request.launchGroupId, request.prevLaunchParticipationId);
++        }
++        // Validate previous participation is active and has not already been updated or cancelled
++        if (prevInfo.tokenAmount == 0 || prevInfo.currencyAmount == 0) {
++            revert InvalidRequest();
+         }
+ 

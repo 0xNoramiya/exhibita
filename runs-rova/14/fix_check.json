@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -5,4 +5,6 @@\n import {AccessControlEnumerableUpgradeable} from\n     \"@openzeppelin/contracts-upgradeable/access/extensions/AccessControlEnumerableUpgradeable.sol\";\n+import {AccessControlUpgradeable} from \"@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol\";\n+import {IAccessControl} from \"@openzeppelin/contracts/access/IAccessControl.sol\";\n import {PausableUpgradeable} from \"@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol\";\n import {ReentrancyGuardUpgradeable} from \"@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol\";\n@@ -206,4 +208,30 @@\n         launchId = _launchId;\n         tokenDecimals = _tokenDecimals;\n+    }\n+\n+    /// @notice Override grantRole to allow DEFAULT_ADMIN_ROLE to grant WITHDRAWAL_ROLE\n+    function grantRole(bytes32 role, address account)\n+        public\n+        virtual\n+        override(AccessControlUpgradeable, IAccessControl)\n+    {\n+        if (role == WITHDRAWAL_ROLE && hasRole(DEFAULT_ADMIN_ROLE, _msgSender())) {\n+            _grantRole(role, account);\n+        } else {\n+            super.grantRole(role, account);\n+        }\n+    }\n+\n+    /// @notice Override revokeRole to allow DEFAULT_ADMIN_ROLE to revoke WITHDRAWAL_ROLE\n+    function revokeRole(bytes32 role, address account)\n+        public\n+        virtual\n+        override(AccessControlUpgradeable, IAccessControl)\n+    {\n+        if (role == WITHDRAWAL_ROLE && hasRole(DEFAULT_ADMIN_ROLE, _msgSender())) {\n+            _revokeRole(role, account);\n+        } else {\n+            super.revokeRole(role, account);\n+        }\n     }\n \n",
+ "fix_locations": [
+  "Launch:contract-level",
+  "Launch:initialize"
+ ],
+ "root_cause": "WITHDRAWAL_ROLE is set as its own admin, so if all holders are lost or compromised, DEFAULT_ADMIN_ROLE cannot grant or revoke the role, permanently locking withdrawal access.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "admin should not be able to grant WITHDRAWAL_ROLE",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: admin should not be able to grant WITHDRAWAL_ROLE",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit demonstrates the claimed withdrawal-role recovery failure by removing the withdrawal role and showing that the admin cannot grant it back, matching the self-administered WITHDRAWAL_ROLE flaw fixed by allowing DEFAULT_ADMIN_ROLE to grant/revoke it."
+ }
+}

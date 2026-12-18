@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -332,4 +332,8 @@\n         if (settings.finalizesAtParticipation || prevInfo.isFinalized) {\n             revert ParticipationUpdatesNotAllowed(request.launchGroupId, request.prevLaunchParticipationId);\n+        }\n+        // Validate previous participation is active and has not already been updated or cancelled\n+        if (prevInfo.tokenAmount == 0 || prevInfo.currencyAmount == 0) {\n+            revert InvalidRequest();\n         }\n \n",
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "root_cause": "updateParticipation does not verify that prevLaunchParticipationId refers to an active participation, allowing a previously updated or cancelled participation to be reused to create multiple active participations and bypass the per-user minimum allocation check.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: InvalidRequest()",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported attack by using multiple updateParticipation calls to create several active participations and bypass the per-user minimum allocation check, and the fix closes the same path by rejecting reuse of an inactive previous participation."
+ }
+}

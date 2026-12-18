@@ -1,0 +1,122 @@
+{
+ "report_id": "231",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "`maxTokenAmountPerUser` limit can be bypassed when currency token has less decimals than the launch token.",
+ "claimed_severity": "High",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.775,
+ "nearest": [
+  "39",
+  0.775
+ ],
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation compares and updates user token accounting using currency amounts instead of token amounts, so when currency decimals differ from launch token decimals the maxTokenAmountPerUser check is bypassed.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 4339497,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "CREATE",
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "launch.setLaunchGroupCurrency",
+   "ERC20.approve",
+   "launch.participate",
+   "launch.updateParticipation",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "launch.setLaunchGroupCurrency",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L05",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 378.5,
+ "tokens": 258129,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 142333,
+  "completion_tokens": 115796,
+  "median_tokens_per_s": 1078.597335890531,
+  "p90_tokens_per_s": 2012.1670063993336,
+  "median_ttft_s": 7.302757562996703,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 150.5
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls updateParticipation to exceed maxTokenAmountPerUser, matching the report's claimed decimal-mismatch bypass where currency amounts are compared against token-denominated user accounting, which is exactly the flaw the fix corrects."
+ },
+ "finished_at": 1797595844.877958
+}

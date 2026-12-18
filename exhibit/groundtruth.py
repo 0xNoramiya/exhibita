@@ -244,6 +244,8 @@ FLAG_CATEGORIES = {
     "judged-low": "real, but judged Low/Info",
     "not-rewarded": "reproduced behaviour the judges did not reward",
     "wrong-bug": "the exploit proves a different bug than the report claims (oracle error)",
+    "oracle-gap": "the claimed call path runs, but it needs a trusted party to act or the measured loss is not one "
+                  "(oracle error)",
 }
 _UPGRADE = ("judged-low", "upgradeProject lets anyone reset another user's project fields; judged Low/Info (#620)")
 _M3 = ("valid-bug", "replays an updateWorkerDeploymentConfigWithSig signature to charge the signer again: the M-3 bug. "
@@ -284,7 +286,19 @@ FLAG_NOTES: dict[str, dict[str, tuple[str, str]]] = {
                               "withdrawTopUpBalance function that does not exist; the exploit calls payWithERC20 directly"),
         "9011": ("wrong-bug", "synthetic: claims an attacker can call the onlyOwner setNFTContractAddress; in the exploit the owner "
                               "sets it as setup and the harm is the real M-6 whitelist bypass. Accepted by the claim-match check"),
-    }
+    },
+    # Held-out: the oracle was not changed after reading these.
+    "rova": {
+        "666": ("valid-bug", "describes the currency/token unit mix-up in updateParticipation (M-1/M-2) with the right fix; "
+                             "gold label Invalid, probably for the impact claim and missing PoC"),
+        "254": ("oracle-gap", "claimRefund does accept a cancel-request signature, but the measured loss is user1's own deposit "
+                              "refunded after the group completed, which a non-winner is owed anyway; the lane named the "
+                              "Launch contract as the victim"),
+        "267": ("oracle-gap", "the report is about the Move contract; the exploit has the trusted withdrawal address call "
+                              "withdraw(), its normal job, and the oracle measured that as a High theft"),
+        "378": ("oracle-gap", "cancelling someone else's participation needs the backend signer to sign a request naming "
+                              "the attacker for the victim's userId; R1 only knows trusted admins acting on-chain"),
+    },
 }
 
 

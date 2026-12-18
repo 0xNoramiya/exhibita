@@ -1,0 +1,994 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Operator batchRefund then stale-accounting withdraw",
+   "entry": "batchRefund",
+   "actor": "OPERATOR_ROLE operator",
+   "plan": "Seed a launch group with several normal participations totaling e.g. 10,000 USDC, finalize winners so getWithdrawableAmountByCurrency reflects the finalized amount, then have the operator call batchRefund for all losing participation IDs. Read getWithdrawableAmountByCurrency after the refunds and call withdraw(currency, staleAmount). Expect the withdraw to revert because the contract balance is lower than the stale accounting value."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 6.0,
+  "tokens": 20038,
+  "llm_s": 11.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L00_r1.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "User signature claimRefund then operator withdraw",
+   "entry": "claimRefund",
+   "actor": "Participant user with valid ClaimRefundRequest signature",
+   "plan": "After finalization, a participant submits a signed ClaimRefundRequest through claimRefund and receives a normal refund. The operator then calls withdraw for the pre-refund getWithdrawableAmountByCurrency value. Check whether claimRefund reduced the accounting; if not, the withdraw should fail on insufficient balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 86957,
+  "llm_s": 42.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L01_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "no overstatement: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.3529978070000652
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L01_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded despite stale accounting",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1884038029966177
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust refund creates stale withdrawable mismatch",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Finalize a launch group and have one participant claim a dust-sized refund via claimRefund. Immediately have the withdrawal role call withdraw for the full stale getWithdrawableAmountByCurrency amount. This tests whether even a tiny refund leaves the accounting overstated enough to make the full withdrawal revert."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 78959,
+  "llm_s": 36.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "accounting not stale: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2883139389959979
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L02_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "accounting not stale: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1819484399966314
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value multi-account refunds before withdraw",
+   "entry": "participate",
+   "actor": "Attacker controlling multiple participant accounts, with operator/withdrawal roles cooperating",
+   "plan": "Use multiple accounts, optionally flash-loan-funded, to make maximum-size participations, finalize the launch, and refund all non-winning participations via batchRefund/claimRefund. Then call withdraw for the stale total withdrawable amount. This tests the largest possible accounting gap and whether the contract balance check blocks the withdrawal."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 82283,
+  "llm_s": 43.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded; accounting gap not demonstrated",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.3014534000030835
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded; accounting gap not demonstrated",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.237116465003055
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mixed claimRefund and batchRefund paths",
+   "entry": "batchRefund",
+   "actor": "OPERATOR_ROLE operator plus participants",
+   "plan": "After finalization, have some participants use signed claimRefund while the operator uses batchRefund for the remaining losers. Read getWithdrawableAmountByCurrency and call withdraw for the sum that includes both refunded cohorts. This checks whether either refund path updates the accounting and whether mixed-path refunds compound the stale value."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 15.0,
+  "tokens": 20670,
+  "llm_s": 11.9,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.3133679339953233
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Partial withdraw after refunds then second withdraw",
+   "entry": "withdraw",
+   "actor": "WITHDRAWAL_ROLE withdrawal address",
+   "plan": "After finalization and batchRefund of a subset, call withdraw for an amount that is still covered by the actual contract balance. Then call withdraw again for the remaining stale getWithdrawableAmountByCurrency amount. This tests call ordering: the first withdrawal may succeed while the second exposes the unaccounted refund gap."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 78340,
+  "llm_s": 107.38,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L05_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "second withdraw should fail due to stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2886863800013089
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "second withdraw should fail due to stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1515233149984851
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Separate withdrawal role after operator refunds",
+   "entry": "withdraw",
+   "actor": "WITHDRAWAL_ROLE account distinct from operator",
+   "plan": "Have the operator finalize and batchRefund losing participations, then have a separate WITHDRAWAL_ROLE account call withdraw using getWithdrawableAmountByCurrency. This tests whether role separation or msg.sender-dependent withdrawal logic changes the stale-accounting failure."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 79931,
+  "llm_s": 31.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L06_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded; no stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2892408350016922
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L06_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded; no stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2408798649994424
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Withdrawal address rotation after refunds",
+   "entry": "setWithdrawalAddress",
+   "actor": "WITHDRAWAL_ROLE account",
+   "plan": "After finalization and refunds, the withdrawal role rotates the withdrawal address with setWithdrawalAddress and then calls withdraw for the stale accounting amount. This checks whether the stale _withdrawableAmountByCurrency persists across withdrawal-address changes and still causes an insufficient-balance revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 42342,
+  "llm_s": 22.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L07_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw should fail due to stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2829619260010077
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Assumption check: read accounting before and after refund",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Record getWithdrawableAmountByCurrency before a signed claimRefund, execute the refund, and read it again. If the value is unchanged, the core claim is confirmed; if it decreases, the claimed root cause is false. Then attempt an operator withdraw for the pre-refund value to observe the balance check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 65501,
+  "llm_s": 26.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L08_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded despite stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2928826330025913
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X455_L08_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidRefundRequest(0x0000000000000000000000000000000000000000000000000000000000002222, 0x0000000000000000000000000000000000000000000000000000000000000002)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRefundRequest",
+    "wall_s": 1.15539618999901
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X455_L08_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded despite stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.182788261998212
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Assumption check: withdraw may cap to actual balance",
+   "entry": "withdraw",
+   "actor": "WITHDRAWAL_ROLE account",
+   "plan": "After a refund has reduced the contract balance, call withdraw with amount equal to the stale getWithdrawableAmountByCurrency value. This tests the weakest assumption that withdraw blindly trusts the accounting rather than capping to the actual token balance or reverting earlier. Compare with a withdraw for the actual remaining balance."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 38396,
+  "llm_s": 16.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L09_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded; no stale accounting DoS",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2935748489981052
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Assumption check: refund availability after finalizeWinners",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE operator and participant",
+   "plan": "Call finalizeWinners with a mix of winner and loser participation IDs, then attempt claimRefund/batchRefund for a loser. This tests whether finalizeWinners actually moves the launch group to a refund-enabled COMPLETED state. If refunds are unavailable, the claimed stale-accounting path cannot be reached through this finalization route."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 73332,
+  "llm_s": 32.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidLaunchGroupStatus(0x6368373267736233323030303075646f636c333633656f667900000000000000, 3, 1)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidLaunchGroupStatus",
+    "wall_s": 1.261808839000878
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X455_L10_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2270269989967346
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L10_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1845648969974718
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust winner finalization then batchRefund all losers",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE operator",
+   "plan": "Finalize a launch group with zero or dust winner allocation so most participation remains refundable, then batchRefund all losing participation IDs. Call withdraw for the stale getWithdrawableAmountByCurrency value. This tests whether finalization with minimal winners still leaves the accounting overstated after refunds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 17885,
+  "llm_s": 8.84,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X455_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawable not overstated after refund: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.2797226780021447
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L01",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "User signature claimRefund then operator withdraw",
+   "entry": "claimRefund",
+   "actor": "Participant user with valid ClaimRefundRequest signature",
+   "plan": "After finalization, a participant submits a signed ClaimRefundRequest through claimRefund and receives a normal refund. The operator then calls withdraw for the pre-refund getWithdrawableAmountByCurrency value. Check whether claimRefund reduced the accounting; if not, the withdraw should fail on insufficient balance."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23770,
+  "llm_s": 10.56,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b1",
+  "parent": "L10",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Assumption check: refund availability after finalizeWinners",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE operator and participant",
+   "plan": "Call finalizeWinners with a mix of winner and loser participation IDs, then attempt claimRefund/batchRefund for a loser. This tests whether finalizeWinners actually moves the launch group to a refund-enabled COMPLETED state. If refunds are unavailable, the claimed stale-accounting path cannot be reached through this finalization route."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 58226,
+  "llm_s": 28.05,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X455_L04b1_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawable does not exceed balance: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.132491989999835
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X455_L04b1_r4.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdrawable does not exceed balance: 1000000000000000000000 <= 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.0977942859972245
+   }
+  ]
+ },
+ {
+  "id": "L00b1",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Dust refund creates stale withdrawable mismatch",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Finalize a launch group and have one participant claim a dust-sized refund via claimRefund. Immediately have the withdrawal role call withdraw for the full stale getWithdrawableAmountByCurrency amount. This tests whether even a tiny refund leaves the accounting overstated enough to make the full withdrawal revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 33174,
+  "llm_s": 17.67,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X455_L00b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidRefundRequest(0x7032000000000000000000000000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000000000000000000000000002)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRefundRequest",
+    "wall_s": 1.1410942960064858
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L00b1_r3.t.sol",
+    "status": "compile_error",
+    "score": 6.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2",
+  "parent": "L10",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Assumption check: refund availability after finalizeWinners",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE operator and participant",
+   "plan": "Call finalizeWinners with a mix of winner and loser participation IDs, then attempt claimRefund/batchRefund for a loser. This tests whether finalizeWinners actually moves the launch group to a refund-enabled COMPLETED state. If refunds are unavailable, the claimed stale-accounting path cannot be reached through this finalization route."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23745,
+  "llm_s": 11.88,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b2",
+  "parent": "L08",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Assumption check: read accounting before and after refund",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Record getWithdrawableAmountByCurrency before a signed claimRefund, execute the refund, and read it again. If the value is unchanged, the core claim is confirmed; if it decreases, the claimed root cause is false. Then attempt an operator withdraw for the pre-refund value to observe the balance check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 38646,
+  "llm_s": 16.96,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X455_L09b2_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "withdraw succeeded despite stale accounting",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.1651263480016496
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L00b1",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Dust refund creates stale withdrawable mismatch",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Finalize a launch group and have one participant claim a dust-sized refund via claimRefund. Immediately have the withdrawal role call withdraw for the full stale getWithdrawableAmountByCurrency amount. This tests whether even a tiny refund leaves the accounting overstated enough to make the full withdrawal revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23936,
+  "llm_s": 9.42,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2b3",
+  "parent": "L10",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Assumption check: refund availability after finalizeWinners",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE operator and participant",
+   "plan": "Call finalizeWinners with a mix of winner and loser participation IDs, then attempt claimRefund/batchRefund for a loser. This tests whether finalizeWinners actually moves the launch group to a refund-enabled COMPLETED state. If refunds are unavailable, the claimed stale-accounting path cannot be reached through this finalization route."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24093,
+  "llm_s": 10.6,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2b3",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "User signature claimRefund then operator withdraw",
+   "entry": "claimRefund",
+   "actor": "Participant user with valid ClaimRefundRequest signature",
+   "plan": "After finalization, a participant submits a signed ClaimRefundRequest through claimRefund and receives a normal refund. The operator then calls withdraw for the pre-refund getWithdrawableAmountByCurrency value. Check whether claimRefund reduced the accounting; if not, the withdraw should fail on insufficient balance."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22722,
+  "llm_s": 83.25,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "test/exhibit/X455_L11b1b2b3_r4.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L00b1b3",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Dust refund creates stale withdrawable mismatch",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Finalize a launch group and have one participant claim a dust-sized refund via claimRefund. Immediately have the withdrawal role call withdraw for the full stale getWithdrawableAmountByCurrency amount. This tests whether even a tiny refund leaves the accounting overstated enough to make the full withdrawal revert."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23892,
+  "llm_s": 10.24,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b2b3b4",
+  "parent": "L08",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Assumption check: read accounting before and after refund",
+   "entry": "claimRefund",
+   "actor": "Participant user",
+   "plan": "Record getWithdrawableAmountByCurrency before a signed claimRefund, execute the refund, and read it again. If the value is unchanged, the core claim is confirmed; if it decreases, the claimed root cause is false. Then attempt an operator withdraw for the pre-refund value to observe the balance check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b2b3b4",
+  "parent": "L04b1",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Assumption check: refund availability after finalizeWinners",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE operator and participant",
+   "plan": "Call finalizeWinners with a mix of winner and loser participation IDs, then attempt claimRefund/batchRefund for a loser. This tests whether finalizeWinners actually moves the launch group to a refund-enabled COMPLETED state. If refunds are unavailable, the claimed stale-accounting path cannot be reached through this finalization route."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L00b1b3b4",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "User signature claimRefund then operator withdraw",
+   "entry": "claimRefund",
+   "actor": "Participant user with valid ClaimRefundRequest signature",
+   "plan": "After finalization, a participant submits a signed ClaimRefundRequest through claimRefund and receives a normal refund. The operator then calls withdraw for the pre-refund getWithdrawableAmountByCurrency value. Check whether claimRefund reduced the accounting; if not, the withdraw should fail on insufficient balance."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

@@ -145,6 +145,42 @@ carries out the attack the report describes. Of the 3 left, #9006 wraps the real
 function that does not exist, which a human should see; #9001 and #9011 are false accepts, where
 the harm and the entry point match a real bug but the claimed mechanism is impossible.
 
+### Held-out contest: Rova (22 reports)
+
+Everything above was tuned on Crestal. [Sherlock Rova](https://github.com/sherlock-audit/2025-02-rova-judging)
+(February 2025, a token-sale launchpad) was added after the oracle and severity rules were frozen: 2
+Medium issues, both a currency/token unit mix-up in `updateParticipation`, 4 hand-verified duplicates
+of each, and 12 judged-invalid reports. Porting it needed only infrastructure (a pinned base test,
+inherited test helpers, an optimizer override for the build). Full table in
+[`runs-rova/eval.md`](runs-rova/eval.md).
+
+| Metric | Rova | Crestal (tuned) |
+|---|---|---|
+| Valid reports with a fix-fail-verified exploit | **8/10** | 21/23 |
+| Severity agreement with the judges, on verified valid reports | **8/8** (submitters: 3/10) | 21/21 |
+| Judged-invalid reports flagged for review | 4/12 | 4/8 |
+| ...of which the oracle was wrong | **3** | 0 |
+| Duplicate clustering by trace, pairwise P / R | 0.43 / 1.00 | 1.00 / 1.00 |
+| Cost | $9.75 | $4.54 |
+
+Recall and severity held up. Two things did not:
+
+- **The trust model is Crestal's.** R1 knows one kind of trusted party, an admin calling the contract.
+  Rova also trusts a withdrawal address and an off-chain signer that co-signs every user action.
+  #267 (a report about the out-of-scope Move contract) was "confirmed" as a High theft by having
+  the withdrawal address call `withdraw()`, its normal job; #378 needs the backend to sign a cancel
+  request for someone else's participation; #254's "stolen" funds are the participant's own refund.
+  The fourth flag, #666, describes the valid M-1/M-2 bug and carries a gold Invalid label.
+- **Two bugs in one function cluster as one.** M-1 (the min/max check) and M-2 (the `userTokens`
+  bookkeeping) are both fixed inside `updateParticipation`, so the fix location, half the
+  fingerprint, cannot separate them: all 8 verified valid reports, plus #378 and #666, form one
+  cluster under #39.
+
+I left both unfixed: changing the oracle after reading these results would turn Rova into a second
+tuning set. The first Rova run also found two port bugs in the lane prompt (a hard-coded pragma and
+no import paths) that wasted rounds 1 and 2 on every report; they are fixed, the numbers above are
+from the rerun, and the first run is kept in [`runs-rova-first/`](runs-rova-first/).
+
 ### Where the verified exploits come from: lanes vs rounds
 
 In the default run 24 of 25 verified exploits came from round 1, and 14 from lane L00, which carries
@@ -170,6 +206,9 @@ relying on the trusted admin and found a path without it in round 4. Twelve lane
 buys wall-clock speed on the reports that verify, not recall. Each configuration ran once; the
 12 × 1 misses (#278, and #434 not flagged) are round-1 exploits the 12 × 5 run found, so the
 one-report differences are run-to-run variance.
+
+Rounds matter more on code the prompt was not written against. On Rova 43% of round-1 lane files
+failed to compile (22% on Crestal), and 6 of its 12 verified exploits came after round 1.
 
 ### Cost per report
 
@@ -222,6 +261,7 @@ The other evaluations:
 .venv/bin/exhibit run --set invalid50                # 50 random judged-invalid reports
 .venv/bin/python scripts/make_slop.py                # regenerate the synthetic slop (already in data/)
 .venv/bin/exhibit run --set synthetic
+EXHIBIT_FORGE_CONCURRENCY=2 .venv/bin/exhibit run --contest rova --set default   # held out; via-IR solc needs ~2.6 GB per compile
 EXHIBIT_RUNS=runs-invalid50 .venv/bin/exhibit rescore --set invalid50 --match-claims   # add the claim check to a recorded run
 .venv/bin/python scripts/nearest_issue.py runs-invalid50   # nearest valid issue for every verified exploit
 ```
@@ -371,7 +411,14 @@ lane grid of the selected report, verdict cards and the evaluation tabs.
   called by the test itself would be under-attributed.
 - **The severity rules were tuned on Crestal.** R1-R6, "High needs attacker profit", R3g and the
   rejection of admin-dependent PoCs were all written while running on this contest, so 21/21 is
-  agreement on the tuning set, not a held-out number.
+  agreement on the tuning set. On held-out Rova it was 8/8 on valid reports, but 3 of 4 flagged
+  invalid reports were oracle errors.
+- **Only on-chain admins count as trusted.** A role holder acting in its role (Rova's withdrawal
+  address) or an off-chain signer co-signing a request is not recognised as a limiting condition,
+  and a refund of the user's own deposit can be measured as a loss. Each contest's trust model has
+  to be written down; Exhibit A has one, Crestal's.
+- **Bugs fixed in the same function look like duplicates.** The fingerprint compares changed
+  functions, so two distinct bugs in one function (Rova M-1 and M-2) merge into one cluster.
 - **Verified is not rewarded.** 29 of 50 random judged-invalid reports still produce an exploit of
   the claimed attack. Execution tells a reviewer the report describes real behaviour; whether that
   behaviour is in scope or worth paying for stays a human call.

@@ -335,6 +335,31 @@ the `cond_` prefix, so the declaration was ignored too. The first run also merge
 into the M-2 cluster: both bugs are fixed in `updateParticipation`, so the fix-location feature,
 half the fingerprint weight, cannot separate them (pairwise precision 0.47).
 
+### Rerun results (`runs-rova/`)
+
+8/10 valid reports verified (M-1: #128 #191 #231 #259, #184 not; M-2: #39 #212 #252 #312, #175 not),
+all at the judges' Medium; submitters' own severity matched 3/10. 4 of 12 judged-invalid reports
+verified; hand-read, with the oracle left as it was:
+- #666 is the M-1/M-2 unit mix-up with the right fix and a gold Invalid label (valid-bug).
+- #267 (oracle-gap) is about the out-of-scope Move contract. The exploit makes the trusted withdrawal
+  address call `withdraw()`, and with the lane naming that address as the attacker the oracle
+  measures attacker gain and grades it High by R2. No admin prank, so R1 never fires.
+- #378 (oracle-gap): see the first-run note; Medium by R3g again.
+- #254 (oracle-gap): `claimRefund` does accept a cancel-request signature (identical struct layout,
+  no type tag), but in the exploit user1 refunds its own deposit after the group completed, which a
+  non-winner is owed anyway. The lane declared `_victim(address(launch))`, so the payout counts as loss.
+
+Trace clustering put all 8 verified valid reports plus #378 and #666 under #39 (pairwise P 0.43,
+R 1.00): M-1 and M-2 are fixed in the same function. Round of the verified exploit: 6 in round 1, 5
+in round 2, 1 in round 4. 43% of round-1 lane files failed to compile against Rova, against 22% on
+Crestal's default run, and #267 and #312 had all twelve round-1 files fail.
+
+Operational: with lanes compiling from round 1, six concurrent via-IR compiles at ~2.6 GB each
+nearly exhausted the 9.7 GB machine, so the rerun used `EXHIBIT_FORGE_CONCURRENCY=2` (lowest free
+memory afterwards 2.4 GB). It was restarted once for that and resumed once after a usage-cap stop;
+$9.75 is the provider-reported cost of the calls behind the final verdicts, and the restarted
+in-flight work is not in it. Median time to verdict was 444 s with serialised compiles.
+
 ## Random invalid sample and the claim-match check (2026-12-18)
 
 The default set has only 8 judged-invalid reports, so 50 more were drawn with

@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -431,4 +431,8 @@\n             revert UserIdMismatch(info.userId, request.userId);\n         }\n+        // Validate caller is the participation owner\n+        if (info.userAddress != msg.sender) {\n+            revert InvalidRequest();\n+        }\n \n         // Get total tokens requested for user for launch group\n",
+ "fix_locations": [
+  "Launch:cancelParticipation"
+ ],
+ "root_cause": "cancelParticipation validates only the supplied userId against the participation's userId and never verifies that the caller is the participation's owner (info.userAddress), allowing anyone with a valid signature to cancel another user's participation.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "attacker could not cancel victim participation",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: attacker could not cancel victim participation",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls cancelParticipation on a participation and the fix adds the missing msg.sender ownership check, matching the claimed attack of canceling another user's participation via a crafted request."
+ }
+}

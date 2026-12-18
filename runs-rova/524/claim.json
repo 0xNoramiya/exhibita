@@ -1,0 +1,31 @@
+{
+ "report_id": "524",
+ "claimed_severity": "Medium",
+ "title": "The Launch contract's _withdrawableAmountByCurrency.set(info.currency, withdrawableAmount + info.currencyAmount) ignore return value",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [],
+ "preconditions": [
+  "The function performing the set operation is executed",
+  "info.currency is a valid currency identifier in the system",
+  "withdrawableAmount and info.currencyAmount hold valid numerical values",
+  "The mapping storage operation relies on an external library or inherited structure that may have restrictions",
+  "The return value from the set operation is ignored"
+ ],
+ "attacker_capabilities": [
+  "A user or contract can trigger a transaction that updates the withdrawable amount",
+  "Ability to manipulate transaction conditions (e.g. gas constraints) so the set operation fails while dependent logic still executes"
+ ],
+ "attack_steps": [
+  "A user calls a function that modifies _withdrawableAmountByCurrency",
+  "Due to gas constraints, storage limitations, or other unforeseen issues, the set operation silently fails",
+  "The contract continues execution as if the update succeeded, creating a discrepancy between expected and actual stored values",
+  "A withdrawal is attempted using an incorrect withdrawableAmount, potentially allowing incorrect or unexpected fund movements"
+ ],
+ "claimed_impact": "The report claims that ignoring the return value of _withdrawableAmountByCurrency.set can leave withdrawable balances incorrectly updated, causing accounting errors and potentially allowing excess withdrawals or blocking legitimate withdrawals.",
+ "impact_type": "accounting",
+ "has_coded_poc": true,
+ "coded_poc": "// Assume _withdrawableAmountByCurrency is a mapping-like structure.\nfunction testWithdrawableAmountUpdate() external {\n    bytes32 currency = keccak256(\"ETH\");\n    uint256 initialAmount = _withdrawableAmountByCurrency.get(currency);\n    \n    // Attempt to update the withdrawable amount\n    _withdrawableAmountByCurrency.set(currency, initialAmount + 100);\n    \n    // If the return value is ignored, the update may silently fail\n    uint256 newAmount = _withdrawableAmountByCurrency.get(currency);\n    \n    require(newAmount == initialAmount + 100, \"Update failed but was ignored!\");\n}",
+ "report_functions": []
+}

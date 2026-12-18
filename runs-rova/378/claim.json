@@ -1,0 +1,34 @@
+{
+ "report_id": "378",
+ "claimed_severity": "Medium",
+ "title": "malicious user can cancel other users' participation",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "cancelParticipation"
+ ],
+ "preconditions": [
+  "A victim user has an existing participation (launchParticipationId) created via participate with their own userId and userAddress",
+  "The attacker knows the victim's userId and launchParticipationId"
+ ],
+ "attacker_capabilities": [
+  "any EOA / malicious user",
+  "can submit a crafted CancelParticipationRequest with the victim's userId but the attacker's own userAddress"
+ ],
+ "attack_steps": [
+  "Attacker observes victim's participation details (launchId, launchGroupId, launchParticipationId, userId)",
+  "Attacker builds a CancelParticipationRequest using the victim's userId and launchParticipationId but setting userAddress to the attacker's own address",
+  "Attacker calls cancelParticipation with this request",
+  "Contract validates request.userId and info.userAddress (which match the attacker-supplied values) and does not check msg.sender against the participation owner, so all checks pass",
+  "Victim's participation is canceled"
+ ],
+ "claimed_impact": "A malicious user can cancel other users' launch participations by crafting a CancelParticipationRequest that reuses the victim's userId while supplying the attacker's own userAddress, because cancelParticipation does not verify msg.sender against the participation owner.",
+ "impact_type": "access_control",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "cancelParticipation",
+  "participate"
+ ]
+}

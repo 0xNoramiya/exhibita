@@ -1,0 +1,134 @@
+{
+ "report_id": "191",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "Incorrect check in `Launch::updateParticipation(...)` for min and max token amounts",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -51500000000000000000,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 51500000000000000000,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.8154,
+ "nearest": [
+  "39",
+  0.8154
+ ],
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation compares and updates user token totals using currency-denominated refund/additional amounts instead of protocol-token amounts, allowing max/min token allocation checks to be bypassed or incorrectly reverted when the price ratio is not 1:1.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3115710,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -51500000000000000000,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 51500000000000000000,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "currency.approve",
+   "launch.participate",
+   "launch.updateParticipation",
+   "launch.getParticipationInfo",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 1,
+ "rounds_run": 1,
+ "attempts": 12,
+ "lanes": 12,
+ "closest": null,
+ "rejected_candidates": [
+  {
+   "lane": "L07",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  }
+ ],
+ "stop_reason": "confirmed in round 1",
+ "wall_s": 270.94,
+ "tokens": 244458,
+ "llm": {
+  "calls": 16,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 12,
+   "fix": 1,
+   "match": 1
+  },
+  "prompt_tokens": 143448,
+  "completion_tokens": 101010,
+  "median_tokens_per_s": 1000.3260714925998,
+  "p90_tokens_per_s": 1139.9919731747345,
+  "median_ttft_s": 7.601640769004007,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 135.53
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls updateParticipation and succeeds in breaching the min/max token allocation limits, which is the same currency-vs-protocol-token amount mixing flaw the report describes and the fix corrects."
+ },
+ "finished_at": 1797595737.0212207
+}

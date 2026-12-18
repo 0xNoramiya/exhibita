@@ -1,0 +1,1040 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct withdraw() while paused \u2014 baseline falsification of the claim",
+   "entry": "withdraw",
+   "actor": "Account holding WITHDRAWAL_ROLE (may or may not be the admin)",
+   "plan": "Seed the contract with funds via participate(), then call pause() as DEFAULT_ADMIN_ROLE so the paused flag is true. Immediately call withdraw(currency, fullBalance) from the WITHDRAWAL_ROLE holder and record whether it reverts. The in-scope signature shows withdraw is decorated with whenNotPaused, so this lane is expected to revert; a success would confirm the claim and a revert falsifies its root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 62886,
+  "llm_s": 21.24,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "EnforcedPause()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.1590780580008868
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "EnforcedPause()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.287317908994737
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X607_L00_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw while paused reverted - claim falsified",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.1776437000007718
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pause/unpause sandwich: admin unpauses, withdraws, re-pauses",
+   "entry": "unpause",
+   "actor": "DEFAULT_ADMIN_ROLE holder who also holds or can obtain WITHDRAWAL_ROLE",
+   "plan": "Call pause() to enter the claimed state, then call unpause() from the admin account and immediately call withdraw(currency, balance) before re-pausing. This tests whether the 'paused blocks withdrawal' guarantee is only a one-transaction speed bump for a privileged actor. Also check whether DEFAULT_ADMIN_ROLE and WITHDRAWAL_ROLE are ever held by the same address in the deployment/initializer path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 4.0,
+  "tokens": 15343,
+  "llm_s": 5.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Redirect withdrawal address while paused via setWithdrawalAddress",
+   "entry": "setWithdrawalAddress",
+   "actor": "WITHDRAWAL_ROLE holder",
+   "plan": "With the contract paused, call setWithdrawalAddress(attackerControlledAddress) \u2014 this function carries only onlyRole(WITHDRAWAL_ROLE) and no whenNotPaused guard. Then unpause and withdraw so all funds route to the attacker address. This tests the real root cause: paused state does not freeze privileged configuration that controls where funds go."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 79219,
+  "llm_s": 36.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L02_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2406257819966413
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L02_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3604907889966853
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "finalizeWinners() while paused to mutate fund-relevant state",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Pause the contract, then call finalizeWinners(launchGroupId, winnerIds) \u2014 the in-scope signature lacks whenNotPaused. Observe whether winner finalization changes withdrawable balances, refund eligibility, or token accounting while paused. If it does, the paused state is not a true freeze and the claim's spirit holds through a different entry point than withdraw."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 72470,
+  "llm_s": 31.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L03_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2389382749970537
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X607_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L03_r3.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000002": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2057208580008592
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-amount withdraw while paused (dust/zero regime)",
+   "entry": "withdraw",
+   "actor": "WITHDRAWAL_ROLE holder",
+   "plan": "With the contract paused and holding funds, call withdraw(currency, 0) to probe whether the whenNotPaused guard is applied before or after amount validation, and whether a zero-amount call emits events or touches accounting. Also test withdraw of a currency whose withdrawable amount is zero but whose CurrencyConfig is enabled. This checks for guard-ordering bugs that could let a non-zero call slip through a different branch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 79072,
+  "llm_s": 34.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw while paused should succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.2241142429993488
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L04_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw while paused should succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.226966704998631
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-amount withdraw from a non-admin WITHDRAWAL_ROLE account while paused",
+   "entry": "withdraw",
+   "actor": "Separate WITHDRAWAL_ROLE address distinct from DEFAULT_ADMIN_ROLE",
+   "plan": "Use a multi-account setup where the pauser (DEFAULT_ADMIN_ROLE) and the withdrawer (WITHDRAWAL_ROLE) are different keys, then pause and attempt withdraw(currency, type(uint256).max) and withdraw(currency, exactBalance). This separates role confusion from the pause question and tests whether the guard is role-conditional or genuinely global."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 72139,
+  "llm_s": 27.69,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw succeeded while paused",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.211916698004643
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L05_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw succeeded while paused",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.2631916729951627
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run pause(): withdraw ordered before pause in the same block",
+   "entry": "withdraw",
+   "actor": "WITHDRAWAL_ROLE holder colluding with or racing the admin",
+   "plan": "Submit withdraw(currency, balance) with high priority fee in the same block where the admin submits pause(), so the withdraw executes while paused == false. Compare with a variant where pause() lands first and withdraw is retried in the next block. This tests whether the claimed 'drain despite pause' is actually a mempool-ordering artifact rather than a missing check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 81292,
+  "llm_s": 33.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw should succeed while paused",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.161213614002918
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L06_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw should succeed while paused",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.3274931400010246
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Token-callback reentrancy during withdraw to re-enter setWithdrawalAddress",
+   "entry": "withdraw",
+   "actor": "WITHDRAWAL_ROLE holder using an ERC777/hook-bearing currency",
+   "plan": "Configure a launch group currency that invokes a sender/recipient hook on transfer, pause the contract, and attempt withdraw so the hook fires. Inside the hook, attempt to re-enter setWithdrawalAddress or withdraw to test whether nonReentrant plus whenNotPaused compose correctly. Also check whether the balance is decremented before or after the external transfer, which could allow a paused-state accounting desync."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 67827,
+  "llm_s": 37.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based participate() while paused to confirm funding is actually blocked",
+   "entry": "participate",
+   "actor": "Relayer submitting a user-signed ParticipationRequest",
+   "plan": "Pause the contract, then submit a valid signed participate(request, signature) and a signed claimRefund(request, signature) to verify whenNotPaused blocks the funding/refund side as the claim assumes. Compare against the withdraw path to determine whether pause semantics are symmetric. If funding is blocked but any outflow path is not, the claim's asymmetry argument gains support."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 38957,
+  "llm_s": 15.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw blocked while paused (no vulnerability)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.185235498000111
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "batchRefund() while paused vs claimRefund() while paused",
+   "entry": "batchRefund",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Move a launch group to COMPLETED, pause the contract, and call batchRefund(launchGroupId, ids) \u2014 the in-scope signature includes whenNotPaused, so it should revert. Then attempt claimRefund from a user account while paused and compare revert reasons. This lane checks whether all outflow paths share the same pause guard or whether one was missed."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22588,
+  "llm_s": 10.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: does pause() flip the exact flag withdraw() reads?",
+   "entry": "pause",
+   "actor": "DEFAULT_ADMIN_ROLE holder",
+   "plan": "Call pause() and then read the pause state through any available getter or by observing revert behavior on participate/withdraw, to confirm pause() writes the same storage slot that whenNotPaused checks. Test the case where pause() is called twice, where unpause() is called by a different admin, and where pause() is called before any launch group exists. This directly attacks the claim's assumption that sale_config.paused == true is the state withdraw observes."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 37532,
+  "llm_s": 15.46,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw while paused should succeed per claim",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.164014813999529
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Role-grant escalation while paused then withdraw after unpause",
+   "entry": "withdraw",
+   "actor": "DEFAULT_ADMIN_ROLE holder granting WITHDRAWAL_ROLE to a fresh address",
+   "plan": "While paused, have the admin grant WITHDRAWAL_ROLE to a new attacker-controlled address (role admin path), then unpause and withdraw the full balance to the configured withdrawal address. This tests whether privileged role mutation is also unfrozen during pause, meaning the pause provides no meaningful protection against an admin who can simply re-arm withdrawal rights. Record whether any role-grant function exists and whether it is pause-guarded."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 15550,
+  "llm_s": 6.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X607_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L02",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Redirect withdrawal address while paused via setWithdrawalAddress",
+   "entry": "setWithdrawalAddress",
+   "actor": "WITHDRAWAL_ROLE holder",
+   "plan": "With the contract paused, call setWithdrawalAddress(attackerControlledAddress) \u2014 this function carries only onlyRole(WITHDRAWAL_ROLE) and no whenNotPaused guard. Then unpause and withdraw so all funds route to the attacker address. This tests the real root cause: paused state does not freeze privileged configuration that controls where funds go."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23409,
+  "llm_s": 12.92,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L03",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "finalizeWinners() while paused to mutate fund-relevant state",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Pause the contract, then call finalizeWinners(launchGroupId, winnerIds) \u2014 the in-scope signature lacks whenNotPaused. Observe whether winner finalization changes withdrawable balances, refund eligibility, or token accounting while paused. If it does, the paused state is not a true freeze and the claim's spirit holds through a different entry point than withdraw."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 42958,
+  "llm_s": 35.04,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X607_L11b1_r2.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000006": 500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 500000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 500000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1398285339964787
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L11b1_r3.t.sol",
+    "status": "pass",
+    "score": 70.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000002": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2526189890049864
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X607_L11b1_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.227898457997071
+   }
+  ]
+ },
+ {
+  "id": "L01b1",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Direct withdraw() while paused \u2014 baseline falsification of the claim",
+   "entry": "withdraw",
+   "actor": "Account holding WITHDRAWAL_ROLE (may or may not be the admin)",
+   "plan": "Seed the contract with funds via participate(), then call pause() as DEFAULT_ADMIN_ROLE so the paused flag is true. Immediately call withdraw(currency, fullBalance) from the WITHDRAWAL_ROLE holder and record whether it reverts. The in-scope signature shows withdraw is decorated with whenNotPaused, so this lane is expected to revert; a success would confirm the claim and a revert falsifies its root cause."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 36855,
+  "llm_s": 15.34,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X607_L01b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw while paused reverted: claim falsified (whenNotPaused enforced)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.129724916005216
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b2",
+  "parent": "L11b1",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "finalizeWinners() while paused to mutate fund-relevant state",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Pause the contract, then call finalizeWinners(launchGroupId, winnerIds) \u2014 the in-scope signature lacks whenNotPaused. Observe whether winner finalization changes withdrawable balances, refund eligibility, or token accounting while paused. If it does, the paused state is not a true freeze and the claim's spirit holds through a different entry point than withdraw."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 37850,
+  "llm_s": 14.53,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L08b2_r3.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000002": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.271636663004756
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2",
+  "parent": "L01b1",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Direct withdraw() while paused \u2014 baseline falsification of the claim",
+   "entry": "withdraw",
+   "actor": "Account holding WITHDRAWAL_ROLE (may or may not be the admin)",
+   "plan": "Seed the contract with funds via participate(), then call pause() as DEFAULT_ADMIN_ROLE so the paused flag is true. Immediately call withdraw(currency, fullBalance) from the WITHDRAWAL_ROLE holder and record whether it reverts. The in-scope signature shows withdraw is decorated with whenNotPaused, so this lane is expected to revert; a success would confirm the claim and a revert falsifies its root cause."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23587,
+  "llm_s": 10.39,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b1b2",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Direct withdraw() while paused \u2014 baseline falsification of the claim",
+   "entry": "withdraw",
+   "actor": "Account holding WITHDRAWAL_ROLE (may or may not be the admin)",
+   "plan": "Seed the contract with funds via participate(), then call pause() as DEFAULT_ADMIN_ROLE so the paused flag is true. Immediately call withdraw(currency, fullBalance) from the WITHDRAWAL_ROLE holder and record whether it reverts. The in-scope signature shows withdraw is decorated with whenNotPaused, so this lane is expected to revert; a success would confirm the claim and a revert falsifies its root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 24737,
+  "llm_s": 4.43,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X607_L09b1b2_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "EnforcedPause()",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.1528239770050277
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X607_L09b1b2_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "withdraw while paused reverted (claim falsified)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.withdraw reverted: EnforcedPause",
+    "wall_s": 1.0611227120025433
+   }
+  ]
+ },
+ {
+  "id": "L07b3",
+  "parent": "L02",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Redirect withdrawal address while paused via setWithdrawalAddress",
+   "entry": "setWithdrawalAddress",
+   "actor": "WITHDRAWAL_ROLE holder",
+   "plan": "With the contract paused, call setWithdrawalAddress(attackerControlledAddress) \u2014 this function carries only onlyRole(WITHDRAWAL_ROLE) and no whenNotPaused guard. Then unpause and withdraw so all funds route to the attacker address. This tests the real root cause: paused state does not freeze privileged configuration that controls where funds go."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23410,
+  "llm_s": 13.92,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1b3",
+  "parent": "L03",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "finalizeWinners() while paused to mutate fund-relevant state",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Pause the contract, then call finalizeWinners(launchGroupId, winnerIds) \u2014 the in-scope signature lacks whenNotPaused. Observe whether winner finalization changes withdrawable balances, refund eligibility, or token accounting while paused. If it does, the paused state is not a true freeze and the claim's spirit holds through a different entry point than withdraw."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23145,
+  "llm_s": 9.01,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b2b3",
+  "parent": "L08b2",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "finalizeWinners() while paused to mutate fund-relevant state",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Pause the contract, then call finalizeWinners(launchGroupId, winnerIds) \u2014 the in-scope signature lacks whenNotPaused. Observe whether winner finalization changes withdrawable balances, refund eligibility, or token accounting while paused. If it does, the paused state is not a true freeze and the claim's spirit holds through a different entry point than withdraw."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24147,
+  "llm_s": 12.28,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b3b4",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Direct withdraw() while paused \u2014 baseline falsification of the claim",
+   "entry": "withdraw",
+   "actor": "Account holding WITHDRAWAL_ROLE (may or may not be the admin)",
+   "plan": "Seed the contract with funds via participate(), then call pause() as DEFAULT_ADMIN_ROLE so the paused flag is true. Immediately call withdraw(currency, fullBalance) from the WITHDRAWAL_ROLE holder and record whether it reverts. The in-scope signature shows withdraw is decorated with whenNotPaused, so this lane is expected to revert; a success would confirm the claim and a revert falsifies its root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L01b1b3b4",
+  "parent": "L09b1b2",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Direct withdraw() while paused \u2014 baseline falsification of the claim",
+   "entry": "withdraw",
+   "actor": "Account holding WITHDRAWAL_ROLE (may or may not be the admin)",
+   "plan": "Seed the contract with funds via participate(), then call pause() as DEFAULT_ADMIN_ROLE so the paused flag is true. Immediately call withdraw(currency, fullBalance) from the WITHDRAWAL_ROLE holder and record whether it reverts. The in-scope signature shows withdraw is decorated with whenNotPaused, so this lane is expected to revert; a success would confirm the claim and a revert falsifies its root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L10b2b3b4",
+  "parent": "L11b1",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "finalizeWinners() while paused to mutate fund-relevant state",
+   "entry": "finalizeWinners",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Pause the contract, then call finalizeWinners(launchGroupId, winnerIds) \u2014 the in-scope signature lacks whenNotPaused. Observe whether winner finalization changes withdrawable balances, refund eligibility, or token accounting while paused. If it does, the paused state is not a true freeze and the claim's spirit holds through a different entry point than withdraw."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

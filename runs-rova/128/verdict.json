@@ -1,0 +1,134 @@
+{
+ "report_id": "128",
+ "verdict": "DUPLICATE_BY_TRACE",
+ "title": "The protocol incorrectly checks minTokenAmountPerUser for updateParticipation requests.",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5b",
+ "measured_impact": "1 forbidden operation(s) succeeded",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 499000000000000000000,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 499000000000000000000,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 1,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": "39",
+ "duplicate_similarity": 0.8154,
+ "nearest": [
+  "39",
+  0.8154
+ ],
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "fix_root_cause": "updateParticipation does not verify that prevLaunchParticipationId refers to an active participation, allowing a previously updated or cancelled participation to be reused to create multiple active participations and bypass the per-user minimum allocation check.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 4514204,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 499000000000000000000,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 499000000000000000000,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 1,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "currency.transfer",
+   "currency.approve",
+   "launch.participate",
+   "launch.updateParticipation",
+   "launch.updateParticipation",
+   "launch.updateParticipation",
+   "launch.getParticipationInfo",
+   "launch.getUserTokensByLaunchGroup",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.createLaunchGroup",
+   "currency.transfer",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L05",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
+ "closest": null,
+ "rejected_candidates": [
+  {
+   "lane": "L01",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims updateParticipation compares minTokenAmountPerUser against the user's total rather than the updated participation, but the exploit instead reuses a zeroed participation to create multiple live participations and bypass the minimum, a different flaw not described by the report.",
+   "fix_locations": [
+    "Launch:updateParticipation"
+   ]
+  }
+ ],
+ "stop_reason": "confirmed in round 2",
+ "wall_s": 602.0,
+ "tokens": 528010,
+ "llm": {
+  "calls": 32,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 24,
+   "fix": 2,
+   "match": 4
+  },
+  "prompt_tokens": 291833,
+  "completion_tokens": 236177,
+  "median_tokens_per_s": 950.631901044195,
+  "p90_tokens_per_s": 1459.9195502453292,
+  "median_ttft_s": 4.825207547997707,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 300.55
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported attack by using multiple updateParticipation calls to create several active participations and bypass the per-user minimum allocation check, and the fix closes the same path by rejecting reuse of an inactive previous participation."
+ },
+ "finished_at": 1797595465.7146673
+}

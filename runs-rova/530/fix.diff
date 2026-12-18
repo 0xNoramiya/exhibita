@@ -1,0 +1,15 @@
+--- a/src/Launch.sol
++++ b/src/Launch.sol
+@@ -606,4 +606,12 @@
+     }
+ 
++    /// @notice Prevent removing the last withdrawal role member
++    function _revokeRole(bytes32 role, address account) internal override returns (bool) {
++        if (role == WITHDRAWAL_ROLE && hasRole(role, account) && getRoleMemberCount(role) <= 1) {
++            revert InvalidRequest();
++        }
++        return super._revokeRole(role, account);
++    }
++
+     /// @notice Process refund for a participation
+     function _processRefund(bytes32 launchGroupId, bytes32 launchParticipationId, ParticipationInfo storage info)

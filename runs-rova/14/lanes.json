@@ -1,0 +1,902 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline: admin self-grant of WITHDRAWAL_ROLE via manage_role reverts",
+   "entry": "manage_role",
+   "actor": "DEFAULT_ADMIN_ROLE holder (admin)",
+   "plan": "After all withdrawal-role members are unavailable, admin calls manage_role(ROLE_WITHDRAWAL, admin, true). Observe whether only_role(caller, roles.withdrawal_role) reverts before any state mutation. This confirms the claimed root cause and records the exact revert behavior for comparison with later hypotheses."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 49283,
+  "llm_s": 19.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3058301269993535
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L00_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "next call did not revert as expected",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 2.2123620479978854
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin grants WITHDRAWAL_ROLE to a fresh non-admin address",
+   "entry": "manage_role",
+   "actor": "admin",
+   "plan": "Admin calls manage_role(ROLE_WITHDRAWAL, freshEOA, true) to test whether targeting a different address avoids any self-reference check. Confirm the revert and verify the role mapping is unchanged. Compare with the self-grant baseline to rule out self-targeting artifacts."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22608,
+  "llm_s": 10.99,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-admin bootstrap: admin mints second admin then second admin grants WITHDRAWAL_ROLE",
+   "entry": "manage_role",
+   "actor": "admin plus newly created second admin (multi-account)",
+   "plan": "Admin first calls manage_role(DEFAULT_ADMIN_ROLE, secondAdmin, true) to test whether admins can mint other admins. Then secondAdmin calls manage_role(ROLE_WITHDRAWAL, secondAdmin, true). Tests whether role hierarchy or admin-of-admin semantics bypass the withdrawal-role self-membership requirement."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 48646,
+  "llm_s": 17.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "AccessControlUnauthorizedAccount(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0x0000000000000000000000000000000000000000000000000000000000000000)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.grantRole reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 2.1378174199999194
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X14_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.483687487001589
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Re-initialization attempt to reset withdrawal address and admin",
+   "entry": "initialize",
+   "actor": "admin or unprivileged caller",
+   "plan": "After deployment, call initialize(admin, launchId, admin, tokenDecimals) with admin as _withdrawalAddress to test whether the initializer guard is bypassable (proxy re-init, uninitialized implementation, or delegatecall context). If it succeeds, admin gains withdrawal-address control without manage_role. This tests the weakest assumption that initialization is strictly one-shot and guarded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 55563,
+  "llm_s": 29.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L03_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reinitialization did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.initialize reverted: InvalidInitialization",
+    "wall_s": 2.0947609869981534
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X14_L03_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.403912052999658
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L03_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1689389270031825
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Pause/unpause state does not change only_role evaluation",
+   "entry": "pause then manage_role",
+   "actor": "admin",
+   "plan": "Admin calls pause(), then attempts manage_role(ROLE_WITHDRAWAL, admin, true), then unpause(). Tests whether pause state or whenNotPaused ordering alters only_role evaluation. Confirms whether emergency pause is a viable mitigation or a red herring for role recovery."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 47261,
+  "llm_s": 15.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.2349339190041064
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L04_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9759553789990605
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Alternate recovery via setWithdrawalAddress",
+   "entry": "setWithdrawalAddress",
+   "actor": "admin",
+   "plan": "Admin calls setWithdrawalAddress(admin) hoping to recover withdrawal control without manage_role. Observe the revert from onlyRole(WITHDRAWAL_ROLE). Tests the weakest assumption that setWithdrawalAddress is an intended recovery path and whether it is also locked."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 50733,
+  "llm_s": 18.52,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.1819129759969655
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L05_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0991865969990613
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Manager-role escalation path to withdrawal",
+   "entry": "setLaunchGroupStatus / setLaunchGroupSettings",
+   "actor": "admin attempting self-grant of MANAGER_ROLE",
+   "plan": "Admin attempts manage_role(MANAGER_ROLE, admin, true), then calls manager functions (createLaunchGroup, setLaunchGroupCurrency, setLaunchGroupStatus) to see if any manager path can indirectly grant WITHDRAWAL_ROLE or move funds. Tests cross-role escalation assumptions and records which roles are self-locked. Vary call ordering so manager actions occur before and after attempted role grants."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 69121,
+  "llm_s": 34.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8248487410019152
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Operator-only fund movement without WITHDRAWAL_ROLE",
+   "entry": "finalizeWinners then batchRefund",
+   "actor": "OPERATOR_ROLE holder",
+   "plan": "Operator calls finalizeWinners with crafted winner participation IDs, then batchRefund on a COMPLETED launch group to move value without WITHDRAWAL_ROLE. Tests whether funds are truly protected only via withdraw or whether operator paths offer an alternative drain or recovery proxy. Vary launch group status and participation ID ordering."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22623,
+  "llm_s": 14.43,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Compromised withdrawal member drains max withdrawable",
+   "entry": "withdraw",
+   "actor": "attacker holding compromised WITHDRAWAL_ROLE",
+   "plan": "Attacker calls withdraw(currency, getWithdrawableAmountByCurrency(currency)) for each currency using the max value regime. Tests the compromised branch impact and whether withdrawable accounting can first be inflated via a flash-loan-funded participate/cancel cycle. Records whether nonReentrant and whenNotPaused constrain the drain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 48439,
+  "llm_s": 17.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_compromised_withdrawal_role": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.9054395079947426
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L08_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_compromised_withdrawal_role": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.04578565400152
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Compromised withdrawal member hijacks withdrawal address then withdraws",
+   "entry": "setWithdrawalAddress then withdraw",
+   "actor": "attacker holding compromised WITHDRAWAL_ROLE",
+   "plan": "Attacker calls setWithdrawalAddress(attacker) to redirect the withdrawal destination, then calls withdraw(currency, amount). Tests whether setWithdrawalAddress is a hijack primitive and whether withdraw reads the stored withdrawal address. Vary amount between dust and max withdrawable."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 51098,
+  "llm_s": 24.34,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L09_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_compromised_withdrawal_role": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.980306286000996
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L09_r3.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_compromised_withdrawal_role": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.3309763680008473
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based value extraction without withdrawal role",
+   "entry": "participate / updateParticipation / cancelParticipation / claimRefund",
+   "actor": "relayer or compromised member with valid signatures",
+   "plan": "Use signature-based paths to participate with normal value, update/cancel to manipulate accounting, and after COMPLETED call claimRefund. Tests the weakest assumption that signature paths cannot move funds without WITHDRAWAL_ROLE and whether replay or cross-function ordering yields profit. Vary zero, dust, and normal value regimes and signature reuse across accounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 48768,
+  "llm_s": 67.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L10_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.8115053059955244
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X14_L10_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.4764312980041723
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L10_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.3449764780016267
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero/dust withdraw and modifier ordering probe",
+   "entry": "withdraw",
+   "actor": "admin (no withdrawal role) and unprivileged user",
+   "plan": "Call withdraw(currency, 0) and withdraw(currency, dust) as admin and as a random account to test whether only_role runs before amount and withdrawable checks. Also call with a currency whose withdrawable amount is zero to observe revert ordering. This probes for a role-check bypass via edge value regimes and modifier ordering."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 19179,
+  "llm_s": 14.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X14_L11_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1",
+  "parent": "L09",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Compromised withdrawal member hijacks withdrawal address then withdraws",
+   "entry": "setWithdrawalAddress then withdraw",
+   "actor": "attacker holding compromised WITHDRAWAL_ROLE",
+   "plan": "Attacker calls setWithdrawalAddress(attacker) to redirect the withdrawal destination, then calls withdraw(currency, amount). Tests whether setWithdrawalAddress is a hijack primitive and whether withdraw reads the stored withdrawal address. Vary amount between dust and max withdrawable."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23182,
+  "llm_s": 11.84,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L10",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Signature-based value extraction without withdrawal role",
+   "entry": "participate / updateParticipation / cancelParticipation / claimRefund",
+   "actor": "relayer or compromised member with valid signatures",
+   "plan": "Use signature-based paths to participate with normal value, update/cancel to manipulate accounting, and after COMPLETED call claimRefund. Tests the weakest assumption that signature paths cannot move funds without WITHDRAWAL_ROLE and whether replay or cross-function ordering yields profit. Vary zero, dust, and normal value regimes and signature reuse across accounts."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23426,
+  "llm_s": 14.9,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Baseline: admin self-grant of WITHDRAWAL_ROLE via manage_role reverts",
+   "entry": "manage_role",
+   "actor": "DEFAULT_ADMIN_ROLE holder (admin)",
+   "plan": "After all withdrawal-role members are unavailable, admin calls manage_role(ROLE_WITHDRAWAL, admin, true). Observe whether only_role(caller, roles.withdrawal_role) reverts before any state mutation. This confirms the claimed root cause and records the exact revert behavior for comparison with later hypotheses."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23248,
+  "llm_s": 12.94,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01b1b2",
+  "parent": "L03",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Re-initialization attempt to reset withdrawal address and admin",
+   "entry": "initialize",
+   "actor": "admin or unprivileged caller",
+   "plan": "After deployment, call initialize(admin, launchId, admin, tokenDecimals) with admin as _withdrawalAddress to test whether the initializer guard is bypassable (proxy re-init, uninitialized implementation, or delegatecall context). If it succeeds, admin gains withdrawal-address control without manage_role. This tests the weakest assumption that initialization is strictly one-shot and guarded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 14581,
+  "llm_s": 5.71,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L01b1b2_r3.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L10",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Signature-based value extraction without withdrawal role",
+   "entry": "participate / updateParticipation / cancelParticipation / claimRefund",
+   "actor": "relayer or compromised member with valid signatures",
+   "plan": "Use signature-based paths to participate with normal value, update/cancel to manipulate accounting, and after COMPLETED call claimRefund. Tests the weakest assumption that signature paths cannot move funds without WITHDRAWAL_ROLE and whether replay or cross-function ordering yields profit. Vary zero, dust, and normal value regimes and signature reuse across accounts."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 11074,
+  "llm_s": 6.64,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X14_L07b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000cafE": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.337614151998423
+   }
+  ]
+ },
+ {
+  "id": "L11b1b2",
+  "parent": "L02",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Two-admin bootstrap: admin mints second admin then second admin grants WITHDRAWAL_ROLE",
+   "entry": "manage_role",
+   "actor": "admin plus newly created second admin (multi-account)",
+   "plan": "Admin first calls manage_role(DEFAULT_ADMIN_ROLE, secondAdmin, true) to test whether admins can mint other admins. Then secondAdmin calls manage_role(ROLE_WITHDRAWAL, secondAdmin, true). Tests whether role hierarchy or admin-of-admin semantics bypass the withdrawal-role self-membership requirement."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23313,
+  "llm_s": 11.88,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

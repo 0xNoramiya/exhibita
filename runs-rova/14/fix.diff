@@ -1,0 +1,40 @@
+--- a/src/Launch.sol
++++ b/src/Launch.sol
+@@ -5,4 +5,6 @@
+ import {AccessControlEnumerableUpgradeable} from
+     "@openzeppelin/contracts-upgradeable/access/extensions/AccessControlEnumerableUpgradeable.sol";
++import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
++import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
+ import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
+ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol";
+@@ -206,4 +208,30 @@
+         launchId = _launchId;
+         tokenDecimals = _tokenDecimals;
++    }
++
++    /// @notice Override grantRole to allow DEFAULT_ADMIN_ROLE to grant WITHDRAWAL_ROLE
++    function grantRole(bytes32 role, address account)
++        public
++        virtual
++        override(AccessControlUpgradeable, IAccessControl)
++    {
++        if (role == WITHDRAWAL_ROLE && hasRole(DEFAULT_ADMIN_ROLE, _msgSender())) {
++            _grantRole(role, account);
++        } else {
++            super.grantRole(role, account);
++        }
++    }
++
++    /// @notice Override revokeRole to allow DEFAULT_ADMIN_ROLE to revoke WITHDRAWAL_ROLE
++    function revokeRole(bytes32 role, address account)
++        public
++        virtual
++        override(AccessControlUpgradeable, IAccessControl)
++    {
++        if (role == WITHDRAWAL_ROLE && hasRole(DEFAULT_ADMIN_ROLE, _msgSender())) {
++            _revokeRole(role, account);
++        } else {
++            super.revokeRole(role, account);
++        }
+     }
+ 

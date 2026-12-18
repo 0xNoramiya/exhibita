@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -199,7 +199,7 @@\n \n         // Grant withdrawal role to predetermined withdrawal address\n+        // The role remains administered by the default admin so a compromised or\n+        // misconfigured withdrawal address can be revoked and replaced.\n         _grantRole(WITHDRAWAL_ROLE, _withdrawalAddress);\n-        // Set withdrawal role admin to withdrawal role to allow for delegation\n-        _setRoleAdmin(WITHDRAWAL_ROLE, WITHDRAWAL_ROLE);\n \n         withdrawalAddress = _withdrawalAddress;\n",
+ "fix_locations": [
+  "Launch:initialize"
+ ],
+ "root_cause": "During initialization the WITHDRAWAL_ROLE's admin is set to itself, making the hardcoded initial withdrawal address's privileges irrevocable and preventing the admin from granting or revoking withdrawal access.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "admin could grant withdrawal role",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: admin could grant withdrawal role",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported withdrawal-address/role-configuration flaw by using the self-administered WITHDRAWAL_ROLE to grant withdrawal access and withdraw funds to the attacker, causing the claimed irreversible loss."
+ }
+}

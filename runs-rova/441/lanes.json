@@ -1,0 +1,1049 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct reentrancy from refund callback into participate() (nonReentrant boundary test)",
+   "entry": "cancelParticipation",
+   "actor": "attacker (malicious ERC20 deployer and participant)",
+   "plan": "Deploy a token whose transfer callback calls participate() with a second signed ParticipationRequest for the same launch group while cancelParticipation has refunded but not cleared info.tokenAmount/currencyAmount. This directly tests the claim's weakest assumption: both functions are nonReentrant, so the callback should revert unless the guard is bypassed or the callback executes outside the guarded frame. If it succeeds, the attacker obtains extra allocation against stale accounting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 83538,
+  "llm_s": 35.66,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.3288367849963834
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L00_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.1401143990005949
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Recursive cancelParticipation callback for double refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "Use a malicious token callback during safeTransfer to re-invoke cancelParticipation with the same launchParticipationId and signature. Because participation state is not cleared before the refund, a second refund path may pass checks before nonReentrant reverts; wrap the callback in a helper that catches reverts to distinguish guard failure from logic failure. If the guard is per-function or bypassed, the attacker receives a double refund of currencyAmount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 50430,
+  "llm_s": 36.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L01_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X441_L01_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x0000000000000000000000000000000000000Bad": 1000000000000000000000,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2375629689995549
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L01_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidLaunchGroupStatus(0x6368373267736233323030303075646f636c333633656f667900000000000000, 1, 0)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: InvalidLaunchGroupStatus",
+    "wall_s": 1.27462015600031
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X441_L01_r4.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x0000000000000000000000000000000000000Bad": 1000000000000000000000,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1824303329995018
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy into updateParticipation to inflate allocation during refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "In the token callback, call updateParticipation with a signed request increasing tokenAmount/currencyAmount for the same participation while cancelParticipation's refund is in flight. The stale participation info still shows the old amounts, so update may compute deltas against uncleared state. This tests cross-function CEI and nonReentrant interaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 61344,
+  "llm_s": 36.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L02_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "no reentrancy impact",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.updateParticipation reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.2890231589990435
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X441_L02_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1490775479978765
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X441_L02_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.249622522998834
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback into claimRefund after status manipulation (status-gate weakest assumption)",
+   "entry": "cancelParticipation",
+   "actor": "attacker with colluding MANAGER_ROLE account",
+   "plan": "During the cancelParticipation callback, attempt to call claimRefund for the same participation after a manager sets the launch group status to COMPLETED in the same transaction or via a pre-signed manager transaction. This tests whether the status gate and nonReentrant prevent cross-phase refunds. If status can be toggled mid-callback, stale participation state could be refunded twice."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 90924,
+  "llm_s": 46.4,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X441_L03_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L03_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.claimRefund reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.213657221000176
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy into batchRefund via operator role assumption",
+   "entry": "cancelParticipation",
+   "actor": "attacker acting as compromised OPERATOR_ROLE",
+   "plan": "Assume the attacker has or can obtain OPERATOR_ROLE, the weakest assumption for this lane. The token callback invokes batchRefund on the same launchParticipationId while cancelParticipation state is uncleared. Tests whether batchRefund's nonReentrant and COMPLETED status gate hold, and whether an operator can double-refund."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 35.0,
+  "tokens": 68383,
+  "llm_s": 32.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L04_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrant batchRefund did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.batchRefund reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.2749601809991873
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Callback into withdraw() to drain refunded currency before state clear",
+   "entry": "cancelParticipation",
+   "actor": "attacker with WITHDRAWAL_ROLE or compromised withdrawal address",
+   "plan": "Malicious token callback calls withdraw(currency, amount) while cancelParticipation has transferred the refund but not updated accounting. Tests whether withdraw's nonReentrant and role gate prevent draining the same currency twice. If the attacker controls the withdrawal role or address, this becomes a direct drain."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 74089,
+  "llm_s": 28.2,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L05_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "AccessControlUnauthorizedAccount(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0x0744af9828f5bfd2e0f842fd62674fe7c160a394d457c33e1a56eeae3a44a9ef)",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.grantRole reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.271143423000467
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X441_L05_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L05_r3.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "reentrant withdraw blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.withdraw reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.1740638439950999
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy into setLaunchGroupCurrency to swap currency config mid-refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker with MANAGER_ROLE (weakest assumption: malicious token registration requires manager)",
+   "plan": "Callback calls setLaunchGroupCurrency or toggleLaunchGroupCurrencyEnabled to disable or replace the malicious token while the refund is in flight. Tests whether admin setters lack nonReentrant and can be reentered to alter currency config used by later accounting. This probes the precondition that the malicious token is registered and whether config mutation during callback changes the refund path."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22718,
+  "llm_s": 15.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature replay across cancel and participate in callback",
+   "entry": "cancelParticipation",
+   "actor": "relayer or attacker",
+   "plan": "Use a valid cancelParticipation signature; in the token callback, replay the same signature or a malleable variant against participate/updateParticipation. Tests whether signature nonce and domain separation prevent reusing signed requests during reentrancy. If replay succeeds, the attacker can create a second participation without a fresh signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 65394,
+  "llm_s": 92.67,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "signature replay did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.3186982799961697
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X441_L07_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker did not reclaim: 2000000000000000000000 != 1000000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: UserIdMismatch",
+    "wall_s": 1.218464204997872
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L07_r3.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker did not profit: 2000000000000000000000 != 2500000000000000000000",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: UserIdMismatch",
+    "wall_s": 1.193658026997582
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X441_L07_r4.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 2000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2465599979987019
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-value participation and cancel with callback reentering max-value participate",
+   "entry": "cancelParticipation",
+   "actor": "attacker (two accounts: contract and EOA)",
+   "plan": "Participate with 1 wei of malicious token, then cancel; the callback reenters participate with a max uint256 amount using a second account's signature. Tests rounding/zero-value accounting and whether stale dust state allows max allocation. Value regime spans dust to max."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 25.0,
+  "tokens": 75532,
+  "llm_s": 38.83,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L08_r1.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.3152172150003025
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L08_r3.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.participate reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.221916507005517
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X441_L08_r4.t.sol",
+    "status": "fail",
+    "score": 25.0,
+    "reason": "InvalidRequest()",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidRequest",
+    "wall_s": 1.229316580996965
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value participate callback into cancelParticipation before state commit",
+   "entry": "participate",
+   "actor": "attacker",
+   "plan": "Call participate with a max-value malicious token transfer; the token's transferFrom callback calls cancelParticipation for the same or predicted launchParticipationId while participate has not yet stored participation info. Tests CEI in participate and whether nonReentrant blocks cross-function reentry. Value regime is max."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 41395,
+  "llm_s": 18.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X441_L09_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.2549170620040968
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC777/ERC1363 hook reentrancy via tokensReceived/onTransferReceived",
+   "entry": "cancelParticipation",
+   "actor": "attacker (token contract implementing ERC777/ERC1363)",
+   "plan": "Use a token that triggers tokensReceived or onTransferReceived during safeTransfer, and in that hook call participate() or cancelParticipation(). Tests whether safeTransfer's callback hook is invoked inside nonReentrant and whether the guard covers token hooks. This is a concrete callback variant of the claimed malicious ERC20."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22707,
+  "llm_s": 15.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "View-function stale-state read during callback to feed external oracle/relayer",
+   "entry": "cancelParticipation",
+   "actor": "attacker plus off-chain relayer",
+   "plan": "During the refund callback, call getParticipationInfo, getUserTokensByLaunchGroup, and getTokensSoldByLaunchGroup to observe uncleared tokenAmount/currencyAmount. Use the stale values to submit a signed update/participate request via a relayer in the same block. Tests whether the CEI violation is exploitable through read-only reentrancy and off-chain signature generation even if state-changing reentrancy is blocked."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22721,
+  "llm_s": 12.42,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L00",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Direct reentrancy from refund callback into participate() (nonReentrant boundary test)",
+   "entry": "cancelParticipation",
+   "actor": "attacker (malicious ERC20 deployer and participant)",
+   "plan": "Deploy a token whose transfer callback calls participate() with a second signed ParticipationRequest for the same launch group while cancelParticipation has refunded but not cleared info.tokenAmount/currencyAmount. This directly tests the claim's weakest assumption: both functions are nonReentrant, so the callback should revert unless the guard is bypassed or the callback executes outside the guarded frame. If it succeeds, the attacker obtains extra allocation against stale accounting."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24415,
+  "llm_s": 8.43,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L07",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Signature replay across cancel and participate in callback",
+   "entry": "cancelParticipation",
+   "actor": "relayer or attacker",
+   "plan": "Use a valid cancelParticipation signature; in the token callback, replay the same signature or a malleable variant against participate/updateParticipation. Tests whether signature nonce and domain separation prevent reusing signed requests during reentrancy. If replay succeeds, the attacker can create a second participation without a fresh signature."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24242,
+  "llm_s": 12.48,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L09",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Max-value participate callback into cancelParticipation before state commit",
+   "entry": "participate",
+   "actor": "attacker",
+   "plan": "Call participate with a max-value malicious token transfer; the token's transferFrom callback calls cancelParticipation for the same or predicted launchParticipationId while participate has not yet stored participation info. Tests CEI in participate and whether nonReentrant blocks cross-function reentry. Value regime is max."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 45.0,
+  "tokens": 36905,
+  "llm_s": 19.49,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X441_L11b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy blocked",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.1712545699992916
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09b2",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Recursive cancelParticipation callback for double refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "Use a malicious token callback during safeTransfer to re-invoke cancelParticipation with the same launchParticipationId and signature. Because participation state is not cleared before the refund, a second refund path may pass checks before nonReentrant reverts; wrap the callback in a helper that catches reverts to distinguish guard failure from logic failure. If the guard is per-function or bypassed, the attacker receives a double refund of currencyAmount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 30281,
+  "llm_s": 23.74,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L09b2_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x0000000000000000000000000000000000000Bad": 1000000000000000000000,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1653437770000892
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X441_L09b2_r4.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "no double refund: 10000000000000000000000 != 11000000000000000000000",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.122004315002414
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2",
+  "parent": "L02",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Reentrancy into updateParticipation to inflate allocation during refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "In the token callback, call updateParticipation with a signed request increasing tokenAmount/currencyAmount for the same participation while cancelParticipation's refund is in flight. The stale participation info still shows the old amounts, so update may compute deltas against uncleared state. This tests cross-function CEI and nonReentrant interaction."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24417,
+  "llm_s": 10.66,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10b1b2",
+  "parent": "L07",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Signature replay across cancel and participate in callback",
+   "entry": "cancelParticipation",
+   "actor": "relayer or attacker",
+   "plan": "Use a valid cancelParticipation signature; in the token callback, replay the same signature or a malleable variant against participate/updateParticipation. Tests whether signature nonce and domain separation prevent reusing signed requests during reentrancy. If replay succeeds, the attacker can create a second participation without a fresh signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 38052,
+  "llm_s": 12.89,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "test/exhibit/X441_L10b1b2_r3.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000Bad": 2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 2000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.2218409810011508
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b3",
+  "parent": "L09b2",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Recursive cancelParticipation callback for double refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "Use a malicious token callback during safeTransfer to re-invoke cancelParticipation with the same launchParticipationId and signature. Because participation state is not cleared before the refund, a second refund path may pass checks before nonReentrant reverts; wrap the callback in a helper that catches reverts to distinguish guard failure from logic failure. If the guard is per-function or bypassed, the attacker receives a double refund of currencyAmount."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24600,
+  "llm_s": 9.49,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11b1b3",
+  "parent": "L10b1b2",
+  "mutation": "Use a different entry point that reaches the same root cause (e.g. a WithSig variant or a sibling function).",
+  "hypothesis": {
+   "title": "Signature replay across cancel and participate in callback",
+   "entry": "cancelParticipation",
+   "actor": "relayer or attacker",
+   "plan": "Use a valid cancelParticipation signature; in the token callback, replay the same signature or a malleable variant against participate/updateParticipation. Tests whether signature nonce and domain separation prevent reusing signed requests during reentrancy. If replay succeeds, the attacker can create a second participation without a fresh signature."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23979,
+  "llm_s": 10.46,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2b3",
+  "parent": "L00",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Direct reentrancy from refund callback into participate() (nonReentrant boundary test)",
+   "entry": "cancelParticipation",
+   "actor": "attacker (malicious ERC20 deployer and participant)",
+   "plan": "Deploy a token whose transfer callback calls participate() with a second signed ParticipationRequest for the same launch group while cancelParticipation has refunded but not cleared info.tokenAmount/currencyAmount. This directly tests the claim's weakest assumption: both functions are nonReentrant, so the callback should revert unless the guard is bypassed or the callback executes outside the guarded frame. If it succeeds, the attacker obtains extra allocation against stale accounting."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24426,
+  "llm_s": 12.06,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04b3b4",
+  "parent": "L01",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Recursive cancelParticipation callback for double refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "Use a malicious token callback during safeTransfer to re-invoke cancelParticipation with the same launchParticipationId and signature. Because participation state is not cleared before the refund, a second refund path may pass checks before nonReentrant reverts; wrap the callback in a helper that catches reverts to distinguish guard failure from logic failure. If the guard is per-function or bypassed, the attacker receives a double refund of currencyAmount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L11b1b3b4",
+  "parent": "L07",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Signature replay across cancel and participate in callback",
+   "entry": "cancelParticipation",
+   "actor": "relayer or attacker",
+   "plan": "Use a valid cancelParticipation signature; in the token callback, replay the same signature or a malleable variant against participate/updateParticipation. Tests whether signature nonce and domain separation prevent reusing signed requests during reentrancy. If replay succeeds, the attacker can create a second participation without a fresh signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L06b1b2b3b4",
+  "parent": "L02",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Reentrancy into updateParticipation to inflate allocation during refund",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "In the token callback, call updateParticipation with a signed request increasing tokenAmount/currencyAmount for the same participation while cancelParticipation's refund is in flight. The stale participation info still shows the old amounts, so update may compute deltas against uncleared state. This tests cross-function CEI and nonReentrant interaction."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

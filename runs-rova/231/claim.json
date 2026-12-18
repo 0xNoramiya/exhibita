@@ -1,0 +1,31 @@
+{
+ "report_id": "231",
+ "claimed_severity": "High",
+ "title": "`maxTokenAmountPerUser` limit can be bypassed when currency token has less decimals than the launch token.",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "The payment currency token has fewer decimals than the launch token (e.g., 6-decimal USDC vs 18-decimal LaunchToken)",
+  "Attacker passes the launch participation checks and has an existing participation"
+ ],
+ "attacker_capabilities": [
+  "Any participant able to call updateParticipation on their own participation"
+ ],
+ "attack_steps": [
+  "Initiate a participation with a small token amount",
+  "Call updateParticipation to increase the allocation, exploiting the direct comparison of userTokenAmount against additionalCurrencyAmount/refundCurrencyAmount without decimal normalization",
+  "Bypass the maxTokenAmountPerUser check and allocate more tokens than the limit"
+ ],
+ "claimed_impact": "An attacker can bypass the maxTokenAmountPerUser limit and allocate more tokens than allowed, causing unfair token distribution and financial loss for other participants.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "participate",
+  "updateParticipation"
+ ]
+}

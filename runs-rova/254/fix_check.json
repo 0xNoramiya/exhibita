@@ -1,0 +1,30 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -483,5 +483,5 @@\n         );\n         // Validate request signature is from signer role\n-        _validateRequestSignature(keccak256(abi.encode(request)), signature);\n+        _validateRequestSignature(keccak256(abi.encode(\"ClaimRefundRequest\", request)), signature);\n         // Validate participation exists and user id matches\n         ParticipationInfo storage info = launchGroupParticipations[request.launchParticipationId];\n",
+ "fix_locations": [
+  "Launch:claimRefund"
+ ],
+ "root_cause": "CancelParticipationRequest and ClaimRefundRequest have identical field layouts, so keccak256(abi.encode(request)) produces the same hash and a cancel signature can be replayed as a claim refund signature.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "InvalidSignature()",
+  "impacts": {
+   "token_decimals": 18,
+   "cond_victim_signature": 1
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: InvalidSignature()",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls claimRefund and succeeds by replaying a cancel-participation signature as a refund signature, exactly the cross-struct signature replay the report describes and the fix closes by adding a request-type discriminator."
+ }
+}

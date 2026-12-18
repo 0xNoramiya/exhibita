@@ -1,0 +1,23 @@
+{
+ "report_id": "312",
+ "claimed_severity": "High",
+ "title": "`userTokens` accounting in `Launch.sol::updateParticipation` is updated incorrectly and can lead to loss of user funds, DOS and a broken invariant",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "For the token on sale to have the same decimal precision as one of the accepted payment currencies, such as the ERC20 Move token."
+ ],
+ "attacker_capabilities": [],
+ "attack_steps": [],
+ "claimed_impact": "As users do not have much control for how the sales turn out, in a scenario where a user is issued a refund, when they try to claim their refund, `processRefund()` would underflow due to this part of the code in the function `userTokens.set(info.userId, userTokenAmount - info.tokenAmount);` as `info.tokenAmount would have a higher amount stored than `userTokenAmount` retrieved from `userTokens`, thus causing locked userfunds for users trying to claim refunds. This is a significant impact being caused by this error that can trickle down to other key functions in this contract such as users bein",
+ "impact_type": "fund_loss",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

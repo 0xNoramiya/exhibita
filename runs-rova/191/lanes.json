@@ -1,0 +1,464 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct min-boundary reduction reverts due to currency/token unit mix",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "User deposits 100 USDC at 2 USDC per protocol token, receiving 50 tokens, with minTokenAmountPerUser set to 40 tokens. User calls updateParticipation to reduce by 20 USDC, which is exactly 10 tokens, leaving 40 tokens. The contract subtracts the 20 USDC currency refund from the 50-token balance and evaluates 30 < 40, reverting a valid update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 21858,
+  "llm_s": 11.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1526303880018531
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max allocation breached on increase when token price is below 1:1",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "Configure token price at 0.5 USDC per token and maxTokenAmountPerUser at 102 tokens. User holds 99 tokens and calls updateParticipation to add 2 USDC, which should add 4 tokens and reach 103 tokens. The mixed-unit check adds 2 to 99 and sees 101 <= 102, allowing the user to exceed the max."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17297,
+  "llm_s": 8.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L01_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -51500000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 51500000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.214256334998936
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust reduction at min boundary falsely reverts at high token price",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "Set token price to 100 USDC per token and minTokenAmountPerUser to 10 tokens. User holds 10.01 tokens and calls updateParticipation to reduce by 1 USDC, exactly 0.01 tokens, landing exactly on the minimum. The check subtracts 1 from 10.01 and reverts because 9.01 < 10."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 22171,
+  "llm_s": 11.7,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1938042610054254
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature/relayer update path blocked by mixed-unit check",
+   "entry": "updateParticipation",
+   "actor": "relayer submitting for victim signer",
+   "plan": "Victim signs an UpdateParticipationRequest to reduce a 50-token position to the 40-token minimum at a 2:1 price. A relayer submits the signed request through the signature-based updateParticipation path. The contract performs the same currency-amount subtraction from token amount and reverts, preventing valid signed updates from being relayed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18932,
+  "llm_s": 9.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L03_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.144342254003277
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-currency update mixes new currency amount with old token balance",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "A launch group enables USDC at 2:1 and a second currency at 0.5:1. User has a USDC participation representing 50 tokens and submits updateParticipation specifying the second currency amount for the same participation. The min/max check combines the new currency-denominated amount with the old token balance, causing either a false revert or an undercounted max breach."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 11517,
+  "llm_s": 16.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2127870789990993
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC777 refund callback reenters updateParticipation with stale token balance",
+   "entry": "updateParticipation",
+   "actor": "malicious currency token holder",
+   "plan": "Use an ERC777-style currency token as the launch currency so refund transfers invoke a callback hook. During updateParticipation, the refund transfer callback attempts to reenter updateParticipation for the same participation before state finalization. This tests whether nonReentrant fully blocks callback-based exploitation of the mixed-unit min/max check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22691,
+  "llm_s": 13.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan-funded max breach followed by cancellation",
+   "entry": "updateParticipation",
+   "actor": "flash-loan attacker",
+   "plan": "Attacker flash-borrows the launch currency and participates near maxTokenAmountPerUser at a 0.5 USDC-per-token price. Attacker then calls updateParticipation with a small currency increase that undercounts the token increase and pushes the position above max. Attacker cancels the participation to recover funds and repay the flash loan."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18204,
+  "llm_s": 9.56,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 50000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1550000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 50000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1845320380016346
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Manager raises min after participation, then valid reduction reverts",
+   "entry": "updateParticipation",
+   "actor": "manager and participating user",
+   "plan": "User participates with 50 tokens at a 2:1 price. Manager later raises minTokenAmountPerUser to 45 tokens. User calls updateParticipation to reduce by 10 USDC, exactly 5 tokens, landing on 45 tokens. The check subtracts 10 from 50 and reverts because 40 < 45."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 17597,
+  "llm_s": 7.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000001": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 1
+    },
+    "stalled_at": null,
+    "wall_s": 1.232465865999984
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Exact max-boundary increase falsely reverts when price is above 1:1",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "Set token price to 2 USDC per token and maxTokenAmountPerUser to 50 tokens. User holds 49 tokens and calls updateParticipation to add 2 USDC, exactly 1 token, reaching the max. The check adds 2 to 49 and reverts because 51 > 50."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16298,
+  "llm_s": 6.74,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L08_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -98000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 98000000000000000000,
+     "exhibit_raw:victim_loss": 98000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.250654913004837
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value update after min increase may bypass configured minimum",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "Manager raises minTokenAmountPerUser above an existing user's token balance. User calls updateParticipation with currencyAmount set to zero. If the check uses the zero currency amount instead of the user's token balance, the no-op update may pass while the user remains below the configured minimum."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20045,
+  "llm_s": 11.07,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L09_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3075318349947338
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "1:1 price control test for weakest assumption",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "Set token price exactly 1:1, minTokenAmountPerUser to 40, and give the user 50 tokens. User calls updateParticipation to reduce by 10 USDC, exactly 10 tokens, leaving 40 tokens. The check evaluates 50 - 10 = 40 and passes, confirming the claimed bug depends on the non-1:1 price assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 15059,
+  "llm_s": 5.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L10_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1480020599992713
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Decimals mismatch lets reduction fall below min",
+   "entry": "updateParticipation",
+   "actor": "participating user",
+   "plan": "Use an 18-decimal protocol token and 6-decimal currency at 2 USDC per token, with minTokenAmountPerUser set to 40e18 tokens. User holds 50e18 tokens and calls updateParticipation to reduce by 30e6 USDC, which is 15e18 tokens, leaving 35e18 tokens. The check subtracts 30e6 from 50e18 and still sees a value above 40e18, allowing the user to fall below the minimum."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16159,
+  "llm_s": 6.82,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X191_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x0000000000000000000000000000000000000005": 30000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 30000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 30000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2331192220008234
+   }
+  ]
+ }
+]

@@ -1,0 +1,32 @@
+{
+ "report_id": "175",
+ "claimed_severity": "High",
+ "title": "userTokenAmount is updated based on refundCurrencyAmount, causing improper update values",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "User has an existing participation in a launch group",
+  "Launch group allows updates (finalizesAtParticipation = false)",
+  "User calls updateParticipation with a new token amount different from their current participation"
+ ],
+ "attacker_capabilities": [
+  "any user with an existing participation in a launch group"
+ ],
+ "attack_steps": [
+  "Participate in a launch group with a given token amount and payment currency amount",
+  "Call updateParticipation to increase the token amount, paying additional currency",
+  "Contract computes additionalCurrencyAmount as the currency delta and adds it to userTokenAmount instead of the token delta, inflating recorded user tokens",
+  "Alternatively, call updateParticipation to decrease the token amount; contract subtracts refundCurrencyAmount from userTokenAmount, leaving more tokens recorded than deserved or reverting on underflow"
+ ],
+ "claimed_impact": "Users are over-allocated or under-allocated tokens relative to what they paid, and updates can revert due to underflow, locking funds or preventing position adjustments.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

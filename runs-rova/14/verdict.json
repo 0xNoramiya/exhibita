@@ -1,0 +1,200 @@
+{
+ "report_id": "14",
+ "verdict": "UNCONFIRMED",
+ "title": "Withdrawal Role Management Vulnerability Prevents Emergency Access Control Recovery",
+ "claimed_severity": "Medium",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000cafE": 0,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "Launch:contract-level",
+  "Launch:initialize"
+ ],
+ "fix_root_cause": "WITHDRAWAL_ROLE is set as its own admin, so if all holders are lost or compromised, DEFAULT_ADMIN_ROLE cannot grant or revoke the role, permanently locking withdrawal access.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3030068,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000cafE": 0,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.grantRole",
+   "launch.grantRole",
+   "launch.revokeRole",
+   "launch.renounceRole",
+   "launch.grantRole",
+   "launch.grantRole",
+   "launch.withdraw",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.grantRole",
+   "launch.grantRole",
+   "launch.grantRole",
+   "launch.withdraw",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.grantRole",
+   "launch.grantRole"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "admin should not be able to grant WITHDRAWAL_ROLE",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L10",
+ "winning_round": 3,
+ "rounds_run": 3,
+ "attempts": 36,
+ "lanes": 18,
+ "closest": {
+  "lane": "L10",
+  "round": 3,
+  "status": "pass",
+  "score": 87.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+  "stalled_at": "claim alignment: the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+  "code_path": "test/exhibit/X14_L10_r3.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L09",
+   "round": 1,
+   "verdict": "different_bug",
+   "detail": "The report claims the admin cannot recover the withdrawal role because manage_role is restricted to withdrawal-role members, but the exploit instead has a compromised withdrawal-role member call setWithdrawalAddress and withdraw to steal funds, a different authorization flaw.",
+   "fix_locations": [
+    "Launch:initialize",
+    "Launch:setWithdrawalAddress"
+   ]
+  },
+  {
+   "lane": "L10",
+   "round": 1,
+   "verdict": "different_bug",
+   "detail": "The report claims the admin cannot recover the withdrawal role because manage_role requires withdrawal-role membership, but the exploit instead hijacks a victim's participation via updateParticipation's missing ownership check and cancels it to steal the refund.",
+   "fix_locations": [
+    "Launch:updateParticipation"
+   ]
+  },
+  {
+   "lane": "L03",
+   "round": 2,
+   "verdict": "different_bug",
+   "detail": "The report claims a recovery failure where the admin cannot add a withdrawal-role member because WITHDRAWAL_ROLE is self-administered, but the exploit instead uses grantRole and withdraw to obtain or use withdrawal privileges and drain funds, a different attack path and harm.",
+   "fix_locations": [
+    "Launch:initialize"
+   ]
+  },
+  {
+   "lane": "L10",
+   "round": 2,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L09",
+   "round": 3,
+   "verdict": "different_bug",
+   "detail": "The report claims the admin cannot recover the withdrawal role via manage_role when withdrawal members are unavailable, but the exploit instead uses a withdrawal-role member to call setWithdrawalAddress and withdraw funds, exploiting the redirect flaw rather than the claimed recovery failure.",
+   "fix_locations": [
+    "Launch:initialize",
+    "Launch:setWithdrawalAddress"
+   ]
+  },
+  {
+   "lane": "L10",
+   "round": 3,
+   "verdict": "misaligned",
+   "detail": "the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+   "fix_locations": [
+    "Launch:contract-level",
+    "Launch:initialize"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 954.12,
+ "tokens": 828968,
+ "llm": {
+  "calls": 52,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 36,
+   "fix": 8,
+   "match": 6
+  },
+  "prompt_tokens": 499370,
+  "completion_tokens": 329598,
+  "median_tokens_per_s": 1096.4948698868004,
+  "p90_tokens_per_s": 1333.1316320506928,
+  "median_ttft_s": 2.3545194219987025,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 493.57
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit demonstrates the claimed withdrawal-role recovery failure by removing the withdrawal role and showing that the admin cannot grant it back, matching the self-administered WITHDRAWAL_ROLE flaw fixed by allowing DEFAULT_ADMIN_ROLE to grant/revoke it."
+ },
+ "finished_at": 1797594711.9128575
+}

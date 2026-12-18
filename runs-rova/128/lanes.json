@@ -1,0 +1,594 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two minimum participations, lower one to min-1",
+   "entry": "updateParticipation",
+   "actor": "attacker/user",
+   "plan": "Create two participations in the same launchGroupId, each at minTokenAmountPerUser. Submit updateParticipation for one participation with new amount minTokenAmountPerUser - 1. The hypothesis is that the contract checks the user's aggregate across both participations, so the update is accepted despite the individual participation being below the minimum."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 42483,
+  "llm_s": 23.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x7214cf8db93d0cb47e7fd82c195cc48c3b7f591dd48f8e001490e27a05e383c4)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.1763617920005345
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signed relayer update below minimum",
+   "entry": "updateParticipation",
+   "actor": "relayer/signer",
+   "plan": "The user creates two qualifying participations and signs an UpdateParticipationRequest lowering one participation to minTokenAmountPerUser - 1. A relayer submits the signed request through updateParticipation. This tests whether the signature-based path applies the same faulty aggregate min check as the direct path."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 33313,
+  "llm_s": 13.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0xfa36422a39a8e33d5ba42c46a5f206d0aec3c5c95686db1a778ba12b020d436a)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.2218456070040702
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L01_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1499000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2972705600041081
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust update while large sibling preserves aggregate",
+   "entry": "updateParticipation",
+   "actor": "attacker/user",
+   "plan": "Create one large participation and one participation at the minimum for the same launchGroupId. Update the minimum participation to 1 wei or the smallest nonzero amount while the large sibling keeps the user total above minTokenAmountPerUser. Verify that the sub-min participation is accepted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 45020,
+  "llm_s": 29.98,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value update with two minimum participations",
+   "entry": "updateParticipation",
+   "actor": "user",
+   "plan": "Create two participations exactly at minTokenAmountPerUser. Update one participation to zero. Because the other participation alone equals the minimum, an aggregate check can still pass while one participation is left at zero."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 42723,
+  "llm_s": 24.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L03_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 2000000000000000000000 [2e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.2628791609968175
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cancel sibling then update remaining below minimum",
+   "entry": "cancelParticipation",
+   "actor": "attacker/user",
+   "plan": "Create two participations, cancel one, then update the remaining participation to minTokenAmountPerUser - 1. This tests whether the aggregate check counts canceled or stale participations instead of only active ones; if stale totals are used, the sub-min update passes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 45317,
+  "llm_s": 24.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1600000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 400000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1600000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2122463280029478
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-funded large sibling enables sub-min update",
+   "entry": "participate",
+   "actor": "flash-loan attacker",
+   "plan": "Borrow tokens, create a large participation plus a minimum-sized participation, update the minimum participation to dust while the aggregate is high, then cancel the large participation to recover funds. This leaves a sub-min participation after the temporary aggregate support is removed."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 42265,
+  "llm_s": 25.48,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L05_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 499000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 499000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1871604589978233
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Manager raises minimum after participations exist",
+   "entry": "setLaunchGroupSettings",
+   "actor": "manager/admin",
+   "plan": "The manager raises minTokenAmountPerUser after users already hold multiple participations. A user then updates one participation to the new minimum minus one while another participation keeps the aggregate above the new minimum. This tests settings-change ordering against the faulty update check."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22506,
+  "llm_s": 15.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L06_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account aggregation scope test",
+   "entry": "updateParticipation",
+   "actor": "attacker with two accounts",
+   "plan": "Two attacker-controlled accounts create participations in the same launchGroupId. From one account with multiple participations, update one participation below the minimum while the second account's participation is also present. This tests whether the min check accidentally aggregates across accounts or only across the acting userId."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 35644,
+  "llm_s": 16.75,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L07_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "update below min should have succeeded if cross-account aggregation bug exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.updateParticipation reverted: MinUserTokenAllocationNotReached",
+    "wall_s": 1.1648440169956302
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L07_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x0000000000000000000000000000000000000000000000000000000000000001)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.1611053369997535
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Single-participation control for weakest assumption",
+   "entry": "updateParticipation",
+   "actor": "user",
+   "plan": "Create only one participation at minTokenAmountPerUser and update it to minTokenAmountPerUser - 1. If the contract incorrectly checks the user's aggregate, the aggregate equals the new amount and should fail; if it passes, the root cause is broader than the multiple-participation precondition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 37586,
+  "llm_s": 17.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "single-participation update below min should succeed if bug exists",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.updateParticipation reverted: MinUserTokenAllocationNotReached",
+    "wall_s": 1.1383002319998923
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L08_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -200000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1974808060040232
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max sibling update then target below minimum",
+   "entry": "updateParticipation",
+   "actor": "attacker/user",
+   "plan": "Create two participations, then first update the sibling participation to a very large or max amount. Next update the target participation to minTokenAmountPerUser - 1. This tests call ordering and the max-value regime while the aggregate remains far above the minimum."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 35.0,
+  "tokens": 35786,
+  "llm_s": 17.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X128_L09_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 2000000000000000000000 [2e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1913903290042072
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L09_r2.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "target amount: 499000000000000000000 != 499999999999999999999",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.216990339999029
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Operator finalizes winner then user updates non-winner",
+   "entry": "finalizeWinners",
+   "actor": "operator/user",
+   "plan": "Create two participations and have the operator finalize one as a winner while the launch group remains active. The user then updates the non-winner participation to minTokenAmountPerUser - 1. This tests whether winner/finalization state changes the aggregate min calculation for updateParticipation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22517,
+  "llm_s": 15.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Sequential zeroing tests pre-update aggregate assumption",
+   "entry": "updateParticipation",
+   "actor": "attacker/user",
+   "plan": "Create two participations exactly at minTokenAmountPerUser. Update the first participation to zero, then update the second participation to zero. If the aggregate check uses the pre-update total, the second update passes because the pre-update total is still the minimum, leaving all participations below the limit."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22518,
+  "llm_s": 14.96,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L04",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Cancel sibling then update remaining below minimum",
+   "entry": "cancelParticipation",
+   "actor": "attacker/user",
+   "plan": "Create two participations, cancel one, then update the remaining participation to minTokenAmountPerUser - 1. This tests whether the aggregate check counts canceled or stale participations instead of only active ones; if stale totals are used, the sub-min update passes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 14127,
+  "llm_s": 3.59,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L06b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "broken_invariant": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1600000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 400000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1600000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2221067739956197
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Multi-account aggregation scope test",
+   "entry": "updateParticipation",
+   "actor": "attacker with two accounts",
+   "plan": "Two attacker-controlled accounts create participations in the same launchGroupId. From one account with multiple participations, update one participation below the minimum while the second account's participation is also present. This tests whether the min check accidentally aggregates across accounts or only across the acting userId."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 17457,
+  "llm_s": 6.03,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L10b1_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x0000000000000000000000000000000000000000000000000000000000000001)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.1762026060023345
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L08",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Single-participation control for weakest assumption",
+   "entry": "updateParticipation",
+   "actor": "user",
+   "plan": "Create only one participation at minTokenAmountPerUser and update it to minTokenAmountPerUser - 1. If the contract incorrectly checks the user's aggregate, the aggregate equals the new amount and should fail; if it passes, the root cause is broader than the multiple-participation precondition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 11728,
+  "llm_s": 11.64,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X128_L11b1_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "MaxUserParticipationsReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.participate reverted: MaxUserParticipationsReached",
+    "wall_s": 1.1423694610057282
+   }
+  ]
+ }
+]

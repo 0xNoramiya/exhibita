@@ -1,0 +1,28 @@
+{
+ "report_id": "128",
+ "claimed_severity": "Medium",
+ "title": "The protocol incorrectly checks minTokenAmountPerUser for updateParticipation requests.",
+ "target_contracts": [
+  "Launch"
+ ],
+ "target_functions": [
+  "updateParticipation"
+ ],
+ "preconditions": [
+  "User has several participations for a single launchGroupId"
+ ],
+ "attacker_capabilities": [
+  "any user with multiple participations in a launch group"
+ ],
+ "attack_steps": [
+  "User creates several participations for a single launch group.",
+  "User updates one of the participations to an amount lower than minTokenAmount, which passes because the check compares against the user's total token amount across participations rather than the new participation amount."
+ ],
+ "claimed_impact": "Users can update a participation to an amount below the minTokenAmountPerUser limit, so the minimum amount limit is enforced incorrectly.",
+ "impact_type": "accounting",
+ "has_coded_poc": false,
+ "coded_poc": null,
+ "report_functions": [
+  "updateParticipation"
+ ]
+}

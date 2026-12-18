@@ -1,0 +1,1119 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct normal increase inflates userTokenAmount by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker first calls participate with a normal token amount in a launch group where finalizesAtParticipation=false and the currency price is not 1. They then call updateParticipation to increase the token amount, paying the additional currency. The hypothesis is that the contract adds the additionalCurrencyAmount to userTokenAmount instead of the token delta, so the attacker's recorded allocation exceeds the tokens actually purchased."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 68170,
+  "llm_s": 27.71,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L00_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 10000000000000000000000 [1e22])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.2721101389979594
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X175_L00_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 3000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.23067641799571
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L00_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 1000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 3000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.167136495001614
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct decrease causes underflow or residual over-allocation",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates with a normal token amount and then calls updateParticipation to reduce the token amount. If the contract subtracts refundCurrencyAmount from userTokenAmount, a price above 1 can underflow and revert, while a price below 1 can leave an inflated residual token balance. This tests both the revert/lock impact and the under-allocation/over-allocation accounting impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 76423,
+  "llm_s": 38.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X175_L01_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1411898100050166
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X175_L01_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -250000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.3087503110000398
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust increase with high currency-per-token ratio",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates with a dust token amount and updates by the smallest possible token increase while the launch currency has a high price or decimal mismatch. The additionalCurrencyAmount is large relative to the token delta, so adding it to userTokenAmount should massively inflate the recorded allocation. The attacker then attempts to use the inflated position in later finalization/refund flows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 65188,
+  "llm_s": 28.14,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L02_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2181790179965901
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X175_L02_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.272518454999954
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L02_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1,
+     "inflated_token_amount": 999000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2524349220038857
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-size increase funded by flash loan",
+   "entry": "updateParticipation",
+   "actor": "attacker with flash-loan-style funding",
+   "plan": "Attacker participates with a small amount, then flash-borrows the launch currency and calls updateParticipation to jump to the maximum allowed token amount. The currency delta is added to userTokenAmount instead of the token delta, creating a large recorded allocation. After finalization or refund processing, the attacker repays the flash loan and attempts to extract value from the inflated position."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 67816,
+  "llm_s": 24.05,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L03_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 2500000000000000000000 [2.5e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1423016090047895
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X175_L03_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 2000000000000000000000 [2e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1976233440000215
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L03_r4.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 2000000000000000000000 [2e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1103406620022724
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Two-account relayer submits signed increase",
+   "entry": "updateParticipation",
+   "actor": "attacker-controlled relayer and signer accounts",
+   "plan": "Attacker controls two accounts: account A participates, and account B submits a signed updateParticipation request increasing A's token amount. The signature path should preserve the same accounting bug, inflating A's userTokenAmount by the currency delta while B pays or relays the transaction. This tests whether WithSig/relayer execution bypasses any direct-call assumptions."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 75775,
+  "llm_s": 35.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L04_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000006": -750000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1949995140021201
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X175_L04_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000006": -750000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2298178620039835
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-based decrease with dust token delta",
+   "entry": "updateParticipation",
+   "actor": "signer with relayer submission",
+   "plan": "A signer with an existing participation signs a decrease update with a dust token reduction, and a relayer submits it. If the contract subtracts refundCurrencyAmount from userTokenAmount, the dust token delta can produce a large currency subtraction, causing underflow/revert or corrupting the remaining allocation. This tests the signature path and dust value regime for the decrease branch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 81746,
+  "llm_s": 39.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L05_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X175_L05_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1999999999999999999998,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1999999999999999999998,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2623604000036721
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L05_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000006": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1999999999999999999998,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1999999999999999999998,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1308413079968886
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cross-currency update mismatches refund currency and token accounting",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates using currency A, then calls updateParticipation specifying currency B with a different price or decimal configuration. The contract computes a refundCurrencyAmount in one currency context but applies it to userTokenAmount, which is token-denominated. This tests whether cross-currency updates amplify the currency-delta/token-delta mismatch."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22617,
+  "llm_s": 15.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated increase/decrease oscillation accumulates accounting drift",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates, then alternates updateParticipation increases and decreases several times in one launch group. Each update applies a currency delta to userTokenAmount instead of the token delta, so rounding and price differences can accumulate into a large inflated or underflowed recorded balance. The attacker then finalizes or claims refunds to realize the drift."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22615,
+  "llm_s": 14.62,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L07_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Same token amount but currency switch corrupts userTokenAmount",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates in currency A and calls updateParticipation with the same token amount but currency B. The token delta is zero, but if the contract still applies a nonzero refundCurrencyAmount or currency delta to userTokenAmount, the recorded allocation changes despite no token change. This tests the claim's weakest assumption that the new token amount must differ from the current participation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 19461,
+  "llm_s": 11.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L08_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Price-equals-one control tests whether mismatch is necessary",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates and updates in a launch group configured so that one currency unit equals one token unit and decimals align. If userTokenAmount is updated by currency delta, this case should produce little or no corruption, helping distinguish the root cause from unrelated update logic. This is a control hypothesis against the claim's assumption that any update corrupts accounting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 68957,
+  "llm_s": 27.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L09_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "AccessControlUnauthorizedAccount(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.setLaunchGroupCurrency reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.1812202470027842
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X175_L09_r3.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "AccessControlUnauthorizedAccount(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.setLaunchGroupCurrency reverted: AccessControlUnauthorizedAccount",
+    "wall_s": 1.1577705199961201
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L09_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.133970536000561
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Manager changes currency config between participate and update",
+   "entry": "updateParticipation",
+   "actor": "manager plus attacker",
+   "plan": "Attacker participates under one currency configuration, then a manager calls setLaunchGroupCurrency or toggles currency settings before the attacker updates. The update computes refundCurrencyAmount under the changed price/decimals and applies it to the old userTokenAmount. This tests whether the bug is amplified when currency configuration is not static between participation and update."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 75596,
+  "llm_s": 33.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.234978978005529
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X175_L10_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1600000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1600000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2789474790042732
+   },
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 4,
+    "file": "test/exhibit/X175_L10_r4.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1600000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1600000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1122106479961076
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cancel after inflated update to test downstream refund/accounting",
+   "entry": "cancelParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker first performs an updateParticipation increase that inflates userTokenAmount via the currency delta, then calls cancelParticipation while the group is active. The cancellation path may trust the corrupted userTokenAmount when computing refunds or remaining participation state. This tests whether the accounting error propagates into cancellation and fund-locking behavior rather than only affecting the update itself."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 85120,
+  "llm_s": 43.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X175_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 5000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 5000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1689958029965055
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 3,
+    "file": "test/exhibit/X175_L11_r3.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 5000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 5000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2520212160015944
+   },
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1",
+  "parent": "L10",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Manager changes currency config between participate and update",
+   "entry": "updateParticipation",
+   "actor": "manager plus attacker",
+   "plan": "Attacker participates under one currency configuration, then a manager calls setLaunchGroupCurrency or toggles currency settings before the attacker updates. The update computes refundCurrencyAmount under the changed price/decimals and applies it to the old userTokenAmount. This tests whether the bug is amplified when currency configuration is not static between participation and update."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23462,
+  "llm_s": 10.92,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L02",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Dust increase with high currency-per-token ratio",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates with a dust token amount and updates by the smallest possible token increase while the launch currency has a high price or decimal mismatch. The additionalCurrencyAmount is large relative to the token delta, so adding it to userTokenAmount should massively inflate the recorded allocation. The attacker then attempts to use the inflated position in later finalization/refund flows."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23975,
+  "llm_s": 14.19,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L04",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Two-account relayer submits signed increase",
+   "entry": "updateParticipation",
+   "actor": "attacker-controlled relayer and signer accounts",
+   "plan": "Attacker controls two accounts: account A participates, and account B submits a signed updateParticipation request increasing A's token amount. The signature path should preserve the same accounting bug, inflating A's userTokenAmount by the currency delta while B pays or relays the transaction. This tests whether WithSig/relayer execution bypasses any direct-call assumptions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23948,
+  "llm_s": 12.16,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2",
+  "parent": "L00",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Direct normal increase inflates userTokenAmount by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker first calls participate with a normal token amount in a launch group where finalizesAtParticipation=false and the currency price is not 1. They then call updateParticipation to increase the token amount, paying the additional currency. The hypothesis is that the contract adds the additionalCurrencyAmount to userTokenAmount instead of the token delta, so the attacker's recorded allocation exceeds the tokens actually purchased."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24203,
+  "llm_s": 11.43,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2",
+  "parent": "L05",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Signature-based decrease with dust token delta",
+   "entry": "updateParticipation",
+   "actor": "signer with relayer submission",
+   "plan": "A signer with an existing participation signs a decrease update with a dust token reduction, and a relayer submits it. If the contract subtracts refundCurrencyAmount from userTokenAmount, the dust token delta can produce a large currency subtraction, causing underflow/revert or corrupting the remaining allocation. This tests the signature path and dust value regime for the decrease branch."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24408,
+  "llm_s": 14.37,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2",
+  "parent": "L10",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Manager changes currency config between participate and update",
+   "entry": "updateParticipation",
+   "actor": "manager plus attacker",
+   "plan": "Attacker participates under one currency configuration, then a manager calls setLaunchGroupCurrency or toggles currency settings before the attacker updates. The update computes refundCurrencyAmount under the changed price/decimals and applies it to the old userTokenAmount. This tests whether the bug is amplified when currency configuration is not static between participation and update."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 24233,
+  "llm_s": 12.37,
+  "attempts": [
+   {
+    "round": 3,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2b3",
+  "parent": "L01",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "Direct decrease causes underflow or residual over-allocation",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates with a normal token amount and then calls updateParticipation to reduce the token amount. If the contract subtracts refundCurrencyAmount from userTokenAmount, a price above 1 can underflow and revert, while a price below 1 can leave an inflated residual token balance. This tests both the revert/lock impact and the under-allocation/over-allocation accounting impact."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23933,
+  "llm_s": 13.78,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07b1b2b3",
+  "parent": "L02",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Dust increase with high currency-per-token ratio",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates with a dust token amount and updates by the smallest possible token increase while the launch currency has a high price or decimal mismatch. The additionalCurrencyAmount is large relative to the token delta, so adding it to userTokenAmount should massively inflate the recorded allocation. The attacker then attempts to use the inflated position in later finalization/refund flows."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23978,
+  "llm_s": 10.56,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1b2b3",
+  "parent": "L04",
+  "mutation": "Switch the acting role: try a different account type (victim, worker, signer, relayer) for the key step.",
+  "hypothesis": {
+   "title": "Two-account relayer submits signed increase",
+   "entry": "updateParticipation",
+   "actor": "attacker-controlled relayer and signer accounts",
+   "plan": "Attacker controls two accounts: account A participates, and account B submits a signed updateParticipation request increasing A's token amount. The signature path should preserve the same accounting bug, inflating A's userTokenAmount by the currency delta while B pays or relays the transaction. This tests whether WithSig/relayer execution bypasses any direct-call assumptions."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 23959,
+  "llm_s": 13.04,
+  "attempts": [
+   {
+    "round": 4,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06b1b2b3b4",
+  "parent": "L00",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Direct normal increase inflates userTokenAmount by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker first calls participate with a normal token amount in a launch group where finalizesAtParticipation=false and the currency price is not 1. They then call updateParticipation to increase the token amount, paying the additional currency. The hypothesis is that the contract adds the additionalCurrencyAmount to userTokenAmount instead of the token delta, so the attacker's recorded allocation exceeds the tokens actually purchased."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L07b1b2b3b4",
+  "parent": "L02",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Dust increase with high currency-per-token ratio",
+   "entry": "updateParticipation",
+   "actor": "attacker (single EOA)",
+   "plan": "Attacker participates with a dust token amount and updates by the smallest possible token increase while the launch currency has a high price or decimal mismatch. The additionalCurrencyAmount is large relative to the token delta, so adding it to userTokenAmount should massively inflate the recorded allocation. The attacker then attempts to use the inflated position in later finalization/refund flows."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ },
+ {
+  "id": "L08b1b2b3b4",
+  "parent": "L05",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Signature-based decrease with dust token delta",
+   "entry": "updateParticipation",
+   "actor": "signer with relayer submission",
+   "plan": "A signer with an existing participation signs a decrease update with a dust token reduction, and a relayer submits it. If the contract subtracts refundCurrencyAmount from userTokenAmount, the dust token delta can produce a large currency subtraction, causing underflow/revert or corrupting the remaining allocation. This tests the signature path and dust value regime for the decrease branch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 0.0,
+  "tokens": 0,
+  "llm_s": 0.0,
+  "attempts": []
+ }
+]

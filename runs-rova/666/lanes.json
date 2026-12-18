@@ -1,0 +1,369 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Currency-to-token unit subtraction inflates refund (direct updateParticipation)",
+   "entry": "updateParticipation",
+   "actor": "attacker (KYC-verified)",
+   "plan": "Attacker participates at a low token price with a normal allocation, then calls updateParticipation requesting a smaller tokenAmount. Verify whether the contract subtracts refundCurrencyAmount (currency units) from userTokenAmount (token units), producing an inflated token refund and a reduced userTokenAmount that can drop below minTokenAmountPerUser without reverting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 20620,
+  "llm_s": 12.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X666_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1250000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2308880140044494
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Bypass minTokenAmountPerUser via repeated dust updates",
+   "entry": "updateParticipation",
+   "actor": "attacker (KYC-verified)",
+   "plan": "Attacker first participates with the minimum allowed allocation, then repeatedly calls updateParticipation with tokenAmount = 1 (dust) each time. Check whether the minTokenAmountPerUser check only applies on participate and whether the flawed refund math lets each update shrink token accounting while refunding disproportionate value."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22642,
+  "llm_s": 13.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-tokenAmount update to fully refund while keeping participation alive",
+   "entry": "updateParticipation",
+   "actor": "attacker (KYC-verified)",
+   "plan": "Attacker participates normally, then calls updateParticipation with tokenAmount = 0 (or the minimum the struct allows). Test whether the currency/token unit mismatch computes a refund larger than the original payment, and whether the participation record survives so it can be updated again or claimed as a winner."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 15703,
+  "llm_s": 57.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X666_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.updateParticipation reverted: InvalidRequest",
+    "wall_s": 1.1549562410000362
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value update to overflow/underflow accounting",
+   "entry": "updateParticipation",
+   "actor": "attacker (KYC-verified)",
+   "plan": "Attacker participates with a small allocation, then calls updateParticipation with tokenAmount near type(uint256).max. Check whether the currency-refund subtraction on token balances reverts, wraps, or corrupts tokensSold/userTokens accounting in a way that inflates the attacker's recorded token share."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22639,
+  "llm_s": 13.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "WithSig path: signed update on behalf of a victim",
+   "entry": "updateParticipation",
+   "actor": "attacker as signer/relayer using a victim's signature",
+   "plan": "Craft or replay a signed UpdateParticipationRequest (possibly front-running a victim's legitimate update from the mempool). Verify whether the signature scheme (launchId, userId, nonce) permits applying the flawed refund math against the victim's participation, reducing the victim's token allocation while currency is refunded to the attacker-controlled address."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 22605,
+  "llm_s": 11.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X666_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidRequest()",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "Launch.updateParticipation reverted: InvalidRequest",
+    "wall_s": 1.0573819939963869
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account farm: repeat inflated refunds across KYC'd accounts",
+   "entry": "updateParticipation",
+   "actor": "attacker with multiple KYC-verified accounts",
+   "plan": "Sybil accounts each participate at the minimum allocation, then each calls updateParticipation to trigger the inflated refund. Measure aggregate tokens drained across accounts versus total group allocation (maxTokenAmountPerUser / maxTokenAllocation) to test the claim of claiming up to 100% of launch tokens."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22646,
+  "llm_s": 14.36,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Price-regime change between participate and update",
+   "entry": "updateParticipation",
+   "actor": "attacker (KYC-verified), with MANAGER_ROLE adjusting price",
+   "plan": "Have a manager set a higher tokenPrice (via setLaunchGroupCurrency) after the attacker participates at a low price. Attacker then calls updateParticipation; check whether the refund is computed at the new price against old token amounts, amplifying the currency/token unit mismatch and the refund amount."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22646,
+  "llm_s": 14.92,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Update then cancel to double-extract refunds",
+   "entry": "cancelParticipation",
+   "actor": "attacker (KYC-verified)",
+   "plan": "Attacker participates, calls updateParticipation to trigger the inflated refund and corrupted userTokenAmount, then calls cancelParticipation on the same participation. Test whether the corrupted accounting allows a second refund or leaves tokensSold understated so the attacker can re-participate beyond limits."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22636,
+  "llm_s": 14.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Reentrancy via ERC777/fee-on-transfer currency callback",
+   "entry": "updateParticipation",
+   "actor": "attacker using a hook-capable currency token",
+   "plan": "If the launch group currency is an ERC777 or similar with transfer callbacks, attacker participates with it and calls updateParticipation from within the tokensReceived hook during the refund transfer. Check whether the nonReentrant guard covers the callback path and whether mid-refund state allows a second update with stale balances."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 20478,
+  "llm_s": 9.87,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X666_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "reentrancy did not succeed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.updateParticipation reverted: ReentrancyGuardReentrantCall",
+    "wall_s": 1.1411061309991055
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption test: does the check actually use mismatched units?",
+   "entry": "updateParticipation",
+   "actor": "researcher (white-box verification)",
+   "plan": "Read the updateParticipation refund computation directly and confirm whether refundCurrencyAmount is truly subtracted from userTokenAmount, or whether the code correctly converts currency to token units. This tests the claim's core premise; if conversion is correct, the exploit family collapses."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22634,
+  "llm_s": 15.16,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption test: is minTokenAmountPerUser enforced on updates?",
+   "entry": "updateParticipation",
+   "actor": "researcher (white-box verification)",
+   "plan": "Verify whether updateParticipation validates the new tokenAmount against currencyConfig.minTokenAmountPerUser (and maxTokenAmountPerUser). If updates are bounded by both min and max per-user limits and totals, the 'bypass allocation limits' impact is overstated even if units are mishandled."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22643,
+  "llm_s": 14.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X666_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "FinalizeWinners interaction with corrupted accounting",
+   "entry": "finalizeWinners",
+   "actor": "attacker (KYC-verified) + operator",
+   "plan": "Attacker corrupts userTokenAmount via the flawed update, then an operator calls finalizeWinners including the attacker's participation. Check whether the winner selection uses the corrupted (inflated) token amount, letting the attacker win a disproportionate share of the launch token distribution."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 16156,
+  "llm_s": 7.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X666_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 7500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 7500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1853381160035497
+   }
+  ]
+ }
+]

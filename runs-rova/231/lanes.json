@@ -1,0 +1,431 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Direct decimal-mismatch bypass via updateParticipation increase",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Set up a launch group with a 6-decimal currency (USDC) and an 18-decimal launch token, with maxTokenAmountPerUser set. Attacker first calls participate with a dust token amount, then calls updateParticipation requesting a larger tokenAmount. Check whether the maxTokenAmountPerUser comparison mixes token-denominated and currency-denominated values without scaling, allowing the limit to be exceeded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18164,
+  "llm_s": 10.63,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 1000000000000000000,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 1000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2372940900022513
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Bypass via currency-to-token ratio at extreme price regimes",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Configure currencyConfig with a very low price (tokenPrice such that 1 currency unit buys many token units). Attacker participates with the minimum, then updates with a tokenAmount just above maxTokenAmountPerUser. Verify whether the decimal mismatch combined with the price ratio makes the computed additionalCurrencyAmount small enough that checks pass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22582,
+  "llm_s": 12.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated dust updates to accumulate over the cap",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Attacker performs many small updateParticipation calls, each individually appearing under maxTokenAmountPerUser due to the unnormalized comparison, but cumulatively pushing userTokenAmount far above the cap. Track getParticipationInfo after each call to confirm the accumulated total exceeds the limit."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22569,
+  "llm_s": 14.12,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Downward-then-upward update to reset accounting",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Attacker first updates to reduce their allocation (refundCurrencyAmount path), then updates upward again. Test whether the refund/increase paths update userTokenAmount inconsistently so the cap check uses a stale or reset value, letting the attacker re-max repeatedly."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22565,
+  "llm_s": 11.91,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signature-replay style update with different tokenAmount",
+   "entry": "updateParticipation",
+   "actor": "attacker participant (forged/replayed sig)",
+   "plan": "Obtain a valid signed UpdateParticipationRequest, then call updateParticipation with the same userId/launchGroupId but a larger tokenAmount if the signature only covers selected fields (or replay across currencies with different decimals). Check whether signature validation covers tokenAmount and currency so the decimal-mismatch path can be driven with attacker-chosen values."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22588,
+  "llm_s": 15.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-currency switch to exploit differing decimals",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Manager enables two currencies on the launch group: an 18-decimal token and a 6-decimal stablecoin. Attacker participates in the 18-decimal currency, then calls updateParticipation switching to (or referencing) the 6-decimal currency. Verify whether currency switching skips decimal normalization and bypasses the per-user cap."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17948,
+  "llm_s": 8.53,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2293956970024738
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-amount update to probe check ordering",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Call updateParticipation with tokenAmount equal to current amount (zero delta) and with tokenAmount = 0 to observe which branch (additionalCurrencyAmount vs refundCurrencyAmount) executes and how userTokenAmount is compared. Use this to identify the exact unnormalized comparison and craft a just-over-cap update that slips through rounding."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 18896,
+  "llm_s": 11.55,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x00000000000000000000000000000000000A11cE": 5000000000,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 5000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 5000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.4081248760048766
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value boundary test of the cap comparison",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Call updateParticipation with tokenAmount near type(uint256).max (or maxTokenAmountPerUser * 10^12) under the 6-decimal currency. Check whether the unnormalized math under/overflows or compares in currency units, letting an astronomically large token allocation pass the cap check."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 20116,
+  "llm_s": 10.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L07_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.315119605998916
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption: decimal mismatch is actually required",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Run the same over-cap update with matching decimals (18/18 and 6/6). If the bypass works even with equal decimals, the claim's root cause is wrong and the real bug is elsewhere (e.g., comparing userTokenAmount against currency amounts regardless of decimals). This lane tests the claim's core assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 17882,
+  "llm_s": 8.31,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L08_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "MaxUserTokenAllocationReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x0000000000000000000000000000000000000000000000000000000000001234, 1000000000000000000000 [1e21], 2000000000000000000000 [2e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.updateParticipation reverted: MaxUserTokenAllocationReached",
+    "wall_s": 1.1737022000015713
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest assumption: cap enforced only on participate, not update",
+   "entry": "updateParticipation",
+   "actor": "attacker participant",
+   "plan": "Check whether maxTokenAmountPerUser is checked at all inside updateParticipation (vs only in participate). If the check is absent or only applied to the delta rather than the new total, the attacker simply participates under the cap then updates to any amount, with decimals being irrelevant."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 17468,
+  "llm_s": 8.78,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x00000000000000000000000000000000000A11cE": 6000000000,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 4000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 6000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 6000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1607095609942917
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "finalizeWinners accounting mismatch after bypass",
+   "entry": "finalizeWinners",
+   "actor": "operator (with attacker's oversized participation)",
+   "plan": "After the attacker accumulates tokens above maxTokenAmountPerUser via updateParticipation, have the operator call finalizeWinners including that participation. Verify whether finalization re-validates caps and whether getTokensSoldByLaunchGroup / getUserTokensByLaunchGroup reflect the inflated allocation, confirming end-to-end impact."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 17467,
+  "llm_s": 8.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_bal:attacker:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 10000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.159835711994674
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan funded single-block bypass",
+   "entry": "updateParticipation",
+   "actor": "attacker with flash-loan",
+   "plan": "Attacker flash-loans a large amount of the 6-decimal currency, participates at dust, and in the same transaction calls updateParticipation with a tokenAmount far above maxTokenAmountPerUser, exploiting the decimal mismatch so additionalCurrencyAmount appears within limits. Repay the loan from the refund/rounding delta; verify the oversized allocation persists."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 19068,
+  "llm_s": 9.09,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X231_L11_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.199814677995164
+   }
+  ]
+ }
+]

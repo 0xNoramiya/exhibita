@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -606,4 +606,12 @@\n     }\n \n+    /// @notice Prevent removing the last withdrawal role member\n+    function _revokeRole(bytes32 role, address account) internal override returns (bool) {\n+        if (role == WITHDRAWAL_ROLE && hasRole(role, account) && getRoleMemberCount(role) <= 1) {\n+            revert InvalidRequest();\n+        }\n+        return super._revokeRole(role, account);\n+    }\n+\n     /// @notice Process refund for a participation\n     function _processRefund(bytes32 launchGroupId, bytes32 launchParticipationId, ParticipationInfo storage info)\n",
+ "fix_locations": [
+  "Launch:contract-level"
+ ],
+ "root_cause": "WITHDRAWAL_ROLE is its own admin, so allowing its last member to renounce or be revoked leaves the role empty and permanently prevents updating the withdrawal address.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: InvalidRequest()",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit has the last withdrawal role member renounce their own role, leaving the role empty and blocking setWithdrawalAddress, which is exactly the self-removal/last-member lockout the report describes and the fix prevents."
+ }
+}

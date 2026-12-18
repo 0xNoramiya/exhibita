@@ -1,0 +1,417 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Downward dust update underflows min check with high-decimals currency",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Attacker creates a normal participation, then calls updateParticipation reducing the requested token amount by dust while the currency refund delta is much larger due to currency decimals or price. The contract subtracts refundCurrencyAmount from userTokenAmount before comparing against minTokenAmountPerUser, so the check either underflows/reverts or mis-evaluates the minimum. This tests the downward branch with a high-decimals currency."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 20888,
+  "llm_s": 12.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -100000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2142176179986564
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Upward max bypass when currency amount is smaller than token delta",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "With token decimals greater than currency decimals, attacker increases the requested token amount by a delta near maxTokenAmountPerUser. Because additionalCurrencyAmount is smaller than the token delta, the contract adds the currency amount to userTokenAmount and compares against maxTokenAmountPerUser, allowing the actual token allocation to exceed the maximum. This is the core max-limit bypass."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 15732,
+  "llm_s": 5.61,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 1000000000000000000000 [1e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1696167459958815
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Downward min bypass when refund currency is smaller than token delta",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Attacker starts with an existing participation near minTokenAmountPerUser and reduces the requested token amount below the minimum by a delta where refundCurrencyAmount is smaller than the token reduction. The contract subtracts the smaller currency amount from userTokenAmount, leaving the computed value above the minimum, so the below-minimum allocation is accepted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 15557,
+  "llm_s": 5.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L02_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 800000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 800000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2273964729974978
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Legitimate small increase falsely blocked by inflated max check",
+   "entry": "updateParticipation",
+   "actor": "victim",
+   "plan": "A victim near maxTokenAmountPerUser signs an update increasing the requested token amount slightly, while additionalCurrencyAmount is larger than the token delta because of high currency price or decimals. The contract adds the inflated currency amount to userTokenAmount and reverts the max check, blocking a valid update. This tests false-positive denial of service from the same root cause."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 11784,
+  "llm_s": 18.59,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L03_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x0000000000000000000000000000000000000006, 1000000000000000000000 [1e21], 3000000000000000000000 [3e21])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "currency.transferFrom reverted: ERC20InsufficientBalance",
+    "wall_s": 1.1865508980044979
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-token update retains min eligibility via small refund",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Attacker with a large existing participation requests a zero token amount. If refundCurrencyAmount is small relative to the token balance because of low currency decimals, the contract subtracts that currency amount from userTokenAmount and still passes minTokenAmountPerUser, allowing a zero allocation to remain accepted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 17620,
+  "llm_s": 8.27,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L04_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 5000000000000000000000 [5e21])",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.2144471260035061
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Signed update relayed for victim with mismatched currency/token delta",
+   "entry": "updateParticipation",
+   "actor": "relayer/signer",
+   "plan": "A victim signs an update lowering their allocation and a relayer submits it. When the currency refund amount is smaller than the token reduction, the contract's min check uses the currency amount and accepts the victim's resulting token amount below minTokenAmountPerUser. This exercises the signature-based path rather than a direct attacker-owned participation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 18542,
+  "llm_s": 8.81,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L05_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1946243439961108
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Manager configures low-decimal currency then attacker exceeds max",
+   "entry": "setLaunchGroupCurrency -> updateParticipation",
+   "actor": "manager+attacker",
+   "plan": "Manager enables a currency with low decimals or price so each token corresponds to a tiny currency amount. Attacker participates normally and then calls updateParticipation upward; the max check adds the tiny additionalCurrencyAmount to userTokenAmount and permits exceeding maxTokenAmountPerUser. This tests the configuration dependency of the claim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 20627,
+  "llm_s": 10.89,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 999999999999995000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 5000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 999999999999995000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2214056340017123
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan funded participation and max-bypass update",
+   "entry": "participate -> updateParticipation -> cancelParticipation",
+   "actor": "attacker with flash loan",
+   "plan": "Attacker flash-borrows currency, participates with a normal amount, then calls updateParticipation increasing the token request where the currency delta is small. The max check uses currency amount and allows an over-max allocation; attacker then cancels or claims a refund to repay the flash loan. This tests a multi-step, flash-loan-style value regime."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 18541,
+  "llm_s": 9.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L07_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 100000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 100000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2787820480007213
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-uint request token amount with currency-delta overflow/underflow",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Attacker sets the requested token amount to max uint or maxTokenAmountPerUser plus one. The contract computes additionalCurrencyAmount and adds it to userTokenAmount; depending on currency/token ratio, the max check may be bypassed or revert inconsistently. This tests boundary and maximum-value behavior."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 21025,
+  "llm_s": 10.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L08_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1938511330008623
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "ERC777 callback during refund transfer attempts reentrant update",
+   "entry": "updateParticipation",
+   "actor": "attacker with malicious currency",
+   "plan": "Attacker uses an ERC777-style currency whose tokensToSend hook attempts to reenter updateParticipation during the refund transfer. Because updateParticipation is nonReentrant, the reentrant call should revert; this tests whether a callback can bypass stale prevInfo or the min/max check. This is a weak-assumption test for reentrancy."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 22639,
+  "llm_s": 11.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "1:1 currency/token config should eliminate mismatch",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Configure currency decimals and price so currencyAmount equals tokenAmount for every request, then call updateParticipation both downward and upward. The min/max checks should behave correctly because the currency and token deltas match, confirming that the mismatch precondition is required. This tests the claim's weakest assumption."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 15315,
+  "llm_s": 6.19,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L10_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust upward update with currency amount rounded to zero",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Attacker increases the requested token amount by dust such that additionalCurrencyAmount rounds to zero. The contract adds zero to userTokenAmount and the max check passes while the actual token allocation increases; repeated dust updates can push the participation above maxTokenAmountPerUser. This tests rounding and dust value regimes."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 10984,
+  "llm_s": 12.25,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X259_L11_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.updateParticipation reverted: InvalidRequest",
+    "wall_s": 1.1224042489993735
+   }
+  ]
+ }
+]

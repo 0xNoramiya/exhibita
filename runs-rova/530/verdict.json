@@ -1,0 +1,147 @@
+{
+ "report_id": "530",
+ "verdict": "UNCONFIRMED",
+ "title": "Self-Role Updation Should Not Be Allowed",
+ "claimed_severity": "Invalid",
+ "measured_severity": "Medium",
+ "severity_rule": "R5",
+ "measured_impact": "1 legitimate operation(s) succeed before the attack and revert after it",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 0,
+  "exhibit_raw:protocol_loss": 0,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 0,
+  "exhibit_measured:protocol_loss": 0,
+  "exhibit_measured:dos_blocked": 1
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": null,
+ "fix_locations": [
+  "Launch:contract-level"
+ ],
+ "fix_root_cause": "WITHDRAWAL_ROLE is its own admin, so allowing its last member to renounce or be revoked leaves the role empty and permanently prevents updating the withdrawal address.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 925922,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 0,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 0,
+   "exhibit_raw:protocol_loss": 0,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 0,
+   "exhibit_measured:protocol_loss": 0,
+   "exhibit_measured:dos_blocked": 1
+  },
+  "calls": [
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "launch.WITHDRAWAL_ROLE",
+   "launch.setWithdrawalAddress",
+   "launch.renounceRole",
+   "launch.setWithdrawalAddress",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.setWithdrawalAddress"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "InvalidRequest()",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L01",
+ "winning_round": 2,
+ "rounds_run": 2,
+ "attempts": 24,
+ "lanes": 15,
+ "closest": {
+  "lane": "L01",
+  "round": 2,
+  "status": "pass",
+  "score": 87.0,
+  "reason": "exploit works and is fix-fail verified, but it is not the claimed bug: the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+  "stalled_at": "claim alignment: the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+  "code_path": "test/exhibit/X530_L01_r2.t.sol"
+ },
+ "rejected_candidates": [
+  {
+   "lane": "L01",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L04",
+   "round": 1,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L00",
+   "round": 2,
+   "verdict": "needs_trusted_admin",
+   "detail": "exploit depends on a trusted admin action"
+  },
+  {
+   "lane": "L01",
+   "round": 2,
+   "verdict": "misaligned",
+   "detail": "the report names no in-scope function, so a working exploit cannot be attributed to the claim",
+   "fix_locations": [
+    "Launch:contract-level"
+   ]
+  }
+ ],
+ "stop_reason": "exploit found but unrelated to the claim",
+ "wall_s": 422.72,
+ "tokens": 500091,
+ "llm": {
+  "calls": 29,
+  "by_role": {
+   "extract": 1,
+   "plan": 1,
+   "lane": 24,
+   "fix": 2,
+   "match": 1
+  },
+  "prompt_tokens": 286555,
+  "completion_tokens": 213536,
+  "median_tokens_per_s": 1053.322220604051,
+  "p90_tokens_per_s": 1348.6867674611706,
+  "median_ttft_s": 6.2062465850031,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 256.17
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit has the last withdrawal role member renounce their own role, leaving the role empty and blocking setWithdrawalAddress, which is exactly the self-removal/last-member lockout the report describes and the fix prevents."
+ },
+ "finished_at": 1797610392.6492882
+}

@@ -1,0 +1,147 @@
+{
+ "report_id": "267",
+ "verdict": "CONFIRMED",
+ "title": "Hardcoded Initial Withdrawal Address - Rove-Movement-Contract",
+ "claimed_severity": "High",
+ "measured_severity": "High",
+ "severity_rule": "R2",
+ "measured_impact": "attacker_gain=1,000, protocol_loss=1,000 (decimals=18)",
+ "impacts": {
+  "token_decimals": 18,
+  "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+  "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 1000000000000000000000,
+  "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+  "exhibit_raw:victim_loss": 0,
+  "exhibit_raw:attacker_gain": 1000000000000000000000,
+  "exhibit_raw:protocol_loss": 1000000000000000000000,
+  "exhibit_measured:access_violations": 0,
+  "exhibit_measured:victim_loss": 0,
+  "exhibit_measured:attacker_gain": 1000000000000000000000,
+  "exhibit_measured:protocol_loss": 1000000000000000000000,
+  "exhibit_measured:dos_blocked": 0
+ },
+ "conditions": [],
+ "duplicate_of": null,
+ "duplicate_similarity": null,
+ "nearest": [
+  "254",
+  0.305
+ ],
+ "fix_locations": [
+  "Launch:initialize"
+ ],
+ "fix_root_cause": "During initialization the WITHDRAWAL_ROLE's admin is set to itself, making the hardcoded initial withdrawal address's privileges irrevocable and preventing the admin from granting or revoking withdrawal access.",
+ "vuln_pass": {
+  "status": "pass",
+  "gas": 3623241,
+  "impacts": {
+   "token_decimals": 18,
+   "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+   "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000004": 1000000000000000000000,
+   "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+   "exhibit_raw:victim_loss": 0,
+   "exhibit_raw:attacker_gain": 1000000000000000000000,
+   "exhibit_raw:protocol_loss": 1000000000000000000000,
+   "exhibit_measured:access_violations": 0,
+   "exhibit_measured:victim_loss": 0,
+   "exhibit_measured:attacker_gain": 1000000000000000000000,
+   "exhibit_measured:protocol_loss": 1000000000000000000000,
+   "exhibit_measured:dos_blocked": 0
+  },
+  "calls": [
+   "currency.decimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.tokenDecimals",
+   "launch.createLaunchGroup",
+   "launch.tokenDecimals",
+   "launch.getLaunchGroupCurrencyConfig",
+   "launch.tokenDecimals",
+   "currency.approve",
+   "launch.participate",
+   "launch.finalizeWinners",
+   "launch.setLaunchGroupStatus",
+   "ExhibitHarness.exhibitMark",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.getWithdrawableAmountByCurrency",
+   "launch.WITHDRAWAL_ROLE",
+   "launch.grantRole",
+   "launch.withdraw",
+   "currency.balanceOf",
+   "launch.getWithdrawableAmountByCurrency",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "launch.grantRole",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf",
+   "currency.balanceOf"
+  ]
+ },
+ "fix_fail": {
+  "status": "fail",
+  "reason": "admin could grant withdrawal role",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests": {
+  "before": [
+   28,
+   28
+  ],
+  "after_fix": [
+   28,
+   28
+  ]
+ },
+ "winning_lane": "L09b1",
+ "winning_round": 4,
+ "rounds_run": 4,
+ "attempts": 48,
+ "lanes": 21,
+ "closest": null,
+ "rejected_candidates": [],
+ "stop_reason": "confirmed in round 4",
+ "wall_s": 609.05,
+ "tokens": 736487,
+ "llm": {
+  "calls": 39,
+  "by_role": {
+   "lane": 36,
+   "fix": 1,
+   "match": 2
+  },
+  "prompt_tokens": 390363,
+  "completion_tokens": 346124,
+  "median_tokens_per_s": 1094.8117493320112,
+  "p90_tokens_per_s": 1379.086414641075,
+  "median_ttft_s": 2.116023551003309,
+  "models_served": [
+   "deepseek-v4p1-flash-1214-ultrafast",
+   "glm-5p3"
+  ],
+  "llm_wall_s_sum": 534.13
+ },
+ "contest_commit": "53fb6d71d253676bfbd00926e8f217f40c62d8c5",
+ "harness": "fcbef8bb350ee7a4",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit follows the reported withdrawal-address/role-configuration flaw by using the self-administered WITHDRAWAL_ROLE to grant withdrawal access and withdraw funds to the attacker, causing the claimed irreversible loss."
+ },
+ "finished_at": 1797608574.191269
+}

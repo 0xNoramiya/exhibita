@@ -1,0 +1,635 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline cancel-signature replay as claimRefund after COMPLETED",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Participant obtains a valid CancelParticipationRequest signature for a 500 USDT participation while the launch group is ACTIVE. After the group is set to COMPLETED, the participant submits a ClaimRefundRequest with identical field values and the cancel signature to claimRefund. If verification hashes only abi.encode(request), the cancel signature is accepted and the refund is paid without protocol approval."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 33657,
+  "llm_s": 15.5,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L00_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.231591412994021
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L00_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1442331630023546
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust-amount replay to test minimum/zero guards",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Use a dust participation (one token unit) and sign a CancelParticipationRequest for it. After COMPLETED, replay the same signature as ClaimRefundRequest with identical dust fields. This tests whether amount validation, minimum refund checks, or zero-value guards block the unauthorized claim and whether state is still marked refunded."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 31607,
+  "llm_s": 12.21,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L01_r1.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "InvalidRequest()",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "Launch.setLaunchGroupSettings reverted: InvalidRequest",
+    "wall_s": 1.0894339840015164
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L01_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2061001949987258
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Flash-loan max-value participation replay",
+   "entry": "claimRefund",
+   "actor": "attacker using flash loan",
+   "plan": "Attacker flash-borrows funds, participates at the maximum allowed amount, and signs a CancelParticipationRequest for that max participation. After COMPLETED, attacker replays the cancel signature as ClaimRefundRequest with identical max fields and repays the flash loan. Tests upper-bound accounting and whether max refunds can be claimed without approval."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 27676,
+  "llm_s": 17.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRequest",
+    "wall_s": 1.160897390000173
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L02_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 1000000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 1000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1000000000000000000000,
+     "exhibit_measured:attacker_gain": 1000000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1421467850013869
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer submits victim's cancel signature as refund",
+   "entry": "claimRefund",
+   "actor": "relayer/second account",
+   "plan": "Victim signs a CancelParticipationRequest off-chain; a relayer extracts the signature and submits ClaimRefundRequest with identical fields after COMPLETED. Tests whether claimRefund binds the signature to msg.sender or only to the request signer. If only the request signer is checked, the relayer can trigger an unauthorized refund or grief the victim."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 42199,
+  "llm_s": 22.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L03_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "relayer claimRefund failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRequest",
+    "wall_s": 1.1459924019945902
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool front-run of signed cancel request",
+   "entry": "claimRefund",
+   "actor": "front-runner/relayer",
+   "plan": "Attacker observes a pending cancelParticipation transaction containing a valid cancel signature. After the launch group transitions to COMPLETED, attacker copies the signature and submits claimRefund before the victim's later actions. Tests whether public mempool signatures can be replayed and whether refund recipient/state can be influenced by the submitter."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 43156,
+  "llm_s": 22.45,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L04_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "front-run replay failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_front_run": 1,
+     "cond_victim_signature": 1,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRequest",
+    "wall_s": 1.180220554000698
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Cancel then claim double-use of same signature",
+   "entry": "cancelParticipation -> claimRefund",
+   "actor": "participant/user",
+   "plan": "Participant calls cancelParticipation with a valid signature while ACTIVE, then after status COMPLETED calls claimRefund with the same signature and identical fields. Tests whether cancelParticipation consumes the signature or participation state. If not, the same signed payload may authorize both cancellation and refund."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 42891,
+  "llm_s": 20.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L05_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "InvalidRefundRequest(0x636d366f32736c646930303030336237346661636d357a396e00000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000)",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRefundRequest",
+    "wall_s": 1.1428829889991903
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Operator batchRefund followed by signature replay",
+   "entry": "batchRefund -> claimRefund",
+   "actor": "participant after operator action",
+   "plan": "Operator batch-refunds a participation via batchRefund. Participant then submits claimRefund using a previously obtained cancel signature for the same participation fields. Tests whether batchRefund marks refund state and blocks replay; if not, a double refund occurs."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 34579,
+  "llm_s": 23.22,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "replay call failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidRefundRequest",
+    "wall_s": 1.1910968880038126
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value state-only replay",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Participant signs a CancelParticipationRequest for a zero-value or empty participation and replays it as ClaimRefundRequest after COMPLETED. Tests whether zero-amount refunds bypass approval and still mark participation as refunded. This can enable griefing or later accounting corruption even without direct payout."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 40003,
+  "llm_s": 23.04,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L07_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "victim_signature": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.126606923993677
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Non-default currency/decimals replay",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Use a launch group configured with a non-default token decimals value; sign a CancelParticipationRequest for a normalized amount and replay it as ClaimRefundRequest with identical fields. Tests whether currency/decimals validation occurs after signature verification and whether amount interpretation differs between cancel and refund."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22619,
+  "llm_s": 12.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Status-toggle reuse across cancel and refund",
+   "entry": "claimRefund -> cancelParticipation",
+   "actor": "participant with manager status transitions",
+   "plan": "Participant signs a cancel request while ACTIVE; manager sets the group COMPLETED; participant replays the signature as claimRefund; manager then sets the group ACTIVE again and participant calls cancelParticipation with the same signature. Tests whether status transitions allow the same signature to be used in both functions and whether state is consumed."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 4.0,
+  "tokens": 18217,
+  "llm_s": 9.47,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L09_r1.t.sol",
+    "status": "compile_error",
+    "score": 4.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption control: EIP-712 typehash/domain separator",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Attempt the baseline replay with a cancel signature but inspect whether the contract uses an EIP-712 typehash, function selector, or domain separator in verification. If it does, the claimRefund call should revert; this control directly tests the claim's weakest assumption that verification hashes only abi.encode(request)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 31979,
+  "llm_s": 13.01,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X254_L10_r1.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 2000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.20797501099878
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L10_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 2000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.1475033610040555
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weak-assumption control: global nonce/signer binding",
+   "entry": "cancelParticipation -> claimRefund",
+   "actor": "participant/user",
+   "plan": "After cancelParticipation consumes a nonce or marks the request, attempt to replay the same signature to claimRefund with identical fields. If the contract uses a global nonce or binds the signature to msg.sender/function, the replay should revert. This tests the weakest assumptions about nonce scope and signer binding."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22636,
+  "llm_s": 14.13,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L00",
+  "mutation": "If a callback or external call exists in the path, add a malicious contract that hooks it.",
+  "hypothesis": {
+   "title": "Baseline cancel-signature replay as claimRefund after COMPLETED",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Participant obtains a valid CancelParticipationRequest signature for a 500 USDT participation while the launch group is ACTIVE. After the group is set to COMPLETED, the participant submits a ClaimRefundRequest with identical field values and the cancel signature to claimRefund. If verification hashes only abi.encode(request), the cancel signature is accepted and the refund is paid without protocol approval."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 11327,
+  "llm_s": 9.66,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L08b1_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.claimRefund reverted: InvalidSignature",
+    "wall_s": 1.1350939800031483
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L10",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Weak-assumption control: EIP-712 typehash/domain separator",
+   "entry": "claimRefund",
+   "actor": "participant/user",
+   "plan": "Attempt the baseline replay with a cancel signature but inspect whether the contract uses an EIP-712 typehash, function selector, or domain separator in verification. If it does, the claimRefund call should revert; this control directly tests the claim's weakest assumption that verification hashes only abi.encode(request)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 12845,
+  "llm_s": 2.86,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X254_L11b1_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 2000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0376AAc07Ad725E01357B1725B5ceC61aE10473c": 2000000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 2000000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 2,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.139682877001178
+   }
+  ]
+ },
+ {
+  "id": "L09b1",
+  "parent": "L02",
+  "mutation": "Strengthen the measurement: compute balances before and after and assert the exact delta caused by the attack.",
+  "hypothesis": {
+   "title": "Flash-loan max-value participation replay",
+   "entry": "claimRefund",
+   "actor": "attacker using flash loan",
+   "plan": "Attacker flash-borrows funds, participates at the maximum allowed amount, and signs a CancelParticipationRequest for that max participation. After COMPLETED, attacker replays the cancel signature as ClaimRefundRequest with identical max fields and repays the flash loan. Tests upper-bound accounting and whether max refunds can be claimed without approval."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23624,
+  "llm_s": 14.0,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

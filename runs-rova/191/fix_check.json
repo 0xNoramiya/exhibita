@@ -1,0 +1,29 @@
+{
+ "accepted": true,
+ "verdict": "fix_fail",
+ "diff": "--- a/src/Launch.sol\n+++ b/src/Launch.sol\n@@ -348,16 +348,23 @@\n         EnumerableMap.Bytes32ToUintMap storage userTokens = _userTokensByLaunchGroup[request.launchGroupId];\n         (, uint256 userTokenAmount) = userTokens.tryGet(request.userId);\n+        // Calculate new total tokens requested for user for launch group\n+        uint256 newUserTokenAmount = userTokenAmount - prevInfo.tokenAmount + request.tokenAmount;\n+        // Validate user new requested token amount is within launch group user allocation limits\n+        if (newUserTokenAmount < settings.minTokenAmountPerUser) {\n+            revert MinUserTokenAllocationNotReached(\n+                request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount\n+            );\n+        }\n+        if (newUserTokenAmount > settings.maxTokenAmountPerUser) {\n+            revert MaxUserTokenAllocationReached(\n+                request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount\n+            );\n+        }\n+        // Update total tokens requested for user for launch group\n+        userTokens.set(request.userId, newUserTokenAmount);\n         // If new requested token amount is less than old amount, handle refund\n         if (prevInfo.currencyAmount > newCurrencyAmount) {\n             // Calculate refund amount\n             uint256 refundCurrencyAmount = prevInfo.currencyAmount - newCurrencyAmount;\n-            // Validate user new requested token amount is greater than min token amount per user\n-            if (userTokenAmount - refundCurrencyAmount < settings.minTokenAmountPerUser) {\n-                revert MinUserTokenAllocationNotReached(\n-                    request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount\n-                );\n-            }\n-            // Update total tokens requested for user for launch group\n-            userTokens.set(request.userId, userTokenAmount - refundCurrencyAmount);\n             // Transfer payment currency from contract to user\n             IERC20(request.currency).safeTransfer(msg.sender, refundCurrencyAmount);\n@@ -365,12 +372,4 @@\n             // Calculate additional payment amount\n             uint256 additionalCurrencyAmount = newCurrencyAmount - prevInfo.currencyAmount;\n-            // Validate user new requested token amount is within launch group user allocation limits\n-            if (userTokenAmount + additionalCurrencyAmount > settings.maxTokenAmountPerUser) {\n-                revert MaxUserTokenAllocationReached(\n-                    request.launchGroupId, request.userId, userTokenAmount, request.tokenAmount\n-                );\n-            }\n-            // Update total tokens requested for user for launch group\n-            userTokens.set(request.userId, userTokenAmount + additionalCurrencyAmount);\n             // Transfer payment currency from user to contract\n             IERC20(request.currency).safeTransferFrom(msg.sender, address(this), additionalCurrencyAmount);\n",
+ "fix_locations": [
+  "Launch:updateParticipation"
+ ],
+ "root_cause": "updateParticipation compares and updates user token totals using currency-denominated refund/additional amounts instead of protocol-token amounts, allowing max/min token allocation checks to be bypassed or incorrectly reverted when the price ratio is not 1:1.",
+ "poc_on_fix": {
+  "status": "fail",
+  "reason": "bypass failed",
+  "impacts": {
+   "token_decimals": 18
+  }
+ },
+ "base_tests_before": [
+  28,
+  28
+ ],
+ "base_tests_after": [
+  28,
+  28
+ ],
+ "detail": "PoC fails on fixed code: bypass failed",
+ "claim_match": {
+  "same_bug": true,
+  "reason": "The exploit calls updateParticipation and succeeds in breaching the min/max token allocation limits, which is the same currency-vs-protocol-token amount mixing flaw the report describes and the fix corrects."
+ }
+}

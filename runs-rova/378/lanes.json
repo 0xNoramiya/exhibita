@@ -1,0 +1,646 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline direct cancel with attacker-supplied userAddress (no/empty signature)",
+   "entry": "cancelParticipation",
+   "actor": "attacker EOA",
+   "plan": "Attacker reads getLaunchGroupParticipantUserIds and getParticipationInfo to learn the victim's launchParticipationId and userId, then builds a CancelParticipationRequest with request.userId = victim's userId, request.launchParticipationId = victim's id, and request.userAddress = attacker's own address. Calls cancelParticipation with an empty/garbage signature to test whether the signature path is optional or verified only against request.userAddress. Success means the victim's participation is canceled while every check (userId lookup, info.userAddress == request.userAddress) passes because both sides are attacker-controlled."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 41520,
+  "llm_s": 16.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L00_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: ECDSAInvalidSignatureLength",
+    "wall_s": 1.269510915997671
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Refund redirection to attacker during cancel",
+   "entry": "cancelParticipation",
+   "actor": "attacker EOA",
+   "plan": "Same crafted request as baseline, but focus on value flow: attacker sets userAddress = attacker so that any currency refund emitted by cancelParticipation is sent to the attacker instead of the victim. Use a normal-size participation to make the theft observable in balances. Tests whether the refund recipient is taken from request.userAddress rather than the stored participation owner."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 26921,
+  "llm_s": 7.93,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L01_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "attacker did not receive refund: 0 <= 0",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1
+    },
+    "stalled_at": "ExhibitHarness.test_exhibit reverted: 0xeeaa9e6f",
+    "wall_s": 1.155915190000087
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X378_L01_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.425246803999471
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Attacker-signed WithSig request reusing victim userId",
+   "entry": "cancelParticipation",
+   "actor": "attacker EOA (signer)",
+   "plan": "Attacker produces a valid EIP-712 signature with their own key over a CancelParticipationRequest whose userId is the victim's but whose userAddress is the attacker's. Submit it to test whether signature recovery is bound only to request.userAddress and not to the userId/participation ownership. If recovery passes, the signature check provides no protection against cross-user cancellation."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 27311,
+  "llm_s": 11.76,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L02_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attacker could not cancel victim participation",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidSignature",
+    "wall_s": 1.2535902660019929
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X378_L02_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2635142569997697
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Mempool signature replay with mutated fields",
+   "entry": "cancelParticipation",
+   "actor": "attacker EOA observing victim tx",
+   "plan": "Attacker captures the victim's signature from a pending participate/updateParticipation transaction and replays it in cancelParticipation, mutating launchParticipationId and/or userAddress to attacker-controlled values. Tests the weak assumption that the signed digest covers all request fields including the participation id and recipient address. If any field is omitted from the digest, the replayed signature authorizes cancellation of the victim's participation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 10888,
+  "llm_s": 12.3,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L03_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Dust and zero-value participation cancellation",
+   "entry": "cancelParticipation",
+   "actor": "attacker EOA",
+   "plan": "Victim holds a minimal/dust participation (or one created with the smallest allowed amount); attacker submits the crafted cancel request against it. Tests whether validation thresholds, minimum-amount checks, or refund branches behave differently at the low end and whether the missing ownership check still applies. Also checks whether a zero-refund path skips the userAddress comparison entirely."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 28323,
+  "llm_s": 9.88,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L04_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.289682199996605
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X378_L04_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2126780420003342
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Multi-account userId collision to satisfy uniqueness checks",
+   "entry": "participate then cancelParticipation",
+   "actor": "attacker controlling two accounts",
+   "plan": "Attacker first calls participate with a second account using the victim's userId (if userId is not globally unique per launch group) to create an attacker-owned participation record under the same userId. Then attacker calls cancelParticipation using the victim's launchParticipationId with attacker userAddress, testing whether the contract resolves the participation by (userId, userAddress) or by launchParticipationId alone. This probes the weakest assumption that userId is uniquely bound to one owner."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22681,
+  "llm_s": 12.57,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run victim's updateParticipation with a cancel",
+   "entry": "cancelParticipation (ordering: before updateParticipation)",
+   "actor": "attacker EOA (searcher)",
+   "plan": "Attacker sees the victim's pending updateParticipation in the mempool and front-runs it with a crafted cancelParticipation for the same launchParticipationId. Tests ordering sensitivity: the victim's update then reverts or applies to a canceled record, causing griefing/loss of position. Confirms the missing msg.sender check is exploitable purely through transaction ordering without any victim signature."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 40020,
+  "llm_s": 19.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L06_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack failed",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidSignature",
+    "wall_s": 1.1965021659998456
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X378_L06_r2.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "bypass failed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidRequest",
+    "wall_s": 1.1752211889979662
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Front-run finalizeWinners to remove a winner",
+   "entry": "cancelParticipation (ordering: before finalizeWinners)",
+   "actor": "attacker EOA (searcher)",
+   "plan": "While the launch group is ACTIVE, attacker cancels a competing/winning participant's participation just before the operator calls finalizeWinners, altering the winner set, tokens sold, or allocation. Tests whether cancelParticipation's authorization gap can be weaponized for competitive advantage in the launch outcome. Uses a normal-value participation to keep the group state consistent."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 43019,
+  "llm_s": 21.6,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L07_r1.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2212632779992418
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "claimRefund sibling path stealing the refund",
+   "entry": "claimRefund",
+   "actor": "attacker EOA",
+   "plan": "After canceling the victim's participation (or finding an already-refundable one), attacker calls claimRefund with the victim's launchParticipationId and request.userAddress = attacker. Tests whether the same missing msg.sender-vs-owner check exists in claimRefund, letting the attacker collect the victim's refund. Requires the launch group to be COMPLETED, so the attacker waits for status transition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 39961,
+  "llm_s": 18.33,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L08_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.167166664999968
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "updateParticipation sibling path with victim userId",
+   "entry": "updateParticipation",
+   "actor": "attacker EOA",
+   "plan": "Attacker calls updateParticipation with a request carrying the victim's userId and launchParticipationId but attacker's userAddress, attempting to reduce the victim's amount, change currency, or redirect tokens. Tests whether the authorization flaw is shared by the sibling function that also takes a userId/userAddress pair. Any success indicates the root cause is systemic across participation-mutating entry points."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 90.0,
+  "tokens": 44656,
+  "llm_s": 24.35,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L09_r1.t.sol",
+    "status": "pass",
+    "score": 90.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "cond_admin_action": 1,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1000000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 500000000000000000000,
+     "exhibit_raw:victim_loss": 1000000000000000000000,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 500000000000000000000,
+     "exhibit_measured:protocol_loss": 500000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.192410463001579
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Relayer submits victim-signed cancel but swaps userAddress",
+   "entry": "cancelParticipation",
+   "actor": "relayer / third-party submitter",
+   "plan": "A relayer (or any third party) receives a victim-signed cancel request and submits it after replacing request.userAddress with the relayer's address, keeping the victim's userId and launchParticipationId. Tests whether the signature binds userAddress and whether the contract trusts the relayer-supplied recipient. This models a realistic off-chain relay flow where the relayer is untrusted."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 45.0,
+  "tokens": 36915,
+  "llm_s": 14.65,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X378_L10_r1.t.sol",
+    "status": "fail",
+    "score": 45.0,
+    "reason": "attack did not succeed",
+    "impacts": {
+     "token_decimals": 18,
+     "cond_victim_signature": 1
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidSignature",
+    "wall_s": 1.1454777120015933
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Malicious currency callback reentrancy during cancel refund",
+   "entry": "cancelParticipation (callback into claimRefund/participate)",
+   "actor": "attacker EOA with malicious ERC777-style token",
+   "plan": "Attacker arranges for the launch group currency to be a token with a transfer hook (or a token the attacker controls), then triggers cancelParticipation with attacker userAddress so the refund transfer invokes the hook. Inside the hook, attacker reenters claimRefund or participate on the same launchParticipationId to double-claim or corrupt state. Tests whether nonReentrant on cancelParticipation alone covers the cross-function refund path and whether state is finalized before the external transfer."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22702,
+  "llm_s": 12.49,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03b1",
+  "parent": "L04",
+  "mutation": "Use multiple accounts: separate victim, attacker, and third parties; repeat the attack to show it is repeatable.",
+  "hypothesis": {
+   "title": "Dust and zero-value participation cancellation",
+   "entry": "cancelParticipation",
+   "actor": "attacker EOA",
+   "plan": "Victim holds a minimal/dust participation (or one created with the smallest allowed amount); attacker submits the crafted cancel request against it. Tests whether validation thresholds, minimum-amount checks, or refund branches behave differently at the low end and whether the missing ownership check still applies. Also checks whether a zero-refund path skips the userAddress comparison entirely."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 11081,
+  "llm_s": 7.51,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X378_L03b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2605747490015347
+   }
+  ]
+ },
+ {
+  "id": "L05b1",
+  "parent": "L07",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Front-run finalizeWinners to remove a winner",
+   "entry": "cancelParticipation (ordering: before finalizeWinners)",
+   "actor": "attacker EOA (searcher)",
+   "plan": "While the launch group is ACTIVE, attacker cancels a competing/winning participant's participation just before the operator calls finalizeWinners, altering the winner set, tokens sold, or allocation. Tests whether cancelParticipation's authorization gap can be weaponized for competitive advantage in the launch outcome. Uses a normal-value participation to keep the group state consistent."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 95.0,
+  "tokens": 10823,
+  "llm_s": 6.14,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X378_L05b1_r2.t.sol",
+    "status": "pass",
+    "score": 95.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x00000000000000000000000000000000000A11cE": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 1,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 1000000000000000000000,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.2855056170010357
+   }
+  ]
+ },
+ {
+  "id": "L11b1",
+  "parent": "L08",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "claimRefund sibling path stealing the refund",
+   "entry": "claimRefund",
+   "actor": "attacker EOA",
+   "plan": "After canceling the victim's participation (or finding an already-refundable one), attacker calls claimRefund with the victim's launchParticipationId and request.userAddress = attacker. Tests whether the same missing msg.sender-vs-owner check exists in claimRefund, letting the attacker collect the victim's refund. Requires the launch group to be COMPLETED, so the attacker waits for status transition."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 23953,
+  "llm_s": 10.26,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ }
+]

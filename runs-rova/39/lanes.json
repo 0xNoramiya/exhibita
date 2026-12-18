@@ -1,0 +1,612 @@
+[
+ {
+  "id": "L00",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Baseline: decrease update reduces token position by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker (participant with signed request)",
+   "plan": "Participate with a normal tokenAmount at a high price (large currencyAmount), then submit a signed update with a slightly smaller tokenAmount so refundCurrencyAmount (currency units) exceeds the token delta. Verify getUserTokensByLaunchGroup drops by refundCurrencyAmount rather than prevTokenAmount - request.tokenAmount, confirming the unit mismatch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 41318,
+  "llm_s": 24.29,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L00_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1998000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1998000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.64053727099963
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L01",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Increase update inflates token position by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Participate at a low price so currencyAmount is small relative to tokenAmount, then update with a larger tokenAmount. The added currency amount is added to userTokens as if it were tokens; with tokenDecimals > currency price scaling the recorded token position grows far more than the actual token increase. Check final userTokens vs paid currency."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 44799,
+  "llm_s": 25.85,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L01_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.665287634001288
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L02",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Free tokens via tiny price: currency delta ~0 but large token delta",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Have a manager-configured currency with a near-zero price (or dust-level currencyAmount). Participate, then update to a much larger tokenAmount; the currency delta added to userTokens is dust while request.tokenAmount change is large. Quantify how much extra recorded token position is gained for near-zero payment."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 45504,
+  "llm_s": 29.26,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X39_L02_r2.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L03",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Repeated down-up update cycles to farm refunds while keeping tokens",
+   "entry": "updateParticipation",
+   "actor": "attacker (multi-tx)",
+   "plan": "Alternate updates: decrease to trigger a currency refund (reducing userTokens only by the small currency amount), then increase back to the original tokenAmount (adding only the small currency amount back). After N cycles the user has received repeated currency refunds while userTokens stays roughly constant, draining contract currency balance via withdrawable accounting."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 45516,
+  "llm_s": 27.8,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L04",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Underflow/DoS in _processRefund when userTokens < info.tokenAmount",
+   "entry": "claimRefund",
+   "actor": "attacker then victim",
+   "plan": "Drive a user's recorded userTokens below their participation's info.tokenAmount via the mismatched update path (e.g., large currency refund on a small token position). Then trigger refund flow (claimRefund or batchRefund after group COMPLETED) and check whether _processRefund reverts on subtraction underflow, permanently locking that participation's refund."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 87.0,
+  "tokens": 36181,
+  "llm_s": 21.23,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L04_r1.t.sol",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X39_L04_r2.t.sol",
+    "status": "pass",
+    "score": 87.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:victim:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1500000000000000000000,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": -1500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 1500000000000000000000,
+     "exhibit_raw:victim_loss": 1500000000000000000000,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 1500000000000000000000,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0998176489956677
+   }
+  ]
+ },
+ {
+  "id": "L05",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "minTokenAmountPerUser check bypass with dust currency refund",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Set minTokenAmountPerUser high. Participate above it, then update downward so refundCurrencyAmount is dust (e.g., 1 wei of currency) while tokenAmount drops below the minimum. The check compares userTokenAmount - refundCurrencyAmount (currency units) against the token minimum, so it may pass despite tokens falling below the floor. Verify group invariant violations."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 46227,
+  "llm_s": 25.17,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L05_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x000000000000000000000000000000000000bEEF": 501,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 501,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.6838157110032625
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L06",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Zero-value edge: update with identical tokenAmount",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Submit an update with the same tokenAmount as the existing participation. refundCurrencyAmount should be zero; confirm no state corruption and use this as a control to isolate whether the bug only manifests on nonzero deltas. Also test tokenAmount = 0 update (full cancel via update path)."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 46808,
+  "llm_s": 39.37,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L06_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 0,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.695716751004511
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L07",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Max-value stress: update to maximum tokenAmount",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Participate minimally, then update with request.tokenAmount at type max (bounded by maxTokenAmountPerUser if enforced). Observe whether the currency delta addition to userTokens can overflow or push userTokens past maxTokenAmountPerUser / total tokens sold, breaking finalizeWinners and tokensSold accounting."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22746,
+  "llm_s": 15.03,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Admin/manager lane: mispriced currency config amplification",
+   "entry": "setLaunchGroupCurrency",
+   "actor": "manager (setup) + attacker (exploit)",
+   "plan": "Configure a currency where currencyPrice makes currencyAmount >> tokenAmount (e.g., price with many decimals). Then run the decrease-update path so refundCurrencyAmount wipes out the user's entire token position while refunding currency, and check whether tokensSold/group totals become inconsistent, affecting other participants' refunds."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22761,
+  "llm_s": 14.68,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L09",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "finalizeWinners interaction with corrupted userTokens",
+   "entry": "finalizeWinners",
+   "actor": "operator + attacker",
+   "plan": "After inflating userTokens via the increase-update path, have the operator finalize winners including the corrupted participation. Check whether finalize logic trusts userTokens or info.tokenAmount, and whether the inflated position lets the attacker claim an oversized allocation or blocks finalization."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 43539,
+  "llm_s": 25.51,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L09_r1.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 500000000000000000000,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2500000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 500000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 1.436102628998924
+   },
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L10",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "cancelParticipation after mismatched update",
+   "entry": "cancelParticipation",
+   "actor": "attacker",
+   "plan": "Corrupt userTokens via update (decrease path), then cancel the participation. Compare refunded currency against originally paid amount and check whether cancel uses userTokens or info.tokenAmount, seeking a double-refund or underflow revert that bricks cancellation."
+  },
+  "adapt_poc": false,
+  "alive": false,
+  "best": 7.0,
+  "tokens": 22733,
+  "llm_s": 16.08,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L11",
+  "parent": null,
+  "mutation": null,
+  "hypothesis": {
+   "title": "Weakest-assumption test: is the mismatch actually present, or is refundCurrencyAmount denominated in tokens?",
+   "entry": "updateParticipation",
+   "actor": "attacker (verification)",
+   "plan": "Read the actual update code path and currency config to determine whether currencyAmount is derived such that refundCurrencyAmount numerically equals the token delta (e.g., price = 1 token unit per currency unit). If so, the claim's impact only holds for prices != 1; craft a config with price != 1 to prove or refute the root cause, and check whether the minTokenAmount check uses token units elsewhere."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 29123,
+  "llm_s": 40.73,
+  "attempts": [
+   {
+    "round": 1,
+    "file": "test/exhibit/X39_L11_r1.t.sol",
+    "status": "fail",
+    "score": 35.0,
+    "reason": "MinUserTokenAllocationNotReached(0x6368373267736233323030303075646f636c333633656f667900000000000000, 0x636d366f32746d31333030303033623734647373733173377100000000000000, 1000000000000000000000 [1e21], 500000000000000000000 [5e20])",
+    "impacts": {
+     "token_decimals": 18
+    },
+    "stalled_at": "Launch.cancelParticipation reverted: InvalidRequest",
+    "wall_s": 1.4790113760027452
+   },
+   {
+    "round": 2,
+    "file": "test/exhibit/X39_L11_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x0000000000000000000000000000000000000005": 400000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 400000000000000000000,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 400000000000000000000,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.023417823998898
+   }
+  ]
+ },
+ {
+  "id": "L07b1",
+  "parent": "L00",
+  "mutation": "Simplify: strip the exploit to the minimal sequence of calls that triggers the root cause, then assert impact.",
+  "hypothesis": {
+   "title": "Baseline: decrease update reduces token position by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker (participant with signed request)",
+   "plan": "Participate with a normal tokenAmount at a high price (large currencyAmount), then submit a signed update with a slightly smaller tokenAmount so refundCurrencyAmount (currency units) exceeds the token delta. Verify getUserTokensByLaunchGroup drops by refundCurrencyAmount rather than prevTokenAmount - request.tokenAmount, confirming the unit mismatch."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 7.0,
+  "tokens": 24116,
+  "llm_s": 13.09,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "",
+    "status": "compile_error",
+    "score": 7.0,
+    "reason": null,
+    "impacts": {},
+    "stalled_at": null,
+    "wall_s": 0.0
+   }
+  ]
+ },
+ {
+  "id": "L08b1",
+  "parent": "L01",
+  "mutation": "Use extreme values: zero, type(uint256).max, 1 wei, or empty strings/bytes where they reach new branches.",
+  "hypothesis": {
+   "title": "Increase update inflates token position by currency delta",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Participate at a low price so currencyAmount is small relative to tokenAmount, then update with a larger tokenAmount. The added currency amount is added to userTokens as if it were tokens; with tokenDecimals > currency price scaling the recorded token position grows far more than the actual token increase. Check final userTokens vs paid currency."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 75.0,
+  "tokens": 20123,
+  "llm_s": 8.31,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X39_L08b1_r2.t.sol",
+    "status": "pass",
+    "score": 75.0,
+    "reason": null,
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1,
+     "exhibit_bal:attacker:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7": 0,
+     "exhibit_bal:protocol:0xDDd9A038D57372934f1b9c52bd8621F5ED4268DF:0x6D9da78B6A5BEdcA287AA5d49613bA36b90c15C4": 2000000000000000000000,
+     "exhibit_raw:victim_loss": 0,
+     "exhibit_raw:attacker_gain": 0,
+     "exhibit_raw:protocol_loss": 0,
+     "exhibit_measured:access_violations": 0,
+     "exhibit_measured:victim_loss": 0,
+     "exhibit_measured:attacker_gain": 0,
+     "exhibit_measured:protocol_loss": 0,
+     "exhibit_measured:dos_blocked": 0
+    },
+    "stalled_at": null,
+    "wall_s": 2.0421580399997765
+   }
+  ]
+ },
+ {
+  "id": "L10b1",
+  "parent": "L05",
+  "mutation": "Change the call ordering: perform the key steps in a different order or interleave a victim transaction.",
+  "hypothesis": {
+   "title": "minTokenAmountPerUser check bypass with dust currency refund",
+   "entry": "updateParticipation",
+   "actor": "attacker",
+   "plan": "Set minTokenAmountPerUser high. Participate above it, then update downward so refundCurrencyAmount is dust (e.g., 1 wei of currency) while tokenAmount drops below the minimum. The check compares userTokenAmount - refundCurrencyAmount (currency units) against the token minimum, so it may pass despite tokens falling below the floor. Verify group invariant violations."
+  },
+  "adapt_poc": false,
+  "alive": true,
+  "best": 15.0,
+  "tokens": 15932,
+  "llm_s": 43.58,
+  "attempts": [
+   {
+    "round": 2,
+    "file": "test/exhibit/X39_L10b1_r2.t.sol",
+    "status": "fail",
+    "score": 15.0,
+    "reason": "ERC20InsufficientBalance(0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496, 0, 10000000000000000000000 [1e22])",
+    "impacts": {
+     "token_decimals": 18,
+     "broken_invariant": 1
+    },
+    "stalled_at": "currency.transfer reverted: ERC20InsufficientBalance",
+    "wall_s": 1.8888064150014543
+   }
+  ]
+ }
+]
