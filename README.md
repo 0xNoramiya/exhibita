@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/vEFdLFuYauM"><b>▶ Watch the demo (4 min)</b></a> ·
+  <a href="https://exhibita-fawn.vercel.app/"><b>Live site</b></a> ·
+  <a href="https://youtu.be/vEFdLFuYauM">Watch the demo (4 min)</a> ·
   <a href="docs/results.md">Results</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="#try-it">Try it</a>
@@ -102,13 +103,15 @@ tokens at 100 tokens/s would take 226 s, too slow to run exploit search inside a
 
 <img src="docs/media/board.png" alt="The Exhibit A dashboard on report #260: inbox, verification with original and patched code, claim check and report details" width="100%">
 
-The dashboard shows every report from the recorded run: the claim beside its evidence, an
-original/patched switch, every lane's attempts and test files, the submitted report, a timeline of
-the run, trace clusters next to the judges' issues, and the full evaluation.
+Live at **[exhibita-fawn.vercel.app](https://exhibita-fawn.vercel.app/)**. The dashboard shows every
+report from the recorded run: the claim beside its evidence, an original/patched switch, every lane's
+attempts and test files, the submitted report, a timeline of the run, trace clusters next to the
+judges' issues, and the full evaluation.
 
 ## Try it
 
-**Browse the recorded run** (no API key, no model calls):
+**Open the live site:** [exhibita-fawn.vercel.app](https://exhibita-fawn.vercel.app/). No API key,
+no model calls; it reads the recorded run. To serve the same site locally:
 
 ```bash
 cd ui && npm run dev          # open http://127.0.0.1:4173/#dashboard

@@ -106,8 +106,9 @@ Every verdict can be reproduced from `runs/<report_id>/` alone:
   <img src="media/board.png" alt="The Exhibit A dashboard on report #260: inbox, verdict, claim check and trace fingerprint" width="960">
 </p>
 
-`ui/` holds the landing page and the triage dashboard. `exhibit serve --results` serves it on port
-8000 over the recorded runs; `cd ui && npm run dev` serves it on its own. Everything on it is
+`ui/` holds the landing page and the triage dashboard. The public deployment is
+[exhibita-fawn.vercel.app](https://exhibita-fawn.vercel.app/). `exhibit serve --results` serves it on
+port 8000 over the recorded runs; `cd ui && npm run dev` serves it on its own. Everything on it is
 exported from the evidence bundles by `scripts/export_ui.py` into `ui/data/crestal/`, so titles,
 timings, lane outcomes, test files and model calls are the recorded ones.
 
