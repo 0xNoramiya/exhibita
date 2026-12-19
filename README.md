@@ -396,21 +396,28 @@ Every verdict can be reproduced from `runs/<report_id>/` alone:
 - `fingerprint.json`, and `llm_calls.json` with per-call timings
 - `reproduce.sh`; `exhibit reproduce runs/<id>` re-runs vuln-pass and fix-fail without a model call
 
-## The board
+## The frontend
 
 <p align="center">
-  <img src="docs/media/board.png" alt="The board: inbox, lane grid, a verdict card with the fix switch on 'fixed code', and the Collapse tab" width="960">
+  <img src="docs/media/board.png" alt="The Exhibit A dashboard on report #260: inbox, verdict, claim check and trace fingerprint" width="960">
 </p>
 
-`exhibit serve --results` (or `--serve` during a run) opens the board on port 8000: the inbox, the
-lane grid of the selected report, verdict cards and the evaluation tabs.
+`ui/` holds the landing page and the triage dashboard. `exhibit serve --results` serves it on port
+8000 over the recorded runs; `cd ui && npm run dev` serves it on its own. Everything on it is
+exported from the evidence bundles by `scripts/export_ui.py` into `ui/data/crestal/`, so titles,
+timings, lane outcomes, test files and model calls are the recorded ones.
 
-- **Fix switch.** Every verdict card with a PoC and a fix has a vulnerable / fixed toggle. Each side
-  runs the recorded exploit live in the sandbox (`POST /api/run/{id}/{code}`, the same path as
-  `exhibit reproduce`) and shows the result: on #260 the exploit passes with victim loss 100 on the
-  vulnerable code, and reverts with "Only from address can call" on the fixed code.
-- **Collapse.** The inbox regrouped by what each exploit did: 31 reports animate into 6 trace clusters
-  plus the `UNCONFIRMED` row, each stack labelled with the judges' issue.
+- **Report view.** The verdict card switches between the original and fixed code. In `?source=live`
+  mode each side runs the recorded exploit in the sandbox (`POST /api/run/{id}/{code}`, the same path
+  as `exhibit reproduce`): on #260 the exploit passes with victim loss 100 on the vulnerable code and
+  reverts with "Only from address can call" on the fixed code. The claim check, fingerprint parts
+  and the submitted report are on the same page.
+- **Lanes and activity.** Every lane's hypothesis, per-round outcomes and last test file (#108 was
+  confirmed in round 2 by a lane branched from a retired one), and a timeline rebuilt from the timed
+  model calls.
+- **Clusters and evaluation.** Reports grouped by trace fingerprint beside the judges' issues, and
+  the evaluation with per-issue results, flagged invalid reports and every other run (Rova, the
+  invalid sample, both slop batches, the ablations).
 
 ## Fireworks Nexus and Ultra-fast
 
@@ -508,9 +515,9 @@ exhibit/            Python 3.12 backend (asyncio)
   eval.py           metrics -> runs/eval.json, runs/eval.md
   server.py         Starlette API + SSE
   pipeline.py, cli.py
-ui/                 live board (vanilla JS and CSS, no build step)
+ui/                 landing page and triage dashboard (vanilla JS and CSS); ui/data/ is exported from runs/
 tests/              sandbox isolation, oracles, fingerprints, claim parsing, base-test detection
-scripts/            make_slop.py (synthetic reports), nearest_issue.py
+scripts/            make_slop.py (synthetic reports), nearest_issue.py, export_ui.py (ui/data/ from runs/)
 data/synthetic/     the 40 generated slop reports (two batches) and why each is false
 runs/               per-report evidence bundles, eval.md, events.jsonl (default set)
 runs-invalid50/     the 50 random judged-invalid reports
