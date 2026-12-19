@@ -4,9 +4,11 @@ import { S, connect, loadEvaluation, setActive, startStream, throughput } from '
 import { blank, downloadRecord, openFile, reportDetail, reportPane, runSelectedVersion } from './report.js'
 import { clusters, evaluation, noMatch, scoreboard } from './analysis-views.js'
 import { mountReplay, performancePage } from './replay.js'
+import { reviewDesk } from './review.js'
 
 const views = {
   dashboard: ['inbox', 'Inbox'],
+  review: ['scan', 'Review'],
   scoreboard: ['table', 'Scoreboard', 'Every report in the run beside Sherlock’s final judging.'],
   clusters: [
     'layers',
@@ -79,12 +81,14 @@ export function workspace(root, archive, query) {
   const selected = () => run.reports.get(state.current)
   root.innerHTML = `<header class="app-header"><a class="brand" href="#home"><img src="/ui/art/mark.svg" alt="" width="32" height="29">Exhibit A</a>
     <nav aria-label="Workspace">${Object.entries(views)
+      .filter(([key]) => key !== 'review' || run.archive)
       .map(([key, [symbol, label]]) => `<a href="#${key}" data-view="${key}">${icon(symbol, 17)}${label}</a>`)
       .join('')}</nav>
     ${run.archive ? '<button class="sample recorded-run" data-action="info">Recorded run</button>' : '<span class="run-state"></span>'}
     <a class="icon-btn docs" href="https://github.com/0xNoramiya/exhibita#readme" target="_blank" rel="noopener" title="Documentation" aria-label="Documentation">${icon('book')}</a>
   </header><div id="connection"></div><main id="board-main" tabindex="-1"></main>`
   const main = $('#board-main')
+  const review = run.archive && reviewDesk(run)
 
   function inbox() {
     const records = recordsFor(run, state)
@@ -164,6 +168,8 @@ export function workspace(root, archive, query) {
         '<div class="loading" role="status"><h1>Loading reports…</h1><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>' +
         (run.archive ? action : '') +
         '</div>'
+    } else if (state.view === 'review') {
+      review(main, state.id, state.pane)
     } else {
       main.innerHTML = state.view === 'dashboard' ? inbox() : panel()
       if (run.archive && state.view === 'dashboard') loadSelected()
@@ -242,7 +248,7 @@ export function workspace(root, archive, query) {
     state.view = view
     state.id = id
     state.pane = pane || 'overview'
-    if (id) {
+    if (id && view !== 'review') {
       state.current = run.order.find((key) => reportPath(key) === id)
       if (state.current != null && !recordsFor(run, state).includes(selected())) state.query = state.filter = ''
     } else if (!selected() || !run.archive) state.current = run.active ?? recordsFor(run, state)[0]?.rid
@@ -260,7 +266,7 @@ export function workspace(root, archive, query) {
     else if (fromList && $('.report-list')?.offsetHeight)
       $('.report-row[aria-current]', main)?.focus({ preventScroll: true })
     else main.focus({ preventScroll: true })
-    if (changedView || view === 'dashboard') window.scrollTo(0, 0)
+    if (changedView || view === 'dashboard' || view === 'review') window.scrollTo(0, 0)
     if (backToList) {
       const current = $('.report-row[aria-current]', main)
       current?.focus({ preventScroll: true })
@@ -400,7 +406,7 @@ export function workspace(root, archive, query) {
       showDialog(
         'About this run',
         `<p>Every report, lane, test file and timing here is the recorded evaluation of the ${esc(run.contest.platform)} ${esc(run.contest.name)} contest (${esc(run.contest.date)}): ${fmt(run.order.length)} reports, ${fmt(m.lanes)} lanes × ${fmt(m.rounds)} rounds, ${fmt(run.forgeRuns)} sandboxed test runs. Judging comes from the contest’s final report.</p>
-        <p>Nothing runs in this view. The evidence bundles, including a script that reproduces each verdict without a model call, are in the repository.</p>
+        <p>The browser builds review queues and exports locally. It uses saved test results. The evidence bundles, including a script that reproduces each verdict without a model call, are in the repository.</p>
         <div class="dialog-links"><a class="text-link" href="${esc(m.evidence)}" target="_blank" rel="noopener">Evidence bundles ${icon('external', 14)}</a>
         <a class="text-link" href="${esc(m.eval_md)}" target="_blank" rel="noopener">eval.md ${icon('external', 14)}</a>
         <a class="text-link" href="${esc(run.contest.code_repo)}/tree/${esc(run.contest.code_commit)}" target="_blank" rel="noopener">Contest code at ${esc(run.contest.code_commit.slice(0, 7))} ${icon('external', 14)}</a></div>`,

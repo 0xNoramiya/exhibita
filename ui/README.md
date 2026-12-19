@@ -24,6 +24,8 @@ from recorded runs. Links to evidence, judging issues and the contest code point
 
 ## Start the preview
 
+The deployed site is at [exhibita-fawn.vercel.app](https://exhibita-fawn.vercel.app/).
+
 From the repository root, use Node.js 22 and npm.
 
 ```sh
@@ -34,6 +36,28 @@ npm run dev
 Open [the landing page](http://127.0.0.1:4173/) or [the dashboard](http://127.0.0.1:4173/#dashboard).
 To use another port, run `npm run dev -- --port 4174`. The preview binds to loopback and serves only
 the UI document and its assets, including `data/`.
+
+## Present a batch review
+
+Choose **Start review** on the landing page or open the [review desk](http://127.0.0.1:4173/#review).
+Use a fresh tab for a new presentation. Only the review workflow runs in the browser. The verdicts,
+trace memberships, text baseline and model timings come from the saved Crestal evaluation. The desk
+accepts report IDs from this archive. It does not run new tests or request models.
+
+1. Enter `260, 277, 406, 442, 526, 580`, select the IDs in the grid, or import a single-column TXT or
+   CSV file up to 4 KB. The optional header is `report_id`. Repeated IDs count once.
+2. Click **Group reports**. The six IDs fall in one trace group. Choose **Text** to see the same
+   selection distributed across four historical text groups. Review decisions always use trace groups.
+3. Return to **Trace**. For #260, compare **Original** and **Patched**, then open **Nexus timing**.
+4. Use **Edit IDs** to add #205. Submit again. Mark the first group reviewed and assign #205 to
+   **Follow up**. Each unconfirmed report gets an individual review.
+5. Use **Download CSV** to save one row per ID. The reviewer action is separate from the archived
+   verdict and Sherlock's decision. The URL records the selected IDs. The latest batch decisions stay
+   in this tab's session storage when available. **New batch** clears them.
+
+The optional Indonesian presenter guide and CSV live in `../film/judges/delivery/` outside the site
+build. With that folder available, run `python3 film/preview.py` from the repository root and open
+[the presenter window](http://127.0.0.1:4174/demo-live.html). Share only the product tab.
 
 ## Build the static site
 

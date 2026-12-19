@@ -83,7 +83,14 @@ let routeVersion = 0
 async function route() {
   const version = ++routeVersion
   const [view, id, pane] = location.hash.slice(1).split('/')
-  const app = ['dashboard', 'scoreboard', 'clusters', 'performance', 'evaluation'].includes(view)
+  // The review queue only uses the static contest archive, even from an integrated host.
+  if (view === 'review' && live) {
+    const url = new URL(location.href)
+    url.searchParams.delete('source')
+    location.replace(url)
+    return
+  }
+  const app = ['dashboard', 'review', 'scoreboard', 'clusters', 'performance', 'evaluation'].includes(view)
   const changed = $('#site').hidden !== app
   if ($('#dialog').open) $('#dialog').close()
   $('#site').hidden = app

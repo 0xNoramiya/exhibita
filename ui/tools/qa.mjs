@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { preview } from './serve.mjs'
 
@@ -90,7 +90,7 @@ async function desktop() {
   await page.waitForSelector('#point3', { state: 'hidden' })
   await click('.questions summary')
   await page.waitForSelector('details[open]')
-  await click('.hero-actions .blue')
+  await click('.hero-actions [href="#demo"]')
   // Recorded reports: #96 is a severity mismatch, #205 unconfirmed, #260 confirmed, #580 judged invalid.
   assert.equal(await page.locator('#demo [data-report]').count(), 5)
   await click('#demo [data-report="96"]')
@@ -263,6 +263,90 @@ async function streamFixture() {
   await page.close()
   console.log('Checked browser-only event fixture')
 }
+async function reviewFlow() {
+  const page = await pageAt(1366, 768)
+  const click = (s) => page.locator(s).click()
+  await goto(page)
+  await click('.hero-actions a[href="#review"]')
+  const input = page.locator('#report-ids')
+  await input.waitFor()
+  await audit(page, 'Review input')
+  await screenshot(page, 'review-select')
+  await input.fill('#260 777')
+  await input.press('Enter')
+  assert.match(await page.innerText('#id-feedback'), /777/)
+  await audit(page, 'Unknown report ID')
+  await page.setInputFiles('#batch-file', {
+    name: 'reports.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('report_id\n260\n277\n406\n442\n526\n580\n260'),
+  })
+  await page.getByText('6 of 31 selected').waitFor()
+  await click('#batch-input [type="submit"]')
+  await page.locator('.review-map').waitFor()
+  assert.equal(await page.locator('.review-group').count(), 1)
+  assert.equal(await page.locator('[data-inspect]').count(), 6)
+  await audit(page, 'Trace review')
+  await screenshot(page, 'review-trace', true)
+  await click('[data-projection="text"]')
+  assert.equal(await page.locator('.review-group').count(), 4)
+  assert.equal(await page.locator('.review-group.chosen [data-inspect]').count(), 3)
+  await click('[data-inspect-code="fixed"]')
+  assert.match(await page.innerText('.review-outcome'), /blocked on patched code/)
+  await click('.review-timing summary')
+  await page.waitForSelector('.timing-grid')
+  assert.match(await page.innerText('.timing-body'), /2,017/)
+  assert.match(await page.innerText('.timing-body'), /4\.4 s/)
+  await audit(page, 'Text comparison and saved timing')
+  await screenshot(page, 'review-timing', true)
+  await click('.map-foot a[href="#review"]')
+  await click('[data-pick="205"]')
+  await input.press('Enter')
+  await page.waitForSelector('.review-group.manual')
+  assert.equal(await page.locator('.review-group').count(), 2)
+  await click('[data-decision="0"]')
+  await page.waitForSelector('.manual-explainer')
+  await page.reload()
+  await page.waitForSelector('.manual-explainer')
+  assert.equal(await page.locator('[data-inspect="205"]').getAttribute('aria-pressed'), 'true')
+  await audit(page, 'Individual review')
+  await click('[data-decision="1"]')
+  await page.waitForSelector('#download-review')
+  await audit(page, 'Review summary')
+  await screenshot(page, 'review-summary')
+  const download = page.waitForEvent('download')
+  await click('#download-review')
+  const csv = await download
+  assert.equal(csv.suggestedFilename(), 'exhibit-a-crestal-review.csv')
+  const rows = (await readFile(await csv.path(), 'utf8')).trim().split('\r\n')
+  assert.equal(rows.length, 8)
+  assert.equal(rows.at(-1), '"205","UNCONFIRMED","","canonical","2","Follow up"')
+  assert.ok(rows.includes('"580","DUPLICATE_BY_TRACE","260","invalid","1","Reviewed"'))
+  await click('[data-fresh]')
+  await input.waitFor()
+  assert.equal(await input.inputValue(), '')
+  await click('[data-fill="all"]')
+  await input.press('Enter')
+  await page.waitForSelector('.review-map')
+  assert.equal(await page.locator('.review-group').count(), 12)
+  assert.equal(await page.locator('.review-group.manual').count(), 6)
+  await page.close()
+
+  const phone = await pageAt(390, 844, true)
+  await goto(phone, '#review')
+  await phone.tap('[data-fill="six"]')
+  await phone.tap('#batch-input [type="submit"]')
+  await phone.waitForSelector('.review-map')
+  await audit(phone, 'Phone queue')
+  await screenshot(phone, 'phone-review', true)
+  await phone.tap('[data-inspect="580"]')
+  await phone.tap('[data-decision="0"]')
+  await phone.waitForSelector('#download-review')
+  await audit(phone, 'Phone summary')
+  await phone.close()
+}
+
+
 async function sizes() {
   const page = await pageAt(768, 1024, true)
   await goto(page)
@@ -270,6 +354,8 @@ async function sizes() {
     ['home', '.hero'],
     ['dashboard/112', '.reader'],
     ['dashboard/260/lanes', '.lane-grid'],
+    ['review', '#report-ids'],
+    ['review/260,277,406,442,526,580,205', '.review-map'],
     ['scoreboard', '.score-panel'],
     ['clusters', '.clusters'],
     ['performance', '.play-controls'],
@@ -290,6 +376,7 @@ async function sizes() {
 }
 try {
   if (capture) await mkdir('screenshots', { recursive: true })
+  await reviewFlow()
   await desktop()
   await streamFixture()
   await mobile()
