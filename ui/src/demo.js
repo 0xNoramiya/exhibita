@@ -1,6 +1,7 @@
 import { icon } from './icons.js'
 import { $, esc, row, badge, severity, comparison, closest, verified, announce, fmt, inline, plain } from './shared.js'
 import { featured } from './data.js'
+import { claimSummary, failLive, liveBlock, recordedExtract, streamClaim, updateLive } from './live.js'
 
 const REPLAY_MS = 7000
 const kinds = {
@@ -133,14 +134,7 @@ export function setupDemo(run) {
   function liveView(r, recorded) {
     return `<div class="case-meta"><span class="rid">#${esc(id)}</span>${badge(r)}${severity(r.claimed)}</div>
       <h3 class="case-title">${inline(r.title)}</h3>
-      <div class="live-call" role="region" aria-label="Live Nexus call">
-        <div class="live-head"><h3>${icon('activity', 16)}Live Nexus call · claim extraction</h3><span class="live-state" role="status">connecting…</span></div>
-        <p class="explain">A real request from this page to Fireworks Nexus (<code>model: auto</code>), with the same extraction prompt as the pipeline. The API key stays on the server.</p>
-        <pre class="live-think" hidden></pre>
-        <pre class="live-out" tabindex="0" aria-label="Model output"></pre>
-        <p class="live-stats"></p>
-        ${recorded ? `<p class="live-recorded">Recorded run: ${fmt(recorded.completion_tokens)} tokens in ${fmt(recorded.wall_s, 2)} s · ${fmt(recorded.tokens_per_s)} tok/s · ${esc(recorded.model)}</p>` : ''}
-      </div>
+      ${liveBlock(recorded)}
       <div class="demo-foot"><span>${icon('time', 16)}${fmt(r.verdict.wall_s, 1)} s recorded verdict</span><a href="#dashboard/${esc(id)}" class="text-link">View report ${icon('arrow', 16)}</a></div>`
   }
   async function runLive() {
@@ -161,122 +155,24 @@ export function setupDemo(run) {
       return
     }
     if (mine !== token) return
-    const recorded = r.calls?.find((c) => c.role === 'extract')
-    panel.innerHTML = liveView(r, recorded)
-    const box = $('.live-call', panel),
-      state = $('.live-state', panel),
-      think = $('.live-think', panel),
-      out = $('.live-out', panel),
-      stats = $('.live-stats', panel)
+    panel.innerHTML = liveView(r, recordedExtract(r))
+    const box = $('.live-call', panel)
     const ctrl = new AbortController()
     liveAbort = ctrl
-    const started = performance.now()
-    let tFirst = null,
-      ttft = null,
-      tLast = null,
-      reasoning = '',
-      content = '',
-      served = '',
-      tokens = null,
-      cost = null
-    const elapsed = () => (performance.now() - started) / 1000
-    const speed = () => (tokens && tFirst && tLast > tFirst ? tokens / ((tLast - tFirst) / 1000) : null)
-    const summary = () =>
-      [
-        ttft != null ? fmt((ttft - started) / 1000, 2) + ' s to first answer token' : '',
-        tokens != null ? fmt(tokens) + ' tokens' : '',
-        speed() ? fmt(speed()) + ' tok/s' : '',
-        served,
-        cost != null ? '$' + fmt(cost, 4) : '',
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    const tick = setInterval(() => {
-      if (mine !== token) return
-      state.textContent = (content ? 'writing' : reasoning ? 'reasoning' : 'waiting for the first token') + ' · ' + fmt(elapsed(), 1) + ' s'
-      stats.textContent = summary()
-    }, 120)
     try {
-      const res = await fetch('/api/nexus', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ report: r.rid, text: r.detail.submission }),
+      const final = await streamClaim({
+        report: r.rid,
+        text: r.detail.submission,
         signal: ctrl.signal,
+        onUpdate: (snap) => mine === token && updateLive(box, snap),
       })
-      if (!res.ok) {
-        let detail = ''
-        try {
-          const j = await res.json()
-          detail = j.body ? `${j.error} (HTTP ${j.status})\n${j.body}` : j.error || JSON.stringify(j)
-        } catch {
-          detail = await res.text().catch(() => '')
-        }
-        throw Error('HTTP ' + res.status + ' · ' + detail)
-      }
-      const reader = res.body.getReader(),
-        decoder = new TextDecoder()
-      let buffer = ''
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop()
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue
-          const payload = line.slice(6).trim()
-          if (payload === '[DONE]') continue
-          let chunk
-          try {
-            chunk = JSON.parse(payload)
-          } catch {
-            continue
-          }
-          if (chunk.error) throw Error(chunk.error)
-          if (chunk.model) served = chunk.model
-          if (chunk.usage) {
-            tokens = chunk.usage.completion_tokens ?? tokens
-            cost = chunk.usage.cost ?? null
-          }
-          const delta = chunk.choices?.[0]?.delta
-          if (!delta) continue
-          const rtext = delta.reasoning_content || delta.reasoning || ''
-          const ctext = delta.content || ''
-          if (!rtext && !ctext) continue
-          const now = performance.now()
-          if (tFirst == null) tFirst = now
-          if (ctext && ttft == null) ttft = now
-          tLast = now
-          if (rtext) {
-            reasoning += rtext
-            think.hidden = false
-            think.textContent = 'Reasoning · ' + reasoning
-            think.scrollTop = think.scrollHeight
-          }
-          if (ctext) {
-            content += ctext
-            out.textContent = content
-            out.scrollTop = out.scrollHeight
-          }
-          state.textContent = (content ? 'writing' : 'reasoning') + ' · ' + fmt(elapsed(), 1) + ' s'
-          stats.textContent = summary()
-        }
-      }
       if (mine !== token) return
-      out.scrollTop = 0
-      box.classList.add('done')
-      state.textContent = 'done · ' + fmt(elapsed(), 1) + ' s'
-      stats.textContent = summary()
-      announce('Live call finished. ' + summary())
+      announce('Live call finished. ' + claimSummary(final))
     } catch (error) {
       if (ctrl.signal.aborted) return
-      box.classList.add('failed')
-      state.textContent = 'failed'
-      out.textContent = error.message || String(error)
-      stats.textContent = ''
+      failLive(box, error.message || String(error))
       announce('Live call failed. ' + (error.message || ''))
     } finally {
-      clearInterval(tick)
       if (liveAbort === ctrl) {
         liveAbort = null
         if (mine === token) resetLive()

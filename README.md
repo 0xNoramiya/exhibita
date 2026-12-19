@@ -92,9 +92,10 @@ Every model call (claim extraction, attack planning, twelve exploit-writing lane
 the claim check) goes to Fireworks Nexus with `model: auto`. Nexus routed the run mostly to
 `deepseek-v4p1-flash-1214-ultrafast`.
 
-On the [live site](https://exhibita-fawn.vercel.app/), **Live Nexus call** in the demo makes a real
-request to Fireworks Nexus from the page and streams the claim extraction for the selected report
-beside the recorded one: same prompt, same model auto, real tokens/s and cost.
+On the [live site](https://exhibita-fawn.vercel.app/), **Live Nexus call** in the demo, and **Run
+claim extraction** on each report's overview in the dashboard, make a real request to Fireworks Nexus
+from the page and stream the claim extraction beside the recorded one: same prompt, same model auto,
+real tokens/s and cost.
 
 <p align="center"><img src="docs/media/still-speed.jpg" alt="One model call: 2,017 tokens in 4.4 seconds. The full verdict for report 260: 76.9 seconds" width="720"></p>
 
@@ -114,8 +115,9 @@ judges' issues, and the full evaluation.
 ## Try it
 
 **Open the live site:** [exhibita-fawn.vercel.app](https://exhibita-fawn.vercel.app/). It reads the
-recorded run; no API key or model call is needed unless you press **Live Nexus call**, which makes one
-real call (limited to one every 10 s). To serve the same site locally:
+recorded run; no API key or model call is needed unless you press **Live Nexus call** (or **Run
+claim extraction** in a report), which makes one real call (limited to one every 10 s). To serve the
+same site locally:
 
 ```bash
 cd ui && npm run dev          # open http://127.0.0.1:4173/#dashboard

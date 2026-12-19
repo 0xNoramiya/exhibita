@@ -138,7 +138,8 @@ timings, lane outcomes, test files and model calls are the recorded ones.
 - **Why the speed matters**: lanes write in parallel, and each round waits for its slowest lane.
   At recorded speed the LLM critical path per report is 36 s; the same tokens at 100 tok/s would
   take 226 s, which is too slow to run an iterative search inside a triage step.
-- **Live call in the demo** (`ui/api/nexus.mjs`): a Vercel function that sends one claim-extraction
+- **Live call** (`ui/api/nexus.mjs`, `ui/src/live.js`): from the landing demo and from each report's
+  overview in the dashboard, a button sends one claim-extraction
   request for the selected report with the pipeline's own prompt (`tests/test_live_call.py` keeps the
   two copies equal) and streams the SSE answer back. `FIREWORKS_API_KEY` lives in the server
   environment; the browser never sees it. One call per IP every 10 s, input capped at 14,000

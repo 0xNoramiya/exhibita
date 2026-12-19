@@ -259,6 +259,24 @@ async function liveFixture() {
   await page.waitForSelector('.live-call.failed')
   assert.match(await page.innerText('.live-out'), /HTTP 401[\s\S]*Invalid API key/)
   await audit(page, 'Live call error')
+  // The report overview in the dashboard mounts the same call.
+  await page.unroute('**/api/nexus')
+  await page.route('**/api/nexus', async (route) => {
+    seen = route.request().postDataJSON()
+    await route.fulfill({ status: 200, headers: { 'Content-Type': 'text/event-stream' }, body: sse })
+  })
+  await page.goto(url + '/#dashboard/260')
+  await page.waitForSelector('.live-sheet .live-call')
+  await page.waitForSelector('.live-sheet .live-recorded:not(:empty)')
+  await click('.live-sheet [data-action="live-call"]')
+  await page.waitForSelector('.live-sheet .live-call.done')
+  assert.equal(seen.report, '260')
+  assert.match(await page.innerText('.live-sheet .live-out'), /impact_type/)
+  assert.match(await page.innerText('.live-sheet .live-stats'), /12 tokens · .*fixture-ultrafast/)
+  assert.match(await page.innerText('.live-sheet .live-recorded'), /Recorded run: 268 tokens/)
+  assert.equal(await page.innerText('.live-sheet [data-action="live-call"]'), 'Run claim extraction')
+  await audit(page, 'Dashboard live call')
+  await screenshot(page, 'dashboard-live')
   await page.close()
 }
 

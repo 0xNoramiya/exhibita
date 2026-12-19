@@ -5,6 +5,7 @@ import { blank, downloadRecord, openFile, reportDetail, reportPane, runSelectedV
 import { clusters, evaluation, noMatch, scoreboard } from './analysis-views.js'
 import { mountReplay, performancePage } from './replay.js'
 import { reviewDesk } from './review.js'
+import { claimSummary, failLive, streamClaim, updateLive } from './live.js'
 
 const views = {
   dashboard: ['inbox', 'Inbox'],
@@ -149,6 +150,7 @@ export function workspace(root, archive, query) {
   function render() {
     if (root.hidden) return
     dispose?.()
+    stopLive()
     const action = '<button class="btn blue compact" data-action="recover">Show recorded reports</button>'
     if (state.preview === 'error' || (!run.order.length && run.offline)) {
       main.innerHTML =
@@ -189,6 +191,53 @@ export function workspace(root, archive, query) {
     updateClock()
   }
 
+  let liveAbort = null,
+    liveButton = null
+  function stopLive() {
+    if (!liveAbort) return
+    liveAbort.abort()
+    liveAbort = null
+    if (liveButton) liveButton.textContent = 'Run claim extraction'
+    liveButton = null
+  }
+  // One real Fireworks Nexus call on the selected report, streamed into the overview.
+  async function startLive(r, button) {
+    try {
+      await run.load(r)
+    } catch {
+      failLive(button.closest('.live-call'), 'The report text could not be loaded.')
+      return
+    }
+    if (selected() !== r || state.pane !== 'overview') return
+    const box = $('.live-sheet .live-call', main)
+    if (!box) return
+    stopLive()
+    const ctrl = new AbortController()
+    liveAbort = ctrl
+    liveButton = $('[data-action="live-call"]', box)
+    liveButton.textContent = 'Stop call'
+    try {
+      const final = await streamClaim({
+        report: r.rid,
+        text: r.detail.submission,
+        signal: ctrl.signal,
+        onUpdate: (snap) => liveAbort === ctrl && updateLive(box, snap),
+      })
+      if (liveAbort !== ctrl) return
+      announce('Live call finished. ' + claimSummary(final))
+    } catch (error) {
+      if (ctrl.signal.aborted) return
+      failLive(box, error.message || String(error))
+      announce('Live call failed. ' + (error.message || ''))
+    } finally {
+      if (liveAbort === ctrl) {
+        liveAbort = null
+        liveButton.textContent = 'Run claim extraction'
+        liveButton = null
+      }
+    }
+  }
+
   // Archive mode: the selected report's lanes, submission and timeline come from its own file.
   function loadSelected() {
     const r = selected()
@@ -200,6 +249,7 @@ export function workspace(root, archive, query) {
       .finally(() => {
         r.loading = false
         if (selected() === r && state.view === 'dashboard' && $('.pane', main)) {
+          stopLive()
           $('.pane', main).innerHTML = reportPane(r, run, state)
           const count = $('.tabs [href$="/lanes"] span', main)
           if (count) count.textContent = fmt(r.lanes.size)
@@ -207,6 +257,7 @@ export function workspace(root, archive, query) {
       })
   }
   function updateList() {
+    stopLive()
     const records = recordsFor(run, state)
     const board = state.view === 'dashboard'
     $('#count').textContent = records.length + (board ? '' : ' reports')
@@ -434,6 +485,11 @@ export function workspace(root, archive, query) {
       render()
     }
     if (go && !getSelection().toString()) location.hash = 'dashboard/' + go
+    if (action === 'live-call') {
+      if (liveAbort) stopLive()
+      else startLive(r, el)
+      return
+    }
     if (action === 'download') downloadRecord(r)
     if (['poc', 'diff', 'verdict', 'fingerprint', 'reproduce'].includes(action)) openFile(r, action, run)
     if (action === 'lane-code') openFile(r, 'lane', run, el.dataset.laneCode)
@@ -452,6 +508,7 @@ export function workspace(root, archive, query) {
       $('[data-sort="' + sort + '"]').focus({ preventScroll: true })
     }
     if (code || lane) {
+      stopLive()
       if (code) state.code = code
       else state.lane = state.lane === lane ? null : lane
       $('.pane', main).innerHTML = reportPane(r, run, state)

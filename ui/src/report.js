@@ -15,6 +15,7 @@ import {
   showDialog,
   verified,
 } from './shared.js'
+import { liveBlock, recordedExtract } from './live.js'
 
 const paneNames = {
   overview: 'Overview',
@@ -117,6 +118,13 @@ function fingerprintParts(fp) {
     ['Calls', codeList(fp.calls)],
     ['Storage written', codeList(named) + (slots ? ` <span class="muted">+${slots} mapping slots</span>` : '')],
   ])
+}
+function liveCard(r, run) {
+  if (!run.archive || !r.verdict) return ''
+  return `<section class="sheet live-sheet">${liveBlock(
+    recordedExtract(r),
+    '<button class="btn compact plain" data-action="live-call">Run claim extraction</button>',
+  )}</section>`
 }
 function summary(r, run, code) {
   const v = r.verdict
@@ -257,7 +265,7 @@ export function reportPane(r, run, state) {
   const pane = Object.hasOwn(paneNames, state.pane) ? state.pane : 'overview'
   if (r.status === 'running' && !r.verdict && pane === 'overview') return laneList(r, state.lane)
   const panes = {
-    overview: () => summary(r, run, state.code),
+    overview: () => summary(r, run, state.code) + liveCard(r, run),
     submission: () => submission(r, run),
     evidence: () => artifacts(r, run),
     lanes: () => laneList(r, state.lane),

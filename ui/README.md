@@ -78,10 +78,11 @@ preview. The build only writes files.
 
 ## Live Nexus call
 
-The landing demo's **Live Nexus call** button makes one real request to Fireworks Nexus
-(`model: auto`): claim extraction on the selected report, with the same system prompt as
-`exhibit/ingest.py` (a pytest keeps the two equal). The streamed answer, time to first token,
-tokens/s, served model and cost appear beside the recorded run's own extraction call.
+The landing demo's **Live Nexus call** button and the **Run claim extraction** button on each
+report's overview make one real request to Fireworks Nexus (`model: auto`): claim extraction on the
+selected report, with the same system prompt as `exhibit/ingest.py` (a pytest keeps the two equal).
+The streamed answer, time to first token, tokens/s, served model and cost appear beside the recorded
+run's own extraction call. Both buttons share `src/live.js`.
 
 - The endpoint is `api/nexus.mjs`, served by Vercel as `/api/nexus` (the build copies `api/` to
   `dist/api/`). It reads `FIREWORKS_API_KEY` from the server environment. Set it once with
