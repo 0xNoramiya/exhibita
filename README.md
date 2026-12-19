@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://youtu.be/vEFdLFuYauM"><img src="docs/media/thumbnail.jpg" alt="Exhibit A: Six reports. One fingerprint. Watch the demo" width="100%"></a>
+  <a href="https://exhibita-fawn.vercel.app/"><img src="docs/media/thumbnail.jpg" alt="Exhibit A: Six reports. One fingerprint. Open the live site" width="100%"></a>
 </p>
 
 <h1 align="center">Exhibit A</h1>
@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://exhibita-fawn.vercel.app/"><b>Live site</b></a> ·
-  <a href="https://youtu.be/vEFdLFuYauM">Watch the demo (4 min)</a> ·
+  <a href="https://exhibita-fawn.vercel.app/"><b>Open the live site</b></a> ·
   <a href="docs/results.md">Results</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="#try-it">Try it</a>
