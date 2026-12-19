@@ -22,7 +22,23 @@ export function setupDemo(run) {
     replaying = false,
     token = 0
   const root = $('#demo-body'),
-    play = $('#play-demo')
+    play = $('#play-demo'),
+    live = $('#live-demo')
+  let liveAbort = null
+  const liveLabel = () => icon('activity') + 'Live<span class="play-label"> Nexus call</span>'
+  const stopLabel = () => icon('close') + 'Stop<span class="play-label"> call</span>'
+  function resetLive() {
+    live.innerHTML = liveLabel()
+    live.disabled = false
+  }
+  function cancelLive() {
+    if (!liveAbort) return false
+    liveAbort.abort()
+    liveAbort = null
+    resetLive()
+    token++
+    return true
+  }
   const ids = featured.filter((key) => run.reports.has(key))
   root.innerHTML = `<div class="sample-inbox">
     <div class="inbox-label"><h3>Report inbox</h3><span>${ids.length} of ${run.order.length}</span></div>
@@ -67,12 +83,14 @@ export function setupDemo(run) {
   function finish(announceIt) {
     cancelAnimationFrame(frame)
     replaying = false
+    cancelLive()
     token++
     play.innerHTML = icon('play') + 'Replay<span class="play-label"> run</span>'
     detail(false)
     if (announceIt) announce('Replay complete. ' + $('.badge', panel).textContent)
   }
   function choose(key) {
+    cancelLive()
     id = key
     code = 'vulnerable'
     picker.value = String(id)
@@ -84,6 +102,7 @@ export function setupDemo(run) {
     announce('Report ' + id + ' selected')
   }
   play.onclick = async () => {
+    cancelLive()
     if (replaying) return finish(false)
     const r = run.reports.get(id)
     replaying = true
@@ -109,12 +128,174 @@ export function setupDemo(run) {
     }
     frame = requestAnimationFrame(step)
   }
+  // One real Fireworks Nexus call: claim extraction on the selected report,
+  // streamed into the demo beside the recorded run's own extraction call.
+  function liveView(r, recorded) {
+    return `<div class="case-meta"><span class="rid">#${esc(id)}</span>${badge(r)}${severity(r.claimed)}</div>
+      <h3 class="case-title">${inline(r.title)}</h3>
+      <div class="live-call" role="region" aria-label="Live Nexus call">
+        <div class="live-head"><h3>${icon('activity', 16)}Live Nexus call · claim extraction</h3><span class="live-state" role="status">connecting…</span></div>
+        <p class="explain">A real request from this page to Fireworks Nexus (<code>model: auto</code>), with the same extraction prompt as the pipeline. The API key stays on the server.</p>
+        <pre class="live-think" hidden></pre>
+        <pre class="live-out" tabindex="0" aria-label="Model output"></pre>
+        <p class="live-stats"></p>
+        ${recorded ? `<p class="live-recorded">Recorded run: ${fmt(recorded.completion_tokens)} tokens in ${fmt(recorded.wall_s, 2)} s · ${fmt(recorded.tokens_per_s)} tok/s · ${esc(recorded.model)}</p>` : ''}
+      </div>
+      <div class="demo-foot"><span>${icon('time', 16)}${fmt(r.verdict.wall_s, 1)} s recorded verdict</span><a href="#dashboard/${esc(id)}" class="text-link">View report ${icon('arrow', 16)}</a></div>`
+  }
+  async function runLive() {
+    const r = run.reports.get(id)
+    cancelAnimationFrame(frame)
+    replaying = false
+    play.innerHTML = icon('play') + 'Replay<span class="play-label"> run</span>'
+    cancelLive()
+    const mine = ++token
+    live.innerHTML = stopLabel()
+    try {
+      await run.load(r)
+    } catch {
+      if (mine === token) {
+        resetLive()
+        announce('The report text could not be loaded')
+      }
+      return
+    }
+    if (mine !== token) return
+    const recorded = r.calls?.find((c) => c.role === 'extract')
+    panel.innerHTML = liveView(r, recorded)
+    const box = $('.live-call', panel),
+      state = $('.live-state', panel),
+      think = $('.live-think', panel),
+      out = $('.live-out', panel),
+      stats = $('.live-stats', panel)
+    const ctrl = new AbortController()
+    liveAbort = ctrl
+    const started = performance.now()
+    let tFirst = null,
+      ttft = null,
+      tLast = null,
+      reasoning = '',
+      content = '',
+      served = '',
+      tokens = null,
+      cost = null
+    const elapsed = () => (performance.now() - started) / 1000
+    const speed = () => (tokens && tFirst && tLast > tFirst ? tokens / ((tLast - tFirst) / 1000) : null)
+    const summary = () =>
+      [
+        ttft != null ? fmt((ttft - started) / 1000, 2) + ' s to first answer token' : '',
+        tokens != null ? fmt(tokens) + ' tokens' : '',
+        speed() ? fmt(speed()) + ' tok/s' : '',
+        served,
+        cost != null ? '$' + fmt(cost, 4) : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    const tick = setInterval(() => {
+      if (mine !== token) return
+      state.textContent = (content ? 'writing' : reasoning ? 'reasoning' : 'waiting for the first token') + ' · ' + fmt(elapsed(), 1) + ' s'
+      stats.textContent = summary()
+    }, 120)
+    try {
+      const res = await fetch('/api/nexus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ report: r.rid, text: r.detail.submission }),
+        signal: ctrl.signal,
+      })
+      if (!res.ok) {
+        let detail = ''
+        try {
+          const j = await res.json()
+          detail = j.body ? `${j.error} (HTTP ${j.status})\n${j.body}` : j.error || JSON.stringify(j)
+        } catch {
+          detail = await res.text().catch(() => '')
+        }
+        throw Error('HTTP ' + res.status + ' · ' + detail)
+      }
+      const reader = res.body.getReader(),
+        decoder = new TextDecoder()
+      let buffer = ''
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop()
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue
+          const payload = line.slice(6).trim()
+          if (payload === '[DONE]') continue
+          let chunk
+          try {
+            chunk = JSON.parse(payload)
+          } catch {
+            continue
+          }
+          if (chunk.error) throw Error(chunk.error)
+          if (chunk.model) served = chunk.model
+          if (chunk.usage) {
+            tokens = chunk.usage.completion_tokens ?? tokens
+            cost = chunk.usage.cost ?? null
+          }
+          const delta = chunk.choices?.[0]?.delta
+          if (!delta) continue
+          const rtext = delta.reasoning_content || delta.reasoning || ''
+          const ctext = delta.content || ''
+          if (!rtext && !ctext) continue
+          const now = performance.now()
+          if (tFirst == null) tFirst = now
+          if (ctext && ttft == null) ttft = now
+          tLast = now
+          if (rtext) {
+            reasoning += rtext
+            think.hidden = false
+            think.textContent = 'Reasoning · ' + reasoning
+            think.scrollTop = think.scrollHeight
+          }
+          if (ctext) {
+            content += ctext
+            out.textContent = content
+            out.scrollTop = out.scrollHeight
+          }
+          state.textContent = (content ? 'writing' : 'reasoning') + ' · ' + fmt(elapsed(), 1) + ' s'
+          stats.textContent = summary()
+        }
+      }
+      if (mine !== token) return
+      out.scrollTop = 0
+      box.classList.add('done')
+      state.textContent = 'done · ' + fmt(elapsed(), 1) + ' s'
+      stats.textContent = summary()
+      announce('Live call finished. ' + summary())
+    } catch (error) {
+      if (ctrl.signal.aborted) return
+      box.classList.add('failed')
+      state.textContent = 'failed'
+      out.textContent = error.message || String(error)
+      stats.textContent = ''
+      announce('Live call failed. ' + (error.message || ''))
+    } finally {
+      clearInterval(tick)
+      if (liveAbort === ctrl) {
+        liveAbort = null
+        if (mine === token) resetLive()
+      }
+    }
+  }
+  live.onclick = () => {
+    if (!liveAbort) return runLive()
+    cancelLive()
+    detail(false)
+    announce('Live call stopped')
+  }
   picker.onchange = () => choose(picker.value)
   root.onclick = (event) => {
     const item = event.target.closest('[data-report]')
     if (item) choose(item.dataset.report)
     const tab = event.target.closest('[data-code]')
     if (tab) {
+      cancelLive()
       code = tab.dataset.code
       detail(false)
       $('[data-code="' + code + '"]', panel).focus({ preventScroll: true })
@@ -123,6 +304,7 @@ export function setupDemo(run) {
   }
   detail(false)
   return () => {
+    cancelLive()
     if (replaying) finish(false)
   }
 }

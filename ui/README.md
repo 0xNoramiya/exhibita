@@ -76,6 +76,21 @@ Set `EXHIBIT_PUBLIC_URL` to the site's actual origin at build time to emit an ab
 and absolute sharing image URLs. Without it, the share card has a root-relative path for local
 preview. The build only writes files.
 
+## Live Nexus call
+
+The landing demo's **Live Nexus call** button makes one real request to Fireworks Nexus
+(`model: auto`): claim extraction on the selected report, with the same system prompt as
+`exhibit/ingest.py` (a pytest keeps the two equal). The streamed answer, time to first token,
+tokens/s, served model and cost appear beside the recorded run's own extraction call.
+
+- The endpoint is `api/nexus.mjs`, served by Vercel as `/api/nexus` (the build copies `api/` to
+  `dist/api/`). It reads `FIREWORKS_API_KEY` from the server environment. Set it once with
+  `vercel env add FIREWORKS_API_KEY production`; without it the button shows HTTP 503.
+- `npm run dev` serves the same endpoint and reads the key from the repository `.env`.
+- Limits: one call per IP every 10 s, report text up to 14,000 characters, output up to 1,200
+  tokens, temperature 0, JSON mode. A refused key is shown with its HTTP status and body.
+- QA stubs `/api/nexus`; no request leaves the browser during `npm run qa`.
+
 ## Frontend checks
 
 Development dependencies are needed only for checks and artwork generation. Install them inside `ui/`.

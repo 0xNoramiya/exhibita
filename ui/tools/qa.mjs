@@ -18,7 +18,7 @@ async function pageAt(width, height, touch = false) {
   page.setDefaultTimeout(3600)
   page.on('pageerror', (err) => failures.push('Browser exception ' + err.stack))
   page.on('response', (response) => {
-    if (response.status() >= 400) failures.push('Asset load failed ' + response.url())
+    if (response.status() >= 400 && !response.url().endsWith('/api/nexus')) failures.push('Asset load failed ' + response.url())
   })
   // Fail closed. Only static UI documents and their assets can be requested.
   await page.route('**/*', (route) => {
@@ -217,6 +217,51 @@ async function mobile() {
   assert.equal(await page.locator('tbody .rid').first().innerText(), '#580')
   await page.close()
 }
+// Exercise the landing demo's live Nexus call with a stubbed stream. No request leaves the browser.
+async function liveFixture() {
+  const page = await pageAt(1440, 960)
+  const click = (selector) => page.locator(selector).first().click()
+  const chunks = [
+    { model: 'fixture-ultrafast', choices: [{ index: 0, delta: { role: 'assistant', reasoning_content: 'Reading the report. ' } }] },
+    { model: 'fixture-ultrafast', choices: [{ index: 0, delta: { reasoning_content: 'It claims a drain.' } }] },
+    { model: 'fixture-ultrafast', choices: [{ index: 0, delta: { content: '{"target_contracts":["Payment"],' } }] },
+    { model: 'fixture-ultrafast', choices: [{ index: 0, delta: { content: '"impact_type":"fund_loss"}' } }] },
+    { model: 'fixture-ultrafast', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 854, completion_tokens: 12, cost: 0.0002 } },
+  ]
+  const sse = chunks.map((c) => 'data: ' + JSON.stringify(c) + '\n\n').join('') + 'data: [DONE]\n\n'
+  let seen = null
+  await page.route('**/api/nexus', async (route) => {
+    seen = route.request().postDataJSON()
+    await route.fulfill({ status: 200, headers: { 'Content-Type': 'text/event-stream' }, body: sse })
+  })
+  await goto(page, '#demo')
+  await page.waitForSelector('.demo-detail .case-title')
+  await click('#live-demo')
+  await page.waitForSelector('.live-call.done')
+  assert.equal(seen.report, '260')
+  assert.ok(seen.text.length > 500)
+  assert.match(await page.innerText('.live-out'), /impact_type/)
+  assert.match(await page.innerText('.live-think'), /Reading the report/)
+  assert.match(await page.innerText('.live-stats'), /12 tokens · .*fixture-ultrafast/)
+  assert.match(await page.innerText('.live-recorded'), /Recorded run: 268 tokens/)
+  await audit(page, 'Live call')
+  await screenshot(page, 'live-call')
+  // A refused key must show the HTTP status and the body, not hide it.
+  await page.unroute('**/api/nexus')
+  await page.route('**/api/nexus', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Fireworks Nexus refused the call', status: 401, body: '{"error":"Invalid API key"}' }),
+    }),
+  )
+  await click('#live-demo')
+  await page.waitForSelector('.live-call.failed')
+  assert.match(await page.innerText('.live-out'), /HTTP 401[\s\S]*Invalid API key/)
+  await audit(page, 'Live call error')
+  await page.close()
+}
+
 // Exercise the UI event adapter with a browser-local EventSource stand-in.
 // The network allowlist in pageAt still applies. No API or event server exists.
 async function streamFixture() {
@@ -378,6 +423,7 @@ try {
   if (capture) await mkdir('screenshots', { recursive: true })
   await reviewFlow()
   await desktop()
+  await liveFixture()
   await streamFixture()
   await mobile()
   await sizes()

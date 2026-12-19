@@ -5,5 +5,5 @@ export default [
   { ignores: ['dist/', 'screenshots/'] },
   js.configs.recommended,
   { languageOptions: { globals: globals.browser } },
-  { files: ['tools/*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['tools/*.mjs', 'api/*.mjs'], languageOptions: { globals: globals.node } },
 ]

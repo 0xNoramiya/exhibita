@@ -19,4 +19,6 @@ await writeFile(dist + '/ui/index.html', html)
 for (const path of ['style.css', 'app.js', 'src', 'fonts', 'art', 'data']) {
   await cp(path, dist + '/ui/' + path, { recursive: true })
 }
+// Vercel serves api/ at the deployment root as serverless functions.
+await cp('api', dist + '/api', { recursive: true })
 console.log('Static site built in ui/dist')
